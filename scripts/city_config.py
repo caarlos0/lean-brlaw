@@ -64,7 +64,7 @@ class HistorySource:
 
 @dataclass(frozen=True)
 class PlannedCity:
-    """A planned municipality registered for display on the hub only."""
+    """A planned municipality registered for display on the hub and city switcher."""
 
     slug: str
     status: str
@@ -140,6 +140,7 @@ class CityRegistry:
     """Validated view of active and planned municipalities from cities.toml."""
 
     default_city: str
+    hub_url: str
     active: Mapping[str, CityConfig]
     planned: Mapping[str, PlannedCity]
     order: tuple[str, ...]
@@ -201,6 +202,21 @@ def _url(value: object, field: str, *, base: bool = False) -> str:
     ):
         raise ValueError(f"Invalid URL for {field}: {value!r}")
     return value
+
+
+def _canonical_https_root_url(value: object, field: str) -> str:
+    url = _url(value, field)
+    host = urlsplit(url).hostname or ""
+    if (
+        re.fullmatch(
+            r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*",
+            host,
+        )
+        is None
+        or url != f"https://{host}/"
+    ):
+        raise ValueError(f"Invalid canonical HTTPS root URL for {field}: {value!r}")
+    return url
 
 
 def _source(raw: dict) -> HistorySource:
@@ -366,7 +382,9 @@ def load_registry(*, path: Path | None = None) -> CityRegistry:
         with path.open("rb") as file:
             raw = tomllib.load(file)
         _fields(raw, {"registry": dict, "cities": dict})
-        default = _fields(raw["registry"], {"default_city": str})["default_city"]
+        reg_meta = _fields(raw["registry"], {"default_city": str, "hub_url": str})
+        default = reg_meta["default_city"]
+        hub_url = _canonical_https_root_url(reg_meta["hub_url"], "registry.hub_url")
         active: dict[str, CityConfig] = {}
         planned: dict[str, PlannedCity] = {}
         order: list[str] = []
@@ -420,9 +438,22 @@ def load_registry(*, path: Path | None = None) -> CityRegistry:
 
     return CityRegistry(
         default_city=default,
+        hub_url=hub_url,
         active=MappingProxyType(active),
         planned=MappingProxyType(planned),
         order=tuple(order),
+    )
+
+
+def city_from_registry(registry: CityRegistry, slug: str | None = None) -> CityConfig:
+    """Select an active city from an already-validated registry."""
+    selected = registry.default_city if slug is None else slug
+    if selected in registry.active:
+        return registry.active[selected]
+    if selected in registry.planned:
+        raise ValueError(f"City {selected!r} is planned and cannot run the audit")
+    raise ValueError(
+        f"Unknown city {selected!r}; active cities: {', '.join(sorted(registry.active))}"
     )
 
 
@@ -433,15 +464,7 @@ def load_active_cities(*, path: Path | None = None) -> tuple[CityConfig, ...]:
 
 def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfig:
     """Validate the whole registry and select an active city (default: registry default)."""
-    registry = load_registry(path=path)
-    selected = registry.default_city if slug is None else slug
-    if selected in registry.active:
-        return registry.active[selected]
-    if selected in registry.planned:
-        raise ValueError(f"City {selected!r} is planned and cannot run the audit")
-    raise ValueError(
-        f"Unknown city {selected!r}; active cities: {', '.join(sorted(registry.active))}"
-    )
+    return city_from_registry(load_registry(path=path), slug)
 
 
 def add_city_argument(parser: argparse.ArgumentParser) -> None:

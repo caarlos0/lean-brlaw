@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -19,6 +20,7 @@ from unittest import mock
 from scripts import city_config, gen_hub, gen_site
 from scripts.city_config import load_city, load_registry
 from tests._fixtures import _HeadParser, _load_generated_site
+from tests.test_invariants import _BANNED_ARROW_RE
 
 REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
 
@@ -65,6 +67,139 @@ def _assert_valid_png(
 
 def _assert_valid_social_png(tc: unittest.TestCase, path: Path) -> bytes:
     return _assert_valid_png(tc, path, (1200, 630))
+
+
+class _CitySwitcherParser(HTMLParser):
+    """Parse <details class="city-switcher"> inside <nav class="nav-pill">."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_nav = False
+        self.nav_depth = 0
+        self.saw_nav_links = False
+        self.switcher_before_nav_links = False
+        self.switcher_count = 0
+        self.in_switcher = False
+        self.switcher_depth = 0
+        self.in_summary = False
+        self.summary_text_parts: list[str] = []
+        self.summary_imgs: list[dict[str, str]] = []
+        self.summary_interactive_tags: list[str] = []
+        self.list_attrs: dict[str, str] | None = None
+        self.in_list = False
+        self.items: list[dict[str, object]] = []
+        self._current_item: dict[str, object] | None = None
+
+    @staticmethod
+    def _attr_map(attrs: list[tuple[str, str | None]]) -> dict[str, str]:
+        return {k: (v or "") for k, v in attrs}
+
+    @staticmethod
+    def _has_class(attr_map: dict[str, str], cls: str) -> bool:
+        return cls in attr_map.get("class", "").split()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = self._attr_map(attrs)
+        if tag == "nav" and self._has_class(attr_map, "nav-pill"):
+            self.in_nav = True
+            self.nav_depth = 1
+            return
+        if not self.in_nav:
+            return
+        if tag not in {"img", "br", "hr", "input", "meta", "link"}:
+            self.nav_depth += 1
+
+        if (
+            tag == "div"
+            and self._has_class(attr_map, "nav-links")
+            and not self.in_switcher
+        ):
+            self.saw_nav_links = True
+
+        if tag == "details" and self._has_class(attr_map, "city-switcher"):
+            self.switcher_count += 1
+            if not self.saw_nav_links:
+                self.switcher_before_nav_links = True
+            self.in_switcher = True
+            self.switcher_depth = 1
+            return
+
+        if not self.in_switcher:
+            return
+        if tag not in {"img", "br", "hr", "input", "meta", "link"}:
+            self.switcher_depth += 1
+
+        if tag == "summary" and self._has_class(attr_map, "city-switcher-trigger"):
+            self.in_summary = True
+            return
+        if self.in_summary:
+            if tag == "img":
+                self.summary_imgs.append(attr_map)
+            if tag in {"a", "button"} or "tabindex" in attr_map:
+                self.summary_interactive_tags.append(tag)
+            return
+
+        if tag == "ul" and self._has_class(attr_map, "city-switcher-list"):
+            self.in_list = True
+            self.list_attrs = attr_map
+            return
+        if not self.in_list:
+            return
+        if tag == "li":
+            self._current_item = {
+                "li_attrs": attr_map,
+                "links": [],
+                "spans": [],
+                "imgs": [],
+                "buttons": [],
+                "tabindexes": [],
+                "text_parts": [],
+            }
+            if "tabindex" in attr_map:
+                self._current_item["tabindexes"].append(attr_map["tabindex"])
+            return
+        if self._current_item is not None:
+            if "tabindex" in attr_map:
+                self._current_item["tabindexes"].append(attr_map["tabindex"])
+            if tag == "a":
+                self._current_item["links"].append(attr_map)
+            elif tag == "span":
+                self._current_item["spans"].append(attr_map)
+            elif tag == "img":
+                self._current_item["imgs"].append(attr_map)
+            elif tag == "button":
+                self._current_item["buttons"].append(attr_map)
+
+    def handle_endtag(self, tag: str) -> None:
+        if not self.in_nav or tag in {"img", "br", "hr", "input", "meta", "link"}:
+            return
+        if self.in_switcher:
+            if tag == "summary" and self.in_summary:
+                self.in_summary = False
+            elif tag == "li" and self._current_item is not None:
+                self._current_item["text"] = " ".join(
+                    "".join(self._current_item["text_parts"]).split()
+                )
+                self.items.append(self._current_item)
+                self._current_item = None
+            elif tag == "ul" and self.in_list:
+                self.in_list = False
+            self.switcher_depth -= 1
+            if self.switcher_depth <= 0:
+                self.in_switcher = False
+        self.nav_depth -= 1
+        if self.nav_depth <= 0:
+            self.in_nav = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_summary:
+            self.summary_text_parts.append(data)
+        elif self._current_item is not None:
+            self._current_item["text_parts"].append(data)
+
+    @property
+    def summary_text(self) -> str:
+        return " ".join("".join(self.summary_text_parts).split())
 
 
 class TestCityRegistryAndMultiCitySite(unittest.TestCase):
@@ -286,10 +421,13 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 self.assertTrue((out_dir / route / "index.html").is_file())
             self.assertTrue((out_dir / "404.html").is_file())
 
-            # Zero hardcoded MCR strings in rendered HTML, data.js, app.js, and favicon.
+            # Zero hardcoded MCR strings outside the shared registry switcher.
+            html_without_switcher = re.sub(
+                r'<details class="city-switcher">.*?</details>', "", html, flags=re.S
+            )
             favicon_text = (out_dir / "favicon.svg").read_text(encoding="utf-8")
             for label, text in (
-                ("html", html),
+                ("html", html_without_switcher),
                 ("data_js", site["data_js"]),
                 ("app_js", site["app_js"]),
                 ("favicon", favicon_text),
@@ -442,29 +580,39 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def _assert_nav_flag(self, html: str, expected_src: str, expected_alt: str) -> None:
-        nav_match = re.search(
-            r'<nav class="nav-pill"[^>]*>(.*?)</nav>', html, flags=re.S
+    def _parse_city_switcher(self, html: str) -> _CitySwitcherParser:
+        self.assertNotIn("nav-city-flag", html)
+        match = re.search(
+            r'<details class="city-switcher">.*?</details>', html, flags=re.S
         )
-        self.assertIsNotNone(nav_match)
-        assert nav_match is not None
-        nav_body = nav_match.group(1)
-        links_pos = nav_body.index('<div class="nav-links">')
-        before_links = nav_body[:links_pos]
-        imgs = re.findall(r"<img\b[^>]*>", before_links)
-        self.assertEqual(len(imgs), 1, before_links)
-        img_tag = imgs[0]
-        self.assertIn('class="nav-city-flag"', img_tag)
-        self.assertIn(f'src="{expected_src}"', img_tag)
-        self.assertIn(f'alt="{expected_alt}"', img_tag)
-        self.assertIn('width="28"', img_tag)
-        self.assertIn('height="20"', img_tag)
-        self.assertNotIn("tabindex", img_tag)
-        self.assertNotIn("<a ", before_links)
-        self.assertNotIn("<button", before_links)
-        self.assertEqual(html.count('class="nav-city-flag"'), 1)
+        self.assertIsNotNone(match)
+        assert match is not None
+        switcher_html = match.group(0)
+        self.assertNotIn("brlaw", switcher_html.lower())
+        self.assertIsNone(_BANNED_ARROW_RE.search(switcher_html))
+        parser = _CitySwitcherParser()
+        parser.feed(html)
+        self.assertEqual(parser.switcher_count, 1)
+        self.assertTrue(parser.switcher_before_nav_links)
+        self.assertEqual(parser.summary_interactive_tags, [])
+        self.assertIsNotNone(parser.list_attrs)
+        assert parser.list_attrs is not None
+        self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
+        return parser
 
-    def test_generate_site_renders_mcr_png_flag_on_all_five_routes_and_isolated_bundle(
+    @staticmethod
+    def _flag_hash(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+
+    def _assert_flag_img(self, img: dict[str, str], expected_src: str) -> None:
+        self.assertEqual(img.get("class"), "city-switcher-flag")
+        self.assertEqual(img.get("src"), expected_src)
+        self.assertEqual(img.get("alt"), "")
+        self.assertEqual(img.get("aria-hidden"), "true")
+        self.assertEqual(img.get("width"), "24")
+        self.assertEqual(img.get("height"), "16")
+
+    def test_generate_site_renders_city_switcher_on_all_five_routes_and_isolated_bundle(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -478,37 +626,91 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 res_dir, out_index, city=load_city("mcr"), repo_root=root
             )
 
-            expected_bytes = (gen_site.CITY_FLAGS_DIR / "mcr.png").read_bytes()
-            expected_hash = hashlib.sha256(expected_bytes).hexdigest()[:8]
+            expected_files = ["cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"]
             emitted_flags = sorted(
                 p.name for p in (out_dir / "assets" / "flags").iterdir()
             )
-            self.assertEqual(emitted_flags, ["mcr.png"])
-            self.assertEqual(
-                (out_dir / "assets" / "flags" / "mcr.png").read_bytes(),
-                expected_bytes,
-            )
+            self.assertEqual(emitted_flags, expected_files)
+            flag_hashes: dict[str, str] = {}
+            for filename in expected_files:
+                src_path = gen_site.CITY_FLAGS_DIR / filename
+                self.assertEqual(
+                    (out_dir / "assets" / "flags" / filename).read_bytes(),
+                    src_path.read_bytes(),
+                )
+                flag_hashes[filename] = self._flag_hash(src_path)
 
             site = _load_generated_site(out_index)
             self.assertNotIn("flags", json.dumps(site["asset_urls"]))
-            self._assert_nav_flag(
-                site["html"],
-                f"./assets/flags/mcr.png?v={expected_hash}",
-                "Bandeira de Marechal Cândido Rondon",
-            )
-            for route in gen_site.SITE_ROUTE_ENTRYPOINTS:
-                with self.subTest(route=route):
-                    route_html = (out_dir / route / "index.html").read_text(
-                        encoding="utf-8"
+
+            route_cases = (
+                ("root", site["html"], "./"),
+                *(
+                    (
+                        route,
+                        (out_dir / route / "index.html").read_text(encoding="utf-8"),
+                        "../",
                     )
-                    self._assert_nav_flag(
-                        route_html,
-                        f"../assets/flags/mcr.png?v={expected_hash}",
-                        "Bandeira de Marechal Cândido Rondon",
+                    for route in gen_site.SITE_ROUTE_ENTRYPOINTS
+                ),
+            )
+            for label, route_html, asset_prefix in route_cases:
+                with self.subTest(route=label):
+                    switcher = self._parse_city_switcher(route_html)
+                    self.assertEqual(switcher.summary_text, "Marechal Cândido Rondon")
+                    self.assertEqual(len(switcher.summary_imgs), 1)
+                    self._assert_flag_img(
+                        switcher.summary_imgs[0],
+                        f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
+                    )
+                    self.assertEqual(len(switcher.items), 6)
+
+                    # 0: hub link
+                    hub_item = switcher.items[0]
+                    self.assertEqual(hub_item["text"], "Portal / Todas as cidades")
+                    self.assertEqual(len(hub_item["links"]), 1)
+                    self.assertEqual(
+                        hub_item["links"][0].get("href"), "https://lean.caarlos0.dev/"
+                    )
+                    self.assertNotIn("aria-current", hub_item["links"][0])
+
+                    # 1: active current city (mcr)
+                    mcr_item = switcher.items[1]
+                    self.assertEqual(mcr_item["text"], "Marechal Cândido Rondon")
+                    self.assertEqual(len(mcr_item["links"]), 1)
+                    self.assertEqual(
+                        mcr_item["links"][0].get("href"),
+                        "https://mcr.lean.caarlos0.dev/",
+                    )
+                    self.assertEqual(mcr_item["links"][0].get("aria-current"), "true")
+                    self.assertEqual(len(mcr_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        mcr_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
                     )
 
+                    # 2..5: planned cities in registry order
+                    expected_planned = (
+                        ("Mercedes", "mer.png"),
+                        ("Nova Santa Rosa", "nsr.svg"),
+                        ("Toledo", "tol.png"),
+                        ("Cascavel", "cac.svg"),
+                    )
+                    for item, (name, filename) in zip(
+                        switcher.items[2:], expected_planned, strict=True
+                    ):
+                        self.assertEqual(item["links"], [])
+                        self.assertEqual(item["buttons"], [])
+                        self.assertEqual(item["tabindexes"], [])
+                        self.assertEqual(item["text"], f"{name} Em breve")
+                        self.assertEqual(len(item["imgs"]), 1)
+                        self._assert_flag_img(
+                            item["imgs"][0],
+                            f"{asset_prefix}assets/flags/{filename}?v={flag_hashes[filename]}",
+                        )
+
             fallback_404 = (out_dir / "404.html").read_text(encoding="utf-8")
-            self.assertNotIn("nav-city-flag", fallback_404)
+            self.assertNotIn("city-switcher", fallback_404)
             head = _HeadParser()
             head.feed(site["html"])
             links_by_rel = {lnk.get("rel"): lnk for lnk in head.links}
@@ -521,71 +723,151 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 {"rel": "icon", "href": "./favicon.svg", "type": "image/svg+xml"},
             )
 
-    def test_generate_site_renders_alternate_city_svg_flag_and_rejects_ambiguous(
+    def test_generate_site_and_hub_two_active_cities_custom_hub_url_and_errors(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             reg_path = root / "cities.toml"
-            reg_path.write_text(
-                REGISTRY_TEXT
+            custom_hub = "https://portal.example/"
+            reg_text = (
+                REGISTRY_TEXT.replace(
+                    'hub_url = "https://lean.caarlos0.dev/"',
+                    f'hub_url = "{custom_hub}"',
+                    1,
+                ).replace('name = "Mercedes"', 'name = "Mercedes & <Oeste>"', 1)
                 + "\n"
-                + _alt_city_toml(name="Cidade <Alternativa> & Cia"),
-                encoding="utf-8",
+                + _alt_city_toml(name="Cidade <Alternativa> & Cia")
             )
-            alt_city = load_city("alt", path=reg_path)
-            res_dir = root / "resultados" / "alt"
-            self._write_empty_results(res_dir)
+            reg_path.write_text(reg_text, encoding="utf-8")
+            registry = load_registry(path=reg_path)
+            self.assertEqual(registry.hub_url, custom_hub)
+            mcr_city = registry.active["mcr"]
+            alt_city = registry.active["alt"]
 
             flags_dir = root / "flags"
             flags_dir.mkdir()
-            shutil.copy2(gen_site.CITY_FLAGS_DIR / "mcr.png", flags_dir / "mcr.png")
+            for src in gen_site.CITY_FLAGS_DIR.iterdir():
+                if (
+                    src.is_file()
+                    and src.suffix.lower() in gen_site.CITY_FLAG_EXTENSIONS
+                ):
+                    shutil.copy2(src, flags_dir / src.name)
             svg_bytes = (
                 b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2">'
                 b'<rect width="3" height="2" fill="#2d6a4f"/></svg>\n'
             )
             (flags_dir / "alt.svg").write_bytes(svg_bytes)
-            expected_hash = hashlib.sha256(svg_bytes).hexdigest()[:8]
+            alt_hash = hashlib.sha256(svg_bytes).hexdigest()[:8]
 
-            out_dir = root / "build" / "sites" / "alt"
+            for slug in ("mcr", "alt"):
+                self._write_empty_results(root / "resultados" / slug)
+
+            # Build both active cities with the shared custom registry.
+            alt_out = root / "build" / "sites" / "alt"
+            mcr_out = root / "build" / "sites" / "mcr"
             gen_site.generate_site(
-                res_dir,
-                out_dir / "index.html",
+                root / "resultados" / "alt",
+                alt_out / "index.html",
                 city=alt_city,
+                registry=registry,
+                repo_root=root,
+                flags_dir=flags_dir,
+            )
+            gen_site.generate_site(
+                root / "resultados" / "mcr",
+                mcr_out / "index.html",
+                city=mcr_city,
+                registry=registry,
                 repo_root=root,
                 flags_dir=flags_dir,
             )
 
-            emitted_flags = sorted(
-                p.name for p in (out_dir / "assets" / "flags").iterdir()
-            )
-            self.assertEqual(emitted_flags, ["alt.svg"])
             self.assertEqual(
-                (out_dir / "assets" / "flags" / "alt.svg").read_bytes(), svg_bytes
+                sorted(p.name for p in (alt_out / "assets" / "flags").iterdir()),
+                ["alt.svg", "cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"],
             )
 
-            expected_alt = "Bandeira de Cidade &lt;Alternativa&gt; &amp; Cia"
-            self._assert_nav_flag(
-                (out_dir / "index.html").read_text(encoding="utf-8"),
-                f"./assets/flags/alt.svg?v={expected_hash}",
-                expected_alt,
+            alt_html = (alt_out / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Cidade &lt;Alternativa&gt; &amp; Cia", alt_html)
+            self.assertIn("Mercedes &amp; &lt;Oeste&gt;", alt_html)
+            alt_switcher = self._parse_city_switcher(alt_html)
+            self.assertEqual(alt_switcher.summary_text, "Cidade <Alternativa> & Cia")
+            self._assert_flag_img(
+                alt_switcher.summary_imgs[0],
+                f"./assets/flags/alt.svg?v={alt_hash}",
             )
+            # Order: hub, active (mcr, alt), planned (mer, nsr, tol, cac).
+            self.assertEqual(len(alt_switcher.items), 7)
+            self.assertEqual(alt_switcher.items[0]["links"][0].get("href"), custom_hub)
+            self.assertEqual(
+                [item["links"][0].get("href") for item in alt_switcher.items[1:3]],
+                ["https://mcr.lean.caarlos0.dev/", "https://alt.lean.caarlos0.dev/"],
+            )
+            self.assertNotIn("aria-current", alt_switcher.items[1]["links"][0])
+            self.assertEqual(
+                alt_switcher.items[2]["links"][0].get("aria-current"), "true"
+            )
+            self.assertEqual(
+                alt_switcher.items[3]["text"], "Mercedes & <Oeste> Em breve"
+            )
+
+            # On MCR's site, aria-current="true" moves to MCR only.
+            mcr_switcher = self._parse_city_switcher(
+                (mcr_out / "index.html").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                mcr_switcher.items[1]["links"][0].get("aria-current"), "true"
+            )
+            self.assertNotIn("aria-current", mcr_switcher.items[2]["links"][0])
+            self.assertEqual(mcr_switcher.items[0]["links"][0].get("href"), custom_hub)
+
+            # Subroutes on alt use ../ prefix for alt.svg.
             for route in gen_site.SITE_ROUTE_ENTRYPOINTS:
                 with self.subTest(route=route):
-                    self._assert_nav_flag(
-                        (out_dir / route / "index.html").read_text(encoding="utf-8"),
-                        f"../assets/flags/alt.svg?v={expected_hash}",
-                        expected_alt,
+                    sub = self._parse_city_switcher(
+                        (alt_out / route / "index.html").read_text(encoding="utf-8")
+                    )
+                    self._assert_flag_img(
+                        sub.summary_imgs[0],
+                        f"../assets/flags/alt.svg?v={alt_hash}",
                     )
 
-            # Ambiguous .svg + .png fails fast without emitting output.
+            # Hub generator also uses registry.hub_url.
+            hub_out = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(
+                hub_out,
+                repo_root=root,
+                registry_path=reg_path,
+                flags_dir=flags_dir,
+            )
+            hub_html = (hub_out / "index.html").read_text(encoding="utf-8")
+            self.assertIn(f'<link rel="canonical" href="{custom_hub}" />', hub_html)
+            self.assertIn(f'content="{custom_hub}social-card.png"', hub_html)
+
+            # Explicit registry missing city.slug fails fast without emitting output.
+            default_registry = load_registry()
+            mismatch_out = root / "build" / "sites" / "alt-mismatch"
+            with self.assertRaisesRegex(ValueError, "not an active city"):
+                gen_site.generate_site(
+                    root / "resultados" / "alt",
+                    mismatch_out / "index.html",
+                    city=alt_city,
+                    registry=default_registry,
+                    repo_root=root,
+                    flags_dir=flags_dir,
+                )
+            self.assertFalse(mismatch_out.exists())
+
+            # Ambiguous .svg + .png on any switcher city fails fast without emitting output.
             (flags_dir / "alt.png").write_bytes(b"\x89PNG\r\n\x1a\n")
-            ambiguous_out = root / "build" / "sites" / "alt-ambiguous"
+            ambiguous_out = root / "build" / "sites" / "mcr-ambiguous"
             with self.assertRaisesRegex(ValueError, "Ambiguous municipal flag"):
                 gen_site.generate_site(
-                    res_dir,
+                    root / "resultados" / "mcr",
                     ambiguous_out / "index.html",
-                    city=alt_city,
+                    city=mcr_city,
+                    registry=registry,
                     repo_root=root,
                     flags_dir=flags_dir,
                 )
@@ -600,23 +882,33 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             reg_path.write_text(
                 REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
-            mcr = load_city("mcr", path=reg_path)
-            alt = load_city("alt", path=reg_path)
+            registry = load_registry(path=reg_path)
+            mcr = registry.active["mcr"]
+            alt = registry.active["alt"]
             res_dir = root / "resultados"
             self._write_empty_results(res_dir)
 
             shared_dir = root / "docs"
             shared_index = shared_dir / "index.html"
 
-            # 1. Build MCR into shared output dir -> emits mcr.png.
+            # 1. Build MCR into shared output dir -> emits all vendored registry flags.
             gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
-            self.assertTrue((shared_dir / "assets" / "flags" / "mcr.png").is_file())
-            self.assertIn(
-                'class="nav-city-flag"', shared_index.read_text(encoding="utf-8")
+            self.assertEqual(
+                sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
+                ["cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"],
             )
 
-            # 2. Reuse the same output dir for custom city without a flag -> no fallback, no stale mcr.png.
-            gen_site.generate_site(res_dir, shared_index, city=alt, repo_root=root)
+            # 2. Reuse the same output dir with an empty flags_dir -> prunes flags/ cleanly, no <img>.
+            empty_flags = root / "empty-flags"
+            empty_flags.mkdir()
+            gen_site.generate_site(
+                res_dir,
+                shared_index,
+                city=alt,
+                registry=registry,
+                repo_root=root,
+                flags_dir=empty_flags,
+            )
             self.assertFalse((shared_dir / "assets" / "flags").exists())
             for html_path in (
                 shared_index,
@@ -626,16 +918,13 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 ),
             ):
                 html = html_path.read_text(encoding="utf-8")
-                self.assertNotIn("nav-city-flag", html)
+                switcher = self._parse_city_switcher(html)
+                self.assertEqual(switcher.summary_imgs, [])
+                self.assertTrue(all(item["imgs"] == [] for item in switcher.items))
                 self.assertNotIn("assets/flags/", html)
-                self.assertNotIn("Bandeira de", html)
 
-            # 3. Build MCR, then alt with an SVG flag into the same dir -> stale mcr.png removed.
+            # 3. Reuse with a flags_dir containing only alt.svg -> stale flags pruned, only alt.svg kept.
             gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
-            self.assertEqual(
-                sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
-                ["mcr.png"],
-            )
             alt_flags = root / "alt-flags"
             alt_flags.mkdir()
             (alt_flags / "alt.svg").write_text(
@@ -643,23 +932,289 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 encoding="utf-8",
             )
             gen_site.generate_site(
-                res_dir, shared_index, city=alt, repo_root=root, flags_dir=alt_flags
+                res_dir,
+                shared_index,
+                city=alt,
+                registry=registry,
+                repo_root=root,
+                flags_dir=alt_flags,
             )
             self.assertEqual(
                 sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
                 ["alt.svg"],
             )
+            alt_switcher = self._parse_city_switcher(
+                shared_index.read_text(encoding="utf-8")
+            )
+            self.assertEqual(len(alt_switcher.summary_imgs), 1)
+            self.assertEqual(alt_switcher.items[1]["imgs"], [])  # mcr has no flag here
+            self.assertEqual(len(alt_switcher.items[2]["imgs"]), 1)  # alt has alt.svg
 
-            # 4. Rebuild MCR into the same dir -> only mcr.png remains with exact bytes.
+            # 4. Rebuild MCR into the same dir -> default vendored flags restored with exact bytes.
             gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
             self.assertEqual(
                 sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
-                ["mcr.png"],
+                ["cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"],
             )
             self.assertEqual(
                 (shared_dir / "assets" / "flags" / "mcr.png").read_bytes(),
                 (gen_site.CITY_FLAGS_DIR / "mcr.png").read_bytes(),
             )
+
+    def test_city_switcher_js_interactions_and_non_interception(self) -> None:
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            res_dir = root / "resultados" / "mcr"
+            self._write_empty_results(res_dir)
+            out_dir = root / "build" / "sites" / "mcr"
+            out_index = out_dir / "index.html"
+            gen_site.generate_site(
+                res_dir, out_index, city=load_city("mcr"), repo_root=root
+            )
+            site = _load_generated_site(out_index)
+
+            harness = f"""
+const assert = require("assert");
+const vm = require("vm");
+
+class FakeEl {{
+  constructor(id, tag = "DIV") {{
+    this.id = id;
+    this.tagName = tag;
+    this.style = {{}};
+    this.dataset = {{}};
+    this.attributes = new Map();
+    this.listeners = new Map();
+    this.children = [];
+    this.parent = null;
+    this.value = "";
+    this.textContent = "";
+    this.innerHTML = "";
+    this.hidden = false;
+    this.open = false;
+    this.focusCount = 0;
+    this.classList = {{
+      _set: new Set(),
+      add(...xs) {{ xs.forEach(x => this._set.add(x)); }},
+      remove(...xs) {{ xs.forEach(x => this._set.delete(x)); }},
+      toggle(x, f) {{ if (f === undefined ? !this._set.has(x) : f) this._set.add(x); else this._set.delete(x); }},
+      contains(x) {{ return this._set.has(x); }},
+    }};
+  }}
+  addEventListener(type, fn) {{
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(fn);
+  }}
+  dispatchEvent(type, ev = {{}}) {{
+    const event = Object.assign({{ target: this, currentTarget: this, preventDefault() {{ event.defaultPrevented = true; }} }}, ev);
+    for (const fn of this.listeners.get(type) || []) fn(event);
+    return event;
+  }}
+  setAttribute(k, v) {{ this.attributes.set(k, String(v)); }}
+  getAttribute(k) {{ return this.attributes.has(k) ? this.attributes.get(k) : null; }}
+  removeAttribute(k) {{ this.attributes.delete(k); }}
+  appendChild(c) {{ c.parent = this; this.children.push(c); return c; }}
+  contains(node) {{
+    let cur = node;
+    while (cur) {{
+      if (cur === this) return true;
+      cur = cur.parent || null;
+    }}
+    return false;
+  }}
+  closest(sel) {{
+    let cur = this;
+    while (cur) {{
+      if (sel === ".city-switcher" && cur.classList.contains("city-switcher")) return cur;
+      if (sel === "a[href]" && cur.tagName === "A" && cur.getAttribute("href") !== null) return cur;
+      cur = cur.parent || null;
+    }}
+    return null;
+  }}
+  querySelector(sel) {{
+    if (sel === "summary") return this.children.find(c => c.tagName === "SUMMARY") || null;
+    return null;
+  }}
+  querySelectorAll() {{ return []; }}
+  scrollIntoView() {{}}
+  focus() {{ this.focusCount += 1; }}
+  close() {{ this.open = false; }}
+  showModal() {{ this.open = true; }}
+}}
+
+const els = new Map();
+function getEl(id, tag = "DIV") {{
+  if (!els.has(id)) els.set(id, new FakeEl(id, tag));
+  return els.get(id);
+}}
+for (const id of ["q", "law-q"]) getEl(id, "INPUT");
+getEl("site-assets", "SCRIPT").textContent = {json.dumps(site["asset_urls_raw"])};
+for (const id of ["audit-cat", "audit-sev", "audit-tipo", "audit-ano", "law-tema", "law-tipo", "law-ano", "law-status", "law-sort"]) getEl(id, "SELECT");
+const modal = getEl("law-modal", "DIALOG");
+
+const switcher = new FakeEl("switcher", "DETAILS");
+switcher.classList.add("city-switcher");
+const summary = new FakeEl("summary", "SUMMARY");
+switcher.appendChild(summary);
+const hubLink = new FakeEl("hub-link", "A");
+hubLink.setAttribute("href", "https://lean.caarlos0.dev/");
+switcher.appendChild(hubLink);
+const currentCityLink = new FakeEl("current-city-link", "A");
+currentCityLink.setAttribute("href", "https://mcr.lean.caarlos0.dev/");
+const currentCitySpan = new FakeEl("current-city-label", "SPAN");
+currentCityLink.appendChild(currentCitySpan);
+switcher.appendChild(currentCityLink);
+const plannedRow = new FakeEl("planned-row", "SPAN");
+switcher.appendChild(plannedRow);
+
+const outsideBtn = new FakeEl("outside", "BUTTON");
+const internalNavLink = new FakeEl("tab-audit", "A");
+internalNavLink.setAttribute("href", "./auditoria");
+
+const docListeners = new Map();
+let pushStateCalls = 0;
+const loc = {{
+  origin: "https://mcr.lean.caarlos0.dev",
+  href: "https://mcr.lean.caarlos0.dev/inicio",
+  pathname: "/inicio",
+  search: "",
+  hash: "",
+}};
+function setLoc(u) {{
+  const resolved = new URL(String(u || "/"), loc.href);
+  loc.href = resolved.href;
+  loc.pathname = resolved.pathname;
+  loc.search = resolved.search;
+  loc.hash = resolved.hash;
+}}
+
+const sandbox = {{
+  console,
+  URL,
+  URLSearchParams,
+  Map,
+  Set,
+  Number,
+  String,
+  Array,
+  Object,
+  Math,
+  Date,
+  RegExp,
+  JSON,
+  Promise,
+  setTimeout,
+  clearTimeout,
+  requestAnimationFrame: fn => fn(0),
+  location: loc,
+  history: {{
+    replaceState(_s, _t, u) {{ setLoc(u); }},
+    pushState(_s, _t, u) {{ pushStateCalls += 1; setLoc(u); }},
+  }},
+  window: {{
+    addEventListener() {{}},
+    matchMedia: () => ({{ matches: false, addEventListener() {{}} }}),
+    scrollTo() {{}},
+    innerWidth: 1200,
+    location: loc,
+  }},
+  document: {{
+    getElementById(id) {{ return getEl(id); }},
+    querySelector(sel) {{
+      if (sel === ".city-switcher") return switcher;
+      return null;
+    }},
+    querySelectorAll() {{ return []; }},
+    createElement(tag) {{ return new FakeEl("", String(tag || "DIV").toUpperCase()); }},
+    addEventListener(type, fn) {{
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push(fn);
+    }},
+    documentElement: new FakeEl("html", "HTML"),
+    body: new FakeEl("body", "BODY"),
+  }},
+}};
+sandbox.globalThis = sandbox;
+sandbox.window.document = sandbox.document;
+sandbox.window.history = sandbox.history;
+
+function dispatchDoc(type, ev) {{
+  const event = Object.assign({{
+    button: 0,
+    defaultPrevented: false,
+    preventDefault() {{ this.defaultPrevented = true; }},
+  }}, ev);
+  for (const fn of docListeners.get(type) || []) fn(event);
+  return event;
+}}
+
+const ctx = vm.createContext(sandbox);
+vm.runInContext({json.dumps(site["data_js"])}, ctx);
+vm.runInContext({json.dumps(site["app_js"])}, ctx);
+
+// 1. Outside click closes open switcher without moving focus back to summary.
+switcher.open = true;
+summary.focusCount = 0;
+dispatchDoc("click", {{ target: outsideBtn }});
+assert.equal(switcher.open, false);
+assert.equal(summary.focusCount, 0);
+
+// 2. Click inside switcher (planned row / link) does not close via outside-click.
+switcher.open = true;
+dispatchDoc("click", {{ target: plannedRow }});
+assert.equal(switcher.open, true);
+
+// 3. Switcher links (including same-origin current-city URL) are NOT intercepted by SPA router.
+pushStateCalls = 0;
+const currentClick = dispatchDoc("click", {{ target: currentCitySpan }});
+assert.equal(currentClick.defaultPrevented, false);
+assert.equal(pushStateCalls, 0);
+const hubClick = dispatchDoc("click", {{ target: hubLink }});
+assert.equal(hubClick.defaultPrevented, false);
+assert.equal(pushStateCalls, 0);
+
+// 4. Regular internal nav link outside switcher IS still intercepted by SPA router.
+const navClick = dispatchDoc("click", {{ target: internalNavLink }});
+assert.equal(navClick.defaultPrevented, true);
+assert.equal(pushStateCalls, 1);
+
+// 5. focusout inside or with null relatedTarget keeps switcher open; outside closes without stealing focus.
+switcher.open = true;
+summary.focusCount = 0;
+switcher.dispatchEvent("focusout", {{ relatedTarget: currentCityLink }});
+assert.equal(switcher.open, true);
+switcher.dispatchEvent("focusout", {{ relatedTarget: null }});
+assert.equal(switcher.open, true);
+switcher.dispatchEvent("focusout", {{ relatedTarget: outsideBtn }});
+assert.equal(switcher.open, false);
+assert.equal(summary.focusCount, 0);
+
+// 6. Escape closes open switcher, prevents default, and returns focus to summary.
+switcher.open = true;
+modal.open = false;
+summary.focusCount = 0;
+const escEv = dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(switcher.open, false);
+assert.equal(escEv.defaultPrevented, true);
+assert.equal(summary.focusCount, 1);
+
+// 7. Escape while #law-modal is open does not touch switcher or steal focus.
+switcher.open = true;
+modal.open = true;
+summary.focusCount = 0;
+const modalEscEv = dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(switcher.open, true);
+assert.equal(summary.focusCount, 0);
+assert.equal(modalEscEv.defaultPrevented, false);
+"""
+            probe = root / "probe_city_switcher.cjs"
+            probe.write_text(harness, encoding="utf-8")
+            res = subprocess.run([node, str(probe)], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr or res.stdout)
 
 
 class TestHubGenerator(unittest.TestCase):

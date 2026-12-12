@@ -5463,13 +5463,54 @@ document.getElementById("modal-achados").addEventListener("click", (e) => {
   e.preventDefault();
   navigateRoute(targetUrl);
 });
+const citySwitcherEl =
+  typeof document.querySelector === "function"
+    ? document.querySelector(".city-switcher")
+    : null;
+const citySwitcherSummaryEl =
+  citySwitcherEl && typeof citySwitcherEl.querySelector === "function"
+    ? citySwitcherEl.querySelector("summary")
+    : null;
+
+function isInsideCitySwitcher(node) {
+  return !!(
+    citySwitcherEl &&
+    node &&
+    typeof citySwitcherEl.contains === "function" &&
+    citySwitcherEl.contains(node)
+  );
+}
+
+if (citySwitcherEl && typeof citySwitcherEl.addEventListener === "function") {
+  citySwitcherEl.addEventListener("focusout", (e) => {
+    if (!citySwitcherEl.open) return;
+    const nextTarget = e ? e.relatedTarget : null;
+    if (nextTarget && !isInsideCitySwitcher(nextTarget)) {
+      citySwitcherEl.open = false;
+    }
+  });
+}
+
 document.addEventListener("click", (e) => {
+  if (
+    citySwitcherEl &&
+    citySwitcherEl.open &&
+    !isInsideCitySwitcher(e && e.target)
+  ) {
+    citySwitcherEl.open = false;
+  }
   if (!isPlainLeftClick(e)) return;
   const link =
     e && e.target && typeof e.target.closest === "function"
       ? e.target.closest("a[href]")
       : null;
   if (!link) return;
+  if (
+    (typeof link.closest === "function" && link.closest(".city-switcher")) ||
+    isInsideCitySwitcher(link)
+  ) {
+    return;
+  }
   if (
     typeof link.getAttribute === "function" &&
     (link.getAttribute("target") === "_blank" ||
@@ -5498,6 +5539,18 @@ function isEditableTarget(el) {
 }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    const modal = document.getElementById("law-modal");
+    if (citySwitcherEl && citySwitcherEl.open && !(modal && modal.open)) {
+      citySwitcherEl.open = false;
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      if (
+        citySwitcherSummaryEl &&
+        typeof citySwitcherSummaryEl.focus === "function"
+      ) {
+        citySwitcherSummaryEl.focus();
+      }
+      return;
+    }
     hideYearTooltip();
     clearAllDonutTooltips(true);
     return;

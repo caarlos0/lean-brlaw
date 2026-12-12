@@ -39,7 +39,23 @@
     <div class="page-shell">
       <header class="nav-wrap">
         <nav class="nav-pill" aria-label="Navegação principal">
-          ${nav_flag_html}
+          <details class="city-switcher">
+            <summary class="city-switcher-trigger">
+              ${city_switcher_flag_html}<span class="city-switcher-name"
+                >${city_name}</span
+              >
+            </summary>
+            <ul class="city-switcher-list" aria-label="Todas as cidades">
+              <li class="city-switcher-hub-item">
+                <a
+                  class="city-switcher-link city-switcher-hub"
+                  href="${hub_url}"
+                  >Portal / Todas as cidades</a
+                >
+              </li>
+              ${city_switcher_rows}
+            </ul>
+          </details>
           <div class="nav-links">
             <a
               class="nav-link active"

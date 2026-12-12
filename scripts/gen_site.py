@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 from datetime import date
 from functools import lru_cache, partial
 
@@ -30,11 +31,12 @@ from scripts.categorize import TOPIC_LABELS, categorize_law
 from scripts.city_config import (
     DEFAULT_REPO_URL,
     CityConfig,
+    CityRegistry,
+    PlannedCity,
     add_city_argument,
+    city_from_registry,
     is_city_lean_module,
-    load_city,
     load_registry,
-    select_city,
 )
 from scripts.extract_text import (
     classify_published_norma_text,
@@ -1383,35 +1385,86 @@ def resolve_flag_asset(
     return matches[0]
 
 
-def _render_nav_flag_html(flag_url: str, city_name: str) -> str:
+def _switcher_entries(
+    city: CityConfig, registry: CityRegistry, *, explicit_registry: bool
+) -> tuple[CityConfig | PlannedCity, ...]:
+    active = registry.active_cities()
+    planned = registry.planned_cities()
+    if city.slug in registry.active:
+        return (
+            *(city if entry.slug == city.slug else entry for entry in active),
+            *planned,
+        )
+    if explicit_registry:
+        raise ValueError(
+            f"City {city.slug!r} is not an active city in the provided registry"
+        )
+    return (city, *active, *planned)
+
+
+def _render_switcher_flag_img(flag_url: str | None) -> str:
+    if flag_url is None:
+        return ""
     src = html_escape(flag_url, quote=True)
-    alt = html_escape(f"Bandeira de {city_name}", quote=True)
     return (
-        f'<img class="nav-city-flag" src="{src}" alt="{alt}" '
-        'width="28" height="20" decoding="async" />'
+        f'<img class="city-switcher-flag" src="{src}" alt="" aria-hidden="true" '
+        'width="24" height="16" decoding="async" />'
     )
 
 
-def _sync_city_flag_asset(
-    assets_dir: Path, flag_src: Path | None
-) -> tuple[str, str] | None:
+def _render_city_switcher_rows(
+    entries: tuple[CityConfig | PlannedCity, ...],
+    current_slug: str,
+    flag_urls: Mapping[str, str],
+) -> str:
+    rows: list[str] = []
+    for entry in entries:
+        flag_img = _render_switcher_flag_img(flag_urls.get(entry.slug))
+        name = html_escape(entry.name, quote=True)
+        if isinstance(entry, CityConfig):
+            site_url = html_escape(entry.site_url, quote=True)
+            current_attr = ' aria-current="true"' if entry.slug == current_slug else ""
+            rows.append(
+                f'<li><a class="city-switcher-link" href="{site_url}"{current_attr}>'
+                f'{flag_img}<span class="city-switcher-label">{name}</span>'
+                "</a></li>"
+            )
+        else:
+            rows.append(
+                '<li><span class="city-switcher-planned">'
+                f'{flag_img}<span class="city-switcher-label">{name}</span> '
+                '<span class="city-switcher-status">Em breve</span>'
+                "</span></li>"
+            )
+    return "\n".join(rows)
+
+
+def _sync_city_flag_assets(
+    assets_dir: Path, flag_sources: Mapping[str, Path]
+) -> dict[str, tuple[str, str]]:
     flags_dir = assets_dir / "flags"
+    expected_names = {src.name for src in flag_sources.values()}
     if flags_dir.is_dir() and not flags_dir.is_symlink():
-        if flag_src is None:
+        if not expected_names:
             shutil.rmtree(flags_dir)
-            return None
+            return {}
         for existing in flags_dir.iterdir():
-            if existing.name != flag_src.name:
+            if existing.name not in expected_names:
                 if existing.is_dir() and not existing.is_symlink():
                     shutil.rmtree(existing)
                 else:
                     existing.unlink()
     elif flags_dir.exists() or flags_dir.is_symlink():
         flags_dir.unlink()
-    if flag_src is None:
-        return None
-    flag_hash = _write_versioned_bytes(flags_dir / flag_src.name, flag_src.read_bytes())
-    return flag_src.name, flag_hash
+    if not expected_names:
+        return {}
+    published: dict[str, tuple[str, str]] = {}
+    for slug, flag_src in flag_sources.items():
+        flag_hash = _write_versioned_bytes(
+            flags_dir / flag_src.name, flag_src.read_bytes()
+        )
+        published[slug] = (flag_src.name, flag_hash)
+    return published
 
 
 def feedback_mailto_url(scope: str) -> str:
@@ -2041,6 +2094,7 @@ def generate_site(
     use_cache: bool = True,
     *,
     city: CityConfig | None = None,
+    registry: CityRegistry | None = None,
     repo_root: Path | None = None,
     flags_dir: Path | None = None,
 ) -> int:
@@ -2048,9 +2102,18 @@ def generate_site(
     achados = json.loads((resultados_dir / "achados.json").read_text(encoding="utf-8"))
     resumo = json.loads((resultados_dir / "resumo.json").read_text(encoding="utf-8"))
     repo_root = repo_root if repo_root is not None else out_path.parent.parent
-    city = city if city is not None else load_city()
+    explicit_registry = registry is not None
+    resolved_registry = registry if registry is not None else load_registry()
+    city = city if city is not None else city_from_registry(resolved_registry)
+    switcher_entries = _switcher_entries(
+        city, resolved_registry, explicit_registry=explicit_registry
+    )
     resolved_flags_dir = flags_dir if flags_dir is not None else CITY_FLAGS_DIR
-    flag_src = resolve_flag_asset(city.slug, resolved_flags_dir, required=False)
+    flag_sources: dict[str, Path] = {}
+    for entry in switcher_entries:
+        flag_src = resolve_flag_asset(entry.slug, resolved_flags_dir, required=False)
+        if flag_src is not None:
+            flag_sources[entry.slug] = flag_src
     theorem_urls = _index_lean_theorems(
         repo_root,
         proof_base_url=city.proof_base_url,
@@ -2198,7 +2261,7 @@ def generate_site(
     styles_hash = _write_versioned_bytes(assets_dir / "styles.css", styles_bytes)
     data_hash = _write_versioned_bytes(assets_dir / "data.js", data_js_bytes)
     app_hash = _write_versioned_bytes(assets_dir / "app.js", app_js_bytes)
-    flag_asset = _sync_city_flag_asset(assets_dir, flag_src)
+    published_flags = _sync_city_flag_assets(assets_dir, flag_sources)
 
     asset_urls_json = json.dumps(
         asset_urls,
@@ -2218,6 +2281,7 @@ def generate_site(
     feedback_mailto = feedback_mailto_url(city.name)
     common_ctx = dict(
         city_name=html_escape(city.name, quote=True),
+        hub_url=html_escape(resolved_registry.hub_url, quote=True),
         site_title=html_escape(city.site_title, quote=True),
         site_name=html_escape(city.site_title, quote=True),
         site_description=html_escape(city.site_description, quote=True),
@@ -2250,17 +2314,18 @@ def generate_site(
     )
 
     def _render_shell(root_prefix: str) -> str:
-        nav_flag_html = (
-            _render_nav_flag_html(
-                f"{root_prefix}assets/flags/{flag_asset[0]}?v={flag_asset[1]}",
-                city.name,
-            )
-            if flag_asset is not None
-            else ""
+        flag_urls = {
+            slug: f"{root_prefix}assets/flags/{filename}?v={file_hash}"
+            for slug, (filename, file_hash) in published_flags.items()
+        }
+        city_switcher_flag_html = _render_switcher_flag_img(flag_urls.get(city.slug))
+        city_switcher_rows = _render_city_switcher_rows(
+            switcher_entries, city.slug, flag_urls
         )
         return template.substitute(
             **common_ctx,
-            nav_flag_html=nav_flag_html,
+            city_switcher_flag_html=city_switcher_flag_html,
+            city_switcher_rows=city_switcher_rows,
             favicon_url=html_escape(f"{root_prefix}favicon.svg", quote=True),
             styles_css_url=html_escape(
                 f"{root_prefix}assets/styles.css?v={styles_hash}", quote=True
@@ -2331,11 +2396,11 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
     if args.all_cities and args.city is not None:
         parser.error("--city and --all-cities cannot be used together")
     repo_root = repo_root or Path(__file__).resolve().parent.parent
+    try:
+        registry = load_registry()
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.all_cities:
-        try:
-            registry = load_registry()
-        except ValueError as exc:
-            parser.error(str(exc))
         base_out = _resolve_out_dir(
             args.out_dir, repo_root / "build" / "sites", repo_root
         )
@@ -2346,11 +2411,15 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
                 out_index,
                 use_cache=not args.no_cache,
                 city=city,
+                registry=registry,
                 repo_root=repo_root,
             )
             print(f"Generated {out_index} with {n} findings.")
         return
-    city = select_city(parser, args.city)
+    try:
+        city = city_from_registry(registry, args.city)
+    except ValueError as exc:
+        parser.error(str(exc))
     out_dir = _resolve_out_dir(args.out_dir, repo_root / "docs", repo_root)
     out_index = out_dir / "index.html"
     n = generate_site(
@@ -2358,6 +2427,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         out_index,
         use_cache=not args.no_cache,
         city=city,
+        registry=registry,
         repo_root=repo_root,
     )
     print(f"Generated {out_index} with {n} findings.")
