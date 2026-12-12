@@ -9,7 +9,7 @@ Adapts the approach of [`dg996/dvns-law`](https://github.com/dg996/dvns-law) and
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-infographic-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-infographic.png">
-  <img alt="Four layers from SAPL to the public dashboard: sources and extraction, processing, analysis, and publication. Metadata goes straight to the audit rules. The TypeSafe Jev decision model scores legislative justification text. Lean 4 findings and TypeSafe scores go to the dashboard on separate paths." src="docs/pipeline-infographic.png">
+  <img alt="Five layers from SAPL to the public dashboard: source, extraction, processing, analysis, and publication. SAPL is the source; PDF, metadata, and text belong to extraction. Metadata goes straight to the audit rules. The TypeSafe Jev decision model scores legislative justification text. Lean 4 findings and TypeSafe scores go to the dashboard on separate paths." src="docs/pipeline-infographic.png">
 </picture>
 
 [Editable SVG](docs/pipeline-infographic.svg)

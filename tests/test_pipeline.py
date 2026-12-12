@@ -5413,7 +5413,8 @@ const plain = v => JSON.parse(JSON.stringify(v));
             )
         }
         groups = (
-            ("sapl", "pdf", "metadados", "texto"),
+            ("sapl",),
+            ("pdf", "metadados", "texto"),
             ("parser", "regras"),
             ("typesafe", "lean"),
             ("painel",),
@@ -5465,6 +5466,15 @@ const plain = v => JSON.parse(JSON.stringify(v));
         )
         self.assertIsNotNone(root_el.find(".//svg:text[.='Justificativas']", svg_ns))
         svg_labels = {el.text for el in root_el.findall(".//svg:text", svg_ns)}
+        self.assertTrue(
+            {
+                "01 · FONTE",
+                "02 · EXTRAÇÃO",
+                "03 · PROCESSAMENTO",
+                "04 · ANÁLISE",
+                "05 · PUBLICAÇÃO",
+            }.issubset(svg_labels)
+        )
         self.assertTrue(
             svg_labels.isdisjoint({"Via PDF", "Via metadados", "VIA DIRETA"})
         )
@@ -5572,7 +5582,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIsNotNone(img_match)
         alt_text = img_match.group(1).strip()
         self.assertGreaterEqual(len(alt_text), 30)
-        self.assertIn("Four layers from SAPL", alt_text)
+        self.assertIn("Five layers from SAPL", alt_text)
         self.assertIn("Metadata goes straight to the audit rules", alt_text)
         self.assertIn(
             "TypeSafe Jev decision model scores legislative justification text",

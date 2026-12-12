@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 960 608"
+     viewBox="0 0 960 738"
      width="960"
-     height="608"
+     height="738"
      role="img"
      aria-labelledby="pipeline-desktop-title pipeline-desktop-desc"
      data-figure="pipeline-infographic">
@@ -145,83 +145,84 @@
   </g>
 
   <g data-layer="connectors">
-    <path class="pl-edge" data-from="sapl" data-to="pdf" d="M466 140 H492" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge" data-from="pdf" data-to="texto" d="M700 140 H726" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge" data-from="texto" data-to="parser" d="M772 176 V198 H634 V230" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge" data-from="parser" data-to="regras" d="M532 270 H446" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge" data-from="regras" data-to="lean" d="M340 306 V358" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge" data-from="lean" data-to="painel" d="M340 434 V462 H426 V486" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge pl-edge-bypass" data-from="sapl" data-to="metadados" d="M262 140 H236" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge pl-edge-bypass" data-from="metadados" data-to="regras" d="M190 176 V270 H234" marker-end="url(#pl-desktop-arrow)" />
-    <path class="pl-edge pl-edge-triage" data-from="texto" data-to="typesafe" d="M832 176 V358" marker-end="url(#pl-desktop-triage-arrow)" />
-    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="painel" d="M832 434 V462 H534 V486" marker-end="url(#pl-desktop-triage-arrow)" />
+    <path class="pl-edge" data-from="sapl" data-to="pdf" d="M480 176 V230" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge" data-from="pdf" data-to="texto" d="M582 270 H726" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge" data-from="texto" data-to="parser" d="M772 306 V328 H634 V360" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge" data-from="parser" data-to="regras" d="M532 400 H446" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge" data-from="regras" data-to="lean" d="M340 436 V488" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge" data-from="lean" data-to="painel" d="M340 564 V592 H426 V616" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge pl-edge-bypass" data-from="sapl" data-to="metadados" d="M378 140 H166 V230" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge pl-edge-bypass" data-from="metadados" data-to="regras" d="M190 306 V400 H234" marker-end="url(#pl-desktop-arrow)" />
+    <path class="pl-edge pl-edge-triage" data-from="texto" data-to="typesafe" d="M832 306 V488" marker-end="url(#pl-desktop-triage-arrow)" />
+    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="painel" d="M832 564 V592 H534 V616" marker-end="url(#pl-desktop-triage-arrow)" />
   </g>
 
   <g data-layer="nodes">
-    <rect class="pl-card" data-stage="sapl" x="262" y="104" width="204" height="72" rx="10" />
-    <rect class="pl-card" data-stage="pdf" x="496" y="104" width="204" height="72" rx="10" />
-    <rect class="pl-card pl-card-meta" data-stage="metadados" x="28" y="104" width="204" height="72" rx="10" />
-    <rect class="pl-card" data-stage="texto" x="730" y="104" width="204" height="72" rx="10" />
-    <rect class="pl-card" data-stage="parser" x="532" y="234" width="204" height="72" rx="10" />
-    <rect class="pl-card" data-stage="regras" x="238" y="234" width="204" height="72" rx="10" />
-    <rect class="pl-card pl-triage-card" data-stage="typesafe" x="730" y="362" width="204" height="72" rx="10" />
-    <rect class="pl-card pl-card-kernel" data-stage="lean" x="238" y="362" width="204" height="72" rx="10" />
-    <rect class="pl-card" data-stage="painel" x="378" y="490" width="204" height="72" rx="10" />
+    <rect class="pl-card" data-stage="sapl" x="378" y="104" width="204" height="72" rx="10" />
+    <rect class="pl-card" data-stage="pdf" x="378" y="234" width="204" height="72" rx="10" />
+    <rect class="pl-card pl-card-meta" data-stage="metadados" x="28" y="234" width="204" height="72" rx="10" />
+    <rect class="pl-card" data-stage="texto" x="730" y="234" width="204" height="72" rx="10" />
+    <rect class="pl-card" data-stage="parser" x="532" y="364" width="204" height="72" rx="10" />
+    <rect class="pl-card" data-stage="regras" x="238" y="364" width="204" height="72" rx="10" />
+    <rect class="pl-card pl-triage-card" data-stage="typesafe" x="730" y="492" width="204" height="72" rx="10" />
+    <rect class="pl-card pl-card-kernel" data-stage="lean" x="238" y="492" width="204" height="72" rx="10" />
+    <rect class="pl-card" data-stage="painel" x="378" y="620" width="204" height="72" rx="10" />
   </g>
 
   <g data-layer="labels">
     <text class="pl-kicker" x="28" y="30">FLUXO DE AUDITORIA</text>
     <text class="pl-headline" x="28" y="52">Do SAPL ao painel</text>
-    <text class="pl-kicker" x="28" y="90">01 · FONTES E EXTRAÇÃO</text>
-    <text class="pl-kicker" x="28" y="220">02 · PROCESSAMENTO</text>
-    <text class="pl-kicker" x="28" y="348">03 · ANÁLISE</text>
-    <text class="pl-kicker" x="28" y="478">04 · PUBLICAÇÃO</text>
+    <text class="pl-kicker" x="28" y="90">01 · FONTE</text>
+    <text class="pl-kicker" x="28" y="220">02 · EXTRAÇÃO</text>
+    <text class="pl-kicker" x="28" y="350">03 · PROCESSAMENTO</text>
+    <text class="pl-kicker" x="28" y="478">04 · ANÁLISE</text>
+    <text class="pl-kicker" x="28" y="608">05 · PUBLICAÇÃO</text>
 
     <g data-stage="sapl">
-      <text class="pl-title" x="276" y="135">SAPL</text>
-      <text class="pl-detail" x="276" y="156">API / catálogo</text>
+      <text class="pl-title" x="392" y="135">SAPL</text>
+      <text class="pl-detail" x="392" y="156">API / catálogo</text>
     </g>
 
     <g data-stage="pdf">
-      <text class="pl-title" x="510" y="135">PDF</text>
-      <text class="pl-detail" x="510" y="156">Arquivo oficial</text>
+      <text class="pl-title" x="392" y="265">PDF</text>
+      <text class="pl-detail" x="392" y="286">Arquivo oficial</text>
     </g>
 
     <g data-stage="metadados">
-      <text class="pl-title" x="42" y="135">Metadados</text>
-      <text class="pl-detail" x="42" y="156">JSON / catálogo</text>
+      <text class="pl-title" x="42" y="265">Metadados</text>
+      <text class="pl-detail" x="42" y="286">JSON / catálogo</text>
     </g>
 
     <g data-stage="texto">
-      <text class="pl-title" x="744" y="135">Texto</text>
-      <text class="pl-detail" x="744" y="156">UTF-8 / OCR</text>
+      <text class="pl-title" x="744" y="265">Texto</text>
+      <text class="pl-detail" x="744" y="286">UTF-8 / OCR</text>
     </g>
 
     <g data-stage="parser">
-      <text class="pl-title" x="546" y="265">Parser</text>
-      <text class="pl-detail" x="546" y="286">Artigos / refs.</text>
+      <text class="pl-title" x="546" y="395">Parser</text>
+      <text class="pl-detail" x="546" y="416">Artigos / refs.</text>
     </g>
 
     <g data-stage="regras">
-      <text class="pl-title" x="252" y="265">Regras</text>
-      <text class="pl-detail" x="252" y="286">Trechos + hash</text>
+      <text class="pl-title" x="252" y="395">Regras</text>
+      <text class="pl-detail" x="252" y="416">Trechos + hash</text>
     </g>
 
     <g data-stage="typesafe">
-      <text class="pl-title" x="744" y="393">TypeSafe Jev</text>
-      <text class="pl-detail" x="744" y="414">Modelo de decisão</text>
+      <text class="pl-title" x="744" y="523">TypeSafe Jev</text>
+      <text class="pl-detail" x="744" y="544">Modelo de decisão</text>
     </g>
 
     <g data-stage="lean">
-      <text class="pl-title" x="252" y="393">Lean 4</text>
-      <text class="pl-detail" x="252" y="414">decide +kernel</text>
+      <text class="pl-title" x="252" y="523">Lean 4</text>
+      <text class="pl-detail" x="252" y="544">decide +kernel</text>
     </g>
 
     <g data-stage="painel">
-      <text class="pl-title" x="392" y="521">Painel</text>
-      <text class="pl-detail" x="392" y="542">Achados e escores</text>
+      <text class="pl-title" x="392" y="651">Painel</text>
+      <text class="pl-detail" x="392" y="672">Achados e escores</text>
     </g>
-    <text class="pl-legend-text pl-triage-ink" x="844" y="274">Justificativas</text>
-    <text class="pl-legend-text" x="480" y="589" text-anchor="middle">Os escores do TypeSafe não entram nas provas do Lean 4 nem comprovam autoria por IA.</text>
+    <text class="pl-legend-text pl-triage-ink" x="844" y="404">Justificativas</text>
+    <text class="pl-legend-text" x="480" y="719" text-anchor="middle">Os escores do TypeSafe não entram nas provas do Lean 4 nem comprovam autoria por IA.</text>
   </g>
 </svg>

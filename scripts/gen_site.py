@@ -1314,15 +1314,15 @@ def _load_pipeline_desktop_svg() -> str:
 
 def _render_pipeline_mobile_svg() -> str:
     stages = (
-        ("sapl", "SAPL", "API / catálogo", 16, 102),
-        ("pdf", "PDF", "Arquivo oficial", 200, 102),
-        ("metadados", "Metadados", "JSON / catálogo", 16, 212),
-        ("texto", "Texto", "UTF-8 / OCR", 200, 212),
-        ("parser", "Parser", "Artigos / refs.", 200, 360),
-        ("regras", "Regras", "Trechos + hash", 16, 360),
-        ("typesafe", "TypeSafe Jev", "Modelo de decisão", 200, 500),
-        ("lean", "Lean 4", "decide +kernel", 16, 500),
-        ("painel", "Painel", "Achados e escores", 108, 640),
+        ("sapl", "SAPL", "API / catálogo", 108, 102),
+        ("pdf", "PDF", "Arquivo oficial", 200, 240),
+        ("metadados", "Metadados", "JSON / catálogo", 16, 350),
+        ("texto", "Texto", "UTF-8 / OCR", 200, 350),
+        ("parser", "Parser", "Artigos / refs.", 200, 498),
+        ("regras", "Regras", "Trechos + hash", 16, 498),
+        ("typesafe", "TypeSafe Jev", "Modelo de decisão", 200, 638),
+        ("lean", "Lean 4", "decide +kernel", 16, 638),
+        ("painel", "Painel", "Achados e escores", 108, 778),
     )
     card_classes = {
         "metadados": " pl-card-meta",
@@ -1346,9 +1346,9 @@ def _render_pipeline_mobile_svg() -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg"\n'
         '     class="home-pipeline-svg home-pipeline-svg-mobile"\n'
-        '     viewBox="0 0 360 782"\n'
+        '     viewBox="0 0 360 920"\n'
         '     width="360"\n'
-        '     height="782"\n'
+        '     height="920"\n'
         '     role="img"\n'
         '     aria-labelledby="pipeline-mobile-title pipeline-mobile-desc"\n'
         '     data-figure="pipeline-infographic-mobile">\n'
@@ -1366,16 +1366,16 @@ def _render_pipeline_mobile_svg() -> str:
         '    <line class="pl-divider" x1="16" y1="60" x2="344" y2="60" />\n'
         "  </g>\n"
         '  <g data-layer="connectors">\n'
-        '    <path class="pl-edge" data-from="sapl" data-to="pdf" d="M160 138 H196" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge" data-from="pdf" data-to="texto" d="M272 174 V208" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge" data-from="texto" data-to="parser" d="M272 284 V356" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge" data-from="parser" data-to="regras" d="M200 396 H164" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge" data-from="regras" data-to="lean" d="M88 432 V496" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge" data-from="lean" data-to="painel" d="M88 572 V604 H148 V636" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge pl-edge-bypass" data-from="sapl" data-to="metadados" d="M88 174 V208" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge pl-edge-bypass" data-from="metadados" data-to="regras" d="M88 284 V356" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge pl-edge-triage" data-from="texto" data-to="typesafe" d="M310 284 V326 H352 V470 H300 V496" marker-end="url(#pl-mobile-triage-arrow)" />\n'
-        '    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="painel" d="M272 572 V604 H212 V636" marker-end="url(#pl-mobile-triage-arrow)" />\n'
+        '    <path class="pl-edge" data-from="sapl" data-to="pdf" d="M212 174 V202 H272 V236" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge" data-from="pdf" data-to="texto" d="M272 312 V346" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge" data-from="texto" data-to="parser" d="M272 422 V494" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge" data-from="parser" data-to="regras" d="M200 534 H164" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge" data-from="regras" data-to="lean" d="M88 570 V634" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge" data-from="lean" data-to="painel" d="M88 710 V742 H148 V774" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge pl-edge-bypass" data-from="sapl" data-to="metadados" d="M148 174 V202 H88 V346" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge pl-edge-bypass" data-from="metadados" data-to="regras" d="M88 422 V494" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge pl-edge-triage" data-from="texto" data-to="typesafe" d="M310 422 V464 H352 V608 H300 V634" marker-end="url(#pl-mobile-triage-arrow)" />\n'
+        '    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="painel" d="M272 710 V742 H212 V774" marker-end="url(#pl-mobile-triage-arrow)" />\n'
         "  </g>\n"
         '  <g data-layer="nodes">\n'
         f"{nodes_svg}\n"
@@ -1384,13 +1384,14 @@ def _render_pipeline_mobile_svg() -> str:
         f"{labels_svg}\n"
         '    <text class="pl-kicker" x="16" y="28">FLUXO DE AUDITORIA</text>\n'
         '    <text class="pl-headline" x="16" y="48">Do SAPL ao painel</text>\n'
-        '    <text class="pl-kicker" x="16" y="88">01 · FONTES E EXTRAÇÃO</text>\n'
-        '    <text class="pl-kicker" x="180" y="346" text-anchor="middle">02 · PROCESSAMENTO</text>\n'
-        '    <text class="pl-kicker" x="180" y="486" text-anchor="middle">03 · ANÁLISE</text>\n'
-        '    <text class="pl-kicker" x="16" y="626">04 · PUBLICAÇÃO</text>\n'
-        '    <text class="pl-legend-text pl-triage-ink" x="342" y="457" text-anchor="end">Justificativas</text>\n'
-        '    <text class="pl-legend-text" x="180" y="744" text-anchor="middle">Os escores do TypeSafe não entram nas provas</text>\n'
-        '    <text class="pl-legend-text" x="180" y="762" text-anchor="middle">do Lean 4 nem comprovam autoria por IA.</text>\n'
+        '    <text class="pl-kicker" x="16" y="88">01 · FONTE</text>\n'
+        '    <text class="pl-kicker" x="180" y="226" text-anchor="middle">02 · EXTRAÇÃO</text>\n'
+        '    <text class="pl-kicker" x="180" y="484" text-anchor="middle">03 · PROCESSAMENTO</text>\n'
+        '    <text class="pl-kicker" x="180" y="624" text-anchor="middle">04 · ANÁLISE</text>\n'
+        '    <text class="pl-kicker" x="16" y="764">05 · PUBLICAÇÃO</text>\n'
+        '    <text class="pl-legend-text pl-triage-ink" x="342" y="595" text-anchor="end">Justificativas</text>\n'
+        '    <text class="pl-legend-text" x="180" y="882" text-anchor="middle">Os escores do TypeSafe não entram nas provas</text>\n'
+        '    <text class="pl-legend-text" x="180" y="900" text-anchor="middle">do Lean 4 nem comprovam autoria por IA.</text>\n'
         "  </g>\n"
         "</svg>"
     )
