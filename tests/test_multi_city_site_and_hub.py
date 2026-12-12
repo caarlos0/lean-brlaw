@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import re
@@ -425,6 +426,240 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     (root / "build" / "sites" / "alt" / "index.html").is_file()
                 )
                 self.assertFalse((root / "build" / "sites" / "mer").exists())
+
+    @staticmethod
+    def _write_empty_results(res_dir: Path) -> None:
+        res_dir.mkdir(parents=True, exist_ok=True)
+        (res_dir / "achados.json").write_text("[]", encoding="utf-8")
+        (res_dir / "resumo.json").write_text(
+            json.dumps(
+                {
+                    "normas_no_catalogo": 0,
+                    "normas_com_texto": 0,
+                    "total_achados": 0,
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def _assert_nav_flag(self, html: str, expected_src: str, expected_alt: str) -> None:
+        nav_match = re.search(
+            r'<nav class="nav-pill"[^>]*>(.*?)</nav>', html, flags=re.S
+        )
+        self.assertIsNotNone(nav_match)
+        assert nav_match is not None
+        nav_body = nav_match.group(1)
+        links_pos = nav_body.index('<div class="nav-links">')
+        before_links = nav_body[:links_pos]
+        imgs = re.findall(r"<img\b[^>]*>", before_links)
+        self.assertEqual(len(imgs), 1, before_links)
+        img_tag = imgs[0]
+        self.assertIn('class="nav-city-flag"', img_tag)
+        self.assertIn(f'src="{expected_src}"', img_tag)
+        self.assertIn(f'alt="{expected_alt}"', img_tag)
+        self.assertIn('width="28"', img_tag)
+        self.assertIn('height="20"', img_tag)
+        self.assertNotIn("tabindex", img_tag)
+        self.assertNotIn("<a ", before_links)
+        self.assertNotIn("<button", before_links)
+        self.assertEqual(html.count('class="nav-city-flag"'), 1)
+
+    def test_generate_site_renders_mcr_png_flag_on_all_five_routes_and_isolated_bundle(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            res_dir = root / "resultados" / "mcr"
+            self._write_empty_results(res_dir)
+            out_dir = root / "build" / "sites" / "mcr"
+            out_index = out_dir / "index.html"
+
+            gen_site.generate_site(
+                res_dir, out_index, city=load_city("mcr"), repo_root=root
+            )
+
+            expected_bytes = (gen_site.CITY_FLAGS_DIR / "mcr.png").read_bytes()
+            expected_hash = hashlib.sha256(expected_bytes).hexdigest()[:8]
+            emitted_flags = sorted(
+                p.name for p in (out_dir / "assets" / "flags").iterdir()
+            )
+            self.assertEqual(emitted_flags, ["mcr.png"])
+            self.assertEqual(
+                (out_dir / "assets" / "flags" / "mcr.png").read_bytes(),
+                expected_bytes,
+            )
+
+            site = _load_generated_site(out_index)
+            self.assertNotIn("flags", json.dumps(site["asset_urls"]))
+            self._assert_nav_flag(
+                site["html"],
+                f"./assets/flags/mcr.png?v={expected_hash}",
+                "Bandeira de Marechal Cândido Rondon",
+            )
+            for route in gen_site.SITE_ROUTE_ENTRYPOINTS:
+                with self.subTest(route=route):
+                    route_html = (out_dir / route / "index.html").read_text(
+                        encoding="utf-8"
+                    )
+                    self._assert_nav_flag(
+                        route_html,
+                        f"../assets/flags/mcr.png?v={expected_hash}",
+                        "Bandeira de Marechal Cândido Rondon",
+                    )
+
+            fallback_404 = (out_dir / "404.html").read_text(encoding="utf-8")
+            self.assertNotIn("nav-city-flag", fallback_404)
+            head = _HeadParser()
+            head.feed(site["html"])
+            links_by_rel = {lnk.get("rel"): lnk for lnk in head.links}
+            self.assertEqual(
+                links_by_rel["canonical"],
+                {"rel": "canonical", "href": "https://mcr.lean.caarlos0.dev/"},
+            )
+            self.assertEqual(
+                links_by_rel["icon"],
+                {"rel": "icon", "href": "./favicon.svg", "type": "image/svg+xml"},
+            )
+
+    def test_generate_site_renders_alternate_city_svg_flag_and_rejects_ambiguous(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT
+                + "\n"
+                + _alt_city_toml(name="Cidade <Alternativa> & Cia"),
+                encoding="utf-8",
+            )
+            alt_city = load_city("alt", path=reg_path)
+            res_dir = root / "resultados" / "alt"
+            self._write_empty_results(res_dir)
+
+            flags_dir = root / "flags"
+            flags_dir.mkdir()
+            shutil.copy2(gen_site.CITY_FLAGS_DIR / "mcr.png", flags_dir / "mcr.png")
+            svg_bytes = (
+                b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2">'
+                b'<rect width="3" height="2" fill="#2d6a4f"/></svg>\n'
+            )
+            (flags_dir / "alt.svg").write_bytes(svg_bytes)
+            expected_hash = hashlib.sha256(svg_bytes).hexdigest()[:8]
+
+            out_dir = root / "build" / "sites" / "alt"
+            gen_site.generate_site(
+                res_dir,
+                out_dir / "index.html",
+                city=alt_city,
+                repo_root=root,
+                flags_dir=flags_dir,
+            )
+
+            emitted_flags = sorted(
+                p.name for p in (out_dir / "assets" / "flags").iterdir()
+            )
+            self.assertEqual(emitted_flags, ["alt.svg"])
+            self.assertEqual(
+                (out_dir / "assets" / "flags" / "alt.svg").read_bytes(), svg_bytes
+            )
+
+            expected_alt = "Bandeira de Cidade &lt;Alternativa&gt; &amp; Cia"
+            self._assert_nav_flag(
+                (out_dir / "index.html").read_text(encoding="utf-8"),
+                f"./assets/flags/alt.svg?v={expected_hash}",
+                expected_alt,
+            )
+            for route in gen_site.SITE_ROUTE_ENTRYPOINTS:
+                with self.subTest(route=route):
+                    self._assert_nav_flag(
+                        (out_dir / route / "index.html").read_text(encoding="utf-8"),
+                        f"../assets/flags/alt.svg?v={expected_hash}",
+                        expected_alt,
+                    )
+
+            # Ambiguous .svg + .png fails fast without emitting output.
+            (flags_dir / "alt.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            ambiguous_out = root / "build" / "sites" / "alt-ambiguous"
+            with self.assertRaisesRegex(ValueError, "Ambiguous municipal flag"):
+                gen_site.generate_site(
+                    res_dir,
+                    ambiguous_out / "index.html",
+                    city=alt_city,
+                    repo_root=root,
+                    flags_dir=flags_dir,
+                )
+            self.assertFalse(ambiguous_out.exists())
+
+    def test_generate_site_omits_flag_for_custom_city_including_reused_output_dir(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+            )
+            mcr = load_city("mcr", path=reg_path)
+            alt = load_city("alt", path=reg_path)
+            res_dir = root / "resultados"
+            self._write_empty_results(res_dir)
+
+            shared_dir = root / "docs"
+            shared_index = shared_dir / "index.html"
+
+            # 1. Build MCR into shared output dir -> emits mcr.png.
+            gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
+            self.assertTrue((shared_dir / "assets" / "flags" / "mcr.png").is_file())
+            self.assertIn(
+                'class="nav-city-flag"', shared_index.read_text(encoding="utf-8")
+            )
+
+            # 2. Reuse the same output dir for custom city without a flag -> no fallback, no stale mcr.png.
+            gen_site.generate_site(res_dir, shared_index, city=alt, repo_root=root)
+            self.assertFalse((shared_dir / "assets" / "flags").exists())
+            for html_path in (
+                shared_index,
+                *(
+                    shared_dir / r / "index.html"
+                    for r in gen_site.SITE_ROUTE_ENTRYPOINTS
+                ),
+            ):
+                html = html_path.read_text(encoding="utf-8")
+                self.assertNotIn("nav-city-flag", html)
+                self.assertNotIn("assets/flags/", html)
+                self.assertNotIn("Bandeira de", html)
+
+            # 3. Build MCR, then alt with an SVG flag into the same dir -> stale mcr.png removed.
+            gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
+            self.assertEqual(
+                sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
+                ["mcr.png"],
+            )
+            alt_flags = root / "alt-flags"
+            alt_flags.mkdir()
+            (alt_flags / "alt.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"/>',
+                encoding="utf-8",
+            )
+            gen_site.generate_site(
+                res_dir, shared_index, city=alt, repo_root=root, flags_dir=alt_flags
+            )
+            self.assertEqual(
+                sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
+                ["alt.svg"],
+            )
+
+            # 4. Rebuild MCR into the same dir -> only mcr.png remains with exact bytes.
+            gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
+            self.assertEqual(
+                sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
+                ["mcr.png"],
+            )
+            self.assertEqual(
+                (shared_dir / "assets" / "flags" / "mcr.png").read_bytes(),
+                (gen_site.CITY_FLAGS_DIR / "mcr.png").read_bytes(),
+            )
 
 
 class TestHubGenerator(unittest.TestCase):
