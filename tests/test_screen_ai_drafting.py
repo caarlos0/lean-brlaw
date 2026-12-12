@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import screen_ai_drafting as sad
+from scripts.city_config import load_city
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -414,7 +415,7 @@ class TestCalibrationAndIsolation(unittest.TestCase):
 
     def test_cli_rejects_protected_lean_output_paths_without_overwriting(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            protected = Path(tmp) / "resultados" / "achados.json"
+            protected = Path(tmp) / "resultados" / "mcr" / "extra" / "achados.json"
             protected.parent.mkdir(parents=True, exist_ok=True)
             sentinel = '{"achados": ["preserved"]}\n'
             protected.write_text(sentinel, encoding="utf-8")
@@ -439,13 +440,17 @@ class TestCalibrationAndIsolation(unittest.TestCase):
 
         for bad in (
             Path("resultados/achados.json"),
-            Path("resultados/achados.csv"),
-            Path("resultados/resumo.json"),
+            REPO_ROOT / "resultados/mcr/achados.csv",
+            REPO_ROOT / "resultados/mcr/resumo.json",
+            REPO_ROOT / "resultados/mer/ai_drafting.json",
             REPO_ROOT / "BrLaw" / "Achados.lean",
         ):
             with self.assertRaises(ValueError):
-                sad.validate_output_path(bad)
-        sad.validate_output_path(Path("resultados/ai_drafting.json"))
+                sad.validate_output_path(bad, load_city(), REPO_ROOT)
+        city = load_city()
+        sad.validate_output_path(
+            city.resultados_dir(REPO_ROOT) / "ai_drafting.json", city, REPO_ROOT
+        )
 
     def test_isolated_from_lean_pipeline(self) -> None:
         for rel in ("scripts/analyze.py", "scripts/gen_lean.py", "scripts/run_mcr.py"):

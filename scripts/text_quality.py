@@ -84,7 +84,6 @@ _EXEMPT_MIXED_CASE = frozenset(
         "eSocial",
         "ProCon",
         "ProUni",
-        "PreviMCR",
         "WhatsApp",
         "YouTube",
         "iPhone",
@@ -166,10 +165,6 @@ _PT_ANCHORS = frozenset(
         "executivo",
         "legislativo",
         "estado",
-        "parana",
-        "marechal",
-        "candido",
-        "rondon",
         "exercicio",
         "credito",
         "valor",
@@ -316,7 +311,12 @@ def _count_malformed_article_labels(text: str) -> tuple[int, int]:
     return malformed, valid + malformed
 
 
-def score_text_quality(text: str | None) -> dict:
+def score_text_quality(
+    text: str | None,
+    *,
+    exempt_mixed_case: frozenset[str] = frozenset(),
+    place_anchors: frozenset[str] = frozenset(),
+) -> dict:
     """Compute a deterministic 0-100 quality index on an NFC copy of extracted text."""
     if not text or not text.strip():
         return {
@@ -348,7 +348,11 @@ def score_text_quality(text: str | None) -> dict:
     penalties: list[tuple[float, str]] = []
     total_penalty = 0.0
 
-    mixed_case = sum(1 for w in alpha_words if _is_mixed_case_ocr_word(w))
+    mixed_case = sum(
+        1
+        for w in alpha_words
+        if w not in exempt_mixed_case and _is_mixed_case_ocr_word(w)
+    )
     mixed_penalty = min(25.0, 300.0 * mixed_case / max(word_count, 40))
     total_penalty += mixed_penalty
     if mixed_case >= 2 or mixed_penalty >= 3.0:
@@ -377,9 +381,8 @@ def score_text_quality(text: str | None) -> dict:
         penalties.append((art_penalty, "malformed_article_label"))
 
     if alpha_count >= 80:
-        anchor_hits = sum(
-            1 for w in alpha_words if fold_accents_lower(w) in _PT_ANCHORS
-        )
+        anchors = _PT_ANCHORS | place_anchors
+        anchor_hits = sum(1 for w in alpha_words if fold_accents_lower(w) in anchors)
         anchor_share = anchor_hits / alpha_count
         anchor_penalty = min(8.0, 80.0 * max(0.0, 0.15 - anchor_share))
         total_penalty += anchor_penalty

@@ -19,8 +19,12 @@ from scripts.gen_lean import _render_module, generate_lean
 from scripts.parse_norma import parse_norma_text
 from scripts.sources.sapl import NormaMeta, save_catalog
 from tests._fixtures import (
+    LRF_ART44_AMOUNT,
+    LRF_ART44_DIRECT,
+    LRF_ART44_SOURCE,
     _build_negative_control_cases,
     _load_generated_site,
+    _lrf_art44_text,
     _make_meta,
     _run_fixture,
 )
@@ -133,7 +137,7 @@ class TestLeanFixtureSuiteGuard(unittest.TestCase):
         self.assertNotIn("tests.test_pipeline.", lean_job.group(1))
 
         self.assertIn(
-            "uv run python -m scripts.run_mcr --tipos {{.TIPOS}} --skip-fetch --skip-download --no-ocr --verify-lean {{.CLI_ARGS}}",
+            "--skip-fetch --skip-download --no-ocr --verify-lean",
             analyze_block.group(1),
         )
 
@@ -515,9 +519,9 @@ class TestLeanKernelFixtures(unittest.TestCase):
         lake = _require_lean_fixture_lake(self, "verify real corpus rows under Lean")
         if not (REPO_ROOT / "data" / "mcr").is_dir():
             self.skipTest("data/mcr/ corpus cache not present")
-        corpus_path = REPO_ROOT / "resultados" / "achados.json"
+        corpus_path = REPO_ROOT / "resultados" / "mcr" / "achados.json"
         if not corpus_path.exists():
-            self.skipTest("resultados/achados.json not present")
+            self.skipTest("resultados/mcr/achados.json not present")
         raw_items = json.loads(corpus_path.read_text(encoding="utf-8"))
         target_cats = {
             "data_impossivel",
@@ -682,7 +686,7 @@ class TestLeanKernelFixtures(unittest.TestCase):
                     repo_root=root,
                 )
 
-            out_dir = root / "resultados"
+            out_dir = root / "resultados" / "mcr"
             persisted_json = json.loads(
                 (out_dir / "achados.json").read_text(encoding="utf-8")
             )
@@ -1287,6 +1291,54 @@ class TestLeanKernelFixtures(unittest.TestCase):
                         0,
                         f"Tampered DespesaPessoalPeriodoEleitoralLrfConfere ({mut_name}) unexpectedly compiled",
                     )
+
+    def test_lrf_art44_tampering_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self, "verify Lean kernel tampering for LRF art. 44"
+        )
+        fixtures = [
+            (_make_meta(sid, "LO", str(sid), "2000-05-05"), _lrf_art44_text(body))
+            for sid, body in enumerate(
+                (LRF_ART44_DIRECT, LRF_ART44_AMOUNT, LRF_ART44_SOURCE), start=9440
+            )
+        ]
+        findings, _ = _run_fixture(fixtures)
+        claims = [
+            asdict(a)
+            for a in findings
+            if a.categoria == "receita_alienacao_despesa_corrente_lrf"
+        ]
+        content, count = _render_module("LrfArt44KernelCheck", claims)
+        self.assertEqual(count, 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "LrfArt44.lean"
+            for tweaked in (
+                None,
+                ("pessoal.", "capital."),
+                ("R$1.200,00", "R$1.201,00"),
+                ("recursos da fonte 0501", "recursos da fonte 0502"),
+                ("sourceId := 9440", "sourceId := 9999"),
+                ('"txt/9440.txt"', '"txt/9999.txt"'),
+                (claims[0]["evidencias"][0]["sha256"], "0" * 64),
+            ):
+                with self.subTest(mutation=tweaked):
+                    lean = content
+                    if tweaked is not None:
+                        self.assertIn(tweaked[0], lean)
+                        lean = lean.replace(*tweaked, 1)
+                    fixture.write_text(lean, encoding="utf-8")
+                    result = subprocess.run(
+                        [lake, "env", "lean", str(fixture)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                    )
+                    output = result.stdout + result.stderr
+                    if tweaked is None:
+                        self.assertEqual(result.returncode, 0, output)
+                    else:
+                        self.assertNotEqual(result.returncode, 0, output)
+                        self.assertIn("decide", output)
 
     def test_delegacao_decreto_reserva_legal_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(

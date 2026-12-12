@@ -1,4 +1,4 @@
-"""End-to-end pipeline for Marechal Cândido Rondon (PR) via official SAPL API.
+"""End-to-end municipal audit pipeline via the official SAPL API.
 
 Usage:
   python3 -m scripts.run_mcr --tipos 2            # All Leis Complementares (153)
@@ -26,6 +26,7 @@ except ImportError:  # pragma: no cover - non-POSIX fallback
     fcntl = None
 
 from scripts.analyze import Achado, analyze_corpus, write_results
+from scripts.city_config import CityConfig, add_city_argument, select_city
 from scripts.extract_text import (
     extract_pdf_text_with_provenance,
     has_pending_ocr_retry,
@@ -47,7 +48,6 @@ from scripts.quorum import (
     select_materia_ids_for_quorum,
 )
 from scripts.sources.sapl import (
-    MCR_CONFIG,
     NormaMeta,
     download_pdf,
     fetch_votacoes_materias,
@@ -432,6 +432,7 @@ def emit_and_verify_outputs(
     verify_lean: bool = False,
     module_name: str = "Mcr",
     quorum_report: dict | None = None,
+    city: CityConfig | None = None,
     lean_builder: Callable[[Path], int] | None = None,
     generate_lean_fn: Callable[[Path, Path, str], int] | None = None,
     generate_site_fn: Callable[[Path, Path], int] | None = None,
@@ -442,7 +443,12 @@ def emit_and_verify_outputs(
             achados_path, root, module_name=mod
         )
     )
-    gen_site = generate_site_fn or generate_site
+
+    def gen_site(results: Path, index: Path) -> int:
+        if generate_site_fn is not None:
+            return generate_site_fn(results, index)
+        return generate_site(results, index, city=city)
+
     build_lean = lean_builder or _run_lake_build
     docs_index = repo_root / "docs" / "index.html"
 
@@ -526,12 +532,12 @@ def emit_and_verify_outputs(
 
 def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Fetch, analyze, and generate Lean theorems for MCR laws."
+        description="Fetch, analyze, and generate Lean theorems for municipal laws."
     )
+    add_city_argument(parser)
     parser.add_argument(
         "--tipos",
-        default="2",
-        help="Comma-separated SAPL tipo IDs (1=LO, 2=LC, 3=LOM, 11=ELO). Default: 2",
+        help="Comma-separated SAPL tipo IDs or 'all' for the city's configured set. Default: city's default tipo (2 for mcr).",
     )
     parser.add_argument(
         "--limit",
@@ -540,7 +546,9 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         help="Limit number of norms (for smoke tests).",
     )
     parser.add_argument(
-        "--skip-fetch", action="store_true", help="Reuse cached data/mcr/catalog.json."
+        "--skip-fetch",
+        action="store_true",
+        help="Reuse the city's cached catalog.json.",
     )
     parser.add_argument(
         "--skip-download", action="store_true", help="Do not download missing PDFs."
@@ -619,7 +627,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
     parser.add_argument(
         "--votacoes",
         default=None,
-        help="Path to cached SAPL vote records JSON (default: data/mcr/votacoes.json).",
+        help="Path to cached SAPL vote records JSON (default: data/<city>/votacoes.json).",
     )
     parser.add_argument(
         "--fetch-votacoes",
@@ -627,21 +635,30 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         help="Opt-in: fetch SAPL sessao/registrovotacao/ records for matters selected by --quorum-config.",
     )
     args = parser.parse_args(argv)
+    city = select_city(parser, args.city)
 
     repo_root = repo_root or Path(__file__).resolve().parent.parent
-    data_dir = repo_root / "data" / "mcr"
+    data_dir = city.data_dir(repo_root)
     pdf_dir = data_dir / "pdfs"
     txt_dir = data_dir / "txt"
     catalog_path = data_dir / "catalog.json"
-    out_dir = repo_root / "resultados"
+    out_dir = city.resultados_dir(repo_root)
 
-    tipo_ids = [int(t.strip()) for t in args.tipos.split(",") if t.strip()]
+    if args.tipos == "all":
+        tipo_ids = list(city.act_type_ids)
+    elif args.tipos is None:
+        tipo_ids = [city.default_act_type_id]
+    else:
+        try:
+            tipo_ids = [int(t.strip()) for t in args.tipos.split(",") if t.strip()]
+        except ValueError:
+            parser.error("--tipos expects comma-separated SAPL IDs or 'all'")
 
     if args.skip_fetch and catalog_path.exists():
         catalog = load_catalog(catalog_path)
     else:
         print(f"[1/4] Fetching SAPL catalog for tipos={tipo_ids}...", flush=True)
-        catalog = iter_normas(MCR_CONFIG, tipo_ids=tipo_ids, limit=args.limit)
+        catalog = iter_normas(city.sapl, tipo_ids=tipo_ids, limit=args.limit)
         save_catalog(catalog, catalog_path)
     print(f"      Catalog entries: {len(catalog)}", flush=True)
 
@@ -712,10 +729,9 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
             sys.exit(1)
 
     print("[3/4] Analyzing corpus...", flush=True)
-    quorum_config = (
-        load_quorum_config(Path(args.quorum_config)) if args.quorum_config else None
-    )
-    quorum_config_source = Path(args.quorum_config).name if args.quorum_config else None
+    quorum_path = Path(args.quorum_config) if args.quorum_config else city.quorum_config
+    quorum_config = load_quorum_config(quorum_path) if quorum_path is not None else None
+    quorum_config_source = quorum_path.name if quorum_path is not None else None
     votacoes_source: str | None = None
     votacoes_bundle: dict | None = None
     quorum_report: dict | None = None
@@ -730,7 +746,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
                 f"      Fetching SAPL vote records for {len(selected_materias)} selected matters...",
                 flush=True,
             )
-            votacoes_bundle = fetch_votacoes_materias(MCR_CONFIG, selected_materias)
+            votacoes_bundle = fetch_votacoes_materias(city.sapl, selected_materias)
             save_votacoes_cache(votacoes_bundle, votacoes_path)
         else:
             votacoes_bundle = load_votacoes_cache_data(votacoes_path)
@@ -746,6 +762,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         quorum_config_source=quorum_config_source,
         votacoes_source=votacoes_source,
         usable_text_source_ids=usable_text_source_ids,
+        city=city,
     )
     summary["extracao"] = counts
     por_ano: dict[int, int] = {}
@@ -760,6 +777,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         repo_root,
         verify_lean=args.verify_lean,
         quorum_report=quorum_report,
+        city=city,
     )
     if rc != 0:
         sys.exit(rc)

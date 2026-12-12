@@ -33,6 +33,10 @@ from scripts.gen_site import (
 )
 from scripts.parse_norma import parse_norma_text
 from tests._fixtures import (
+    LRF_ART44_AMOUNT,
+    LRF_ART44_DIRECT,
+    LRF_ART44_SOURCE,
+    _lrf_art44_text,
     _make_meta,
     _run_fixture,
 )
@@ -2079,6 +2083,168 @@ for (const [hostname, pathname, expectedTarget] of [
         ]
         with self.assertRaises(ValueError):
             _render_module("LrfBadSameUrn", [forged_same_urn])
+
+    def test_lrf_art44_requires_explicit_current_expense_earmark(self) -> None:
+        category = "receita_alienacao_despesa_corrente_lrf"
+        cases = (
+            ("vigência inclusiva", "2000-05-05", LRF_ART44_DIRECT, ("direto", None)),
+            ("valor coincidente", "2024-01-01", LRF_ART44_AMOUNT, ("valor", 120000)),
+            (
+                "separador não reconhecido pelo kernel",
+                "2024-01-01",
+                LRF_ART44_AMOUNT.replace("R$ 1", "R$\u202f1"),
+                None,
+            ),
+            ("fonte coincidente", "2024-01-01", LRF_ART44_SOURCE, ("fonte", "0501")),
+            ("antes da vigência", "2000-05-04", LRF_ART44_DIRECT, None),
+            (
+                "capital",
+                "2024-01-01",
+                LRF_ART44_DIRECT.replace("pessoal.", "equipamentos (4.4.90.52)."),
+                None,
+            ),
+            (
+                "RGPS",
+                "2024-01-01",
+                LRF_ART44_DIRECT.replace("pessoal.", "pessoal inativo do RGPS."),
+                None,
+            ),
+            (
+                "RPPS",
+                "2024-01-01",
+                LRF_ART44_DIRECT.replace("pessoal.", "pessoal inativo do RPPS."),
+                None,
+            ),
+            (
+                "autorização",
+                "2024-01-01",
+                "Fica o Executivo autorizado a alienar o imóvel municipal.",
+                None,
+            ),
+            (
+                "realização",
+                "2024-01-01",
+                LRF_ART44_DIRECT.replace("será destinado", "foi destinado"),
+                None,
+            ),
+            (
+                "proibição",
+                "2024-01-01",
+                LRF_ART44_DIRECT.replace("será", "não será"),
+                None,
+            ),
+            (
+                "quantias distintas",
+                "2024-01-01",
+                LRF_ART44_AMOUNT.replace("R$1.200,00", "R$1.201,00"),
+                None,
+            ),
+            (
+                "quantias sem referência",
+                "2024-01-01",
+                LRF_ART44_AMOUNT.replace("dessa receita, ", ""),
+                None,
+            ),
+            (
+                "fontes distintas",
+                "2024-01-01",
+                LRF_ART44_SOURCE.replace(
+                    "recursos da fonte 0501", "recursos da fonte 0502"
+                ),
+                None,
+            ),
+            (
+                "cláusula interposta",
+                "2024-01-01",
+                LRF_ART44_AMOUNT.replace("dessa", "Registra-se outra receita; dessa"),
+                None,
+            ),
+            ("tabela", "2024-01-01", "Dotação | Destinação\n" + LRF_ART44_DIRECT, None),
+            (
+                "ressalva após ponto",
+                "2024-01-01",
+                LRF_ART44_DIRECT + " A destinação será exclusiva ao RPPS.",
+                None,
+            ),
+            (
+                "exemplo em anexo",
+                "2024-01-01",
+                f"Fica publicado o exemplo sem força normativa.\n"
+                f"Anexo I — Exemplo\nArt. 2º {LRF_ART44_DIRECT}",
+                None,
+            ),
+        )
+        for label, date, body, expected in cases:
+            with self.subTest(case=label):
+                meta = _make_meta(9440, "LO", "9440", date)
+                text = _lrf_art44_text(body)
+                findings, _ = _run_fixture([(meta, text)])
+                claims = [a for a in findings if a.categoria == category]
+                if expected is None:
+                    self.assertEqual(claims, [])
+                    continue
+                (claim,) = claims
+                self.assertEqual(
+                    (claim.payload["vinculo"], claim.payload["valor_vinculo"]), expected
+                )
+                self.assertEqual(claim.artigo, 100)
+                receita, destino = claim.evidencias[2:]
+                self.assertEqual(receita.fim, destino.inicio)
+                self.assertEqual(
+                    receita.trecho_exato + destino.trecho_exato, claim.trecho
+                )
+                self.assertEqual(text[receita.inicio : destino.fim], claim.trecho)
+                rendered, count = _render_module("Art44", [asdict(claim)])
+                self.assertEqual(count, 1)
+                self.assertIn("ReceitaAlienacaoDespesaCorrenteLrfConfere", rendered)
+                item = asdict(claim)
+                item["payload"]["vinculo"] = "invalido"
+                with self.assertRaisesRegex(ValueError, "art. 44 payload"):
+                    _render_module("Art44", [item])
+                item = asdict(claim)
+                item["evidencias"][3]["sha256"] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "different snapshot/sha256"):
+                    _render_module("Art44", [item])
+
+    def test_lrf_art44_mcr_negative_controls(self) -> None:
+        # Condensed from the public SAPL texts: 15751, 10135 and 13476.
+        fixtures = [
+            (
+                _make_meta(15751, "LO", "3738", "2007-03-16"),
+                _lrf_art44_text(
+                    "Fica autorizado crédito adicional suplementar para a seguinte dotação:\n"
+                    "4.4.90.52.0000 — Aquisição de Equipamentos Rodoviários\n"
+                    "Fonte 3.1.501 R$ 300.135,64.\n"
+                    "Art. 3º Servirão de recurso os provenientes da alienação de bens "
+                    "inservíveis no valor de R$ 300.135,64."
+                ),
+            ),
+            (
+                _make_meta(10135, "LO", "5204", "2020-10-08"),
+                _lrf_art44_text(
+                    "Fica o Executivo Municipal autorizado a alienar bens imóveis municipais.\n"
+                    "Art. 3º Ficam os valores arrecadados vinculados para investimento em "
+                    "infraestrutura dos Parques Industriais existentes, bem como construção "
+                    "de barracões com fins industriais."
+                ),
+            ),
+            (
+                _make_meta(13476, "LO", "813", "1972-06-08"),
+                _lrf_art44_text(
+                    "Fica o Poder Executivo Municipal autorizado a alienar no corrente "
+                    "exercício parte de uma casa de madeira."
+                ),
+            ),
+        ]
+        findings, _ = _run_fixture(fixtures)
+        self.assertEqual(
+            [
+                a
+                for a in findings
+                if a.categoria == "receita_alienacao_despesa_corrente_lrf"
+            ],
+            [],
+        )
 
     def test_delegacao_decreto_reserva_legal_verified_extraction_and_guardrails(
         self,

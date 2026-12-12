@@ -1,0 +1,121 @@
+[registry]
+default_city = "mcr"
+
+[cities.mcr]
+status = "active"
+name = "Marechal Cândido Rondon"
+uf = "PR"
+ibge = 4114609
+adapter = "sapl"
+act_type_ids = [1, 2, 3, 11]
+default_act_type_id = 2
+organic_law_source_id = 8885
+organic_law_amendment_ids = [10732, 9899, 9233, 1685, 1656, 1608, 1607, 1465, 1493, 1418, 1802, 1801, 1800, 1799, 1798, 1797, 15507, 15506, 14442, 13712]
+hostname = "mcr.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Marechal Cândido Rondon"
+site_description = "Pesquise as leis públicas da Câmara Municipal de Marechal Cândido Rondon (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = ["PreviMCR"]
+quality_place_anchors = ["parana", "marechal", "candido", "rondon"]
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "1965-12-02: a galeria municipal lista o fim de Arlindo Alberto Lamb e o início de Werner Wanderer na mesma data; o dia 1965-12-02 acompanha o início da 2ª Legislatura.",
+    "1970: a posse documentada de Dealmo Selmiro Poersch na Câmara ocorreu em 1970-02-21 (Decreto 18.275 de 1970-02-18; Lei 599 de 1970-03-20 já traz Dealmo como prefeito), divergindo da galeria (1970-12-22).",
+    "1978: Almiro Bauermann (grafado Bauerman na galeria) foi exonerado pelo Decreto 4.845 (1978-04-13); Verno Scherer assumiu interinamente em 1978-04-17 (tese Unioeste; Lei 1294) e como nomeado em 1979-03-01 (Decreto 6.373).",
+    "1985: há janela de transição disputada entre 1985-05-31 (posse de Dieter Leonhard Seyboth registrada no acervo) e 1985-06-04 (exoneração formal de Verno Scherer, Decreto 5.586). A Lei 1512 (1985-06-07) traz assinatura de Hensel em exercício sem duração verificada; não consta como mandato próprio.",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1961-12-02", data_fim = "1965-12-01" },
+    { numero = 2, data_inicio = "1965-12-02", data_fim = "1970-01-30" },
+    { numero = 3, data_inicio = "1970-01-31", data_fim = "1973-01-30" },
+    { numero = 4, data_inicio = "1973-01-31", data_fim = "1977-01-30" },
+    { numero = 5, data_inicio = "1977-01-31", data_fim = "1983-01-31" },
+    { numero = 6, data_inicio = "1983-02-01", data_fim = "1988-12-31" },
+    { numero = 7, data_inicio = "1989-01-01", data_fim = "1992-12-31" },
+    { numero = 8, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 9, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 10, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 11, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 12, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 13, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 14, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 15, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 16, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Arlindo Alberto Lamb", data_inicio = "1961-12-02", data_fim = "1965-12-01", tipo = "eleito", fontes = ["prefeitura", "unioeste", "lamb_posse"] },
+    { nome = "Werner Wanderer", data_inicio = "1965-12-02", data_fim = "1970-02-20", tipo = "eleito", fontes = ["prefeitura", "unioeste", "poersch_posse", "lei_597"] },
+    { nome = "Dealmo Selmiro Poersch", data_inicio = "1970-02-21", data_fim = "1972-08-17", tipo = "nomeado", fontes = ["poersch_posse", "unioeste", "lei_599", "lei_871", "prefeitura"] },
+    { nome = "Almiro Bauermann", data_inicio = "1972-08-18", data_fim = "1978-04-16", tipo = "nomeado", fontes = ["prefeitura", "unioeste", "exoneracao_bauermann", "lei_1281"] },
+    { nome = "Verno Scherer", data_inicio = "1978-04-17", data_fim = "1979-02-28", tipo = "interino", fontes = ["unioeste", "lei_1294"] },
+    { nome = "Verno Scherer", data_inicio = "1979-03-01", data_fim = "1985-05-30", tipo = "nomeado", fontes = ["prefeitura", "unioeste", "dieter_posse"] },
+    { nome = "Dieter Leonhard Seyboth", data_inicio = "1985-05-31", data_fim = "1985-12-31", tipo = "interino", fontes = ["dieter_posse", "lei_1511", "lei_1526"] },
+    { nome = "Ilmar Priesnitz", data_inicio = "1986-01-01", data_fim = "1988-12-31", tipo = "eleito", fontes = ["prefeitura", "dieter_posse"] },
+    { nome = "Dieter Leonhard Seyboth", data_inicio = "1989-01-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["prefeitura", "lei_1526"] },
+    { nome = "Ademir Bier", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Aríston Limberger", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Edson Wasem", data_inicio = "2001-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Moacir Froehlich", data_inicio = "2009-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Marcio Rauber", data_inicio = "2017-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Adriano Backes", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeitura", "prefeito_atual"] },
+]
+
+[cities.mcr.sapl]
+base_url = "https://sapl.marechalcandidorondon.pr.leg.br"
+estado = "Paraná"
+municipio = "Marechal Cândido Rondon"
+esfera = "M"
+delay_seconds = 0.2
+
+[cities.mcr.legislature_source]
+name = "SAPL Câmara Municipal de Marechal Cândido Rondon"
+url = "https://sapl.marechalcandidorondon.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
+captured_at = "2026-12-11"
+
+[cities.mcr.mayor_source]
+name = "Prefeitura de Marechal Cândido Rondon (Galeria de Prefeitos)"
+url = "https://www.mcr.pr.gov.br/cidadao/pagina/prefeitos-de-marechal-candido-rondon"
+captured_at = "2026-12-11"
+
+[cities.mcr.prefeito_sources]
+prefeitura = "https://www.mcr.pr.gov.br/cidadao/pagina/prefeitos-de-marechal-candido-rondon"
+prefeitura_mirror = "https://marechalcandidorondon.atende.net/cidadao/pagina/prefeitos-de-marechal-candido-rondon"
+prefeito_atual = "https://www.mcr.pr.gov.br/cidadao/pagina/prefeito"
+unioeste = "https://tede.unioeste.br/bitstream/tede/6112/5/Edina_Rautenberg_2022.pdf"
+lamb_posse = "https://memoriarondonense.com.br/colunas/um-capitulo-pouco-conhecido-da-historia-de-marechal-candido-rondon/"
+poersch_posse = "https://memoriarondonense.com.br/calendario-historico/21-de-fevereiro/"
+exoneracao_bauermann = "https://memoriarondonense.com.br/calendario-historico/13-de-abril/"
+dieter_posse = "https://memoriarondonense.com.br/galeria/posse-de-dieter-leonard-seyboth-mandato-temporario/"
+lei_597 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/12673"
+lei_599 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/12710"
+lei_871 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/13664"
+lei_1281 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/14986"
+lei_1294 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/15199"
+lei_1511 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/12087"
+lei_1512 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/12088"
+lei_1526 = "https://sapl.marechalcandidorondon.pr.leg.br/norma/12104"
+
+[[cities.mcr.date_overrides]]
+source_id = 11292
+norma = "LO 5553/2024"
+data_catalogo = "2025-01-18"
+data_efetiva = "2024-12-18"
+motivo = "Cabeçalho e fecho do PDF oficial registram 18/12/2024, enquanto o catálogo SAPL registra 18/01/2025; ajuste aplicado apenas ao agrupamento por legislatura, mantendo o achado MCR-00069 inalterado."
+url_norma = "https://sapl.marechalcandidorondon.pr.leg.br/norma/11292"
+
+[cities.mer]
+status = "planned"
+ibge = 4115853
+
+[cities.nsr]
+status = "planned"
+ibge = 4117222
+
+[cities.tol]
+status = "planned"
+ibge = 4127700
+
+[cities.cac]
+status = "planned"
+ibge = 4104808

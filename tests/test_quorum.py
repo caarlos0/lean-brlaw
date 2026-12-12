@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.analyze import analyze_corpus
+from scripts.city_config import load_city
 from scripts.quorum import (
     evaluate_corpus_quorum,
     evaluate_vote,
@@ -19,7 +20,6 @@ from scripts.quorum import (
     write_quorum_report,
 )
 from scripts.sources.sapl import (
-    MCR_CONFIG,
     NormaMeta,
     fetch_votacoes_materias,
     load_catalog,
@@ -29,6 +29,9 @@ from scripts.sources.sapl import (
 )
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures" / "sapl" / "quorum"
+
+
+MCR_SAPL = load_city().sapl
 
 
 class TestQuorumThresholdsAndEvaluator(unittest.TestCase):
@@ -202,11 +205,11 @@ class TestQuorumFixturesAndSaplCache(unittest.TestCase):
 
     def test_fetch_votacoes_pagination_dedup_and_error_handling(self) -> None:
         pages = {
-            f"{MCR_CONFIG.base_url}/api/sessao/tiporesultadovotacao/?format=json&page_size=100": {
+            f"{MCR_SAPL.base_url}/api/sessao/tiporesultadovotacao/?format=json&page_size=100": {
                 "results": [{"id": 1, "nome": "Aprovado", "natureza": "A"}],
                 "pagination": {"links": {"next": None}},
             },
-            f"{MCR_CONFIG.base_url}/api/sessao/registrovotacao/?format=json&materia=100&page_size=100": {
+            f"{MCR_SAPL.base_url}/api/sessao/registrovotacao/?format=json&materia=100&page_size=100": {
                 "results": [
                     {
                         "id": 10,
@@ -222,7 +225,7 @@ class TestQuorumFixturesAndSaplCache(unittest.TestCase):
                     }
                 },
             },
-            f"{MCR_CONFIG.base_url}/api/sessao/registrovotacao/?format=json&materia=100&page=2": {
+            f"{MCR_SAPL.base_url}/api/sessao/registrovotacao/?format=json&materia=100&page=2": {
                 "results": [
                     # Duplicate of id=10 must be deduplicated
                     {
@@ -253,7 +256,7 @@ class TestQuorumFixturesAndSaplCache(unittest.TestCase):
             mock.patch("scripts.sources.sapl._get_json", side_effect=fake_get_json),
             mock.patch("scripts.sources.sapl.time.sleep"),
         ):
-            cache = fetch_votacoes_materias(MCR_CONFIG, [100, 100, 200])
+            cache = fetch_votacoes_materias(MCR_SAPL, [100, 100, 200])
 
         self.assertEqual(cache["fetched_materia_ids"], [100, 200])
         self.assertEqual([r["id"] for r in cache["records"]], [10, 11])
@@ -652,9 +655,9 @@ class TestQuorumFixturesAndSaplCache(unittest.TestCase):
         )
         config = {"membros": 13, "regras_por_tipo": {"LC": "maioriaAbsoluta"}}
 
-        page1_url = f"{MCR_CONFIG.base_url}/api/sessao/registrovotacao/?format=json&materia=300&page_size=100"
-        page2_url = f"{MCR_CONFIG.base_url}/api/sessao/registrovotacao/?format=json&materia=300&page=2"
-        tipos_url = f"{MCR_CONFIG.base_url}/api/sessao/tiporesultadovotacao/?format=json&page_size=100"
+        page1_url = f"{MCR_SAPL.base_url}/api/sessao/registrovotacao/?format=json&materia=300&page_size=100"
+        page2_url = f"{MCR_SAPL.base_url}/api/sessao/registrovotacao/?format=json&materia=300&page=2"
+        tipos_url = f"{MCR_SAPL.base_url}/api/sessao/tiporesultadovotacao/?format=json&page_size=100"
 
         def fake_get_json(url: str, timeout: int = 30) -> dict:
             if url == tipos_url:
@@ -684,7 +687,7 @@ class TestQuorumFixturesAndSaplCache(unittest.TestCase):
             mock.patch("scripts.sources.sapl._get_json", side_effect=fake_get_json),
             mock.patch("scripts.sources.sapl.time.sleep"),
         ):
-            live_bundle = fetch_votacoes_materias(MCR_CONFIG, [300])
+            live_bundle = fetch_votacoes_materias(MCR_SAPL, [300])
 
         self.assertEqual(live_bundle["incomplete_materia_ids"], [300])
         self.assertEqual(len(live_bundle["records"]), 1)

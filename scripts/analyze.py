@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
+from scripts.city_config import CityConfig, load_city
 from scripts.desig import (
     ROMAN_CHARS,
     decode_alinea,
@@ -3370,6 +3371,8 @@ def analyze_corpus(
     votacoes_source: str | None = None,
     usable_text_source_ids: Collection[int] | None = None,
     as_of_date: int | str | None = None,
+    *,
+    city: CityConfig | None = None,
 ) -> tuple[list[Achado], dict]:
     """Analyze parsed norms and return (findings, summary)."""
     from scripts.analyzers.colisoes import analyze_repeals_and_collisions
@@ -3378,7 +3381,10 @@ def analyze_corpus(
         analyze_norma_estrutura,
         analyze_paragrafo_unico_com_numerado,
     )
-    from scripts.analyzers.lrf import analyze_despesa_pessoal_periodo_eleitoral_lrf
+    from scripts.analyzers.lrf import (
+        analyze_despesa_pessoal_periodo_eleitoral_lrf,
+        analyze_receita_alienacao_despesa_corrente_lrf,
+    )
     from scripts.analyzers.norma_checks import (
         analyze_norma_budget_and_numerals,
         analyze_norma_dates_and_words,
@@ -3437,6 +3443,9 @@ def analyze_corpus(
     achados.extend(
         analyze_despesa_pessoal_periodo_eleitoral_lrf(catalog, parsed_by_urn)
     )
+    achados.extend(
+        analyze_receita_alienacao_despesa_corrente_lrf(catalog, parsed_by_urn)
+    )
 
     by_cat: dict[str, int] = {}
     by_extracao: dict[str, int] = {}
@@ -3474,6 +3483,7 @@ def analyze_corpus(
     achados_por_legislatura = compute_legislature_aggregates(
         catalog,
         achados,
+        city=city if city is not None else load_city(),
         usable_text_source_ids=effective_usable_sids,
     )
 
