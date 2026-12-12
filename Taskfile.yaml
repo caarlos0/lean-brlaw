@@ -1,7 +1,8 @@
 version: "3"
 
 vars:
-  TIPOS: "1,2,3,11"
+  CITY: "mcr"
+  TIPOS: "all"
   CF_PROJECT: "mcr-law-lean"
   PORT: "8000"
   PRETTIER_VERSION: "3.10.2"
@@ -56,27 +57,27 @@ tasks:
   fetch:
     desc: Fetch SAPL catalog, download PDFs, extract text, analyze, and generate Lean + site
     cmds:
-      - uv run python -m scripts.run_mcr --tipos {{.TIPOS}} {{.CLI_ARGS}}
+      - uv run python -m scripts.run_mcr --city {{.CITY | shellQuote}} --tipos {{.TIPOS}} {{.CLI_ARGS}}
 
   analyze:
     desc: Re-analyze cached texts, verify Lean theorems, and regenerate dashboard
     cmds:
-      - uv run python -m scripts.run_mcr --tipos {{.TIPOS}} --skip-fetch --skip-download --no-ocr --verify-lean {{.CLI_ARGS}}
+      - uv run python -m scripts.run_mcr --city {{.CITY | shellQuote}} --tipos {{.TIPOS}} --skip-fetch --skip-download --no-ocr --verify-lean {{.CLI_ARGS}}
 
   reocr:
     desc: Re-OCR cached texts that fail quality checks and regenerate outputs
     cmds:
-      - uv run python -m scripts.run_mcr --tipos {{.TIPOS}} --skip-fetch --skip-download --reocr-bad {{.CLI_ARGS}}
+      - uv run python -m scripts.run_mcr --city {{.CITY | shellQuote}} --tipos {{.TIPOS}} --skip-fetch --skip-download --reocr-bad {{.CLI_ARGS}}
 
   site:
     desc: Generate the static dashboard bundle (docs/index.html + docs/assets/)
     cmds:
-      - uv run python -m scripts.gen_site {{.CLI_ARGS}}
+      - uv run python -m scripts.gen_site --city {{.CITY | shellQuote}} {{.CLI_ARGS}}
 
   screen-ai:
     desc: Opt-in heuristic AI-drafting triage on SAPL justifications (isolated from Lean)
     cmds:
-      - uv run python -m scripts.screen_ai_drafting {{.CLI_ARGS}}
+      - uv run python -m scripts.screen_ai_drafting --city {{.CITY | shellQuote}} {{.CLI_ARGS}}
 
   serve:
     desc: Generate the dashboard and serve docs/ locally for testing

@@ -940,10 +940,10 @@ class TestSiteGenerationCache(unittest.TestCase):
             calls = 0
             orig_score = gen_site_mod.score_text_quality
 
-            def counting_score(text: str | None) -> dict:
+            def counting_score(text: str | None, **kwargs) -> dict:
                 nonlocal calls
                 calls += 1
-                return orig_score(text)
+                return orig_score(text, **kwargs)
 
             with (
                 mock.patch.object(

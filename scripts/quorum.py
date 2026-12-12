@@ -1,11 +1,12 @@
 """Quorum rule evaluation against recorded SAPL votes.
 
 Keeps quorum rule and membership selection separate from SAPL vote records,
-mirrors `BrLaw/Quorum.lean` thresholds and semantics, and writes `resultados/quorum.json`.
+mirrors `BrLaw/Quorum.lean` thresholds and semantics, and writes `resultados/<city>/quorum.json`.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from collections.abc import Iterable
@@ -13,7 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from scripts.sources.sapl import NormaMeta
+from scripts.city_config import add_city_argument, select_city
+from scripts.sources.sapl import NormaMeta, load_catalog, load_votacoes_cache_data
 from scripts.text_utils import normalize_ascii as _normalize_ascii
 
 RULE_LABELS = {
@@ -804,3 +806,38 @@ def write_quorum_report(report: dict[str, Any], out_dir: Path) -> Path:
     path = out_dir / "quorum.json"
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
+
+
+def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        description="Evaluate quorum from cached SAPL records."
+    )
+    add_city_argument(parser)
+    parser.add_argument(
+        "--quorum-config", type=Path, help="Quorum rules and house membership JSON."
+    )
+    parser.add_argument(
+        "--votacoes",
+        type=Path,
+        help="Votes JSON (default: the city's cached votacoes.json).",
+    )
+    args = parser.parse_args(argv)
+    city = select_city(parser, args.city)
+    quorum_path = args.quorum_config or city.quorum_config
+    if quorum_path is None:
+        parser.error(
+            "--quorum-config is required when the city has no configured quorum rules"
+        )
+    repo_root = repo_root or Path(__file__).resolve().parent.parent
+    data_dir = city.data_dir(repo_root)
+    report = evaluate_corpus_quorum(
+        load_catalog(data_dir / "catalog.json"),
+        quorum_config=load_quorum_config(quorum_path),
+        votacoes=load_votacoes_cache_data(args.votacoes or data_dir / "votacoes.json"),
+    )
+    path = write_quorum_report(report, city.resultados_dir(repo_root))
+    print(f"Wrote {path}.")
+
+
+if __name__ == "__main__":
+    main()
