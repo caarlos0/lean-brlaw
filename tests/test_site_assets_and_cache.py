@@ -122,9 +122,16 @@ class TestSiteStaticAssetSplit(unittest.TestCase):
                 re.search(r"<script(?:\s+type=\"text/javascript\")?>", html)
             )
             self.assertTrue(site_a["styles_url"].startswith("./assets/styles.css?v="))
+            self.assertTrue(
+                site_a["city_switcher_url"].startswith("./assets/city-switcher.js?v=")
+            )
             self.assertTrue(site_a["data_url"].startswith("./assets/data.js?v="))
             self.assertTrue(site_a["app_url"].startswith("./assets/app.js?v="))
             self.assertLess(html.index(site_a["styles_url"]), html.index("</head>"))
+            self.assertLess(
+                html.index(site_a["city_switcher_url"]),
+                html.index(site_a["data_url"]),
+            )
             self.assertLess(
                 html.index(site_a["data_url"]), html.index(site_a["app_url"])
             )
@@ -133,6 +140,7 @@ class TestSiteStaticAssetSplit(unittest.TestCase):
             # Exact sha256[:8] matches written bytes for every asset and lazy-fetch JSON
             for url in (
                 site_a["styles_url"],
+                site_a["city_switcher_url"],
                 site_a["data_url"],
                 site_a["app_url"],
                 site_a["asset_urls"]["laws"],
@@ -160,12 +168,15 @@ class TestSiteStaticAssetSplit(unittest.TestCase):
             site_data_changed = _load_generated_site(docs_data_changed / "index.html")
             self.assertNotEqual(site_data_changed["data_url"], site_a["data_url"])
             self.assertEqual(site_data_changed["styles_url"], site_a["styles_url"])
+            self.assertEqual(
+                site_data_changed["city_switcher_url"], site_a["city_switcher_url"]
+            )
             self.assertEqual(site_data_changed["app_url"], site_a["app_url"])
             self.assertEqual(
                 site_data_changed["asset_urls"]["txt"], site_a["asset_urls"]["txt"]
             )
 
-            # Independent cache invalidation 2: editing only law text changes txt/search hashes, not styles/app
+            # Independent cache invalidation 2: editing only law text changes txt/search hashes, not styles/js
             self._write_minimal_results(res_dir, achado_v1)
             self._write_minimal_catalog(
                 data_dir, text="Art. 1º Nova redação tributária municipal.\n"
@@ -181,17 +192,52 @@ class TestSiteStaticAssetSplit(unittest.TestCase):
                 site_txt_changed["asset_urls"]["search"], site_a["asset_urls"]["search"]
             )
             self.assertEqual(site_txt_changed["styles_url"], site_a["styles_url"])
+            self.assertEqual(
+                site_txt_changed["city_switcher_url"], site_a["city_switcher_url"]
+            )
             self.assertEqual(site_txt_changed["app_url"], site_a["app_url"])
 
-            # Independent cache invalidation 3: editing only styles.css or app.js changes only that asset's hash
+            # Independent cache invalidation 3: editing shared.css, styles.css, city-switcher.js, or app.js changes only that asset's hash
             self._write_minimal_catalog(data_dir)
             site_copy = root / "site_src"
             shutil.copytree(gen_site_mod.SITE_ASSETS_DIR, site_copy)
+            orig_shared_styles = gen_site_mod.SITE_SHARED_STYLES_PATH
             orig_styles = gen_site_mod.SITE_STYLES_PATH
+            orig_switcher_js = gen_site_mod.SITE_SWITCHER_JS_PATH
             orig_app_js = gen_site_mod.SITE_APP_JS_PATH
             try:
+                gen_site_mod.SITE_SHARED_STYLES_PATH = site_copy / "shared.css"
                 gen_site_mod.SITE_STYLES_PATH = site_copy / "styles.css"
+                gen_site_mod.SITE_SWITCHER_JS_PATH = site_copy / "city-switcher.js"
                 gen_site_mod.SITE_APP_JS_PATH = site_copy / "app.js"
+
+                (site_copy / "shared.css").write_text(
+                    (site_copy / "shared.css").read_text(encoding="utf-8")
+                    + "\n/* shared-cache-test */\n",
+                    encoding="utf-8",
+                )
+                docs_shared_css_changed = root / "docs_shared_css_changed"
+                generate_site(
+                    res_dir, docs_shared_css_changed / "index.html", data_dir=data_dir
+                )
+                site_shared_css_changed = _load_generated_site(
+                    docs_shared_css_changed / "index.html"
+                )
+                self.assertNotEqual(
+                    site_shared_css_changed["styles_url"], site_a["styles_url"]
+                )
+                self.assertEqual(
+                    site_shared_css_changed["city_switcher_url"],
+                    site_a["city_switcher_url"],
+                )
+                self.assertEqual(
+                    site_shared_css_changed["data_url"], site_a["data_url"]
+                )
+                self.assertEqual(site_shared_css_changed["app_url"], site_a["app_url"])
+                self.assertEqual(
+                    site_shared_css_changed["asset_urls"], site_a["asset_urls"]
+                )
+
                 (site_copy / "styles.css").write_text(
                     (site_copy / "styles.css").read_text(encoding="utf-8")
                     + "\n/* cache-test */\n",
@@ -203,11 +249,40 @@ class TestSiteStaticAssetSplit(unittest.TestCase):
                 )
                 site_css_changed = _load_generated_site(docs_css_changed / "index.html")
                 self.assertNotEqual(
-                    site_css_changed["styles_url"], site_a["styles_url"]
+                    site_css_changed["styles_url"],
+                    site_shared_css_changed["styles_url"],
+                )
+                self.assertEqual(
+                    site_css_changed["city_switcher_url"], site_a["city_switcher_url"]
                 )
                 self.assertEqual(site_css_changed["data_url"], site_a["data_url"])
                 self.assertEqual(site_css_changed["app_url"], site_a["app_url"])
                 self.assertEqual(site_css_changed["asset_urls"], site_a["asset_urls"])
+
+                (site_copy / "city-switcher.js").write_text(
+                    (site_copy / "city-switcher.js").read_text(encoding="utf-8")
+                    + "\n// switcher-cache-test\n",
+                    encoding="utf-8",
+                )
+                docs_switcher_changed = root / "docs_switcher_changed"
+                generate_site(
+                    res_dir, docs_switcher_changed / "index.html", data_dir=data_dir
+                )
+                site_switcher_changed = _load_generated_site(
+                    docs_switcher_changed / "index.html"
+                )
+                self.assertEqual(
+                    site_switcher_changed["styles_url"], site_css_changed["styles_url"]
+                )
+                self.assertNotEqual(
+                    site_switcher_changed["city_switcher_url"],
+                    site_a["city_switcher_url"],
+                )
+                self.assertEqual(site_switcher_changed["data_url"], site_a["data_url"])
+                self.assertEqual(site_switcher_changed["app_url"], site_a["app_url"])
+                self.assertEqual(
+                    site_switcher_changed["asset_urls"], site_a["asset_urls"]
+                )
 
                 (site_copy / "app.js").write_text(
                     (site_copy / "app.js").read_text(encoding="utf-8")
@@ -222,11 +297,17 @@ class TestSiteStaticAssetSplit(unittest.TestCase):
                 self.assertEqual(
                     site_app_changed["styles_url"], site_css_changed["styles_url"]
                 )
+                self.assertEqual(
+                    site_app_changed["city_switcher_url"],
+                    site_switcher_changed["city_switcher_url"],
+                )
                 self.assertEqual(site_app_changed["data_url"], site_a["data_url"])
                 self.assertNotEqual(site_app_changed["app_url"], site_a["app_url"])
                 self.assertEqual(site_app_changed["asset_urls"], site_a["asset_urls"])
             finally:
+                gen_site_mod.SITE_SHARED_STYLES_PATH = orig_shared_styles
                 gen_site_mod.SITE_STYLES_PATH = orig_styles
+                gen_site_mod.SITE_SWITCHER_JS_PATH = orig_switcher_js
                 gen_site_mod.SITE_APP_JS_PATH = orig_app_js
 
     def test_missing_catalog_and_text_handling(self) -> None:

@@ -13,14 +13,17 @@ import warnings
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from scripts.gen_hub import HUB_STYLES_PATH
 from scripts.gen_site import (
     CATEGORY_META,
     SITE_APP_JS_PATH,
     SITE_SOCIAL_IMAGE_HEIGHT,
     SITE_SOCIAL_IMAGE_WIDTH,
     SITE_STYLES_PATH,
+    SITE_SWITCHER_JS_PATH,
     _extract_theme_bg_colors,
     _fnv1a32,
+    compose_site_styles,
     generate_site,
 )
 from tests._fixtures import (
@@ -87,10 +90,14 @@ class TestSiteSocialMetaTags(unittest.TestCase):
         )
 
         expected_light_bg, expected_dark_bg = _extract_theme_bg_colors(
-            SITE_STYLES_PATH.read_text(encoding="utf-8")
+            compose_site_styles(SITE_STYLES_PATH)
         )
         self.assertEqual(expected_light_bg.lower(), "#fcf9f3")
         self.assertEqual(expected_dark_bg.lower(), "#10100f")
+        self.assertEqual(
+            _extract_theme_bg_colors(compose_site_styles(HUB_STYLES_PATH)),
+            (expected_light_bg, expected_dark_bg),
+        )
         theme_colors = by_name.get("theme-color", [])
         self.assertEqual(len(theme_colors), 2)
         theme_by_media = {m.get("media"): m.get("content") for m in theme_colors}
@@ -251,14 +258,18 @@ class TestSiteSocialMetaTags(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             self.skipTest("node not installed")
-        res = subprocess.run(
-            [node, "--check", str(SITE_APP_JS_PATH)],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(
-            res.returncode, 0, f"node --check failed:\n{res.stdout}\n{res.stderr}"
-        )
+        for js_path in (SITE_SWITCHER_JS_PATH, SITE_APP_JS_PATH):
+            with self.subTest(path=js_path.name):
+                res = subprocess.run(
+                    [node, "--check", str(js_path)],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(
+                    res.returncode,
+                    0,
+                    f"node --check failed for {js_path.name}:\n{res.stdout}\n{res.stderr}",
+                )
 
     def test_extract_theme_bg_colors_rejects_missing_or_invalid_tokens(self) -> None:
         for bad_css in (

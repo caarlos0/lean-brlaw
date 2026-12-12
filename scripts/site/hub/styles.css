@@ -1,43 +1,12 @@
 :root {
-  --bg: #fcf9f3;
-  --surface: #f4efe6;
-  --surface-2: #ede6d9;
-  --ink: #181817;
-  --ink-2: #4a4843;
-  --muted: #767066;
-  --border: #e4ded3;
-  --border-strong: #d3caba;
-  --accent: #7c3e26;
-  --accent-soft: #f5ebe6;
-  --ok: #1f5c3a;
-  --ok-soft: #e6f2eb;
-  --warn: #8a5a14;
-  --warn-soft: #f7eedc;
-  --sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui,
-    "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --surface-2: var(--surface-subtle);
+  --ink: var(--text);
+  --ink-2: var(--text-secondary);
+  --muted: var(--text-muted);
+  --ok: var(--pos);
+  --ok-soft: var(--pos-bg);
+  --warn-soft: var(--warn-bg);
   --radius: 12px;
-  --radius-sm: 8px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #10100f;
-    --surface: #181816;
-    --surface-2: #21201d;
-    --ink: #f3f1ec;
-    --ink-2: #c5c1b8;
-    --muted: #8c877c;
-    --border: #2a2824;
-    --border-strong: #3b3831;
-    --accent: #df8e6c;
-    --accent-soft: rgba(223, 142, 108, 0.14);
-    --ok: #78cc99;
-    --ok-soft: rgba(120, 204, 153, 0.14);
-    --warn: #e2b45a;
-    --warn-soft: rgba(226, 180, 90, 0.14);
-  }
 }
 
 *,
@@ -82,47 +51,14 @@ code {
 .page-shell {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 20px 56px;
+  padding: 0 20px 56px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.hub-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border);
-}
-
-.hub-brand {
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-
-.hub-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  font-size: 14px;
-}
-
-.hub-nav a {
-  color: var(--ink-2);
-}
-
-.hub-nav a:hover {
-  color: var(--ink);
-}
-
 .hub-main {
-  margin-top: 40px;
+  margin-top: 32px;
   flex: 1;
   padding-bottom: 48px;
 }
@@ -581,7 +517,7 @@ code {
   padding: 12px 14px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   font-size: 13px;
   line-height: 1.55;
   color: var(--ink-2);

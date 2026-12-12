@@ -18,12 +18,16 @@ from scripts.city_config import (
 from scripts.gen_site import (
     CITY_FLAG_EXTENSIONS,
     CITY_FLAGS_DIR,
+    HUB_SWITCHER_LABEL,
     LEAN_URL,
     SITE_SOCIAL_IMAGE_HEIGHT,
     SITE_SOCIAL_IMAGE_WIDTH,
+    SITE_SWITCHER_JS_PATH,
     _extract_theme_bg_colors,
     _resolve_out_dir,
     _write_versioned_bytes,
+    compose_site_styles,
+    render_city_switcher,
     resolve_flag_asset,
     write_site_static_assets,
 )
@@ -337,13 +341,17 @@ def generate_hub(
             raise FileNotFoundError(f"Missing required hub asset: {src}")
         static_root_bytes[filename] = src.read_bytes()
 
-    styles_css = HUB_STYLES_PATH.read_text(encoding="utf-8")
+    styles_css = compose_site_styles(HUB_STYLES_PATH)
     styles_bytes = append_footer_css(styles_css)
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
+    switcher_js_bytes = SITE_SWITCHER_JS_PATH.read_bytes()
 
     out_dir.mkdir(parents=True, exist_ok=True)
     styles_hash = _write_versioned_bytes(
         out_dir / "assets" / "styles.css", styles_bytes
+    )
+    switcher_hash = _write_versioned_bytes(
+        out_dir / "assets" / "city-switcher.js", switcher_js_bytes
     )
     write_site_static_assets(out_dir, aria_label=HUB_FAVICON_LABEL, slug="hub")
     for filename, payload in static_root_bytes.items():
@@ -356,6 +364,17 @@ def generate_hub(
             src_flag.read_bytes(),
         )
         flag_urls[slug] = f"./assets/flags/{src_flag.name}?v={flag_hash}"
+
+    switcher_entries = (*registry.active_cities(), *planned_cities)
+    city_switcher_html = render_city_switcher(
+        trigger_label=HUB_SWITCHER_LABEL,
+        trigger_flag_url=None,
+        hub_url="./",
+        hub_is_current=True,
+        entries=switcher_entries,
+        current_slug=None,
+        flag_urls=flag_urls,
+    )
 
     total_norms = sum(item.normas_no_catalogo for item in active_summaries)
     total_findings = sum(item.total_achados for item in active_summaries)
@@ -390,6 +409,10 @@ def generate_hub(
         theme_color_light=html_escape(theme_color_light, quote=True),
         theme_color_dark=html_escape(theme_color_dark, quote=True),
         styles_css_url=html_escape(f"./assets/styles.css?v={styles_hash}", quote=True),
+        city_switcher_html=city_switcher_html,
+        city_switcher_js_url=html_escape(
+            f"./assets/city-switcher.js?v={switcher_hash}", quote=True
+        ),
         repo_url=html_escape(DEFAULT_REPO_URL, quote=True),
         site_footer_html=site_footer_html,
         active_count=html_escape(_fmt_int(len(active_summaries)), quote=True),

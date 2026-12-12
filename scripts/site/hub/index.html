@@ -43,14 +43,20 @@
   </head>
   <body>
     <div class="page-shell">
-      <header class="hub-header">
-        <a class="hub-brand" href="./">lean.caarlos0.dev</a>
-        <nav class="hub-nav" aria-label="Navegação principal">
-          <a href="#como-funciona">Como funciona</a>
-          <a href="#municipios">Municípios</a>
-          <a href="${repo_url}" target="_blank" rel="noopener noreferrer"
-            >Código-fonte</a
-          >
+      <header class="nav-wrap">
+        <nav class="nav-pill" aria-label="Navegação principal">
+          ${city_switcher_html}
+          <div class="nav-links">
+            <a class="nav-link" href="#como-funciona">Como funciona</a>
+            <a class="nav-link" href="#municipios">Municípios</a>
+            <a
+              class="nav-link"
+              href="${repo_url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Código-fonte</a
+            >
+          </div>
         </nav>
       </header>
 
@@ -1117,5 +1123,6 @@
 
       ${site_footer_html}
     </div>
+    <script src="${city_switcher_js_url}"></script>
   </body>
 </html>

@@ -1937,13 +1937,6 @@ function renderDonutChart(el, config) {
         setActive(k, targetEl);
       }
     });
-    targetEl.addEventListener("keydown", (e) => {
-      if (e && e.key === "Escape") {
-        if (typeof e.preventDefault === "function") e.preventDefault();
-        const ctrl = donutControllers.get(el);
-        if (ctrl) ctrl.clear(true);
-      }
-    });
   }
 
   for (const targetEl of targets) {
@@ -2420,9 +2413,6 @@ function renderYearChart() {
       } else if (e.key === "End") {
         if (typeof e.preventDefault === "function") e.preventDefault();
         setRovingFocus(groups.length - 1);
-      } else if (e.key === "Escape") {
-        if (typeof e.preventDefault === "function") e.preventDefault();
-        hideYearTooltip();
       }
     });
   });
@@ -5463,52 +5453,15 @@ document.getElementById("modal-achados").addEventListener("click", (e) => {
   e.preventDefault();
   navigateRoute(targetUrl);
 });
-const citySwitcherEl =
-  typeof document.querySelector === "function"
-    ? document.querySelector(".city-switcher")
-    : null;
-const citySwitcherSummaryEl =
-  citySwitcherEl && typeof citySwitcherEl.querySelector === "function"
-    ? citySwitcherEl.querySelector("summary")
-    : null;
-
-function isInsideCitySwitcher(node) {
-  return !!(
-    citySwitcherEl &&
-    node &&
-    typeof citySwitcherEl.contains === "function" &&
-    citySwitcherEl.contains(node)
-  );
-}
-
-if (citySwitcherEl && typeof citySwitcherEl.addEventListener === "function") {
-  citySwitcherEl.addEventListener("focusout", (e) => {
-    if (!citySwitcherEl.open) return;
-    const nextTarget = e ? e.relatedTarget : null;
-    if (nextTarget && !isInsideCitySwitcher(nextTarget)) {
-      citySwitcherEl.open = false;
-    }
-  });
-}
 
 document.addEventListener("click", (e) => {
-  if (
-    citySwitcherEl &&
-    citySwitcherEl.open &&
-    !isInsideCitySwitcher(e && e.target)
-  ) {
-    citySwitcherEl.open = false;
-  }
   if (!isPlainLeftClick(e)) return;
   const link =
     e && e.target && typeof e.target.closest === "function"
       ? e.target.closest("a[href]")
       : null;
   if (!link) return;
-  if (
-    (typeof link.closest === "function" && link.closest(".city-switcher")) ||
-    isInsideCitySwitcher(link)
-  ) {
+  if (typeof link.closest === "function" && link.closest(".city-switcher")) {
     return;
   }
   if (
@@ -5538,26 +5491,15 @@ function isEditableTarget(el) {
   );
 }
 document.addEventListener("keydown", (e) => {
+  const modal = document.getElementById("law-modal");
+  if (modal && modal.open) return;
   if (e.key === "Escape") {
-    const modal = document.getElementById("law-modal");
-    if (citySwitcherEl && citySwitcherEl.open && !(modal && modal.open)) {
-      citySwitcherEl.open = false;
-      if (typeof e.preventDefault === "function") e.preventDefault();
-      if (
-        citySwitcherSummaryEl &&
-        typeof citySwitcherSummaryEl.focus === "function"
-      ) {
-        citySwitcherSummaryEl.focus();
-      }
-      return;
-    }
+    if (e.defaultPrevented) return;
     hideYearTooltip();
     clearAllDonutTooltips(true);
     return;
   }
   if (activeView !== "findings" && activeView !== "catalog") return;
-  const modal = document.getElementById("law-modal");
-  if (modal && modal.open) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "/" && !isEditableTarget(document.activeElement)) {
     const targetInput =
