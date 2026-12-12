@@ -1320,7 +1320,7 @@ def _render_pipeline_mobile_svg() -> str:
         ("texto", "Texto", "UTF-8 / OCR", 200, 212),
         ("parser", "Parser", "Artigos / refs.", 200, 360),
         ("regras", "Regras", "Trechos + hash", 16, 360),
-        ("typesafe", "TypeSafe", "Escores heurísticos", 200, 500),
+        ("typesafe", "TypeSafe Jev", "Modelo de decisão", 200, 500),
         ("lean", "Lean 4", "decide +kernel", 16, 500),
         ("painel", "Painel", "Achados e escores", 108, 640),
     )
@@ -1353,7 +1353,7 @@ def _render_pipeline_mobile_svg() -> str:
         '     aria-labelledby="pipeline-mobile-title pipeline-mobile-desc"\n'
         '     data-figure="pipeline-infographic-mobile">\n'
         '  <title id="pipeline-mobile-title">Do SAPL ao painel: auditoria formal e análise de redação</title>\n'
-        '  <desc id="pipeline-mobile-desc">O SAPL fornece PDFs para extração de texto e metadados que seguem direto para as regras. O texto das normas passa pelo parser antes das regras. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O TypeSafe analisa o texto das justificativas e gera escores heurísticos não verificados. O painel reúne os achados da auditoria e pode exibir os escores, que não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
+        '  <desc id="pipeline-mobile-desc">O SAPL fornece PDFs para extração de texto e metadados que seguem direto para as regras. O texto das normas passa pelo parser antes das regras. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O TypeSafe Jev analisa o texto das justificativas e gera escores heurísticos não verificados. O painel reúne os achados da auditoria e pode exibir os escores, que não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
         "  <defs>\n"
         '    <marker id="pl-mobile-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">\n'
         '      <path class="pl-arrow" d="M0 0 L8 4 L0 8 Z" />\n'

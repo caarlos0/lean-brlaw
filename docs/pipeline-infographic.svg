@@ -6,7 +6,7 @@
      aria-labelledby="pipeline-desktop-title pipeline-desktop-desc"
      data-figure="pipeline-infographic">
   <title id="pipeline-desktop-title">Do SAPL ao painel: auditoria formal e análise de redação</title>
-  <desc id="pipeline-desktop-desc">O SAPL fornece PDFs para extração de texto e metadados que seguem direto para as regras. O texto das normas passa pelo parser antes das regras. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O TypeSafe analisa o texto das justificativas e gera escores heurísticos não verificados. O painel reúne os achados da auditoria e pode exibir os escores, que não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>
+  <desc id="pipeline-desktop-desc">O SAPL fornece PDFs para extração de texto e metadados que seguem direto para as regras. O texto das normas passa pelo parser antes das regras. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O TypeSafe Jev analisa o texto das justificativas e gera escores heurísticos não verificados. O painel reúne os achados da auditoria e pode exibir os escores, que não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>
   <style>
     svg {
       background-color: #FCF9F3;
@@ -208,8 +208,8 @@
     </g>
 
     <g data-stage="typesafe">
-      <text class="pl-title" x="744" y="393">TypeSafe</text>
-      <text class="pl-detail" x="744" y="414">Escores heurísticos</text>
+      <text class="pl-title" x="744" y="393">TypeSafe Jev</text>
+      <text class="pl-detail" x="744" y="414">Modelo de decisão</text>
     </g>
 
     <g data-stage="lean">

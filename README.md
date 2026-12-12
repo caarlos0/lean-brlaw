@@ -9,14 +9,14 @@ Adapts the approach of [`dg996/dvns-law`](https://github.com/dg996/dvns-law) and
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-infographic-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-infographic.png">
-  <img alt="Four layers from SAPL to the public dashboard: sources and extraction, processing, analysis, and publication. Metadata goes straight to the audit rules. TypeSafe scores legislative justification text. Lean 4 findings and TypeSafe scores go to the dashboard on separate paths." src="docs/pipeline-infographic.png">
+  <img alt="Four layers from SAPL to the public dashboard: sources and extraction, processing, analysis, and publication. Metadata goes straight to the audit rules. The TypeSafe Jev decision model scores legislative justification text. Lean 4 findings and TypeSafe scores go to the dashboard on separate paths." src="docs/pipeline-infographic.png">
 </picture>
 
 [Editable SVG](docs/pipeline-infographic.svg)
 
 In the formal audit, a direct shortcut takes SAPL catalog metadata to the rules without PDF text extraction. On verified runs (`task analyze` or `python3 -m scripts.run_mcr --verify-lean`), the Lean 4 kernel (`decide +kernel`) checks propositions across all categories (decoding the quoted excerpt when applicable, and checking the rule over analyzer-extracted values in the remaining cases) and promotes rows to `kernel_verified` after `lake build` succeeds on the exact generated modules.
 
-[TypeSafe](#opt-in-ai-drafting-triage-non-lean) scores the extracted text of legislative justifications. The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.
+[TypeSafe Jev](#opt-in-ai-drafting-triage-non-lean) scores the extracted text of legislative justifications. The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.
 
 Real example from the cached text snapshot of LO 2157/1989 ([SAPL record 12952](https://sapl.marechalcandidorondon.pr.leg.br/norma/12952), line 145): the extracted quote `31 de novembro de 1989` feeds a `DataExtraidaConfere` proposition where Lean checks both that the cached quote decodes to `(31, 11, 1989)` (`decodificarDataExtenso`) and that November has no day 31 (`dataValida 31 11 1989 = false`). Neither check authenticates the official PDF, OCR output, or SAPL metadata; confirming those still requires inspecting the source. See [Source evidence and proof scope](#source-evidence-and-proof-scope).
 
