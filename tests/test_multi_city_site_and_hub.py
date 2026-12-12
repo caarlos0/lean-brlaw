@@ -775,6 +775,147 @@ class TestHubGenerator(unittest.TestCase):
             self.assertNotIn("3 de 2 verificados", html)
             self.assertNotIn("Sem achados registrados", html)
 
+    def test_generate_hub_renders_generalized_animated_pipeline_diagram(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=1)
+            out_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root)
+
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            css = (out_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+
+            section_match = re.search(
+                r'<section[^>]*id="como-funciona"[^>]*>(.*?)</section>',
+                html,
+                flags=re.S,
+            )
+            self.assertIsNotNone(section_match)
+            assert section_match is not None
+            como_funciona = section_match.group(1)
+
+            # Generalized source label with zero SAPL wording in the hub diagram section.
+            self.assertIn("Sistema da Prefeitura", como_funciona)
+            self.assertNotIn("sapl", como_funciona.lower())
+            self.assertIn("<figure", como_funciona)
+            self.assertIn("<figcaption", como_funciona)
+
+            # Explicit scope limits for both TypeSafe JEV and the Lean 4 kernel.
+            como_funciona_norm = " ".join(como_funciona.split())
+            self.assertIn("TypeSafe JEV", como_funciona_norm)
+            self.assertIn(
+                "não constituem prova formal nem comprovam autoria por IA",
+                como_funciona_norm,
+            )
+            self.assertIn("o Lean verifica a proposição codificada", como_funciona_norm)
+            self.assertIn("não certifica a fidelidade", como_funciona_norm)
+            self.assertIn('id="hub-pipeline-pause"', como_funciona)
+            self.assertIn("Pausar animação", como_funciona_norm)
+
+            # Parse both responsive inline SVGs and verify accessibility + graph topology.
+            svg_blocks = re.findall(r"<svg\b.*?</svg>", como_funciona, flags=re.S)
+            self.assertEqual(len(svg_blocks), 2)
+            svg_ns = "{http://www.w3.org/2000/svg}"
+            expected_edges = {
+                ("sistema", "pdf"),
+                ("pdf", "texto"),
+                ("texto", "parser"),
+                ("parser", "regras"),
+                ("regras", "lean"),
+                ("lean", "painel"),
+                ("sistema", "metadados"),
+                ("metadados", "regras"),
+                ("texto", "typesafe"),
+                ("typesafe", "painel"),
+            }
+            expected_stage_labels = {
+                "sistema": ("Sistema da Prefeitura",),
+                "pdf": ("PDF",),
+                "metadados": ("Metadados",),
+                "texto": ("Texto extraído",),
+                "parser": ("Python / Parser",),
+                "regras": ("Regras",),
+                "lean": ("Lean 4", "decide +kernel"),
+                "typesafe": ("TypeSafe JEV", "Triagem heurística"),
+                "painel": ("Painel público",),
+            }
+            seen_figures: set[str] = set()
+            for raw_svg in svg_blocks:
+                root_el = ET.fromstring(raw_svg)
+                self.assertEqual(root_el.attrib.get("role"), "img")
+                figure_id = root_el.attrib.get("data-figure", "")
+                seen_figures.add(figure_id)
+
+                title_el = root_el.find(f"{svg_ns}title")
+                desc_el = root_el.find(f"{svg_ns}desc")
+                self.assertIsNotNone(title_el)
+                self.assertIsNotNone(desc_el)
+                assert title_el is not None and desc_el is not None
+                labelled_by = root_el.attrib.get("aria-labelledby", "").split()
+                self.assertIn(title_el.attrib.get("id"), labelled_by)
+                self.assertIn(desc_el.attrib.get("id"), labelled_by)
+                self.assertIn(
+                    "Sistema da Prefeitura",
+                    " ".join("".join(title_el.itertext()).split()),
+                )
+                desc_text = " ".join("".join(desc_el.itertext()).split())
+                self.assertIn("TypeSafe JEV", desc_text)
+                self.assertIn("decide +kernel", desc_text)
+                self.assertNotIn("sapl", desc_text.lower())
+
+                edge_elements = [
+                    el
+                    for el in root_el.iter(f"{svg_ns}path")
+                    if "data-from" in el.attrib and "data-to" in el.attrib
+                ]
+                edges = {
+                    (el.attrib["data-from"], el.attrib["data-to"])
+                    for el in edge_elements
+                }
+                self.assertEqual(edges, expected_edges)
+
+                edge_paths = sorted(el.attrib["d"] for el in edge_elements)
+                pulse_paths = sorted(
+                    el.attrib["d"]
+                    for el in root_el.iter(f"{svg_ns}path")
+                    if "hp-pulse" in el.attrib.get("class", "").split()
+                )
+                self.assertEqual(pulse_paths, edge_paths)
+
+                stage_texts: dict[str, str] = {}
+                for group in root_el.iter(f"{svg_ns}g"):
+                    stage = group.attrib.get("data-stage")
+                    if stage:
+                        stage_texts[stage] = " ".join("".join(group.itertext()).split())
+                self.assertEqual(set(stage_texts), set(expected_stage_labels))
+                for stage, labels in expected_stage_labels.items():
+                    for label in labels:
+                        self.assertIn(
+                            label,
+                            stage_texts[stage],
+                            f"{figure_id} stage {stage!r} missing {label!r}",
+                        )
+
+            self.assertEqual(
+                seen_figures, {"hub-pipeline-desktop", "hub-pipeline-mobile"}
+            )
+
+            # CSS animations must be strictly gated under prefers-reduced-motion: no-preference.
+            self.assertIn("@container hub-pipeline", css)
+            self.assertIn("@media (prefers-reduced-motion: no-preference)", css)
+            self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+            self.assertIn("animation-play-state: paused", css)
+            no_pref_block = re.search(
+                r"@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(.*?)\n\}",
+                css,
+                flags=re.S,
+            )
+            self.assertIsNotNone(no_pref_block)
+            assert no_pref_block is not None
+            self.assertIn("animation: hp-flow", no_pref_block.group(1))
+            outside_no_pref = css[: no_pref_block.start()] + css[no_pref_block.end() :]
+            self.assertNotIn("animation:", outside_no_pref)
+
     def test_site_clears_stale_catalog_assets_and_renders_city_pipeline_example(
         self,
     ) -> None:
