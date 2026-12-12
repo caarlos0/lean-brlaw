@@ -136,6 +136,8 @@ EXPECTED_CATEGORIES = {
     "remissao_artigo_revogado",
     "despesa_pessoal_periodo_eleitoral_lrf",
     "receita_alienacao_despesa_corrente_lrf",
+    "beneficio_fiscal_lrf_art14",
+    "beneficio_pj_longo_prazo_lrf_art14a",
     "remissao_dispositivo_duplicado",
     "vinculacao_salario_minimo",
     "anexo_normativo_ausente",
@@ -1696,6 +1698,73 @@ def _build_negative_control_cases() -> list[dict]:
                 ]
             ],
             "expect": {"artigo": 100},
+        },
+        {
+            "name": "beneficio_fiscal_lrf_art14",
+            "categoria": "beneficio_fiscal_lrf_art14",
+            "lean_token": "BrLaw.Evidencia.BeneficioFiscalLrfArt14Confere",
+            "bad": [
+                (
+                    _make_meta(9441, "LO", "9441", "2024-06-01"),
+                    (
+                        "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                        "Art. 1º Fica concedida isenção de ISS às empresas industriais.\n"
+                        "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n"
+                        "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                    ),
+                )
+            ],
+            "clean": [
+                [
+                    (
+                        _make_meta(9441, "LO", "9441", "2000-05-04"),
+                        (
+                            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                            "Art. 1º Fica concedida isenção de ISS às empresas industriais.\n"
+                            "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n"
+                            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                        ),
+                    )
+                ]
+            ],
+            "expect": {
+                "artigo": 100,
+                "payload_subset": {"contradicao": "dispensa_expressa_art14"},
+            },
+        },
+        {
+            "name": "beneficio_pj_longo_prazo_lrf_art14a",
+            "categoria": "beneficio_pj_longo_prazo_lrf_art14a",
+            "lean_token": "BrLaw.Evidencia.BeneficioPjLongoPrazoLrfArt14AConfere",
+            "bad": [
+                (
+                    _make_meta(9442, "LO", "9442", "2026-01-01"),
+                    (
+                        "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                        "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 6 (seis) anos.\n"
+                        "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n"
+                    ),
+                )
+            ],
+            "clean": [
+                [
+                    (
+                        _make_meta(9442, "LO", "9442", "2025-12-31"),
+                        (
+                            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                            "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 6 (seis) anos.\n"
+                            "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n"
+                        ),
+                    )
+                ]
+            ],
+            "expect": {
+                "artigo": 100,
+                "payload_subset": {
+                    "tipo_prazo": "vigencia_beneficio",
+                    "prazo_meses": 72,
+                },
+            },
         },
         {
             "name": "vinculacao_salario_minimo",

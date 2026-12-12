@@ -308,6 +308,18 @@ CATEGORY_META = {
         "Lei destina receita de alienação de patrimônio público a despesa corrente em afronta ao art. 44 da LRF (LC 101/2000). O achado não afirma execução financeira.",
         38,
     ),
+    "beneficio_fiscal_lrf_art14": (
+        "Benefício fiscal em contradição com o art. 14 da LRF",
+        "high",
+        "Lei que concede benefício tributário com renúncia de receita dispensa expressamente o art. 14 da LRF (LC 101/2000), fixa cronograma de impacto incompatível com o triênio legal ou inicia vigência antes da compensação na via exclusiva do inciso II. O achado não afirma ausência de estudo externo.",
+        39,
+    ),
+    "beneficio_pj_longo_prazo_lrf_art14a": (
+        "Benefício fiscal a PJ acima de 5 anos (LRF art. 14-A)",
+        "high",
+        "Lei sancionada a partir de 2026-01-01 concede benefício tributário ou diferimento a pessoa jurídica com prazo superior a 5 anos (60 meses), sem ressalva de investimento de longo prazo ou calamidade/emergência pública, em afronta ao art. 14-A da LRF (LC 224/2025).",
+        40,
+    ),
 }
 
 RE_NORMA_LABEL = re.compile(r"^([A-Z]+)\s+.+?/(\d{4})$")

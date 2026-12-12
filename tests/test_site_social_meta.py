@@ -249,6 +249,8 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             "anterioridade_e_irretroatividade_tributaria": 36,
             "remissao_dispositivo_duplicado": 37,
             "receita_alienacao_despesa_corrente_lrf": 38,
+            "beneficio_fiscal_lrf_art14": 39,
+            "beneficio_pj_longo_prazo_lrf_art14a": 40,
         }
 
         self.assertEqual(

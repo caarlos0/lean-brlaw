@@ -2246,6 +2246,466 @@ for (const [hostname, pathname, expectedTarget] of [
             [],
         )
 
+    def test_beneficio_fiscal_lrf_art14_detection_and_negative_controls(self) -> None:
+        category = "beneficio_fiscal_lrf_art14"
+        header = "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+
+        # 1. Explicit waiver (inclusive effective date 2000-05-05 + modern date)
+        for label, dt in (
+            ("vigência inclusiva", "2000-05-05"),
+            ("moderna", "2025-06-10"),
+        ):
+            with self.subTest(waiver=label):
+                meta = _make_meta(9501, "LO", "9501", dt, data_publicacao=dt)
+                text = (
+                    header
+                    + "Art. 1º Fica concedida isenção de ISS às empresas de base tecnológica.\n"
+                    + "Art. 2º A renúncia de receita fica dispensada da observância do art. 14 da LC 101/2000.\n"
+                    + "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                )
+                findings, _ = _run_fixture([(meta, text)])
+                hits = [a for a in findings if a.categoria == category]
+                self.assertEqual(len(hits), 1)
+                self.assertEqual(hits[0].extracao, "verificada_no_kernel")
+                self.assertEqual(
+                    hits[0].payload,
+                    {
+                        "data_sancao": int(dt.replace("-", "")),
+                        "via": "nao_especificada",
+                        "contradicao": "dispensa_expressa_art14",
+                    },
+                )
+
+        # 2. Wrong 3-year schedule with explicit fixed start date
+        meta_sched = _make_meta(
+            9502, "LO", "9502", "2025-11-10", data_publicacao="2025-11-12"
+        )
+        text_sched = (
+            header
+            + "Art. 1º Fica concedida redução de alíquota de IPTU aos estabelecimentos comerciais.\n"
+            + "Art. 2º A estimativa de impacto orçamentário-financeiro compreende os exercícios de 2024, 2025 e 2026.\n"
+            + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2026.\n"
+        )
+        findings, _ = _run_fixture([(meta_sched, text_sched)])
+        hits = [a for a in findings if a.categoria == category]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(
+            hits[0].payload,
+            {
+                "data_sancao": 20251110,
+                "via": "nao_especificada",
+                "contradicao": "cronograma_exercicios_incorreto",
+                "data_inicio": 20260101,
+                "ano1": 2024,
+                "ano2": 2025,
+                "ano3": 2026,
+            },
+        )
+
+        # 3. Wrong 3-year schedule with publication-date effective clause + catalog /data_publicacao
+        meta_pub = _make_meta(
+            9503, "LO", "9503", "2025-02-20", data_publicacao="2025-03-01"
+        )
+        text_pub = (
+            header
+            + "Art. 1º Fica concedida isenção de ITBI às cooperativas habitacionais.\n"
+            + "Art. 2º A estimativa de impacto orçamentário-financeiro abrange os exercícios de 2024, 2025 e 2026.\n"
+            + "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        findings, _ = _run_fixture([(meta_pub, text_pub)])
+        hits = [a for a in findings if a.categoria == category]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].payload["data_inicio"], 20250301)
+        self.assertIn("data_publicacao", {ev.papel for ev in hits[0].evidencias})
+
+        # 4. Exclusive route II: benefit starts before compensation implementation
+        meta_r2 = _make_meta(
+            9504, "LC", "9504", "2024-12-01", data_publicacao="2024-12-02"
+        )
+        text_r2 = (
+            header
+            + "Art. 1º Fica concedida isenção de ISS às oficinas mecânicas cadastradas.\n"
+            + "Art. 2º A renúncia observará o art. 14, inciso II, da LRF mediante medida de compensação.\n"
+            + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+            + "Art. 4º A medida de compensação entrará em vigor em 1º de julho de 2025.\n"
+        )
+        findings, _ = _run_fixture([(meta_r2, text_r2)])
+        hits = [a for a in findings if a.categoria == category]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(
+            hits[0].payload,
+            {
+                "data_sancao": 20241201,
+                "via": "inciso_ii",
+                "contradicao": "vigencia_anterior_compensacao_inciso_ii",
+                "data_inicio": 20250101,
+                "data_compensacao": 20250701,
+            },
+        )
+
+        # 5. Negative controls (must produce zero findings)
+        negative_cases = (
+            (
+                "antes da vigência da LRF",
+                _make_meta(9510, "LO", "9510", "2000-05-04"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas.\n"
+                + "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n",
+            ),
+            (
+                "omissão silenciosa (estudo pode ser externo)",
+                _make_meta(9511, "LO", "9511", "2025-05-01"),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU aos imóveis atingidos por alagamento.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+            ),
+            (
+                "cronograma compatível com o triênio",
+                _make_meta(9512, "LO", "9512", "2025-11-10"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às cooperativas.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro compreende os exercícios de 2026, 2027 e 2028.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2026.\n",
+            ),
+            (
+                "cronograma sem data explícita de início (não usa data de sanção)",
+                _make_meta(9513, "LO", "9513", "2025-11-10"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às cooperativas.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro compreende os exercícios de 2024, 2025 e 2026.\n",
+            ),
+            (
+                "cronograma aberto (inclusive)",
+                _make_meta(9514, "LO", "9514", "2025-11-10"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às cooperativas.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro abrange, inclusive, os exercícios de 2024, 2025 e 2026.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2026.\n",
+            ),
+            (
+                "via do inciso I (estimativa LOA)",
+                _make_meta(9515, "LO", "9515", "2024-12-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas.\n"
+                + "Art. 2º A renúncia atende ao art. 14, inciso I, da LRF pois foi considerada na estimativa de receita da lei orçamentária.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+                + "Art. 4º A medida de compensação adicional entrará em vigor em 1º de julho de 2025.\n",
+            ),
+            (
+                "vias I e II conjuntas",
+                _make_meta(9516, "LO", "9516", "2024-12-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas.\n"
+                + "Art. 2º A renúncia atende ao art. 14, inciso I e inciso II, da LRF.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+                + "Art. 4º A medida de compensação entrará em vigor em 1º de julho de 2025.\n",
+            ),
+            (
+                "prazo-limite até data na compensação",
+                _make_meta(9517, "LO", "9517", "2024-12-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas.\n"
+                + "Art. 2º A renúncia observará o art. 14, inciso II, da LRF.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+                + "Art. 4º A medida de compensação será implementada até 01/07/2025.\n",
+            ),
+            (
+                "débito não tributário / tarifa",
+                _make_meta(9518, "LO", "9518", "2024-06-01"),
+                header
+                + "Art. 1º Fica concedida remissão de débitos não tributários de tarifas de água.\n"
+                + "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n",
+            ),
+            (
+                "cancelamento abaixo do custo de cobrança (art. 14, § 3º, II)",
+                _make_meta(9519, "LO", "9519", "2024-06-01"),
+                header
+                + "Art. 1º Fica concedida remissão de créditos tributários cujo montante seja inferior ao custo de cobrança.\n"
+                + "Art. 2º A remissão fica dispensada da observância do art. 14 da LC 101/2000.\n",
+            ),
+            (
+                "calamidade pública",
+                _make_meta(9520, "LO", "9520", "2024-06-01"),
+                header
+                + "Art. 1º Em razão do estado de calamidade pública, fica concedida isenção de IPTU.\n"
+                + "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n",
+            ),
+            (
+                "isenção de caráter geral",
+                _make_meta(9521, "LO", "9521", "2024-06-01"),
+                header
+                + "Art. 1º Fica concedida isenção de caráter geral sobre a taxa de expedição de certidões.\n"
+                + "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n",
+            ),
+            (
+                "parcelamento puro sem desconto + não será dispensada",
+                _make_meta(9522, "LO", "9522", "2024-06-01"),
+                header
+                + "Art. 1º Fica instituído o parcelamento do IPTU, sem desconto ou redução de juros.\n"
+                + "Art. 2º Não será dispensada a observância do art. 14 da LRF.\n",
+            ),
+            (
+                "dispensa apenas do inciso II (via I pode ser aplicável)",
+                _make_meta(9523, "LO", "9523", "2024-06-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às cooperativas locais.\n"
+                + "Art. 2º Fica dispensada a aplicação do inciso II do art. 14 da LRF.\n",
+            ),
+            (
+                "base histórica de arrecadação não é cronograma do triênio",
+                _make_meta(9524, "LO", "9524", "2025-11-10"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas de inovação.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro foi calculada com base na arrecadação dos exercícios de 2022, 2023 e 2024.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2026.\n",
+            ),
+            (
+                "prazo-limite até o dia / antes de na compensação",
+                _make_meta(9525, "LO", "9525", "2024-12-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas.\n"
+                + "Art. 2º A renúncia observará o art. 14, inciso II, da LRF.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+                + "Art. 4º A medida de compensação será implementada até o dia 01/07/2025.\n",
+            ),
+            (
+                "prazo-limite antes de na compensação",
+                _make_meta(9526, "LO", "9526", "2024-12-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas.\n"
+                + "Art. 2º A renúncia observará o art. 14, inciso II, da LRF.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+                + "Art. 4º A medida de compensação será implementada antes de 01/07/2025.\n",
+            ),
+            (
+                "vigência retroativa em 1999 com triênio compatível 1999-2001",
+                _make_meta(9527, "LO", "9527", "2000-06-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às cooperativas locais.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro compreende os exercícios de 1999, 2000 e 2001.\n"
+                + "Art. 3º Esta Lei produzirá efeitos a partir de 1º de janeiro de 1999.\n",
+            ),
+            (
+                "múltiplos benefícios distintos na mesma lei (sem vínculo cruzado)",
+                _make_meta(9528, "LO", "9528", "2025-11-10"),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU às cooperativas habitacionais.\n"
+                + "Art. 2º Fica concedida isenção de ISS às oficinas mecânicas.\n"
+                + "Art. 3º A estimativa de impacto orçamentário-financeiro compreende os exercícios de 2024, 2025 e 2026.\n"
+                + "Art. 4º Esta Lei entra em vigor em 1º de janeiro de 2026.\n",
+            ),
+            (
+                "MCR LO 5423/2023 (trecho real REFIS 2023 de resultados/mcr/achados.json)",
+                _make_meta(
+                    10912, "LO", "5423", "2023-06-01", data_publicacao="2023-06-02"
+                ),
+                header
+                + 'Art. 1° Fica instituído o "REFIS 2023" - Programa de Arrecadação de Créditos Tributários e Não Tributários de competência do Município de Marechal Cândido Rondon, com o objetivo de assegurar a efetividade na arrecadação, promover e incentivar a regularização de débitos, evitando o endividamento de contribuintes, devedores e/ou seus responsáveis, nos termos desta Lei.\n'
+                + '§ 1° Os benefícios desta Lei não serão somados a outros já concedidos em razão de programas "REFIS" anteriores ou similares de parcelamento, tanto de natureza tributária, quanto de não tributária.\n',
+            ),
+            (
+                "MCR LO 5588/2025 (trecho real REFIS 2025 de resultados/mcr/achados.json)",
+                _make_meta(
+                    11419, "LO", "5588", "2025-05-29", data_publicacao="2025-05-30"
+                ),
+                header
+                + "Art. 1º Fica instituído o programa de parcelamento tributário nos termos desta Lei.\n"
+                + "IV- Parcelamento em até 24 (vinte e quatro) parcelas com vencimentos mensais.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+            ),
+            (
+                "controle sintético 2026 sem incentivo específico",
+                _make_meta(
+                    9529, "LO", "9529", "2026-03-10", data_publicacao="2026-03-11"
+                ),
+                header
+                + "Art. 1º Fica atualizada a alíquota geral do ISSQN conforme a tabela anexa, sem concessão de incentivo específico.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+            ),
+        )
+        for name, meta, text in negative_cases:
+            with self.subTest(negative_case=name):
+                findings, _ = _run_fixture([(meta, text)])
+                self.assertEqual(
+                    [a for a in findings if a.categoria == category],
+                    [],
+                )
+
+    def test_beneficio_pj_longo_prazo_lrf_art14a_detection_and_negative_controls(
+        self,
+    ) -> None:
+        category = "beneficio_pj_longo_prazo_lrf_art14a"
+        header = "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+
+        # Positive cases
+        positive_cases = (
+            (
+                "vigência inclusiva 2026-01-01 em frase única (6 anos)",
+                _make_meta(
+                    9601, "LO", "9601", "2026-01-01", data_publicacao="2026-01-02"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas prestadoras de serviços pelo prazo de 6 (seis) anos.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                ("vigencia_beneficio", 72),
+            ),
+            (
+                "parágrafo único imediatamente adjacente (8 anos)",
+                _make_meta(
+                    9602, "LC", "9602", "2026-04-15", data_publicacao="2026-04-16"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU às pessoas jurídicas industriais instaladas no Município.\n"
+                + "Parágrafo único. O benefício previsto neste artigo vigorará pelo prazo de 8 (oito) anos.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                ("vigencia_beneficio", 96),
+            ),
+            (
+                "artigo subsequente com remissão explícita ao art. 1º (65 meses)",
+                _make_meta(
+                    9603, "LO", "9603", "2026-05-20", data_publicacao="2026-05-21"
+                ),
+                header
+                + "Art. 1º Fica concedida redução de alíquota de ISS às empresas de logística.\n"
+                + "Art. 2º O benefício previsto no art. 1º terá vigência de 65 (sessenta e cinco) meses.\n"
+                + "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                ("vigencia_beneficio", 65),
+            ),
+            (
+                "diferimento tributário acima de 60 meses (6 anos)",
+                _make_meta(
+                    9604, "LO", "9604", "2026-06-10", data_publicacao="2026-06-11"
+                ),
+                header
+                + "Art. 1º Fica concedido diferimento tributário de ISS às pessoas jurídicas pelo prazo de 6 (seis) anos.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                ("diferimento_tributario", 72),
+            ),
+            (
+                "diferimento tributário direto em meses (84 meses sem 'pelo prazo de')",
+                _make_meta(
+                    9605, "LO", "9605", "2026-06-15", data_publicacao="2026-06-16"
+                ),
+                header
+                + "Art. 1º Fica concedido diferimento tributário de ISS para pessoas jurídicas por 84 (oitenta e quatro) meses.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                ("diferimento_tributario", 84),
+            ),
+        )
+        for name, meta, text, (exp_tipo, exp_meses) in positive_cases:
+            with self.subTest(positive_case=name):
+                findings, _ = _run_fixture([(meta, text)])
+                hits = [a for a in findings if a.categoria == category]
+                self.assertEqual(len(hits), 1)
+                self.assertEqual(hits[0].extracao, "verificada_no_kernel")
+                self.assertEqual(hits[0].payload["tipo_prazo"], exp_tipo)
+                self.assertEqual(hits[0].payload["prazo_meses"], exp_meses)
+
+        # Negative controls
+        negative_cases = (
+            (
+                "véspera da vigência da LC 224/2025 (2025-12-31)",
+                _make_meta(9610, "LO", "9610", "2025-12-31"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 6 (seis) anos.\n",
+            ),
+            (
+                "exatamente 5 anos (limite legal)",
+                _make_meta(9611, "LO", "9611", "2026-02-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 5 (cinco) anos.\n",
+            ),
+            (
+                "exatamente 60 meses (limite legal)",
+                _make_meta(9612, "LO", "9612", "2026-02-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 60 (sessenta) meses.\n",
+            ),
+            (
+                "parcelamento REFIS em 72 parcelas / 84 meses",
+                _make_meta(9613, "LO", "9613", "2026-02-01"),
+                header
+                + "Art. 1º Fica instituída anistia de juros às empresas com parcelamento de débitos tributários em 72 (setenta e duas) parcelas.\n",
+            ),
+            (
+                "benefício exclusivo a pessoas físicas",
+                _make_meta(9614, "LO", "9614", "2026-02-01"),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU às pessoas físicas aposentadas pelo prazo de 10 (dez) anos.\n",
+            ),
+            (
+                "ressalva de investimento de longo prazo (art. 14-A, § 1º)",
+                _make_meta(9615, "LO", "9615", "2026-02-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas vinculada a projeto de investimento de longo prazo pelo prazo de 10 (dez) anos.\n",
+            ),
+            (
+                "diferimento de 60 meses (art. 14-A, § 5º, I)",
+                _make_meta(9616, "LO", "9616", "2026-02-01"),
+                header
+                + "Art. 1º Fica concedido diferimento tributário de ISS às pessoas jurídicas pelo prazo de 60 (sessenta) meses.\n",
+            ),
+            (
+                "emergência pública (art. 14-A, § 5º, II)",
+                _make_meta(9617, "LO", "9617", "2026-02-01"),
+                header
+                + "Art. 1º Em razão de estado de emergência pública, fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 8 (oito) anos.\n",
+            ),
+            (
+                "dois benefícios distintos na mesma lei (PJ 2 anos + PF 8 anos — sem vínculo cruzado)",
+                _make_meta(9618, "LO", "9618", "2026-03-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 2 (dois) anos.\n"
+                + "Art. 2º Fica concedida isenção de IPTU exclusivamente às pessoas físicas aposentadas.\n"
+                + "§ 1º O benefício previsto no caput terá vigência de 8 (oito) anos.\n",
+            ),
+            (
+                "aposentados que trabalharam em empresa local por 6 anos (não é PJ nem prazo de benefício)",
+                _make_meta(9619, "LO", "9619", "2026-03-01"),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU aos aposentados que tenham trabalhado em empresa local por 6 anos.\n",
+            ),
+            (
+                "empresas estabelecidas há/por 6 anos (requisito de elegibilidade em relativa)",
+                _make_meta(9620, "LO", "9620", "2026-03-01"),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU às empresas estabelecidas no Município por 6 anos.\n",
+            ),
+            (
+                "situação de emergência em artigo separado (art. 14-A, § 5º, II)",
+                _make_meta(9621, "LO", "9621", "2026-03-01"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às pessoas jurídicas pelo prazo de 8 (oito) anos.\n"
+                + "Art. 2º O benefício vigorará durante a situação de emergência municipal.\n",
+            ),
+            (
+                "MCR LO 5423/2023 (trecho real REFIS 2023 — pré-2026)",
+                _make_meta(10912, "LO", "5423", "2023-06-01"),
+                header
+                + 'Art. 1° Fica instituído o "REFIS 2023" - Programa de Arrecadação de Créditos Tributários e Não Tributários de competência do Município de Marechal Cândido Rondon, nos termos desta Lei.\n',
+            ),
+            (
+                "MCR LO 5588/2025 (trecho real REFIS 2025 — pré-2026 e parcelamento)",
+                _make_meta(11419, "LO", "5588", "2025-05-29"),
+                header
+                + "Art. 1º Fica instituído o programa de parcelamento tributário nos termos desta Lei.\n"
+                + "IV- Parcelamento em até 24 (vinte e quatro) parcelas com vencimentos mensais.\n",
+            ),
+            (
+                "controle sintético 2026 com teto de 5 anos",
+                _make_meta(9622, "LO", "9622", "2026-03-10"),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas pelo prazo máximo de 5 (cinco) anos.\n",
+            ),
+        )
+        for name, meta, text in negative_cases:
+            with self.subTest(negative_case=name):
+                findings, _ = _run_fixture([(meta, text)])
+                self.assertEqual(
+                    [a for a in findings if a.categoria == category],
+                    [],
+                )
+
     def test_delegacao_decreto_reserva_legal_verified_extraction_and_guardrails(
         self,
     ) -> None:

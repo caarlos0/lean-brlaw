@@ -86,4 +86,205 @@ example : violaLrfArt44 ⟨20000505, true, .rgpsPorLei⟩ = false := by decide +
 example : violaLrfArt44 ⟨20000505, true, .rppsPorLei⟩ = false := by decide +kernel
 example : violaLrfArt44 ⟨20000505, true, .naoComprovado⟩ = false := by decide +kernel
 
+/-- Data de início da produção de efeitos do art. 14-A da LRF (LC 224/2025): 01/01/2026. -/
+def inicioVigenciaLRFArt14A : Dia := 20260101
+
+/-- Natureza fiscal do benefício ou programa normativo para fins dos arts. 14 e 14-A da LRF. -/
+inductive NaturezaBeneficioLRF where
+  | beneficioTributarioComRenuncia
+  | creditoNaoTributario
+  | parcelamentoPuro
+  | compensacaoCreditoPrivado
+  | naoComprovado
+deriving Repr, DecidableEq
+
+/-- Exceções legais expressas que afastam a incidência da contradição do art. 14/14-A. -/
+inductive ExcecaoLRFArt14 where
+  | nenhuma
+  | cancelamentoAbaixoCustoCobranca
+  | calamidadeOuEmergenciaPublica
+deriving Repr, DecidableEq
+
+/-- Via de cumprimento do art. 14 expressamente invocada no texto da norma. -/
+inductive ViaLRFArt14 where
+  | naoEspecificada
+  | incisoI
+  | incisoII
+  | incisosIeII
+deriving Repr, DecidableEq
+
+/-- Contradição textual positiva observável sob o art. 14 da LRF (LC 101/2000).
+    Não modela silêncio nem ausência de demonstrativo externo. -/
+inductive ContradicaoLRFArt14 where
+  | cronogramaExerciciosIncorreto (dataInicioBeneficio : Dia) (ano1 ano2 ano3 : Nat)
+  | dispensaExpressaArt14
+  | vigenciaAnteriorCompensacaoIncisoII (dataInicioBeneficio dataCompensacao : Dia)
+deriving Repr, DecidableEq
+
+structure AtoBeneficioLRFArt14 where
+  dataSancao : Dia
+  natureza : NaturezaBeneficioLRF
+  excecao : ExcecaoLRFArt14
+  via : ViaLRFArt14
+  contradicao : ContradicaoLRFArt14
+deriving Repr, DecidableEq
+
+/-- Verifica se três exercícios distintos formam exatamente o triênio `[anoBase, anoBase + 1, anoBase + 2]`. -/
+def cronogramaTrienioCompativel (anoBase ano1 ano2 ano3 : Nat) : Bool :=
+  let anos := [ano1, ano2, ano3]
+  anoBase > 0 &&
+  ano1 != ano2 && ano1 != ano3 && ano2 != ano3 &&
+  anos.contains anoBase &&
+  anos.contains (anoBase + 1) &&
+  anos.contains (anoBase + 2)
+
+/-- LRF (LC 101/2000), art. 14: contradição textual positiva em benefício tributário com renúncia de receita. -/
+def violaLrfArt14 (ato : AtoBeneficioLRFArt14) : Bool :=
+  dataValidaDia ato.dataSancao &&
+  ato.dataSancao ≥ inicioVigenciaLRF &&
+  ato.natureza == .beneficioTributarioComRenuncia &&
+  ato.excecao == .nenhuma &&
+  match ato.contradicao with
+  | .cronogramaExerciciosIncorreto dataInicio ano1 ano2 ano3 =>
+    dataValidaDia dataInicio &&
+    ano1 ≥ 1000 && ano1 ≤ 9999 &&
+    ano2 ≥ 1000 && ano2 ≤ 9999 &&
+    ano3 ≥ 1000 && ano3 ≤ 9999 &&
+    ano1 != ano2 && ano1 != ano3 && ano2 != ano3 &&
+    !cronogramaTrienioCompativel (dataInicio / 10000) ano1 ano2 ano3
+  | .dispensaExpressaArt14 =>
+    true
+  | .vigenciaAnteriorCompensacaoIncisoII dataInicio dataCompensacao =>
+    ato.via == .incisoII &&
+    dataValidaDia dataInicio &&
+    dataValidaDia dataCompensacao &&
+    dataInicio < dataCompensacao
+
+/-- Escopo subjetivo de beneficiário expressamente declarado para fins do art. 14-A da LRF. -/
+inductive BeneficiarioLRFArt14A where
+  | pessoaJuridica
+  | pessoaFisica
+  | naoEspecificado
+deriving Repr, DecidableEq
+
+/-- Natureza do prazo declarado no dispositivo para fins do art. 14-A da LRF. -/
+inductive TipoPrazoLRFArt14A where
+  | vigenciaBeneficio
+  | parcelamentoPagamento
+  | diferimentoTributario
+  | naoComprovado
+deriving Repr, DecidableEq
+
+/-- Ressalvas do art. 14-A da LRF (LC 224/2025, §§ 1º e 5º). -/
+inductive RessalvaLRFArt14A where
+  | nenhuma
+  | investimentoLongoPrazo
+  | diferimentoAte60Meses
+  | diferimentoCalamidadeOuEmergencia
+deriving Repr, DecidableEq
+
+structure AtoBeneficioLRFArt14A where
+  dataSancao : Dia
+  natureza : NaturezaBeneficioLRF
+  excecaoArt14 : ExcecaoLRFArt14
+  beneficiario : BeneficiarioLRFArt14A
+  tipoPrazo : TipoPrazoLRFArt14A
+  prazoMeses : Nat
+  ressalva : RessalvaLRFArt14A
+deriving Repr, DecidableEq
+
+/-- LRF (LC 101/2000), art. 14-A, II, §§ 1º e 5º (LC 224/2025, efeitos desde 01/01/2026):
+    benefício tributário concedido a pessoa jurídica com prazo de vigência declarado superior
+    a 5 anos (60 meses), distinto de prazo de parcelamento e respeitadas as ressalvas legais.
+    Aplica-se a todos os entes federados, inclusive Municípios (LRF art. 1º, § 2º). -/
+def violaLrfArt14A (ato : AtoBeneficioLRFArt14A) : Bool :=
+  dataValidaDia ato.dataSancao &&
+  ato.dataSancao ≥ inicioVigenciaLRFArt14A &&
+  ato.natureza == .beneficioTributarioComRenuncia &&
+  ato.excecaoArt14 == .nenhuma &&
+  ato.beneficiario == .pessoaJuridica &&
+  (ato.tipoPrazo == .vigenciaBeneficio || ato.tipoPrazo == .diferimentoTributario) &&
+  ato.prazoMeses > 60 &&
+  ato.ressalva == .nenhuma
+
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .cronogramaExerciciosIncorreto 20250310 2022 2023 2024⟩ = true := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .cronogramaExerciciosIncorreto 20250310 2025 2026 2027⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .cronogramaExerciciosIncorreto 20250310 2027 2026 2025⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .cronogramaExerciciosIncorreto 20250310 2025 2025 2026⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20010505, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .cronogramaExerciciosIncorreto 19990701 1999 2000 2001⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20000505, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = true := by decide +kernel
+example : violaLrfArt14
+    ⟨20000504, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .incisoII,
+      .vigenciaAnteriorCompensacaoIncisoII 20250401 20260101⟩ = true := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .incisoI,
+      .vigenciaAnteriorCompensacaoIncisoII 20250401 20260101⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .incisosIeII,
+      .vigenciaAnteriorCompensacaoIncisoII 20250401 20260101⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .nenhuma, .incisoII,
+      .vigenciaAnteriorCompensacaoIncisoII 20260101 20260101⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .creditoNaoTributario, .nenhuma, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .parcelamentoPuro, .nenhuma, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .compensacaoCreditoPrivado, .nenhuma, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .cancelamentoAbaixoCustoCobranca, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = false := by decide +kernel
+example : violaLrfArt14
+    ⟨20250310, .beneficioTributarioComRenuncia, .calamidadeOuEmergenciaPublica, .naoEspecificada,
+      .dispensaExpressaArt14⟩ = false := by decide +kernel
+
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .pessoaJuridica,
+      .vigenciaBeneficio, 61, .nenhuma⟩ = true := by decide +kernel
+example : violaLrfArt14A
+    ⟨20251231, .beneficioTributarioComRenuncia, .nenhuma, .pessoaJuridica,
+      .vigenciaBeneficio, 72, .nenhuma⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .pessoaJuridica,
+      .vigenciaBeneficio, 60, .nenhuma⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .pessoaJuridica,
+      .parcelamentoPagamento, 120, .nenhuma⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .pessoaJuridica,
+      .diferimentoTributario, 60, .diferimentoAte60Meses⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .pessoaJuridica,
+      .vigenciaBeneficio, 120, .investimentoLongoPrazo⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .pessoaFisica,
+      .vigenciaBeneficio, 72, .nenhuma⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .nenhuma, .naoEspecificado,
+      .vigenciaBeneficio, 72, .nenhuma⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .creditoNaoTributario, .nenhuma, .pessoaJuridica,
+      .vigenciaBeneficio, 72, .nenhuma⟩ = false := by decide +kernel
+example : violaLrfArt14A
+    ⟨20260101, .beneficioTributarioComRenuncia, .calamidadeOuEmergenciaPublica, .pessoaJuridica,
+      .vigenciaBeneficio, 72, .nenhuma⟩ = false := by decide +kernel
+
 end BrLaw.Regras

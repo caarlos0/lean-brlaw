@@ -18,6 +18,8 @@ from scripts.analyzers.estrutura import (
     analyze_paragrafo_unico_com_numerado,
 )
 from scripts.analyzers.lrf import (
+    analyze_beneficio_fiscal_lrf_art14,
+    analyze_beneficio_pj_longo_prazo_lrf_art14a,
     analyze_despesa_pessoal_periodo_eleitoral_lrf,
     analyze_receita_alienacao_despesa_corrente_lrf,
 )
@@ -40,6 +42,8 @@ __all__ = [
     "_fmt_money",
     "_fmt_pct",
     "_hierarquia_lean",
+    "analyze_beneficio_fiscal_lrf_art14",
+    "analyze_beneficio_pj_longo_prazo_lrf_art14a",
     "analyze_despesa_pessoal_periodo_eleitoral_lrf",
     "analyze_fine_ranges",
     "analyze_norma_budget_and_numerals",

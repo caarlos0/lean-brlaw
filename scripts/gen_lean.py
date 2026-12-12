@@ -98,6 +98,8 @@ _EVIDENCE_FAMILY = {
     "comando_alterador_divergente": "Estrutura",
     "despesa_pessoal_periodo_eleitoral_lrf": "Lrf",
     "receita_alienacao_despesa_corrente_lrf": "Lrf",
+    "beneficio_fiscal_lrf_art14": "Lrf",
+    "beneficio_pj_longo_prazo_lrf_art14a": "Lrf",
     "publicacao_anterior_sancao": "Valores",
     "vigencia_anterior_sancao": "Valores",
     "prazo_vencido_na_publicacao": "Valores",
