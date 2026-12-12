@@ -27,6 +27,22 @@ REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "cities.toml"
 _SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 
 
+def lean_module_prefix_for_slug(slug: str) -> str:
+    if not _SLUG.fullmatch(slug):
+        raise ValueError(f"Invalid city slug: {slug!r}")
+    return "".join(part.capitalize() for part in slug.split("-"))
+
+
+def is_city_lean_module(stem: str, module_prefix: str) -> bool:
+    """Return True when a flat BrLaw/Achados/<stem>.lean module belongs to module_prefix."""
+    return (
+        stem == module_prefix
+        or stem == f"{module_prefix}Faixas"
+        or stem == f"{module_prefix}Root"
+        or stem.startswith(f"{module_prefix}_")
+    )
+
+
 @dataclass(frozen=True)
 class HistorySource:
     name: str
@@ -69,6 +85,10 @@ class CityConfig:
     def __post_init__(self) -> None:
         if not _SLUG.fullmatch(self.slug):
             raise ValueError(f"Invalid city slug: {self.slug!r}")
+
+    @property
+    def lean_module_prefix(self) -> str:
+        return lean_module_prefix_for_slug(self.slug)
 
     def data_dir(self, repo_root: Path) -> Path:
         return repo_root / "data" / self.slug
@@ -269,8 +289,9 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     return CityConfig(slug=slug, **row)
 
 
-def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfig:
-    """Validate the whole registry and select an active city (default: registry default)."""
+def _load_registry(
+    path: Path | None = None,
+) -> tuple[str, dict[str, CityConfig], dict[str, Any]]:
     path = path if path is not None else REGISTRY_PATH
     try:
         with path.open("rb") as file:
@@ -279,10 +300,29 @@ def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfi
         default = _fields(raw["registry"], {"default_city": str})["default_city"]
         active: dict[str, CityConfig] = {}
         seen_ibge: set[int] = set()
+        seen_prefixes: dict[str, str] = {}
+        seen_stems: dict[str, tuple[str, str]] = {}
         for key, city in raw["cities"].items():
             try:
                 if not _SLUG.fullmatch(key):
                     raise ValueError(f"Invalid city slug: {key!r}")
+                prefix = lean_module_prefix_for_slug(key)
+                prefix_key = prefix.lower()
+                if prefix_key in seen_prefixes:
+                    raise ValueError(
+                        f"Duplicate Lean module prefix {prefix!r} (conflicts with {seen_prefixes[prefix_key]!r})"
+                    )
+                reserved_stems = (prefix, f"{prefix}Faixas", f"{prefix}Root")
+                for stem in reserved_stems:
+                    stem_key = stem.lower()
+                    if stem_key in seen_stems:
+                        other_slug, other_stem = seen_stems[stem_key]
+                        raise ValueError(
+                            f"Lean module prefix {prefix!r} collides with {other_slug!r} ({other_stem!r})"
+                        )
+                seen_prefixes[prefix_key] = key
+                for stem in reserved_stems:
+                    seen_stems[stem.lower()] = (key, stem)
                 if not isinstance(city, dict) or city.get("status") not in (
                     "active",
                     "planned",
@@ -306,11 +346,22 @@ def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfi
             )
     except (OSError, ValueError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
+    return default, active, raw["cities"]
 
+
+def load_active_cities(*, path: Path | None = None) -> tuple[CityConfig, ...]:
+    """Validate the whole registry and return all active cities in registry order."""
+    _, active, _ = _load_registry(path)
+    return tuple(active.values())
+
+
+def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfig:
+    """Validate the whole registry and select an active city (default: registry default)."""
+    default, active, cities = _load_registry(path)
     selected = default if slug is None else slug
     if selected in active:
         return active[selected]
-    if selected in raw["cities"]:
+    if selected in cities:
         raise ValueError(f"City {selected!r} is planned and cannot run the audit")
     raise ValueError(
         f"Unknown city {selected!r}; active cities: {', '.join(sorted(active))}"

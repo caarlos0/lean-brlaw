@@ -8,6 +8,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from scripts.city_config import is_city_lean_module, load_active_cities
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -406,6 +407,94 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
         self._assert_umbrella_imports_all_children(
             "BrLaw/Achados.lean", "BrLaw/Achados", "BrLaw.Achados"
         )
+        umbrella_text = _strip_lean_comments_and_strings(
+            (REPO_ROOT / "BrLaw" / "Achados.lean").read_text(encoding="utf-8")
+        )
+        achados_imports = [
+            mod.removeprefix("BrLaw.Achados.")
+            for mod in _IMPORT_RE.findall(umbrella_text)
+            if mod.startswith("BrLaw.Achados.")
+        ]
+        expected = sorted(p.stem for p in (BRLAW_DIR / "Achados").glob("*.lean"))
+        self.assertEqual(achados_imports, expected)
+
+    def test_city_scoped_lake_targets_roots_and_ci(self) -> None:
+        active_cities = load_active_cities()
+        self.assertGreater(len(active_cities), 0)
+
+        lakefile = tomllib.loads(
+            (REPO_ROOT / "lakefile.toml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(lakefile.get("moreLeanArgs"), ["-M", "2048"])
+
+        libs = {lib["name"]: lib for lib in lakefile.get("lean_lib", [])}
+        self.assertIn("BrLawAchados", libs)
+        self.assertEqual(libs["BrLawAchados"].get("roots"), ["BrLaw.Achados"])
+        self.assertEqual(libs["BrLawAchados"].get("weakLeanArgs"), ["-j1"])
+
+        all_flat = sorted(p.stem for p in (BRLAW_DIR / "Achados").glob("*.lean"))
+        claimed: set[str] = set()
+        ci_text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(
+            encoding="utf-8"
+        )
+        ci_build_targets: set[str] = set()
+        for match in re.finditer(
+            r"^\s*run:\s*lake\b[^\n]*\bbuild\s+([^\n#]+)", ci_text, re.M
+        ):
+            ci_build_targets.update(match.group(1).split())
+        self.assertIn(
+            "BrLawAchados",
+            ci_build_targets,
+            ".github/workflows/ci.yml must build BrLawAchados explicitly",
+        )
+
+        for city in active_cities:
+            prefix = city.lean_module_prefix
+            target = f"BrLawAchados{prefix}"
+            root_stem = f"{prefix}Root"
+            self.assertIn(target, libs, f"Missing lakefile.toml target {target}")
+            self.assertEqual(libs[target].get("roots"), [f"BrLaw.Achados.{root_stem}"])
+            self.assertEqual(libs[target].get("weakLeanArgs"), ["-j1"])
+            self.assertIn(
+                target,
+                ci_build_targets,
+                f".github/workflows/ci.yml must build {target} explicitly",
+            )
+
+            city_root = BRLAW_DIR / "Achados" / f"{root_stem}.lean"
+            self.assertTrue(city_root.is_file(), f"Missing city root {city_root}")
+            root_imports = _IMPORT_RE.findall(
+                _strip_lean_comments_and_strings(city_root.read_text(encoding="utf-8"))
+            )
+            owned = [stem for stem in all_flat if is_city_lean_module(stem, prefix)]
+            claimed.update(owned)
+            expected_shards = sorted(
+                f"BrLaw.Achados.{stem}" for stem in owned if stem != root_stem
+            )
+            self.assertGreater(len(expected_shards), 0)
+            self.assertEqual(root_imports, expected_shards)
+
+        orphans = sorted(set(all_flat) - claimed)
+        self.assertEqual(
+            orphans, [], f"Unowned BrLaw/Achados modules: {', '.join(orphans)}"
+        )
+
+    def test_achados_shards_respect_finding_bound(self) -> None:
+        violations: list[str] = []
+        for shard in sorted((BRLAW_DIR / "Achados").glob("*.lean")):
+            if shard.stem.endswith(("Root", "Faixas")):
+                continue
+            stripped = _strip_lean_comments_and_strings(
+                shard.read_text(encoding="utf-8")
+            )
+            public_theorems = sum(
+                1 for line in stripped.splitlines() if line.startswith("theorem ")
+            )
+            if public_theorems > 80:
+                violations.append(
+                    f"{shard.relative_to(REPO_ROOT)}: {public_theorems} theorems (> 80)"
+                )
+        self.assertEqual(violations, [], "\n".join(violations))
 
     def test_gen_lean_family_mappings_exist(self) -> None:
         evidencia_families = {p.stem for p in (BRLAW_DIR / "Evidencia").glob("*.lean")}

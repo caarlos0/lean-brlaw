@@ -49,7 +49,7 @@ from scripts.analyze import (  # noqa: F401
     verify_salto_recorte_strict,
     violates_lrf_art21,
 )
-from scripts.city_config import add_city_argument, select_city
+from scripts.city_config import add_city_argument, is_city_lean_module, select_city
 from scripts.lean_handlers import CATEGORY_HANDLERS, CategoryHandler  # noqa: F401
 from scripts.lean_handlers.common import (  # noqa: F401
     _CAT_REQUIRED_FIELDS,
@@ -371,7 +371,24 @@ def generate_lean(
         if witness_n > 0:
             rendered_modules.append((witness_mod, witness_content))
 
-    modules = [mod for mod, _ in rendered_modules]
+    modules = sorted(mod for mod, _ in rendered_modules)
+    city_root_mod = f"{module_name}Root"
+    city_root_content = "\n".join(
+        [*(f"import BrLaw.Achados.{mod}" for mod in modules), ""]
+    )
+    owned_current = set(modules) | {city_root_mod}
+
+    out_dir = repo_root / "BrLaw" / "Achados"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob(f"{module_name}*.lean"):
+        if is_city_lean_module(old.stem, module_name) and old.stem not in owned_current:
+            old.unlink()
+
+    for mod, content in rendered_modules:
+        _write_if_changed(out_dir / f"{mod}.lean", content)
+    _write_if_changed(out_dir / f"{city_root_mod}.lean", city_root_content)
+
+    all_modules = sorted(path.stem for path in out_dir.glob("*.lean"))
     root_lines = [
         "import BrLaw.Model",
         "import BrLaw.Texto",
@@ -379,26 +396,11 @@ def generate_lean(
         "import BrLaw.Regras",
         "import BrLaw.Evidencia",
         "import BrLaw.Quorum",
+        *(f"import BrLaw.Achados.{mod}" for mod in all_modules),
+        "",
     ]
-    for mod in modules:
-        root_lines.append(f"import BrLaw.Achados.{mod}")
-    root_lines.append("")
-    root_content = "\n".join(root_lines)
-
-    out_dir = repo_root / "BrLaw" / "Achados"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob(f"{module_name}*.lean"):
-        suffix = old.stem.removeprefix(module_name)
-        if old.stem not in modules and (
-            suffix in ("", "Faixas") or suffix.isdigit() or suffix.startswith("_")
-        ):
-            old.unlink()
-
-    for mod, content in rendered_modules:
-        _write_if_changed(out_dir / f"{mod}.lean", content)
-
     root_file = repo_root / "BrLaw" / "Achados.lean"
-    _write_if_changed(root_file, root_content)
+    _write_if_changed(root_file, "\n".join(root_lines))
     return total
 
 
@@ -408,7 +410,11 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
     args = parser.parse_args(argv)
     city = select_city(parser, args.city)
     repo_root = repo_root or Path(__file__).resolve().parent.parent
-    total = generate_lean(city.resultados_dir(repo_root) / "achados.json", repo_root)
+    total = generate_lean(
+        city.resultados_dir(repo_root) / "achados.json",
+        repo_root,
+        module_name=city.lean_module_prefix,
+    )
     print(f"Generated {total} Lean theorem candidates.")
 
 

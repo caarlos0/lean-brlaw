@@ -70,10 +70,16 @@ class TestAnexoNormativoAusente(unittest.TestCase):
             path = root / "achados.json"
             path.write_text(json.dumps(rows), encoding="utf-8")
             self.assertEqual(generate_lean(path, root), len(rows))
-            shards = list((root / "BrLaw" / "Achados").glob("*.lean"))
+            all_files = sorted((root / "BrLaw" / "Achados").glob("*.lean"))
+            shards = [p for p in all_files if p.name != "McrRoot.lean"]
             self.assertGreater(len(shards), 1)
             for shard in shards:
                 self.assertIn("trechoPartes := [", shard.read_text(encoding="utf-8"))
+            root_text = (root / "BrLaw" / "Achados" / "McrRoot.lean").read_text(
+                encoding="utf-8"
+            )
+            for shard in shards:
+                self.assertIn(f"import BrLaw.Achados.{shard.stem}", root_text)
             self.assertEqual(
                 set(_index_lean_theorems(root)), {row["teorema"] for row in rows}
             )
