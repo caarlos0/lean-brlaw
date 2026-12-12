@@ -17,7 +17,10 @@ from scripts.analyzers.estrutura import (
     analyze_norma_estrutura,
     analyze_paragrafo_unico_com_numerado,
 )
-from scripts.analyzers.lrf import analyze_despesa_pessoal_periodo_eleitoral_lrf
+from scripts.analyzers.lrf import (
+    analyze_despesa_pessoal_periodo_eleitoral_lrf,
+    analyze_receita_alienacao_despesa_corrente_lrf,
+)
 from scripts.analyzers.norma_checks import (
     analyze_norma_budget_and_numerals,
     analyze_norma_dates_and_words,
@@ -46,6 +49,7 @@ __all__ = [
     "analyze_norma_substantive",
     "analyze_paragrafo_unico_com_numerado",
     "analyze_quorum",
+    "analyze_receita_alienacao_despesa_corrente_lrf",
     "analyze_remissao_dispositivo_duplicado",
     "analyze_repeals_and_collisions",
     "build_corpus_context",

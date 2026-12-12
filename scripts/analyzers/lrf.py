@@ -1,4 +1,4 @@
-"""LRF art. 21 electoral-period personnel-expense detector."""
+"""Detectors for LRF arts. 21 and 44."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from scripts.analyze import (
 )
 from scripts.parse_norma import ParsedNorma, TextSpan
 from scripts.sources.sapl import NormaMeta
-from scripts.text_utils import is_valid_ymd, normalize_ascii
+from scripts.text_utils import fold_latin1_lower, is_valid_ymd, normalize_ascii
 
 _SANCTION_FORMULA_RE = re.compile(
     r"\b(?:sanciono\s+e\s+promulgo\s+a|sanciona\s+e\s+promulga\s+a|sanciono(?:\s+a)?|promulgo(?:\s+a)?)\s+seguinte\s+lei\b",
@@ -396,4 +396,181 @@ def analyze_despesa_pessoal_periodo_eleitoral_lrf(
         for role, entry in cur.roles.items():
             latest_by_role[role] = (cur, entry)
 
+    return findings
+
+
+_ART44_TOKEN = re.compile(r"[^ \t\r\n\xa0]+")
+_ART44_ARTICLE = re.compile(r"([0-9]{1,4})º?\.?")
+_ART44_NONOPERATIVE_HEADING = re.compile(
+    r"^[ \t]*(?:anexo|tabela|demonstrativo|planilha)\b", re.IGNORECASE | re.MULTILINE
+)
+_ART44_DESTINATIONS = {
+    "ao pagamento de despesas correntes.",
+    "ao pagamento de pessoal.",
+    "ao pagamento da folha de pagamento.",
+    "ao pagamento de material de consumo.",
+    "ao pagamento de material de consumo (3.3.90.30).",
+}
+
+
+def decode_lrf_art44_clauses(
+    receita: str, destino: str
+) -> tuple[int, str, int | str | None] | None:
+    """Decode complete adjacent provisions, matching the Lean evidence grammar."""
+    origem = _ART44_TOKEN.findall(fold_latin1_lower(receita))
+    if (
+        len(origem) < 9
+        or origem[0] != "art."
+        or (article := _ART44_ARTICLE.fullmatch(origem[1])) is None
+        or not int(article[1])
+        or origem[2:7] != ["o", "produto", "da", "alienacao", "do"]
+        or origem[7] not in {"imovel", "bem"}
+        or origem[8] != "municipal"
+    ):
+        return None
+    desig = int(article[1]) * 100
+    dst = _ART44_TOKEN.findall(fold_latin1_lower(destino))
+    match origem[9:], dst:
+        case [], ["sera", "destinado", *despesa]:
+            if " ".join(despesa) in _ART44_DESTINATIONS:
+                return desig, "direto", None
+        case ["gerara", "receita", "de", *valor_origem], [
+            "dessa",
+            "receita,",
+            *aplicacao,
+        ]:
+            if not valor_origem or not valor_origem[-1].endswith(";"):
+                return None
+            antes, _, depois = " ".join(aplicacao).partition(" serao destinados ")
+            if any(c.isspace() and c != " " for c in antes + " ".join(valor_origem)):
+                return None
+            valor = decode_brl_value_strict(antes.upper())
+            origem_centavos = decode_brl_value_strict(
+                " ".join(valor_origem).upper()[:-1]
+            )
+            if valor and valor == origem_centavos and depois in _ART44_DESTINATIONS:
+                return desig, "valor", valor
+        case ["constituira", "receita", "da", "fonte", codigo], [
+            "os",
+            "recursos",
+            "da",
+            "fonte",
+            cod,
+            "serao",
+            "destinados",
+            *despesa,
+        ]:
+            if (
+                codigo == cod + ";"
+                and re.fullmatch(r"[0-9]{1,8}", cod)
+                and " ".join(despesa) in _ART44_DESTINATIONS
+            ):
+                return desig, "fonte", cod
+    return None
+
+
+def analyze_receita_alienacao_despesa_corrente_lrf(
+    catalog: list[NormaMeta], parsed_by_urn: dict[str, ParsedNorma]
+) -> list[Achado]:
+    findings: list[Achado] = []
+    for meta in catalog:
+        parsed = parsed_by_urn.get(meta.urn)
+        if (
+            parsed is None
+            or not parsed.source_sha256
+            or meta.tipo_sigla not in ("LO", "LC")
+            or not meta.data
+            or parsed.has_duplicate_scan
+            or parsed.has_consolidated_history
+        ):
+            continue
+        data_ev = catalog_field_evidence(meta, "data", "data_norma")
+        date = decode_sanction_date_strict(data_ev.trecho_exato)
+        if date is None or date < LRF_EFFECTIVE_DATE:
+            continue
+        text = parsed._source_text
+        sanction = _SANCTION_FORMULA_RE.search(text)
+        if (
+            sanction is None
+            or not is_sanction_formula_strict(sanction[0])
+            or not _signature_date_matches_catalog(text, date)
+        ):
+            continue
+        sanction_span = parsed.slice_span(*sanction.span())
+        heading = _ART44_NONOPERATIVE_HEADING.search(text, sanction.end())
+        body_end = heading.start() if heading is not None else len(text)
+        for article in parsed.artigo_ocorrencias:
+            if (
+                article.span is None
+                or article.span.inicio < sanction.end()
+                or article.span.inicio >= body_end
+                or article.revogado
+                or article.has_amendment_block
+                or article.suspect_ocr
+            ):
+                continue
+            start = article.span.inicio
+            boundary = article.closing_boundary_span
+            end = boundary.inicio if boundary is not None else len(text)
+            while end > start and text[end - 1] in " \t\r\n\xa0":
+                end -= 1
+            if not 0 < end - start <= 512:
+                continue
+            tokens = list(_ART44_TOKEN.finditer(text, start, end))
+            if len(tokens) < 10:
+                continue
+            split = tokens[8].end()
+            for token in tokens[9:]:
+                if token[0].endswith(";"):
+                    split = token.end()
+                    break
+            decoded = decode_lrf_art44_clauses(text[start:split], text[split:end])
+            if decoded is None or decoded[0] != article.desig:
+                continue
+            _, link, value = decoded
+            findings.append(
+                Achado(
+                    prefixo="lrf44",
+                    categoria="receita_alienacao_despesa_corrente_lrf",
+                    grau="certo",
+                    urn_origem=meta.urn,
+                    norma_origem=f"{meta.tipo_sigla} {meta.numero}/{meta.ano}",
+                    url_origem=meta.url_norma,
+                    urn_alvo="",
+                    norma_alvo="",
+                    url_alvo="",
+                    artigo=article.desig,
+                    paragrafo=0,
+                    detalhe=(
+                        "A lei destina receita de alienação de bem público municipal ao pagamento "
+                        "de despesa corrente, em afronta ao art. 44 da LRF (LC 101/2000). "
+                        "O achado diz respeito à destinação normativa, sem afirmar execução financeira."
+                    ),
+                    trecho=text[start:end],
+                    payload={
+                        "data_sancao": date,
+                        "vinculo": link,
+                        "valor_vinculo": value,
+                    },
+                    evidencias=[
+                        text_span_evidence(
+                            meta, parsed, sanction_span, "formula_sancao"
+                        ),
+                        data_ev,
+                        text_span_evidence(
+                            meta,
+                            parsed,
+                            parsed.slice_span(start, split),
+                            "receita_alienacao",
+                        ),
+                        text_span_evidence(
+                            meta,
+                            parsed,
+                            parsed.slice_span(split, end),
+                            "destino_despesa_corrente",
+                        ),
+                    ],
+                    extracao="verificada_no_kernel",
+                )
+            )
     return findings
