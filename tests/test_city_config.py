@@ -12,9 +12,11 @@ from unittest import mock
 
 from scripts import city_config, gen_lean, gen_site, quorum, run_mcr, screen_ai_drafting
 from scripts.city_config import (
+    city_from_registry,
     lean_module_prefix_for_slug,
     load_active_cities,
     load_city,
+    load_registry,
 )
 from scripts.sources.sapl import NormaMeta
 
@@ -23,7 +25,10 @@ REGISTRY = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
 
 class TestCityConfig(unittest.TestCase):
     def test_default_snapshot_and_planned_cities(self) -> None:
-        city = load_city()
+        registry = load_registry()
+        self.assertEqual(registry.hub_url, "https://lean.caarlos0.dev/")
+        city = city_from_registry(registry)
+        self.assertEqual(city, load_city())
         self.assertEqual(city.slug, "mcr")
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
@@ -53,6 +58,51 @@ class TestCityConfig(unittest.TestCase):
             "[cities.mer]", 1
         )[0]
         cases = (
+            (
+                'hub_url = "https://lean.caarlos0.dev/"\n',
+                "",
+                "Missing fields: \\['hub_url'\\]",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "http://lean.caarlos0.dev/"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://lean.caarlos0.dev"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://lean.caarlos0.dev/hub/"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://lean.caarlos0.dev/?a=1"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://lean.caarlos0.dev/#top"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://lean.caarlos0.dev:443/"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://user@lean.caarlos0.dev/"',
+                "Invalid URL for registry.hub_url",
+            ),
+            (
+                'hub_url = "https://lean.caarlos0.dev/"',
+                'hub_url = "https://Lean.caarlos0.dev/"',
+                "Invalid canonical HTTPS root URL for registry.hub_url",
+            ),
             (
                 'default_city = "mcr"',
                 'default_city = "mer"',

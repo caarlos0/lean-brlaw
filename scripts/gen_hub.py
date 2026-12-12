@@ -31,8 +31,6 @@ from scripts.gen_site import (
 )
 from scripts.legislaturas import parse_strict_iso_date
 
-HUB_HOSTNAME = "lean.caarlos0.dev"
-HUB_URL = f"https://{HUB_HOSTNAME}/"
 HUB_TITLE = "Auditoria formal de legislação municipal em Lean 4"
 HUB_DESCRIPTION = (
     "Pesquisa de leis municipais e auditoria formal automatizada com "
@@ -372,8 +370,8 @@ def generate_hub(
         site_title=html_escape(HUB_TITLE, quote=True),
         site_name=html_escape(HUB_TITLE, quote=True),
         site_description=html_escape(HUB_DESCRIPTION, quote=True),
-        site_url=html_escape(HUB_URL, quote=True),
-        social_image_url=html_escape(f"{HUB_URL}social-card.png", quote=True),
+        site_url=html_escape(registry.hub_url, quote=True),
+        social_image_url=html_escape(f"{registry.hub_url}social-card.png", quote=True),
         social_image_width=str(SITE_SOCIAL_IMAGE_WIDTH),
         social_image_height=str(SITE_SOCIAL_IMAGE_HEIGHT),
         social_image_alt=html_escape(HUB_SOCIAL_IMAGE_ALT, quote=True),

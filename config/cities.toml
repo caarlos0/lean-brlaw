@@ -1,5 +1,6 @@
 [registry]
 default_city = "mcr"
+hub_url = "https://lean.caarlos0.dev/"
 
 [cities.mcr]
 status = "active"
