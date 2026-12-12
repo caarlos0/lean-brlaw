@@ -2042,34 +2042,6 @@ dialog.law-modal::backdrop {
 }
 .pl-card-meta {
   fill: var(--surface-subtle);
-  stroke-dasharray: 5 3;
-}
-.pl-chip {
-  fill: var(--accent-soft);
-}
-.pl-chip-num {
-  fill: var(--accent);
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 600;
-}
-.pl-tag {
-  fill: var(--text-muted);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-.pl-tag-kernel {
-  fill: var(--accent);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-}
-.pl-kernel-rule {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1;
 }
 .pl-title {
   fill: var(--text);
@@ -2083,18 +2055,6 @@ dialog.law-modal::backdrop {
   font-size: 13.5px;
   font-weight: 400;
 }
-.pl-meta-title {
-  fill: var(--text);
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 650;
-}
-.pl-meta-detail {
-  fill: var(--text-secondary);
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 400;
-}
 .pl-edge {
   fill: none;
   stroke: var(--accent);
@@ -2102,11 +2062,84 @@ dialog.law-modal::backdrop {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pl-edge-bypass {
-  stroke-dasharray: 6 4;
-}
 .pl-arrow {
   fill: var(--accent);
+}
+.pl-triage-card {
+  fill: var(--pos-bg);
+}
+.pl-triage-card,
+.pl-edge-triage {
+  stroke: var(--pos);
+}
+.pl-triage-ink {
+  fill: var(--pos);
+}
+.home-pipeline-svg [data-layer="labels"] {
+  pointer-events: none;
+}
+.pl-card:hover {
+  stroke-width: 2;
+}
+.home-pipeline-panel:focus-within .pl-card-kernel {
+  stroke-width: 2.5;
+}
+.pl-signal {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-signal {
+    animation: pl-signal-flow 800ms ease-out var(--signal-delay, 0ms) both;
+  }
+  [data-to="texto"] + .pl-signal {
+    --signal-delay: 300ms;
+  }
+  [data-to="parser"] + .pl-signal {
+    --signal-delay: 600ms;
+  }
+  [data-to="regras"] + .pl-signal {
+    --signal-delay: 900ms;
+  }
+  [data-to="lean"] + .pl-signal {
+    --signal-delay: 1200ms;
+  }
+  [data-to="painel"] + .pl-signal {
+    --signal-delay: 1500ms;
+  }
+  .pl-signal-triage {
+    stroke: var(--pos);
+    animation-duration: 1400ms;
+    --signal-delay: 1400ms;
+  }
+  [data-to="typesafe"] + .pl-signal {
+    --signal-delay: 1850ms;
+  }
+  [data-to="painel"] + .pl-signal-triage {
+    --signal-delay: 2300ms;
+  }
+  .pl-card-kernel {
+    animation: pl-kernel-glow 950ms ease-out 1700ms;
+  }
+}
+@keyframes pl-signal-flow {
+  from,
+  to {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes pl-kernel-glow {
+  45% {
+    stroke-width: 2.5;
+    fill: color-mix(in srgb, var(--accent) 15%, var(--accent-soft));
+  }
 }
 .home-pipeline-caption {
   margin: 0;
