@@ -242,6 +242,525 @@ code {
   color: var(--muted);
 }
 
+.hub-pipeline-panel {
+  position: relative;
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  container-name: hub-pipeline;
+}
+
+.hub-pipeline-pause-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hub-pipeline-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hub-pipeline-pause-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hub-pipeline-pause-label:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.hub-pipeline-pause-box {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.hub-pipeline-pause-input:focus-visible
+  + .hub-pipeline-toolbar
+  .hub-pipeline-pause-label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hub-pipeline-pause-input:checked
+  + .hub-pipeline-toolbar
+  .hub-pipeline-pause-label {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.hub-pipeline-pause-input:checked
+  + .hub-pipeline-toolbar
+  .hub-pipeline-pause-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.hub-pipeline-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hub-pipeline-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hub-pipeline-svg-desktop {
+  display: none;
+}
+
+.hub-pipeline-svg-mobile {
+  display: block;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+@container hub-pipeline (min-width: 680px) {
+  .hub-pipeline-svg-desktop {
+    display: block;
+  }
+
+  .hub-pipeline-svg-mobile {
+    display: none;
+  }
+}
+
+.hub-pipeline-svg [data-layer="labels"] {
+  pointer-events: none;
+}
+
+.hp-divider {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.hp-triage-zone {
+  fill: var(--warn-soft);
+  fill-opacity: 0.45;
+  stroke: var(--warn);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.hp-kicker {
+  fill: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.hp-headline {
+  fill: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.hp-headline-mobile {
+  font-size: 13px;
+}
+
+.hp-legend-text,
+.hp-branch-note {
+  fill: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.hp-legend-line {
+  stroke-width: 2;
+}
+
+.hp-zone-label {
+  fill: var(--warn);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.hp-card {
+  fill: var(--bg);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.hp-card-source {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.hp-card-meta {
+  fill: var(--surface-2);
+  stroke-dasharray: 4 3;
+}
+
+.hp-card-kernel {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.85;
+}
+
+.hp-card-triage {
+  fill: var(--warn-soft);
+  stroke: var(--warn);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+
+.hp-card-panel {
+  stroke: var(--ok);
+  stroke-width: 1.6;
+}
+
+.hp-kernel-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hp-dot {
+  pointer-events: none;
+}
+
+.hp-dot-source {
+  fill: var(--ink-2);
+}
+
+.hp-dot-kernel {
+  fill: var(--accent);
+}
+
+.hp-dot-triage {
+  fill: var(--warn);
+}
+
+.hp-dot-panel {
+  fill: var(--ok);
+}
+
+.hp-title {
+  fill: var(--ink);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  font-weight: 650;
+}
+
+.hp-title-mobile {
+  font-size: 13.5px;
+}
+
+.hp-detail {
+  fill: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.hp-detail-mobile {
+  font-size: 11px;
+}
+
+.hp-mono-detail {
+  fill: var(--accent);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.hp-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hp-edge-bypass {
+  stroke-opacity: 0.72;
+  stroke-dasharray: 5 4;
+}
+
+.hp-edge-triage {
+  stroke: var(--warn);
+  stroke-dasharray: 5 4;
+}
+
+.hp-arrow {
+  fill: var(--accent);
+}
+
+.hp-arrow-triage,
+.hp-triage-ink {
+  fill: var(--warn);
+}
+
+.hp-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24 124;
+  stroke-dashoffset: 24;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hp-pulse-bypass {
+  stroke-width: 2.9;
+}
+
+.hp-pulse-triage {
+  stroke: var(--warn);
+  stroke-width: 3.2;
+}
+
+.hub-pipeline-caption {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.hub-pipeline-limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.hub-pipeline-limit {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.hub-pipeline-limit strong {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hp-card {
+    transition: stroke-width 180ms ease;
+  }
+
+  .hp-card:hover {
+    stroke-width: 2.2;
+  }
+
+  .hp-pulse {
+    animation: hp-flow 7.2s cubic-bezier(0.37, 0, 0.63, 1) var(--hp-delay, 0s)
+      infinite;
+  }
+
+  .hp-step-1 {
+    --hp-delay: 0s;
+  }
+
+  .hp-step-2 {
+    --hp-delay: 1s;
+  }
+
+  .hp-step-3 {
+    --hp-delay: 2s;
+  }
+
+  .hp-step-4 {
+    --hp-delay: 3s;
+  }
+
+  .hp-step-5 {
+    --hp-delay: 3.95s;
+  }
+
+  .hp-step-triage-out {
+    --hp-delay: 3.45s;
+  }
+
+  .hp-step-6 {
+    --hp-delay: 4.95s;
+  }
+
+  .hp-kernel-ring {
+    animation: hp-kernel-halo 7.2s ease-out 4.5s infinite;
+  }
+
+  .hp-card-kernel {
+    animation: hp-kernel-card 7.2s ease-out 4.5s infinite;
+  }
+
+  .hp-card-panel {
+    animation: hp-panel-arrive 7.2s ease-out 5.6s infinite;
+  }
+
+  .hp-dot-kernel,
+  .hp-dot-triage,
+  .hp-dot-panel {
+    animation: hp-dot-beat 7.2s ease-out var(--hp-delay, 0s) infinite;
+  }
+
+  .hp-dot-triage {
+    --hp-delay: 3.1s;
+  }
+
+  .hp-dot-kernel {
+    --hp-delay: 4.5s;
+  }
+
+  .hp-dot-panel {
+    --hp-delay: 5.6s;
+  }
+
+  .hub-pipeline-pause-input:checked ~ .hub-pipeline-figure .hp-pulse,
+  .hub-pipeline-pause-input:checked ~ .hub-pipeline-figure .hp-kernel-ring,
+  .hub-pipeline-pause-input:checked ~ .hub-pipeline-figure .hp-card-kernel,
+  .hub-pipeline-pause-input:checked ~ .hub-pipeline-figure .hp-card-panel,
+  .hub-pipeline-pause-input:checked ~ .hub-pipeline-figure .hp-dot {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-pipeline-pause-input,
+  .hub-pipeline-toolbar,
+  .hp-pulse,
+  .hp-kernel-ring {
+    display: none;
+  }
+}
+
+@keyframes hp-flow {
+  0% {
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+
+  3% {
+    opacity: 0.95;
+  }
+
+  19% {
+    opacity: 0.95;
+  }
+
+  23% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+@keyframes hp-kernel-halo {
+  0%,
+  100% {
+    opacity: 0;
+    stroke-width: 1.5;
+  }
+
+  8% {
+    opacity: 0.55;
+    stroke-width: 2.6;
+  }
+
+  22% {
+    opacity: 0;
+    stroke-width: 1;
+  }
+}
+
+@keyframes hp-kernel-card {
+  0%,
+  26%,
+  100% {
+    stroke-width: 1.85;
+  }
+
+  10% {
+    stroke-width: 2.6;
+  }
+}
+
+@keyframes hp-panel-arrive {
+  0%,
+  24%,
+  100% {
+    stroke-width: 1.6;
+  }
+
+  9% {
+    stroke-width: 2.4;
+  }
+}
+
+@keyframes hp-dot-beat {
+  0%,
+  24%,
+  100% {
+    opacity: 0.65;
+  }
+
+  10% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .hub-pipeline-panel {
+    padding: 14px;
+  }
+}
+
 .pipeline-grid {
   margin-top: 18px;
   display: grid;
