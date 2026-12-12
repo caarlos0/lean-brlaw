@@ -6,7 +6,7 @@ import csv
 import hashlib
 import json
 import re
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import InitVar, asdict, dataclass, field
 from dataclasses import fields as dataclass_fields
 from datetime import date
@@ -1581,17 +1581,162 @@ def municipal_mandate_end(ano: int) -> int:
     return ano_fim * 10000 + 1231
 
 
-def is_last_180_days_mandate(d: int) -> bool:
+def municipal_executive_mandate(ano: int) -> tuple[int, int]:
+    """Return `(inicio_mandato, fim_mandato)` for the regular 4-year municipal Executive term."""
+    ano_fim = ano + ((4 - ano % 4) % 4)
+    ano_inicio = ano_fim - 3
+    return ano_inicio * 10000 + 101, ano_fim * 10000 + 1231
+
+
+def _ymd_to_date(d: int) -> date | None:
     if d < 10000101:
-        return False
+        return None
     ano = d // 10000
     mes = (d // 100) % 100
     dia = d % 100
     if not is_valid_ymd(ano, mes, dia):
+        return None
+    return date(ano, mes, dia)
+
+
+def is_within_mandate(d: int, inicio: int, fim: int) -> bool:
+    d_dt = _ymd_to_date(d)
+    ini_dt = _ymd_to_date(inicio)
+    fim_dt = _ymd_to_date(fim)
+    if d_dt is None or ini_dt is None or fim_dt is None or ini_dt > fim_dt:
         return False
-    return is_municipal_election_year(ano) and (ano * 10000 + 705) <= d <= (
-        ano * 10000 + 1231
-    )
+    return ini_dt <= d_dt <= fim_dt
+
+
+def is_last_180_days_of_mandate(d: int, inicio: int, fim: int) -> bool:
+    d_dt = _ymd_to_date(d)
+    ini_dt = _ymd_to_date(inicio)
+    fim_dt = _ymd_to_date(fim)
+    if d_dt is None or ini_dt is None or fim_dt is None or ini_dt > fim_dt:
+        return False
+    if not (ini_dt <= d_dt <= fim_dt):
+        return False
+    return 0 <= (fim_dt - d_dt).days < 180
+
+
+def is_last_180_days_mandate(d: int) -> bool:
+    d_dt = _ymd_to_date(d)
+    if d_dt is None:
+        return False
+    ano = d_dt.year
+    if not is_municipal_election_year(ano):
+        return False
+    ini, fim = municipal_executive_mandate(ano)
+    return is_last_180_days_of_mandate(d, ini, fim)
+
+
+_LRF21_EXPEDITION_DATE_ROLES = frozenset(
+    {"sancao", "promulgacao", "edicao", "aprovacao"}
+)
+_LRF21_INCISO_IV_ACTORS = frozenset(
+    {
+        "chefe_executivo",
+        "mesa_legislativo",
+        "presidente_tribunal",
+        "chefe_ministerio_publico",
+    }
+)
+_LRF21_INCISO_II_III_ACTORS = _LRF21_INCISO_IV_ACTORS | frozenset({"outro_orgao_art20"})
+_LRF21_INCISO_II_III_SCOPES = frozenset(
+    {
+        "subsidio_agente_politico",
+        "plano_carreira",
+        "nomeacao_concurso",
+        "outro_ato_despesa_pessoal",
+    }
+)
+_LRF21_INCISO_IV_SCOPES = frozenset({"plano_carreira", "nomeacao_concurso"})
+
+
+@dataclass(frozen=True)
+class LrfArt21Verdict:
+    viola_ii: bool
+    viola_iii: bool
+    viola_iv_a: bool
+    viola_iv_b: bool
+
+    @property
+    def viola_iv(self) -> bool:
+        return self.viola_iv_a or self.viola_iv_b
+
+    @property
+    def any_violation(self) -> bool:
+        return self.viola_ii or self.viola_iii or self.viola_iv
+
+
+def evaluate_lrf_art21(
+    *,
+    data_ato: int,
+    papel_data: str,
+    agente: str,
+    escopo: str,
+    mandato_titular: tuple[int, int] | None,
+    mandato_executivo: tuple[int, int] | None,
+    datas_parcelas: Sequence[int],
+    comprova_aumento: bool,
+    titular_reeleito: bool = False,
+    anterioridade_constitucional_eletiva: bool = False,
+) -> LrfArt21Verdict:
+    """Evaluate LRF art. 21 incisos II, III, IV(a), and IV(b) matching BrLaw.Regras.Lrf."""
+    # Reelection never resets or shifts any LRF art. 21 clock.
+    _ = titular_reeleito
+    if _ymd_to_date(data_ato) is None or not comprova_aumento:
+        return LrfArt21Verdict(False, False, False, False)
+
+    valid_parcelas = [d for d in datas_parcelas if _ymd_to_date(d) is not None]
+
+    viola_ii = False
+    viola_iii = False
+    if (
+        mandato_titular is not None
+        and papel_data in _LRF21_EXPEDITION_DATE_ROLES
+        and agente in _LRF21_INCISO_II_III_ACTORS
+        and escopo in _LRF21_INCISO_II_III_SCOPES
+    ):
+        ini_t, fim_t = mandato_titular
+        if data_ato >= LRF_EFFECTIVE_DATE and is_last_180_days_of_mandate(
+            data_ato, ini_t, fim_t
+        ):
+            viola_ii = True
+        if (
+            data_ato >= LC173_EFFECTIVE_DATE
+            and is_within_mandate(data_ato, ini_t, fim_t)
+            and not (
+                escopo == "subsidio_agente_politico"
+                and anterioridade_constitucional_eletiva
+            )
+            and any(d > fim_t for d in valid_parcelas)
+        ):
+            viola_iii = True
+
+    viola_iv_a = False
+    viola_iv_b = False
+    papel_ok_iv = (
+        escopo == "plano_carreira" and papel_data in _LRF21_EXPEDITION_DATE_ROLES
+    ) or (escopo == "nomeacao_concurso" and papel_data == "edicao")
+    if (
+        mandato_executivo is not None
+        and data_ato >= LC173_EFFECTIVE_DATE
+        and papel_ok_iv
+        and agente in _LRF21_INCISO_IV_ACTORS
+        and escopo in _LRF21_INCISO_IV_SCOPES
+    ):
+        ini_e, fim_e = mandato_executivo
+        if is_within_mandate(data_ato, ini_e, fim_e):
+            if not datas_parcelas:
+                viola_iv_a = is_last_180_days_of_mandate(data_ato, ini_e, fim_e)
+            else:
+                viola_iv_a = any(
+                    is_last_180_days_of_mandate(d, ini_e, fim_e) for d in valid_parcelas
+                )
+            viola_iv_b = any(d > fim_e for d in valid_parcelas)
+
+    return LrfArt21Verdict(viola_ii, viola_iii, viola_iv_a, viola_iv_b)
 
 
 def violates_lrf_art21(
@@ -1600,36 +1745,24 @@ def violates_lrf_art21(
     valor_anterior: int,
     valor_novo: int,
 ) -> tuple[bool, bool]:
-    """Return `(viola_inciso_ii, viola_incisos_iii_iv)` matching BrLaw.Regras.violaLrfArt21."""
-    if data_sancao < 10000101:
+    """Return `(viola_inciso_ii, viola_inciso_iii)` for legacy political-pay callers."""
+    s_dt = _ymd_to_date(data_sancao)
+    if s_dt is None:
         return False, False
-    s_ano, s_mes, s_dia = (
-        data_sancao // 10000,
-        (data_sancao // 100) % 100,
-        data_sancao % 100,
+    m_exec = municipal_executive_mandate(s_dt.year)
+    parcelas = [data_eficacia] if data_eficacia > 0 else []
+    verdict = evaluate_lrf_art21(
+        data_ato=data_sancao,
+        papel_data="sancao",
+        agente="chefe_executivo",
+        escopo="subsidio_agente_politico",
+        mandato_titular=m_exec,
+        mandato_executivo=m_exec,
+        datas_parcelas=parcelas,
+        comprova_aumento=valor_novo > valor_anterior,
+        anterioridade_constitucional_eletiva=False,
     )
-    if not is_valid_ymd(s_ano, s_mes, s_dia):
-        return False, False
-    aumento = valor_novo > valor_anterior
-    viola_ii = (
-        data_sancao >= LRF_EFFECTIVE_DATE
-        and is_last_180_days_mandate(data_sancao)
-        and aumento
-    )
-    viola_iii_iv = False
-    if data_eficacia >= 10000101:
-        e_ano, e_mes, e_dia = (
-            data_eficacia // 10000,
-            (data_eficacia // 100) % 100,
-            data_eficacia % 100,
-        )
-        if is_valid_ymd(e_ano, e_mes, e_dia):
-            viola_iii_iv = (
-                data_sancao >= LC173_EFFECTIVE_DATE
-                and data_eficacia > municipal_mandate_end(s_ano)
-                and aumento
-            )
-    return viola_ii, viola_iii_iv
+    return verdict.viola_ii, verdict.viola_iii
 
 
 _LEAN_ASCII_LOWER_MAP = str.maketrans(

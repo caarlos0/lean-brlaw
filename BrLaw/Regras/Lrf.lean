@@ -17,45 +17,297 @@ def fimMandatoMunicipal (ano : Nat) : Dia :=
   let anoFim := ano + ((4 - ano % 4) % 4)
   anoFim * 10000 + 1231
 
+private def diasAntesDoMes (mes ano : Nat) : Nat :=
+  let b := if BrLaw.Texto.bissexto ano then 1 else 0
+  match mes with
+  | 1 => 0
+  | 2 => 31
+  | 3 => 59 + b
+  | 4 => 90 + b
+  | 5 => 120 + b
+  | 6 => 151 + b
+  | 7 => 181 + b
+  | 8 => 212 + b
+  | 9 => 243 + b
+  | 10 => 273 + b
+  | 11 => 304 + b
+  | 12 => 334 + b
+  | _ => 0
+
+/-- Número ordinal gregoriano (em dias) para um `Dia` válido (`aaaammdd`). -/
+def diaOrdinal (d : Dia) : Nat :=
+  let ano := d / 10000
+  let mes := (d / 100) % 100
+  let dia := d % 100
+  let anosAnt := ano - 1
+  let bissextos := anosAnt / 4 - anosAnt / 100 + anosAnt / 400
+  anosAnt * 365 + bissextos + diasAntesDoMes mes ano + dia
+
+/-- Mandato do titular de Poder ou órgão referido no art. 20 da LRF.
+    `titularReeleito` registra se houve reeleição, mas nunca reinicia nem desloca o prazo legal. -/
+structure MandatoTitularLRF where
+  inicioMandato : Dia
+  fimMandato : Dia
+  titularReeleito : Bool := false
+deriving Repr, DecidableEq
+
+/-- Mandato quadrienal regular do Chefe do Poder Executivo municipal que contém `ano`. -/
+def mandatoExecutivoMunicipal (ano : Nat) (titularReeleito : Bool := false) : MandatoTitularLRF :=
+  let anoFim := ano + ((4 - ano % 4) % 4)
+  let anoInicio := anoFim - 3
+  { inicioMandato := anoInicio * 10000 + 101
+    fimMandato := anoFim * 10000 + 1231
+    titularReeleito := titularReeleito }
+
+/-- Verifica se o intervalo do mandato possui datas gregorianas válidas e ordenadas. -/
+def mandatoValidoLRF (m : MandatoTitularLRF) : Bool :=
+  dataValidaDia m.inicioMandato &&
+    dataValidaDia m.fimMandato &&
+    m.inicioMandato ≤ m.fimMandato
+
+/-- Verifica se `d` é uma data válida contida no mandato `m` (inclusive). -/
+def dataNoMandatoLRF (d : Dia) (m : MandatoTitularLRF) : Bool :=
+  dataValidaDia d &&
+    mandatoValidoLRF m &&
+    m.inicioMandato ≤ d &&
+    d ≤ m.fimMandato
+
+/-- Verifica se `d` recai nos últimos 180 dias corridos do mandato `m` (inclusive o último dia),
+    independentemente de reeleição do titular. -/
+def dentroUltimos180DiasDoMandato (d : Dia) (m : MandatoTitularLRF) : Bool :=
+  dataNoMandatoLRF d m &&
+    diaOrdinal m.fimMandato - diaOrdinal d < 180
+
 /-- Verifica se a data está na janela dos últimos 180 dias do mandato municipal
     (`05/07` a `31/12` de ano eleitoral municipal, inclusive). -/
 def dentroUltimos180DiasMandato (d : Dia) : Bool :=
   let ano := d / 10000
   dataValidaDia d &&
     ehAnoEleitoralMunicipal ano &&
-    d ≥ ano * 10000 + 705 &&
-    d ≤ ano * 10000 + 1231
+    dentroUltimos180DiasDoMandato d (mandatoExecutivoMunicipal ano)
 
-/-- Fatos estruturados de ato normativo que fixa ou majora despesa com pessoal (subsídios). -/
+/-- Agente ou órgão aprovador/sancionador tipado para o art. 21 da LRF. -/
+inductive AgenteAprovadorLRF where
+  | chefeExecutivo
+  | mesaLegislativo
+  | presidenteTribunal
+  | chefeMinisterioPublico
+  | outroOrgaoArt20
+  | naoQualificado
+deriving Repr, DecidableEq
+
+/-- Agentes cobertos pelos incisos II e III (titular de Poder ou órgão referido no art. 20). -/
+def agenteQualificadoIncisoIIouIII : AgenteAprovadorLRF → Bool
+  | .naoQualificado => false
+  | _ => true
+
+/-- Agentes expressamente elencados no caput do inciso IV da LRF art. 21. -/
+def agenteQualificadoIncisoIV : AgenteAprovadorLRF → Bool
+  | .chefeExecutivo | .mesaLegislativo | .presidenteTribunal | .chefeMinisterioPublico => true
+  | .outroOrgaoArt20 | .naoQualificado => false
+
+/-- Papel jurídico da data comprovada do ato (`publicacao` e `naoComprovado` não provam expedição/sanção). -/
+inductive PapelDataAtoLRF where
+  | sancao
+  | promulgacao
+  | edicao
+  | aprovacao
+  | publicacao
+  | naoComprovado
+deriving Repr, DecidableEq
+
+/-- Escopo material do ato de pessoal no art. 21 da LRF. -/
+inductive EscopoAtoPessoalLRF where
+  | subsidioAgentePolitico
+  | planoCarreira
+  | nomeacaoConcurso
+  | criacaoVagaSemNomeacao
+  | reorganizacaoSemCustoComprovado
+  | outroAtoDespesaPessoal
+deriving Repr, DecidableEq
+
+def papelDataValidoExpedicao : PapelDataAtoLRF → Bool
+  | .sancao | .promulgacao | .edicao | .aprovacao => true
+  | .publicacao | .naoComprovado => false
+
+def papelDataValidoIncisoIV (escopo : EscopoAtoPessoalLRF) (papel : PapelDataAtoLRF) : Bool :=
+  match escopo, papel with
+  | .planoCarreira, .sancao
+  | .planoCarreira, .promulgacao
+  | .planoCarreira, .edicao
+  | .planoCarreira, .aprovacao => true
+  | .nomeacaoConcurso, .edicao => true
+  | _, _ => false
+
+def escopoQualificadoIncisoIIouIII : EscopoAtoPessoalLRF → Bool
+  | .subsidioAgentePolitico | .planoCarreira | .nomeacaoConcurso | .outroAtoDespesaPessoal => true
+  | .criacaoVagaSemNomeacao | .reorganizacaoSemCustoComprovado => false
+
+def escopoQualificadoIncisoIV : EscopoAtoPessoalLRF → Bool
+  | .planoCarreira | .nomeacaoConcurso => true
+  | _ => false
+
+/-- Identidade remuneratória comparável (cargo/carreira, nível/referência e carga horária semanal). -/
+structure IdentidadeRemuneratoriaLRF where
+  cargoOuCarreira : String
+  nivelOuReferencia : String
+  cargaHorariaSemanal : Nat
+deriving Repr, DecidableEq
+
+def identidadeRemuneratoriaValida (id : IdentidadeRemuneratoriaLRF) : Bool :=
+  !id.cargoOuCarreira.isEmpty &&
+    !id.nivelOuReferencia.isEmpty &&
+    id.cargaHorariaSemanal > 0
+
+def identidadeRemuneratoriaCompativel (anterior novo : IdentidadeRemuneratoriaLRF) : Bool :=
+  identidadeRemuneratoriaValida anterior &&
+    identidadeRemuneratoriaValida novo &&
+    anterior == novo
+
+/-- Base comprobatória do aumento de despesa com pessoal. -/
+inductive BaseAumentoPessoalLRF where
+  /-- Preferencial: impacto financeiro ou aumento de despesa com pessoal expressamente declarado. -/
+  | custoDeclarado (valorAumentoCentavos : Nat)
+  /-- Comparação de vencimento no mesmo cargo/carreira, nível/referência e carga horária
+      contra norma anterior eficaz. -/
+  | comparacaoRemuneratoria
+      (anterior novo : IdentidadeRemuneratoriaLRF)
+      (predecessorEficaz : Bool)
+      (valorAnteriorCentavos valorNovoCentavos : Nat)
+  /-- Comparação de subsídio de agente político contra norma anterior eficaz. -/
+  | comparacaoSubsidioPolitico
+      (cargoAnterior cargoNovo : String)
+      (predecessorEficaz : Bool)
+      (valorAnteriorCentavos valorNovoCentavos : Nat)
+  /-- Ausência de aumento comprovado (inclui custo zero ou redução declarados). -/
+  | semAumentoComprovado
+deriving Repr, DecidableEq
+
+def comprovaAumentoDespesaPessoal (escopo : EscopoAtoPessoalLRF) : BaseAumentoPessoalLRF → Bool
+  | .custoDeclarado valor =>
+    escopo != .criacaoVagaSemNomeacao &&
+      escopo != .reorganizacaoSemCustoComprovado &&
+      valor > 0
+  | .comparacaoRemuneratoria ant novo predEficaz vAnt vNovo =>
+    escopo == .planoCarreira &&
+      predEficaz &&
+      identidadeRemuneratoriaCompativel ant novo &&
+      vNovo > vAnt
+  | .comparacaoSubsidioPolitico cAnt cNovo predEficaz vAnt vNovo =>
+    escopo == .subsidioAgentePolitico &&
+      predEficaz &&
+      !cAnt.isEmpty &&
+      cAnt == cNovo &&
+      vNovo > vAnt
+  | .semAumentoComprovado => false
+
+/-- Verifica se ao menos uma parcela válida do aumento é implementada após `fimMandato`. -/
+def possuiParcelaPosMandato (datasParcelas : List Dia) (fimMandato : Dia) : Bool :=
+  dataValidaDia fimMandato &&
+    datasParcelas.any (fun d => dataValidaDia d && d > fimMandato)
+
+/-- Verifica se o aumento produz efeitos financeiros nos últimos 180 dias do mandato `m`.
+    Sem parcelas expressas, o efeito é concomitante à data do ato; com parcelas expressas,
+    verifica se alguma parcela recai nos últimos 180 dias de `m`. -/
+def efeitoFinanceiroNosUltimos180Dias (dataAto : Dia) (datasParcelas : List Dia)
+    (m : MandatoTitularLRF) : Bool :=
+  if datasParcelas.isEmpty then
+    dentroUltimos180DiasDoMandato dataAto m
+  else
+    datasParcelas.any (fun d => dentroUltimos180DiasDoMandato d m)
+
+/-- Fatos estruturados de ato normativo de pessoal avaliado sob o art. 21, II, III e IV da LRF. -/
 structure AtoPessoalLRF where
-  dataSancao : Dia
-  dataEficacia : Dia
-  valorAnteriorCentavos : Nat
-  valorNovoCentavos : Nat
+  dataAto : Dia
+  papelData : PapelDataAtoLRF
+  agente : AgenteAprovadorLRF
+  escopo : EscopoAtoPessoalLRF
+  /-- Mandato do titular de Poder ou órgão (marco dos incisos II e III). -/
+  mandatoTitular : Option MandatoTitularLRF
+  /-- Mandato do Chefe do Poder Executivo (marco do inciso IV, alíneas `a` e `b`). -/
+  mandatoExecutivo : Option MandatoTitularLRF
+  /-- Cronograma de datas de implementação das parcelas do aumento (`aaaammdd`). -/
+  datasParcelas : List Dia
+  /-- Base comprobatória do aumento de despesa com pessoal. -/
+  baseAumento : BaseAumentoPessoalLRF
+  /-- Quando `true` em subsídio de agente eletivo, exclui o inciso III por anterioridade
+      constitucional (CF art. 29, VI), sem afastar o inciso II. -/
+  anterioridadeConstitucionalEletiva : Bool := false
 deriving Repr, DecidableEq
 
 /-- LRF (LC 101/2000), art. 21, II (redação original, vigência 05/05/2000):
     nulidade de pleno direito de ato que resulte em aumento da despesa com pessoal
     expedido nos 180 dias anteriores ao final do mandato do titular de Poder ou órgão. -/
 def violaLrfArt21IncisoII (ato : AtoPessoalLRF) : Bool :=
-  dataValidaDia ato.dataSancao &&
-    ato.dataSancao ≥ inicioVigenciaLRF &&
-    dentroUltimos180DiasMandato ato.dataSancao &&
-    ato.valorNovoCentavos > ato.valorAnteriorCentavos
+  match ato.mandatoTitular with
+  | none => false
+  | some m =>
+    dataValidaDia ato.dataAto &&
+      ato.dataAto ≥ inicioVigenciaLRF &&
+      papelDataValidoExpedicao ato.papelData &&
+      agenteQualificadoIncisoIIouIII ato.agente &&
+      escopoQualificadoIncisoIIouIII ato.escopo &&
+      dentroUltimos180DiasDoMandato ato.dataAto m &&
+      comprovaAumentoDespesaPessoal ato.escopo ato.baseAumento
 
-/-- LRF (LC 101/2000), art. 21, III e IV (redação da LC 173/2020, vigência 28/05/2020):
-    nulidade de pleno direito de ato de aumento de despesa com pessoal que preveja parcelas ou
-    eficácia em períodos posteriores ao final do mandato. -/
-def violaLrfArt21IncisosIIIeIV (ato : AtoPessoalLRF) : Bool :=
-  dataValidaDia ato.dataSancao &&
-    dataValidaDia ato.dataEficacia &&
-    ato.dataSancao ≥ inicioVigenciaLC173 &&
-    ato.dataEficacia > fimMandatoMunicipal (ato.dataSancao / 10000) &&
-    ato.valorNovoCentavos > ato.valorAnteriorCentavos
+/-- LRF (LC 101/2000), art. 21, III (redação da LC 173/2020, vigência 28/05/2020):
+    nulidade de pleno direito de ato de aumento da despesa com pessoal que preveja parcelas a
+    serem implementadas em períodos posteriores ao final do mandato do titular de Poder ou órgão. -/
+def violaLrfArt21IncisoIII (ato : AtoPessoalLRF) : Bool :=
+  match ato.mandatoTitular with
+  | none => false
+  | some m =>
+    dataValidaDia ato.dataAto &&
+      ato.dataAto ≥ inicioVigenciaLC173 &&
+      papelDataValidoExpedicao ato.papelData &&
+      agenteQualificadoIncisoIIouIII ato.agente &&
+      escopoQualificadoIncisoIIouIII ato.escopo &&
+      dataNoMandatoLRF ato.dataAto m &&
+      !(ato.escopo == .subsidioAgentePolitico && ato.anterioridadeConstitucionalEletiva) &&
+      possuiParcelaPosMandato ato.datasParcelas m.fimMandato &&
+      comprovaAumentoDespesaPessoal ato.escopo ato.baseAumento
 
-/-- Violação combinada do art. 21, II, III e IV da LRF (LC 101/2000). -/
+/-- LRF (LC 101/2000), art. 21, IV, `a` (redação da LC 173/2020, vigência 28/05/2020):
+    aprovação, edição ou sanção, por agente qualificado no inciso IV, de plano de carreira ou
+    nomeação de concursados que resulte em aumento da despesa com pessoal nos 180 dias
+    anteriores ao final do mandato do Chefe do Poder Executivo. -/
+def violaLrfArt21IncisoIVa (ato : AtoPessoalLRF) : Bool :=
+  match ato.mandatoExecutivo with
+  | none => false
+  | some mExec =>
+    dataValidaDia ato.dataAto &&
+      ato.dataAto ≥ inicioVigenciaLC173 &&
+      papelDataValidoIncisoIV ato.escopo ato.papelData &&
+      agenteQualificadoIncisoIV ato.agente &&
+      escopoQualificadoIncisoIV ato.escopo &&
+      dataNoMandatoLRF ato.dataAto mExec &&
+      efeitoFinanceiroNosUltimos180Dias ato.dataAto ato.datasParcelas mExec &&
+      comprovaAumentoDespesaPessoal ato.escopo ato.baseAumento
+
+/-- LRF (LC 101/2000), art. 21, IV, `b` (redação da LC 173/2020, vigência 28/05/2020):
+    aprovação, edição ou sanção, por agente qualificado no inciso IV, de plano de carreira ou
+    nomeação de concursados que preveja parcelas a serem implementadas em períodos posteriores
+    ao final do mandato do Chefe do Poder Executivo. -/
+def violaLrfArt21IncisoIVb (ato : AtoPessoalLRF) : Bool :=
+  match ato.mandatoExecutivo with
+  | none => false
+  | some mExec =>
+    dataValidaDia ato.dataAto &&
+      ato.dataAto ≥ inicioVigenciaLC173 &&
+      papelDataValidoIncisoIV ato.escopo ato.papelData &&
+      agenteQualificadoIncisoIV ato.agente &&
+      escopoQualificadoIncisoIV ato.escopo &&
+      dataNoMandatoLRF ato.dataAto mExec &&
+      possuiParcelaPosMandato ato.datasParcelas mExec.fimMandato &&
+      comprovaAumentoDespesaPessoal ato.escopo ato.baseAumento
+
+/-- LRF (LC 101/2000), art. 21, IV (alíneas `a` ou `b`). -/
+def violaLrfArt21IncisoIV (ato : AtoPessoalLRF) : Bool :=
+  violaLrfArt21IncisoIVa ato || violaLrfArt21IncisoIVb ato
+
+/-- Violação combinada do art. 21, II, III ou IV da LRF (LC 101/2000). -/
 def violaLrfArt21 (ato : AtoPessoalLRF) : Bool :=
-  violaLrfArt21IncisoII ato || violaLrfArt21IncisosIIIeIV ato
+  violaLrfArt21IncisoII ato || violaLrfArt21IncisoIII ato || violaLrfArt21IncisoIV ato
 
 inductive DestinoAlienacaoLRF where
   | despesaCorrente

@@ -299,7 +299,7 @@ CATEGORY_META = {
     "despesa_pessoal_periodo_eleitoral_lrf": (
         "Despesa de pessoal em período eleitoral (LRF)",
         "high",
-        "Lei sancionada nos últimos 180 dias do mandato ou com eficácia financeira após o término do mandato que eleva subsídios de agentes políticos em afronta ao art. 21, II, III e IV da LRF (LC 101/2000 e LC 173/2020).",
+        "Lei sancionada ou promulgada nos últimos 180 dias do mandato, ou com parcelas implementadas após o término do mandato, que eleva subsídios de agentes políticos (incisos II e III) ou reajusta planos de carreira com aumento comprovado de despesa (incisos II, III e IV) em afronta ao art. 21 da LRF (LC 101/2000 e LC 173/2020).",
         35,
     ),
     "receita_alienacao_despesa_corrente_lrf": (

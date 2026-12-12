@@ -3,6 +3,62 @@ import BrLaw.Regras.Lrf
 
 namespace BrLaw.Evidencia
 
+private def limparTokenFormulaLrf (t : String) : String :=
+  let cs := (BrLaw.Texto.stringToChars (normalizarAscii t))
+  let ehPont (c : Char) : Bool := c == ',' || c == ';' || c == ':' || c == '.' || c == '(' || c == ')'
+  let cs1 := cs.dropWhile ehPont
+  String.ofList (cs1.reverse.dropWhile ehPont).reverse
+
+private def terminaComTokens (toks sufixo : List String) : Bool :=
+  toks.length ≥ sufixo.length && toks.drop (toks.length - sufixo.length) == sufixo
+
+private def contemSubseqTokens (toks padrao : List String) : Bool :=
+  let rec go : List String → Bool
+    | [] => padrao.isEmpty
+    | rest@(_ :: tail) =>
+      if rest.take padrao.length == padrao then true
+      else go tail
+  go toks
+
+/-- Decodifica estritamente fórmula de sanção/promulgação com agente aprovador tipado
+    para o art. 21 da LRF. Rejeita projetos de lei (`aprovou a seguinte LEI`) e fórmulas
+    genéricas `promulgo` sem identificação expressa do agente promulgador. -/
+def decodificarFormulaAgenteLrf (s : String) :
+    Option (BrLaw.Regras.AgenteAprovadorLRF × BrLaw.Regras.PapelDataAtoLRF) :=
+  let toks := ((dividirTokens s).map limparTokenFormulaLrf).filter (fun t => !t.isEmpty)
+  if toks.isEmpty || toks.length > 24 then none
+  else
+    let ehSancaoCurta :=
+      toks == ["sanciono", "a", "seguinte", "lei"] ||
+      toks == ["sanciono", "seguinte", "lei"] ||
+      toks == ["sanciono", "e", "promulgo", "a", "seguinte", "lei"] ||
+      toks == ["sanciona", "e", "promulga", "a", "seguinte", "lei"]
+    if ehSancaoCurta then
+      some (.chefeExecutivo, .sancao)
+    else if terminaComTokens toks ["sanciono", "a", "seguinte", "lei"] ||
+            terminaComTokens toks ["sanciono", "seguinte", "lei"] ||
+            terminaComTokens toks ["sanciono", "e", "promulgo", "a", "seguinte", "lei"] ||
+            terminaComTokens toks ["sanciona", "e", "promulga", "a", "seguinte", "lei"] then
+      if toks.any (fun t => t == "prefeito" || t == "prefeita" || t == "governador" || t == "governadora") then
+        some (.chefeExecutivo, .sancao)
+      else
+        none
+    else if terminaComTokens toks ["promulgo", "a", "seguinte", "lei"] ||
+            terminaComTokens toks ["promulgo", "seguinte", "lei"] ||
+            terminaComTokens toks ["promulga", "a", "seguinte", "lei"] then
+      let temExec := toks.any (fun t => t == "prefeito" || t == "prefeita" || t == "governador" || t == "governadora")
+      let temMesa :=
+        (toks.contains "presidente" && toks.contains "camara") ||
+        (toks.contains "mesa" && (toks.contains "camara" || toks.contains "diretora" || toks.contains "legislativa"))
+      if temExec && !temMesa then
+        some (.chefeExecutivo, .promulgacao)
+      else if temMesa && !temExec then
+        some (.mesaLegislativo, .promulgacao)
+      else
+        none
+    else
+      none
+
 /-- Reconhece estritamente fórmula de sanção ou promulgação de lei municipal no texto-fonte
     (rejeitando projetos de lei sem sanção, como `aprovou a seguinte LEI`). -/
 def ehFormulaSancao (s : String) : Bool :=
@@ -35,15 +91,22 @@ def decodificarDataExtensoDia (s : String) : Option Dia :=
   | some (d, m, a) => BrLaw.Texto.dataParaInt d m a
   | none => none
 
-/-- Verificador booleano para `despesa_pessoal_periodo_eleitoral_lrf`:
-    verifica fórmula de sanção, data `/data` da norma e da lei-base anterior,
-    valores monetários `R$` decodificados em centavos (`valorNovo > valorAnterior`),
-    data opcional de eficácia por extenso e violação de `BrLaw.Regras.violaLrfArt21`. -/
+/-- Verificador booleano para `despesa_pessoal_periodo_eleitoral_lrf` (via legada de subsídios
+    de agentes políticos): delega às regras separadas do art. 21 (II e III, nunca IV), com
+    `anterioridadeConstitucionalEletiva := false` (não alegada nesta testemunha). -/
 def checkDespesaPessoalPeriodoEleitoralLrf
     (evFormulaSancao evDataNorma evValorNovo evValorAnterior evDataAnterior : FonteTrecho)
     (evDataEficacia : Option FonteTrecho)
     (dataSancao dataAnterior dataEficacia : Dia)
     (valorAnterior valorNovo : Nat) : Bool :=
+  let agenteEPapel? : Option (BrLaw.Regras.AgenteAprovadorLRF × BrLaw.Regras.PapelDataAtoLRF) :=
+    match decodificarFormulaAgenteLrf evFormulaSancao.trechoExato with
+    | some ap => some ap
+    | none =>
+      if ehFormulaSancao evFormulaSancao.trechoExato then
+        some (.outroOrgaoArt20, .promulgacao)
+      else
+        none
   let okEficacia :=
     match evDataEficacia with
     | none => dataEficacia == 0
@@ -53,37 +116,46 @@ def checkDespesaPessoalPeriodoEleitoralLrf
       evEf.ponteiroJson == "" &&
       mesmaFonteTextoCatalogo evEf evDataNorma &&
       decodificarDataExtensoDia evEf.trechoExato == some dataEficacia
-  evFormulaSancao.papel == "formula_sancao" &&
-  evFormulaSancao.tipoFonte == .textoExtraido &&
-  evFormulaSancao.ponteiroJson == "" &&
-  evDataNorma.papel == "data_norma" &&
-  evDataNorma.tipoFonte == .catalogoSapl &&
-  evDataNorma.ponteiroJson == "/data" &&
-  mesmaFonteTextoCatalogo evFormulaSancao evDataNorma &&
-  ehFormulaSancao evFormulaSancao.trechoExato &&
-  decodificarDataSancao evDataNorma.trechoExato == some dataSancao &&
-  evValorNovo.papel == "valor_novo" &&
-  evValorNovo.tipoFonte == .textoExtraido &&
-  evValorNovo.ponteiroJson == "" &&
-  mesmaFonteTextoCatalogo evValorNovo evDataNorma &&
-  decodificarValorBrl evValorNovo.trechoExato == some valorNovo &&
-  evValorAnterior.papel == "valor_anterior" &&
-  evValorAnterior.tipoFonte == .textoExtraido &&
-  evValorAnterior.ponteiroJson == "" &&
-  evDataAnterior.papel == "data_norma_anterior" &&
-  evDataAnterior.tipoFonte == .catalogoSapl &&
-  evDataAnterior.ponteiroJson == "/data" &&
-  mesmaFonteTextoCatalogo evValorAnterior evDataAnterior &&
-  evValorAnterior.urn != evValorNovo.urn &&
-  decodificarValorBrl evValorAnterior.trechoExato == some valorAnterior &&
-  decodificarDataSancao evDataAnterior.trechoExato == some dataAnterior &&
-  dataAnterior < dataSancao &&
-  okEficacia &&
-  BrLaw.Regras.violaLrfArt21
-    { dataSancao := dataSancao
-      dataEficacia := dataEficacia
-      valorAnteriorCentavos := valorAnterior
-      valorNovoCentavos := valorNovo }
+  match agenteEPapel? with
+  | none => false
+  | some (agente, papelData) =>
+    let mExec := BrLaw.Regras.mandatoExecutivoMunicipal (dataSancao / 10000)
+    let parcelas := match evDataEficacia with | none => [] | some _ => [dataEficacia]
+    evFormulaSancao.papel == "formula_sancao" &&
+    evFormulaSancao.tipoFonte == .textoExtraido &&
+    evFormulaSancao.ponteiroJson == "" &&
+    evDataNorma.papel == "data_norma" &&
+    evDataNorma.tipoFonte == .catalogoSapl &&
+    evDataNorma.ponteiroJson == "/data" &&
+    mesmaFonteTextoCatalogo evFormulaSancao evDataNorma &&
+    decodificarDataSancao evDataNorma.trechoExato == some dataSancao &&
+    evValorNovo.papel == "valor_novo" &&
+    evValorNovo.tipoFonte == .textoExtraido &&
+    evValorNovo.ponteiroJson == "" &&
+    mesmaFonteTextoCatalogo evValorNovo evDataNorma &&
+    decodificarValorBrl evValorNovo.trechoExato == some valorNovo &&
+    evValorAnterior.papel == "valor_anterior" &&
+    evValorAnterior.tipoFonte == .textoExtraido &&
+    evValorAnterior.ponteiroJson == "" &&
+    evDataAnterior.papel == "data_norma_anterior" &&
+    evDataAnterior.tipoFonte == .catalogoSapl &&
+    evDataAnterior.ponteiroJson == "/data" &&
+    mesmaFonteTextoCatalogo evValorAnterior evDataAnterior &&
+    evValorAnterior.urn != evValorNovo.urn &&
+    decodificarValorBrl evValorAnterior.trechoExato == some valorAnterior &&
+    decodificarDataSancao evDataAnterior.trechoExato == some dataAnterior &&
+    dataAnterior < dataSancao &&
+    okEficacia &&
+    BrLaw.Regras.violaLrfArt21
+      { dataAto := dataSancao
+        papelData := papelData
+        agente := agente
+        escopo := .subsidioAgentePolitico
+        mandatoTitular := some mExec
+        mandatoExecutivo := some mExec
+        datasParcelas := parcelas
+        baseAumento := .comparacaoSubsidioPolitico "agente_politico" "agente_politico" true valorAnterior valorNovo
+        anterioridadeConstitucionalEletiva := false }
 
 /-- Evidência verificada pelo kernel para `despesa_pessoal_periodo_eleitoral_lrf`. -/
 def DespesaPessoalPeriodoEleitoralLrfConfere
@@ -1656,6 +1728,504 @@ instance
     (prazoMeses : Nat) :
     Decidable (BeneficioPjLongoPrazoLrfArt14AConfere evSancao evData evBeneficio
       evBeneficiario evPrazo dataSancao artigo tipoPrazo prazoMeses) :=
+  inferInstanceAs (Decidable (_ = true))
+
+/-! ### LRF art. 21 (planos de carreira, reajustes e cronogramas de parcelas) -/
+
+/-- Testemunha textual verificada pelo kernel do aumento de despesa em plano de carreira. -/
+inductive EvidenciaAumentoCarreiraLrf where
+  /-- Preferencial: cláusula com impacto financeiro ou aumento de despesa expressamente declarado. -/
+  | custoDeclarado (evCusto : FonteTrecho) (valorAumentoCentavos : Nat)
+  /-- Comparação de vencimento do mesmo cargo/carreira, nível/referência e carga horária
+      contra norma anterior eficaz (com fórmula de sanção/promulgação da norma anterior). -/
+  | comparacaoPredecessor
+      (evRemunNova evRemunAnterior evFormulaAnterior evDataAnterior : FonteTrecho)
+      (dataAnterior : Dia)
+      (identidade : BrLaw.Regras.IdentidadeRemuneratoriaLRF)
+      (valorAnteriorCentavos valorNovoCentavos : Nat)
+deriving Repr, DecidableEq
+
+private def limparTokenCarreiraLrf (t : String) : String :=
+  let cs := BrLaw.Texto.stringToChars (normalizarAscii t)
+  let ehSep (c : Char) : Bool :=
+    c == ',' || c == ';' || c == ':' || c == '.' || c == '(' || c == ')' ||
+    c == '"' || c == '|' || c == '-' || c == '–' || c == '—'
+  let cs1 := cs.dropWhile ehSep
+  String.ofList (cs1.reverse.dropWhile ehSep).reverse
+
+private def tokensCarreiraLrf (s : String) : List String :=
+  ((dividirTokens s).map limparTokenCarreiraLrf).filter (fun t => !t.isEmpty)
+
+private def removerPontFinalValorLrf (s : String) : String :=
+  let cs := BrLaw.Texto.stringToChars s
+  match cs.reverse with
+  | '.' :: rest | ';' :: rest | ',' :: rest => String.ofList rest.reverse
+  | _ => s
+
+private def contemNegacaoCustoCarreiraLrf (toks : List String) : Bool :=
+  toks.any (fun t =>
+    t == "reducao" || t == "reduz" || t == "reduzida" || t == "reduzido" ||
+    t == "reduzidas" || t == "reduzidos" || t == "diminuicao" || t == "diminui" ||
+    t == "economia" || t == "economiza" || t == "contencao") ||
+  contemSubseqTokens toks ["sem", "aumento", "de", "despesa"] ||
+  contemSubseqTokens toks ["sem", "aumento", "da", "despesa"] ||
+  contemSubseqTokens toks ["sem", "acrescimo", "de", "despesa"] ||
+  contemSubseqTokens toks ["sem", "acrescimo", "da", "despesa"] ||
+  contemSubseqTokens toks ["sem", "impacto", "financeiro"] ||
+  contemSubseqTokens toks ["sem", "impacto", "orcamentario"] ||
+  contemSubseqTokens toks ["sem", "onus"]
+
+/-- Decodifica estritamente cláusula de plano de carreira/reajuste de vencimentos no art. 21.
+    Rejeita subsídios de agentes políticos, leis de criação de vagas sem aumento remuneratório
+    e cláusulas com declaração de ausência de impacto financeiro. -/
+def decodificarClausulaPlanoCarreiraLrf (s : String) : Bool :=
+  let cs := BrLaw.Texto.stringToChars s
+  if cs.isEmpty || cs.length > 384 then false
+  else
+    let toks := tokensCarreiraLrf s
+    let temPolitico := toks.any fun t =>
+      t == "subsidio" || t == "subsidios" || t == "prefeito" || t == "vice-prefeito" ||
+      t == "vereador" || t == "vereadores" || t == "legislatura"
+    let temVaga := toks.contains "vaga" || toks.contains "vagas"
+    let temCriacaoVaga :=
+      temVaga && toks.any fun t =>
+        t == "cria" || t == "criam" || t == "criacao" || t == "amplia" || t == "ampliacao" ||
+        t == "acresce" || t == "acrescenta" || t == "aumenta"
+    let temSinalAlteracaoRemun :=
+      toks.any (fun t =>
+        t == "reajuste" || t == "reajusta" || t == "reajustados" || t == "reajustadas" ||
+        t == "majora" || t == "majoracao" || t == "eleva") ||
+      contemSubseqTokens toks ["alteracao", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["alteracao", "dos", "vencimentos"] ||
+      contemSubseqTokens toks ["aumento", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["aumento", "dos", "vencimentos"] ||
+      contemSubseqTokens toks ["altera", "a", "tabela"] ||
+      contemSubseqTokens toks ["alteracao", "da", "tabela"] ||
+      contemSubseqTokens toks ["nova", "tabela"]
+    let temCarreira :=
+      contemSubseqTokens toks ["plano", "de", "carreira"] ||
+      contemSubseqTokens toks ["plano", "de", "carreiras"] ||
+      (contemSubseqTokens toks ["plano", "de", "cargos"] &&
+        toks.any fun t =>
+          t == "carreira" || t == "carreiras" || t == "vencimentos" ||
+          t == "remuneracao" || t == "salarios") ||
+      contemSubseqTokens toks ["reestruturacao", "de", "carreira"] ||
+      contemSubseqTokens toks ["reestruturacao", "de", "carreiras"] ||
+      contemSubseqTokens toks ["reestruturacao", "da", "carreira"] ||
+      contemSubseqTokens toks ["reestruturacao", "do", "plano"] ||
+      contemSubseqTokens toks ["tabela", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["tabelas", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["escala", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["reajuste", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["reajuste", "dos", "vencimentos"] ||
+      contemSubseqTokens toks ["alteracao", "de", "vencimentos"] ||
+      contemSubseqTokens toks ["alteracao", "dos", "vencimentos"]
+    !temPolitico &&
+    !contemNegacaoCustoCarreiraLrf toks &&
+    (!temCriacaoVaga || temSinalAlteracaoRemun) &&
+    temCarreira
+
+private def extrairValorUnicoBrlRaw (rawToks : List String) : Option Nat :=
+  let rec go (rest : List String) (found : List Nat) : Option Nat :=
+    match rest with
+    | [] =>
+      match found with
+      | [v] => some v
+      | _ => none
+    | "R$" :: numTok :: tail =>
+      match BrLaw.Texto.decodificarValorEscalado (removerPontFinalValorLrf numTok) .obrigatorio2 with
+      | some v => go tail (v :: found)
+      | none => none
+    | tok :: tail =>
+      match BrLaw.Texto.stringToChars tok with
+      | 'R' :: '$' :: restChars =>
+        match BrLaw.Texto.decodificarValorEscalado
+                (removerPontFinalValorLrf (String.ofList restChars)) .obrigatorio2 with
+        | some v => go tail (v :: found)
+        | none => none
+      | _ => go tail found
+  go rawToks []
+
+/-- Decodifica cláusula com impacto financeiro ou aumento de despesa com pessoal
+    expressamente declarado (preferencial), exigindo único valor `R$` positivo. -/
+def decodificarCustoDeclaradoLrf (s : String) : Option Nat :=
+  let cs := BrLaw.Texto.stringToChars s
+  if cs.isEmpty || cs.length > 384 then none
+  else
+    let toks := tokensCarreiraLrf s
+    if contemNegacaoCustoCarreiraLrf toks then none
+    else
+      let temCueCusto :=
+        contemSubseqTokens toks ["aumento", "de", "despesa"] ||
+        contemSubseqTokens toks ["aumento", "da", "despesa"] ||
+        contemSubseqTokens toks ["aumento", "mensal"] ||
+        contemSubseqTokens toks ["aumento", "anual"] ||
+        contemSubseqTokens toks ["acrescimo", "de", "despesa"] ||
+        contemSubseqTokens toks ["acrescimo", "da", "despesa"] ||
+        contemSubseqTokens toks ["acrescimo", "mensal"] ||
+        contemSubseqTokens toks ["acrescimo", "anual"] ||
+        contemSubseqTokens toks ["elevacao", "de", "despesa"] ||
+        contemSubseqTokens toks ["elevacao", "da", "despesa"] ||
+        contemSubseqTokens toks ["impacto", "financeiro"] ||
+        contemSubseqTokens toks ["impacto", "orcamentario"] ||
+        contemSubseqTokens toks ["impacto", "orcamentario-financeiro"] ||
+        contemSubseqTokens toks ["impacto", "na", "folha"] ||
+        contemSubseqTokens toks ["impacto", "de", "pessoal"]
+      if !temCueCusto then none
+      else
+        match extrairValorUnicoBrlRaw (dividirTokens s) with
+        | some v => if v > 0 then some v else none
+        | none => none
+
+private def ehMarcadorNivelLrf (t : String) : Bool :=
+  t == "nivel" || t == "classe" || t == "referencia" ||
+  t == "padrao" || t == "grau" || t == "faixa" || t == "simbolo"
+
+private def ehCodigoNivelValidoLrf (t : String) : Bool :=
+  let cs := BrLaw.Texto.stringToChars t
+  !cs.isEmpty && cs.length ≤ 12 &&
+  t != "de" && t != "da" && t != "do" && t != "e" && t != "com" && t != "para" &&
+  t != "carga" && t != "horaria" && t != "horas" && t != "hora" && t != "semanais" &&
+  cs.all (fun c => ehDigitoAscii c || ('a' ≤ c && c ≤ 'z') || c == '-')
+
+private def ehUnidadeCargaHorariaLrf (t : String) : Bool :=
+  t == "h" || t == "hs" || t == "h/s" || t == "h/sem" || t == "hora" || t == "horas"
+
+private def decodificarCargaTokenSimplesLrf (t : String) : Option Nat :=
+  let cs := BrLaw.Texto.stringToChars t
+  let dig := cs.takeWhile ehDigitoAscii
+  let suf := String.ofList (cs.drop dig.length)
+  if dig.isEmpty || dig.length > 2 || !ehUnidadeCargaHorariaLrf suf then none
+  else
+    match decodificarNatDigitos (String.ofList dig) 1 2 with
+    | some n => if 1 ≤ n && n ≤ 60 then some n else none
+    | none => none
+
+private def consumirCargaHorariaLrf : List String → Option (Nat × List String)
+  | [] => none
+  | t :: rest =>
+    match decodificarCargaTokenSimplesLrf t with
+    | some n =>
+      let rest' := match rest with
+        | "semanais" :: tail | "semanal" :: tail => tail
+        | _ => rest
+      some (n, rest')
+    | none =>
+      match rest with
+      | u :: tail =>
+        if ehUnidadeCargaHorariaLrf u then
+          match decodificarNatDigitos t 1 2 with
+          | some n =>
+            if 1 ≤ n && n ≤ 60 then
+              let tail' := match tail with
+                | "semanais" :: t2 | "semanal" :: t2 => t2
+                | _ => tail
+              some (n, tail')
+            else none
+          | none => none
+        else none
+      | [] => none
+
+private def ehConectorMetaRemunLrf (t : String) : Bool :=
+  t == "carga" || t == "horaria" || t == "jornada" || t == "de" || t == "da" ||
+  t == "do" || t == "com" || t == "semanais" || t == "semanal" || t == "por" ||
+  t == "semana" || t == "passa" || t == "a" || t == "ser" || t == "no" ||
+  t == "valor" || t == "vencimento" || t == "basico" || t == "base" ||
+  t == "mensal" || t == "fixado" || t == "reajustado" || t == "em" || t == "para"
+
+private def ehPrefixoCargoDescartavelLrf (t : String) : Bool :=
+  t == "o" || t == "a" || t == "os" || t == "as" || t == "vencimento" ||
+  t == "salario" || t == "remuneracao" || t == "basico" || t == "base" ||
+  t == "mensal" || t == "do" || t == "da" || t == "dos" || t == "das" ||
+  t == "de" || t == "cargo" || t == "carreira" || t == "funcao" ||
+  t == "emprego" || t == "publico" || t == "publica" || t == "efetivo" ||
+  t == "efetiva" || t == "para" || t == "ao" || t == "fica" || t == "fixado" ||
+  t == "alterado" || t == "reajustado"
+
+private def artigoCabecalhoCarreiraLrf (token : String) : Option Nat := do
+  let chars := BrLaw.Texto.stringToChars token
+  let digitos := chars.takeWhile ehDigitoAscii
+  if !([[], ['.'], ['º'], ['º', '.'], ['°'], ['°', '.'], ['o'], ['o', '.']].contains
+      (chars.drop digitos.length)) then none
+  else
+    let n ← decodificarNatDigitos (String.ofList digitos) 1 4
+    if n > 0 then some (100 * n) else none
+
+private def removerCabecalhoArtigoCargoLrf : List String → List String
+  | "art" :: num :: rest =>
+    if (artigoCabecalhoCarreiraLrf num).isSome then rest else "art" :: num :: rest
+  | "artigo" :: num :: rest =>
+    if (artigoCabecalhoCarreiraLrf num).isSome then rest else "artigo" :: num :: rest
+  | toks => toks
+
+private def dividirPrefixoEValorFinalBrl (rawToks : List String) : Option (List String × Nat) :=
+  let rec go (rest : List String) (acc : List String) : Option (List String × Nat) :=
+    match rest with
+    | [] => none
+    | ["R$", numTok] =>
+      match BrLaw.Texto.decodificarValorEscalado (removerPontFinalValorLrf numTok) .obrigatorio2 with
+      | some v => some (acc.reverse, v)
+      | none => none
+    | [tok] =>
+      match BrLaw.Texto.stringToChars tok with
+      | 'R' :: '$' :: restChars =>
+        match BrLaw.Texto.decodificarValorEscalado
+                (removerPontFinalValorLrf (String.ofList restChars)) .obrigatorio2 with
+        | some v => some (acc.reverse, v)
+        | none => none
+      | _ => none
+    | tok :: tail =>
+      match BrLaw.Texto.stringToChars tok with
+      | 'R' :: '$' :: _ => none
+      | _ =>
+        if tok == "R$" then none
+        else go tail (tok :: acc)
+  go rawToks []
+
+/-- Decodifica estritamente uma linha/cláusula remuneratória completa e limitada, vinculando
+    cargo/carreira, nível/referência, carga horária semanal com unidade e valor `R$` final
+    no mesmo recorte. Rejeita campos ausentes, duplicados ou texto residual não reconhecido. -/
+def decodificarItemRemuneratorioLrf (s : String) :
+    Option (BrLaw.Regras.IdentidadeRemuneratoriaLRF × Nat) :=
+  let cs := BrLaw.Texto.stringToChars s
+  if cs.isEmpty || cs.length > 256 || cs.contains '\n' then none
+  else
+    match dividirPrefixoEValorFinalBrl (dividirTokens s) with
+    | none => none
+    | some (prefixRaw, valor) =>
+      if valor == 0 then none
+      else
+        let toks := (prefixRaw.map limparTokenCarreiraLrf).filter (fun t => !t.isEmpty)
+        let temProibido := toks.any fun t =>
+          t == "subsidio" || t == "subsidios" || t == "prefeito" || t == "vice-prefeito" ||
+          t == "vereador" || t == "vereadores" || t == "vaga" || t == "vagas" || t == "sem"
+        if temProibido then none
+        else
+          let rec scan : Nat → List String → Bool → List String → Option String → Option Nat →
+              Option (List String × String × Nat)
+            | _, [], _, cargoRev, some nivel, some ch =>
+              some (cargoRev.reverse, nivel, ch)
+            | _, [], _, _, _, _ => none
+            | 0, _, _, _, _, _ => none
+            | fuel + 1, rest, emMeta, cargoRev, nivel?, ch? =>
+              match rest with
+              | [] => none
+              | t :: tail =>
+                if ehMarcadorNivelLrf t then
+                  match nivel?, tail with
+                  | none, code :: tail2 =>
+                    if ehCodigoNivelValidoLrf code then
+                      scan fuel tail2 true cargoRev (some s!"{t}:{code}") ch?
+                    else none
+                  | _, _ => none
+                else
+                  match consumirCargaHorariaLrf rest with
+                  | some (n, rest') =>
+                    match ch? with
+                    | none => scan fuel rest' true cargoRev nivel? (some n)
+                    | some _ => none
+                  | none =>
+                    let iniciaCarga :=
+                      match rest with
+                      | "carga" :: "horaria" :: _ | "jornada" :: "de" :: _ => true
+                      | _ => false
+                    if iniciaCarga then
+                      scan fuel tail true cargoRev nivel? ch?
+                    else if emMeta then
+                      if ehConectorMetaRemunLrf t then
+                        scan fuel tail true cargoRev nivel? ch?
+                      else
+                        none
+                    else
+                      scan fuel tail false (t :: cargoRev) nivel? ch?
+          match scan (toks.length + 1) toks false [] none none with
+          | none => none
+          | some (cargoRaw, nivel, ch) =>
+            let cargoClean :=
+              (removerCabecalhoArtigoCargoLrf cargoRaw).dropWhile ehPrefixoCargoDescartavelLrf
+            let ehCargoPolitico :=
+              cargoClean == ["secretario", "municipal"] ||
+              cargoClean == ["secretarios", "municipais"] ||
+              cargoClean == ["procurador", "geral"] ||
+              cargoClean == ["vice", "prefeito"]
+            if cargoClean.isEmpty || ehCargoPolitico then none
+            else
+              some ({ cargoOuCarreira := String.intercalate " " cargoClean
+                      nivelOuReferencia := nivel
+                      cargaHorariaSemanal := ch }, valor)
+
+/-- Decodifica cláusula datada de implementação de parcela/efeitos financeiros do aumento.
+    Exige gatilho explícito de parcela/efeito financeiro, rejeita mera cláusula de publicação
+    e extrai uma única data válida (`DD/MM/YYYY` ou por extenso). -/
+def decodificarDataParcelaLrf (s : String) : Option Dia :=
+  let cs := BrLaw.Texto.stringToChars s
+  if cs.isEmpty || cs.length > 256 then none
+  else
+    let toks := tokensCarreiraLrf s
+    let temPublicacao := toks.contains "publicacao" || toks.contains "publicada" || toks.contains "publicado"
+    let temGatilho :=
+      toks.contains "parcela" || toks.contains "parcelas" ||
+      toks.contains "etapa" || toks.contains "etapas" ||
+      toks.contains "efeito" || toks.contains "efeitos" ||
+      toks.contains "vigor" || toks.contains "reajuste" ||
+      toks.contains "vencimento" || toks.contains "vencimentos" ||
+      toks.contains "remuneracao" ||
+      toks.contains "implementada" || toks.contains "implementado" ||
+      toks.contains "implementadas" || toks.contains "implementados" ||
+      toks.contains "implementacao" || toks.contains "implantacao"
+    if temPublicacao || !temGatilho then none
+    else
+      extrairDataUnicaChars (tokenizarNormChars cs) true
+
+private def verificarParcelasLrf
+    (evSancao : FonteTrecho)
+    (evParcelas : List FonteTrecho)
+    (datasParcelas : List Dia) : Bool :=
+  evParcelas.length == datasParcelas.length &&
+  (evParcelas.zip datasParcelas).all fun (ev, d) =>
+    ev.papel == "data_parcela" &&
+    mesmoTexto evSancao ev &&
+    recorteTextoLrf ev &&
+    evSancao.fim ≤ ev.inicio &&
+    decodificarDataParcelaLrf ev.trechoExato == some d
+
+private def decodificarBaseAumentoCarreiraLrf
+    (evSancao : FonteTrecho)
+    (dataAto : Dia)
+    (evAumento : EvidenciaAumentoCarreiraLrf) : Option BrLaw.Regras.BaseAumentoPessoalLRF :=
+  match evAumento with
+  | .custoDeclarado evCusto valor =>
+    if evCusto.papel == "custo_declarado" &&
+       mesmoTexto evSancao evCusto &&
+       recorteTextoLrf evCusto &&
+       evSancao.fim ≤ evCusto.inicio &&
+       decodificarCustoDeclaradoLrf evCusto.trechoExato == some valor then
+      some (.custoDeclarado valor)
+    else
+      none
+  | .comparacaoPredecessor evNova evAnt evFormulaAnt evDataAnt dataAnt identidade vAnt vNovo =>
+    if evNova.papel == "remuneracao_nova" &&
+       evAnt.papel == "remuneracao_anterior" &&
+       evFormulaAnt.papel == "formula_sancao_anterior" &&
+       evDataAnt.papel == "data_norma_anterior" &&
+       mesmoTexto evSancao evNova &&
+       recorteTextoLrf evNova &&
+       evSancao.fim ≤ evNova.inicio &&
+       mesmoTexto evFormulaAnt evAnt &&
+       recorteTextoLrf evFormulaAnt &&
+       recorteTextoLrf evAnt &&
+       evFormulaAnt.fim ≤ evAnt.inicio &&
+       evDataAnt.tipoFonte == .catalogoSapl &&
+       evDataAnt.ponteiroJson == "/data" &&
+       recorteCatalogoLrf evDataAnt &&
+       mesmaFonteTextoCatalogo evFormulaAnt evDataAnt &&
+       evAnt.urn != evNova.urn &&
+       (decodificarFormulaAgenteLrf evFormulaAnt.trechoExato).isSome &&
+       decodificarDataSancao evDataAnt.trechoExato == some dataAnt &&
+       dataAnt < dataAto then
+      match decodificarItemRemuneratorioLrf evNova.trechoExato,
+            decodificarItemRemuneratorioLrf evAnt.trechoExato with
+      | some (idNovo, valNovo), some (idAnt, valAnt) =>
+        if idNovo == identidade && idAnt == identidade &&
+           valNovo == vNovo && valAnt == vAnt then
+          some (.comparacaoRemuneratoria idAnt idNovo true valAnt valNovo)
+        else
+          none
+      | _, _ => none
+    else
+      none
+
+/-- Verificador booleano para planos de carreira e reajustes de vencimentos sob o
+    art. 21, II, III e IV da LRF (LC 101/2000 e LC 173/2020), vinculando os incisos
+    efetivamente violados. -/
+def checkPlanoCarreiraPeriodoEleitoralLrf
+    (evFormulaSancao evDataNorma evClausulaCarreira : FonteTrecho)
+    (evParcelas : List FonteTrecho)
+    (evAumento : EvidenciaAumentoCarreiraLrf)
+    (agente : BrLaw.Regras.AgenteAprovadorLRF)
+    (papelData : BrLaw.Regras.PapelDataAtoLRF)
+    (dataAto : Dia)
+    (mandatoTitular : Option BrLaw.Regras.MandatoTitularLRF)
+    (mandatoExecutivo : BrLaw.Regras.MandatoTitularLRF)
+    (datasParcelas : List Dia)
+    (violaII violaIII violaIVa violaIVb : Bool) : Bool :=
+  let mExecEsperado :=
+    BrLaw.Regras.mandatoExecutivoMunicipal (dataAto / 10000) mandatoExecutivo.titularReeleito
+  let okMandatoTitular :=
+    match agente, mandatoTitular with
+    | .chefeExecutivo, some mTit =>
+      mTit.inicioMandato == mExecEsperado.inicioMandato &&
+      mTit.fimMandato == mExecEsperado.fimMandato
+    | .mesaLegislativo, none => true
+    | _, _ => false
+  match decodificarBaseAumentoCarreiraLrf evFormulaSancao dataAto evAumento with
+  | none => false
+  | some baseAumento =>
+    let ato : BrLaw.Regras.AtoPessoalLRF :=
+      { dataAto := dataAto
+        papelData := papelData
+        agente := agente
+        escopo := .planoCarreira
+        mandatoTitular := mandatoTitular
+        mandatoExecutivo := some mandatoExecutivo
+        datasParcelas := datasParcelas
+        baseAumento := baseAumento
+        anterioridadeConstitucionalEletiva := false }
+    evFormulaSancao.papel == "formula_sancao" &&
+    evDataNorma.papel == "data_norma" &&
+    evClausulaCarreira.papel == "clausula_plano_carreira" &&
+    evDataNorma.tipoFonte == .catalogoSapl &&
+    evDataNorma.ponteiroJson == "/data" &&
+    recorteTextoLrf evFormulaSancao &&
+    recorteCatalogoLrf evDataNorma &&
+    recorteTextoLrf evClausulaCarreira &&
+    mesmaFonteTextoCatalogo evFormulaSancao evDataNorma &&
+    mesmoTexto evFormulaSancao evClausulaCarreira &&
+    evFormulaSancao.fim ≤ evClausulaCarreira.inicio &&
+    decodificarFormulaAgenteLrf evFormulaSancao.trechoExato == some (agente, papelData) &&
+    decodificarDataSancao evDataNorma.trechoExato == some dataAto &&
+    decodificarClausulaPlanoCarreiraLrf evClausulaCarreira.trechoExato &&
+    mandatoExecutivo == mExecEsperado &&
+    okMandatoTitular &&
+    verificarParcelasLrf evFormulaSancao evParcelas datasParcelas &&
+    BrLaw.Regras.violaLrfArt21IncisoII ato == violaII &&
+    BrLaw.Regras.violaLrfArt21IncisoIII ato == violaIII &&
+    BrLaw.Regras.violaLrfArt21IncisoIVa ato == violaIVa &&
+    BrLaw.Regras.violaLrfArt21IncisoIVb ato == violaIVb &&
+    (violaII || violaIII || violaIVa || violaIVb)
+
+/-- Evidência verificada pelo kernel para plano de carreira sob o art. 21 da LRF. -/
+def PlanoCarreiraPeriodoEleitoralLrfConfere
+    (evFormulaSancao evDataNorma evClausulaCarreira : FonteTrecho)
+    (evParcelas : List FonteTrecho)
+    (evAumento : EvidenciaAumentoCarreiraLrf)
+    (agente : BrLaw.Regras.AgenteAprovadorLRF)
+    (papelData : BrLaw.Regras.PapelDataAtoLRF)
+    (dataAto : Dia)
+    (mandatoTitular : Option BrLaw.Regras.MandatoTitularLRF)
+    (mandatoExecutivo : BrLaw.Regras.MandatoTitularLRF)
+    (datasParcelas : List Dia)
+    (violaII violaIII violaIVa violaIVb : Bool) : Prop :=
+  checkPlanoCarreiraPeriodoEleitoralLrf
+    evFormulaSancao evDataNorma evClausulaCarreira evParcelas evAumento
+    agente papelData dataAto mandatoTitular mandatoExecutivo datasParcelas
+    violaII violaIII violaIVa violaIVb = true
+
+instance
+    (evFormulaSancao evDataNorma evClausulaCarreira : FonteTrecho)
+    (evParcelas : List FonteTrecho)
+    (evAumento : EvidenciaAumentoCarreiraLrf)
+    (agente : BrLaw.Regras.AgenteAprovadorLRF)
+    (papelData : BrLaw.Regras.PapelDataAtoLRF)
+    (dataAto : Dia)
+    (mandatoTitular : Option BrLaw.Regras.MandatoTitularLRF)
+    (mandatoExecutivo : BrLaw.Regras.MandatoTitularLRF)
+    (datasParcelas : List Dia)
+    (violaII violaIII violaIVa violaIVb : Bool) :
+    Decidable (PlanoCarreiraPeriodoEleitoralLrfConfere
+      evFormulaSancao evDataNorma evClausulaCarreira evParcelas evAumento
+      agente papelData dataAto mandatoTitular mandatoExecutivo datasParcelas
+      violaII violaIII violaIVa violaIVb) :=
   inferInstanceAs (Decidable (_ = true))
 
 end BrLaw.Evidencia

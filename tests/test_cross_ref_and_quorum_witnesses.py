@@ -20,12 +20,22 @@ from scripts.analyze import (
     decode_signature_date_strict,
     decode_sm_multiplier_bps_strict,
     decode_written_date_dia_strict,
+    evaluate_lrf_art21,
     is_generic_repeal_clause_strict,
     is_sanction_formula_strict,
     is_sm_indexation_clause_strict,
+    municipal_executive_mandate,
     resolve_catalog_evidence,
     resolve_quorum_config_evidence,
     violates_lrf_art21,
+)
+from scripts.analyzers.lrf import (
+    CareerPayIdentity,
+    decode_lrf_career_pay_entry,
+    decode_lrf_enacting_formula_actor,
+    decode_lrf_installment_date_clause,
+    decode_lrf_stated_cost_increase,
+    is_lrf_career_plan_clause,
 )
 from scripts.gen_lean import _render_module
 from scripts.gen_site import (
@@ -2083,6 +2093,646 @@ for (const [hostname, pathname, expectedTarget] of [
         ]
         with self.assertRaises(ValueError):
             _render_module("LrfBadSameUrn", [forged_same_urn])
+
+        # Political-pay findings cite only incisos II/III, never inciso IV,
+        # and keep their legacy payload schema so MCR finding IDs stay stable.
+        for a in lrf:
+            self.assertNotIn("escopo", a.payload)
+            self.assertNotIn("IV", a.detalhe)
+
+    def test_lrf_art21_split_incisos_and_career_plan_controls(self) -> None:
+        # 1. Split inciso rule semantics (II, III, IV(a), IV(b)).
+        m2024 = municipal_executive_mandate(2024)
+        self.assertEqual(m2024, (20210101, 20241231))
+        self.assertEqual(municipal_executive_mandate(2020), (20170101, 20201231))
+
+        # Explicit mandate start prevents 2020-12-31 from matching 2021-2024.
+        v_prev = evaluate_lrf_art21(
+            data_ato=20201231,
+            papel_data="sancao",
+            agente="chefe_executivo",
+            escopo="plano_carreira",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[],
+            comprova_aumento=True,
+        )
+        self.assertFalse(v_prev.any_violation)
+
+        # July 4 vs July 5 boundary for inciso II and IV(a).
+        v_jul4 = evaluate_lrf_art21(
+            data_ato=20240704,
+            papel_data="sancao",
+            agente="chefe_executivo",
+            escopo="plano_carreira",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[],
+            comprova_aumento=True,
+        )
+        self.assertFalse(v_jul4.any_violation)
+        v_jul5 = evaluate_lrf_art21(
+            data_ato=20240705,
+            papel_data="sancao",
+            agente="chefe_executivo",
+            escopo="plano_carreira",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[],
+            comprova_aumento=True,
+        )
+        self.assertTrue(v_jul5.viola_ii)
+        self.assertFalse(v_jul5.viola_iii)
+        self.assertTrue(v_jul5.viola_iv_a)
+        self.assertFalse(v_jul5.viola_iv_b)
+
+        # IV(a) checks financial effect date inside Executive's last 180 days even when act is earlier.
+        v_iva_effect = evaluate_lrf_art21(
+            data_ato=20240603,
+            papel_data="sancao",
+            agente="chefe_executivo",
+            escopo="plano_carreira",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[20240705],
+            comprova_aumento=True,
+        )
+        self.assertFalse(v_iva_effect.viola_ii)
+        self.assertFalse(v_iva_effect.viola_iii)
+        self.assertTrue(v_iva_effect.viola_iv_a)
+        self.assertFalse(v_iva_effect.viola_iv_b)
+
+        # Constitutional anteriority for elected pay disables III without disabling II or enabling IV.
+        v_ant = evaluate_lrf_art21(
+            data_ato=20240810,
+            papel_data="sancao",
+            agente="chefe_executivo",
+            escopo="subsidio_agente_politico",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[20250101],
+            comprova_aumento=True,
+            anterioridade_constitucional_eletiva=True,
+        )
+        self.assertTrue(v_ant.viola_ii)
+        self.assertFalse(v_ant.viola_iii)
+        self.assertFalse(v_ant.viola_iv)
+
+        # Distinct biennial Mesa mandate (2021-2022) triggers II against Mesa without IV against Executive (2021-2024).
+        v_mesa_biennial = evaluate_lrf_art21(
+            data_ato=20220810,
+            papel_data="promulgacao",
+            agente="mesa_legislativo",
+            escopo="plano_carreira",
+            mandato_titular=(20210101, 20221231),
+            mandato_executivo=m2024,
+            datas_parcelas=[],
+            comprova_aumento=True,
+        )
+        self.assertTrue(v_mesa_biennial.viola_ii)
+        self.assertFalse(v_mesa_biennial.viola_iv)
+
+        # Unknown Mesa mandate (None) still evaluates IV against Executive without guessing Mesa's term.
+        v_mesa_unknown = evaluate_lrf_art21(
+            data_ato=20240810,
+            papel_data="promulgacao",
+            agente="mesa_legislativo",
+            escopo="plano_carreira",
+            mandato_titular=None,
+            mandato_executivo=m2024,
+            datas_parcelas=[],
+            comprova_aumento=True,
+        )
+        self.assertFalse(v_mesa_unknown.viola_ii)
+        self.assertFalse(v_mesa_unknown.viola_iii)
+        self.assertTrue(v_mesa_unknown.viola_iv_a)
+
+        # Reelection never exempts LRF art. 21; publication date never qualifies.
+        v_reelected = evaluate_lrf_art21(
+            data_ato=20240810,
+            papel_data="sancao",
+            agente="chefe_executivo",
+            escopo="plano_carreira",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[20250101],
+            comprova_aumento=True,
+            titular_reeleito=True,
+        )
+        self.assertEqual(
+            (v_reelected.viola_ii, v_reelected.viola_iii, v_reelected.viola_iv_b),
+            (True, True, True),
+        )
+        v_pub = evaluate_lrf_art21(
+            data_ato=20240810,
+            papel_data="publicacao",
+            agente="chefe_executivo",
+            escopo="plano_carreira",
+            mandato_titular=m2024,
+            mandato_executivo=m2024,
+            datas_parcelas=[20250101],
+            comprova_aumento=True,
+        )
+        self.assertFalse(v_pub.any_violation)
+
+        # 2. Strict decoder checks.
+        self.assertEqual(
+            decode_lrf_enacting_formula_actor(
+                "eu, Prefeito Municipal, sanciono a seguinte LEI"
+            ),
+            ("chefe_executivo", "sancao"),
+        )
+        self.assertEqual(
+            decode_lrf_enacting_formula_actor(
+                "eu, Presidente da Câmara Municipal, promulgo a seguinte LEI"
+            ),
+            ("mesa_legislativo", "promulgacao"),
+        )
+        self.assertIsNone(decode_lrf_enacting_formula_actor("promulgo a seguinte LEI"))
+        self.assertIsNone(decode_lrf_enacting_formula_actor("aprovou a seguinte LEI"))
+
+        self.assertTrue(
+            is_lrf_career_plan_clause(
+                "Altera o Plano de Cargos, Carreira e Remuneração dos Servidores."
+            )
+        )
+        self.assertFalse(
+            is_lrf_career_plan_clause("Cria 5 vagas de Enfermeiro no quadro efetivo.")
+        )
+
+        self.assertEqual(
+            decode_lrf_stated_cost_increase(
+                "O impacto orçamentário-financeiro anual será de R$ 480.000,00."
+            ),
+            48000000,
+        )
+        self.assertIsNone(
+            decode_lrf_stated_cost_increase(
+                "Esta reorganização administrativa ocorre sem aumento de despesa com pessoal."
+            )
+        )
+        self.assertIsNone(
+            decode_lrf_stated_cost_increase(
+                "O impacto orçamentário-financeiro estimado é de R$ 0,00."
+            )
+        )
+
+        self.assertEqual(
+            decode_lrf_career_pay_entry("Enfermeiro - Nível I - 40h - R$ 4.800,00"),
+            (CareerPayIdentity("enfermeiro", "nivel:i", 40), 480000),
+        )
+        self.assertIsNone(
+            decode_lrf_career_pay_entry("Enfermeiro - Nível I - 40 - R$ 4.800,00")
+        )
+        self.assertIsNone(
+            decode_lrf_career_pay_entry(
+                "Enfermeiro - Nível I - Nível II - 40h - R$ 4.800,00"
+            )
+        )
+        self.assertIsNone(
+            decode_lrf_career_pay_entry(
+                "Enfermeiro - Nível I - 40h - R$ 4.800,00 extra"
+            )
+        )
+
+        self.assertEqual(
+            decode_lrf_installment_date_clause(
+                "A primeira parcela produz efeitos a partir de 1º de setembro de 2024."
+            ),
+            20240901,
+        )
+        self.assertIsNone(
+            decode_lrf_installment_date_clause(
+                "A parcela vigora até 1º de setembro de 2024."
+            )
+        )
+        self.assertIsNone(
+            decode_lrf_installment_date_clause(
+                "Esta Lei entra em vigor na data de sua publicação."
+            )
+        )
+
+        # 3. End-to-end career-plan corpus (positives + negative controls).
+        fixtures = [
+            # Baseline 2022 career plan (valid enacted predecessor)
+            (
+                _make_meta(
+                    9401,
+                    "LC",
+                    "9401",
+                    "2022-03-10",
+                    ementa="Dispõe sobre o Plano de Cargos, Carreira e Remuneração dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Fica instituído o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Enfermeiro - Nível I - 40h - R$ 4.200,00\n"
+                "Contador - Nível I - 20h - R$ 3.500,00\n"
+                "Gabinete, em 10 de março de 2022.\n",
+            ),
+            # Positive 1: Stated aggregate cost increase (preferred even when a row is present) + multi-installment
+            (
+                _make_meta(
+                    9402,
+                    "LC",
+                    "9402",
+                    "2024-08-15",
+                    ementa="Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera a tabela de vencimentos do Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º O impacto orçamentário-financeiro anual será de R$ 480.000,00.\n"
+                "Art. 3º A primeira parcela produz efeitos a partir de 1º de setembro de 2024.\n"
+                "Art. 4º A segunda parcela produz efeitos a partir de 1º de janeiro de 2025.\n"
+                "Enfermeiro - Nível I - 40h - R$ 4.800,00\n"
+                "Gabinete, em 15 de agosto de 2024.\n",
+            ),
+            # Positive 2: Predecessor comparable row (same cargo, nivel, 40h) before July 5 with post-mandate installment (III + IV(b))
+            (
+                _make_meta(
+                    9403,
+                    "LC",
+                    "9403",
+                    "2024-06-10",
+                    ementa="Reestrutura a tabela do Plano de Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Reestrutura o Plano de Carreira e Remuneração dos Servidores.\n"
+                "Enfermeiro - Nível I - 40h - R$ 4.600,00\n"
+                "Art. 2º A implementação das parcelas ocorre a partir de 1º de janeiro de 2025.\n"
+                "Gabinete, em 10 de junho de 2024.\n",
+            ),
+            # Positive 3: Legislative Mesa promulgation in Executive's last 180 days (IV(a) only; Mesa term unproved)
+            (
+                _make_meta(
+                    9404,
+                    "LC",
+                    "9404",
+                    "2024-08-20",
+                    ementa="Reestrutura o Plano de Carreira dos Servidores do Legislativo.",
+                ),
+                "A Câmara aprovou e eu, Presidente da Câmara Municipal, promulgo a seguinte LEI:\n"
+                "Art. 1º Reestrutura o Plano de Cargos, Carreira e Remuneração dos Servidores da Câmara.\n"
+                "Art. 2º O aumento de despesa com pessoal anual estimado será de R$ 120.000,00.\n"
+                "Gabinete, em 20 de agosto de 2024.\n",
+            ),
+            # Negative control 1: Reconstructed MCR LO 4667/2014 (non-election mid-term year 2014-06-03)
+            (
+                _make_meta(
+                    9405,
+                    "LO",
+                    "4667",
+                    "2014-06-03",
+                    ementa="Altera o Plano de Cargos e Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º O impacto orçamentário-financeiro anual será de R$ 300.000,00.\n"
+                "Gabinete, em 03 de junho de 2014.\n",
+            ),
+            # Negative control 2: Reconstructed MCR LO 4477/2012 (SAPL /data 2012-07-10 vs internal signature 2012-06-27)
+            (
+                _make_meta(
+                    9406,
+                    "LO",
+                    "4477",
+                    "2012-07-10",
+                    ementa="Altera o Plano de Cargos e Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º O impacto orçamentário-financeiro anual será de R$ 250.000,00.\n"
+                "Gabinete, em 27 de junho de 2012.\n",
+            ),
+            # Negative control 3: Pure vacancy-creation law (even referencing an existing pay grade)
+            (
+                _make_meta(
+                    9407,
+                    "LO",
+                    "9407",
+                    "2024-08-22",
+                    ementa="Cria vagas no quadro de pessoal efetivo.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Ficam criadas 5 vagas no quadro efetivo.\n"
+                "Enfermeiro - Nível I - 40h - R$ 5.000,00\n"
+                "Gabinete, em 22 de agosto de 2024.\n",
+            ),
+            # Negative control 4: Career reorganization without cost increase (unchanged salary)
+            (
+                _make_meta(
+                    9408,
+                    "LC",
+                    "9408",
+                    "2024-08-25",
+                    ementa="Reorganiza a estrutura do Plano de Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Reorganiza o Plano de Carreira e Remuneração dos Servidores.\n"
+                "Enfermeiro - Nível I - 40h - R$ 4.200,00\n"
+                "Gabinete, em 25 de agosto de 2024.\n",
+            ),
+            # Negative control 5: Explicit zero-cost disclaimer defeats fallback row comparison
+            (
+                _make_meta(
+                    9409,
+                    "LC",
+                    "9409",
+                    "2024-08-26",
+                    ementa="Reestrutura o Plano de Carreira dos Servidores sem aumento de despesa.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Reestrutura o Plano de Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º A reestruturação ocorre sem aumento de despesa com pessoal.\n"
+                "Enfermeiro - Nível I - 40h - R$ 5.200,00\n"
+                "Gabinete, em 26 de agosto de 2024.\n",
+            ),
+            # Negative control 6: Workload mismatch (20h predecessor vs 40h new law)
+            (
+                _make_meta(
+                    9410,
+                    "LC",
+                    "9410",
+                    "2024-08-27",
+                    ementa="Altera a tabela do Plano de Carreira para Contador.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Contador - Nível I - 40h - R$ 6.500,00\n"
+                "Gabinete, em 27 de agosto de 2024.\n",
+            ),
+            # Negative control 7: Draft/un-enacted predecessor cannot supply a baseline
+            (
+                _make_meta(
+                    9411,
+                    "LC",
+                    "9411",
+                    "2022-04-01",
+                    ementa="Projeto de Plano de Carreira de Arquiteto.",
+                ),
+                "A Câmara Municipal aprovou a seguinte LEI:\n"
+                "Art. 1º Institui o Plano de Carreira dos Servidores.\n"
+                "Arquiteto - Nível I - 40h - R$ 4.000,00\n",
+            ),
+            (
+                _make_meta(
+                    9412,
+                    "LC",
+                    "9412",
+                    "2024-08-28",
+                    ementa="Altera o Plano de Carreira de Arquiteto.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Arquiteto - Nível I - 40h - R$ 5.000,00\n"
+                "Gabinete, em 28 de agosto de 2024.\n",
+            ),
+            # Negative control 8: Bare "promulgo" without actor never qualifies
+            (
+                _make_meta(
+                    9413,
+                    "LC",
+                    "9413",
+                    "2024-08-29",
+                    ementa="Altera o Plano de Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e promulgo a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º O impacto orçamentário-financeiro anual será de R$ 200.000,00.\n"
+                "Gabinete, em 29 de agosto de 2024.\n",
+            ),
+            # Negative control 9: Vacancy law referencing existing pay table + explicit cost reduction
+            (
+                _make_meta(
+                    9414,
+                    "LC",
+                    "9414",
+                    "2024-08-30",
+                    ementa="Cria vagas conforme a tabela de vencimentos vigente com redução de despesa.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Cria 5 vagas conforme a tabela de vencimentos vigente.\n"
+                "Art. 2º A despesa com pessoal será reduzida em R$ 10.000,00.\n"
+                "Gabinete, em 30 de agosto de 2024.\n",
+            ),
+            # Negative control 10: Pre-July 5 career act with unrelated non-pay date (no III / IV(b))
+            (
+                _make_meta(
+                    9415,
+                    "LC",
+                    "9415",
+                    "2024-06-12",
+                    ementa="Altera o Plano de Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º O impacto orçamentário-financeiro anual será de R$ 150.000,00.\n"
+                "Art. 3º As inscrições abrem a partir de 01/01/2025.\n"
+                "Gabinete, em 12 de junho de 2024.\n",
+            ),
+            # Negative control 11: Predecessor whose pay table only takes effect AFTER target act
+            (
+                _make_meta(
+                    9416,
+                    "LC",
+                    "9416",
+                    "2024-05-01",
+                    ementa="Institui tabela futura do Plano de Carreira de Farmacêutico.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Institui o Plano de Carreira dos Servidores.\n"
+                "Art. 2º Farmacêutico - Nível I - 40h - R$ 4.000,00\n"
+                "Art. 3º Os efeitos financeiros desta Lei entram em vigor em 1º de janeiro de 2025.\n"
+                "Gabinete, em 1º de maio de 2024.\n",
+            ),
+            (
+                _make_meta(
+                    9417,
+                    "LC",
+                    "9417",
+                    "2024-08-31",
+                    ementa="Altera a tabela do Plano de Carreira de Farmacêutico.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Carreira dos Servidores.\n"
+                "Art. 2º Farmacêutico - Nível I - 40h - R$ 4.500,00\n"
+                "Gabinete, em 31 de agosto de 2024.\n",
+            ),
+            # Negative control 12: Rejected draft containing a model sanction formula inside body
+            (
+                _make_meta(
+                    9418,
+                    "LC",
+                    "9418",
+                    "2022-05-01",
+                    ementa="Projeto de Lei rejeitado de Plano de Carreira de Biólogo.",
+                ),
+                "Projeto de Lei nº 10/2022.\n"
+                "Art. 1º Institui o Plano de Carreira dos Servidores.\n"
+                "Art. 2º Modelo: eu, Prefeito Municipal, sanciono a seguinte LEI.\n"
+                "Biólogo - Nível I - 40h - R$ 3.800,00\n"
+                "Gabinete, em 1º de maio de 2022.\n",
+            ),
+            (
+                _make_meta(
+                    9419,
+                    "LC",
+                    "9419",
+                    "2024-09-02",
+                    ementa="Altera o Plano de Carreira de Biólogo.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Carreira dos Servidores.\n"
+                "Biólogo - Nível I - 40h - R$ 4.300,00\n"
+                "Gabinete, em 2 de setembro de 2024.\n",
+            ),
+        ]
+
+        # Direct decoder checks for Art. 1º ordinal stripping, cost reductions, and non-pay dates.
+        self.assertEqual(
+            decode_lrf_career_pay_entry(
+                "Art. 1º Enfermeiro - Nível I - 40h - R$ 4.600,00"
+            ),
+            (CareerPayIdentity("enfermeiro", "nivel:i", 40), 460000),
+        )
+        self.assertFalse(
+            is_lrf_career_plan_clause(
+                "Art. 1º Cria 5 vagas conforme a tabela de vencimentos vigente."
+            )
+        )
+        self.assertIsNone(
+            decode_lrf_stated_cost_increase(
+                "Art. 2º A despesa com pessoal será reduzida em R$ 10.000,00."
+            )
+        )
+        self.assertIsNone(
+            decode_lrf_installment_date_clause(
+                "Art. 3º As inscrições abrem a partir de 01/01/2025."
+            )
+        )
+
+        achados, _ = _run_fixture(fixtures)
+        lrf_career = [
+            a for a in achados if a.categoria == "despesa_pessoal_periodo_eleitoral_lrf"
+        ]
+        self.assertEqual(
+            [a.norma_origem for a in lrf_career],
+            ["LC 9403/2024", "LC 9402/2024", "LC 9404/2024"],
+        )
+        self.assertTrue(all(a.extracao == "verificada_no_kernel" for a in lrf_career))
+        by_norma = {a.norma_origem: a for a in lrf_career}
+
+        # LC 9402/2024: stated cost preferred over predecessor row; triggers II, III, IV(a), IV(b)
+        p1 = by_norma["LC 9402/2024"].payload
+        self.assertEqual(p1["escopo"], "plano_carreira")
+        self.assertEqual(p1["base_aumento_tipo"], "custo_declarado")
+        self.assertEqual(p1["valor_aumento"], 48000000)
+        self.assertEqual(p1["datas_parcelas"], [20240901, 20250101])
+        self.assertTrue(
+            p1["viola_inciso_ii"]
+            and p1["viola_inciso_iii"]
+            and p1["viola_inciso_iv_a"]
+            and p1["viola_inciso_iv_b"]
+        )
+
+        # LC 9403/2024: predecessor comparison before July 5 with post-mandate installment -> III + IV(b)
+        p2 = by_norma["LC 9403/2024"].payload
+        self.assertEqual(p2["base_aumento_tipo"], "comparacao_predecessor")
+        self.assertEqual(p2["cargo"], "enfermeiro")
+        self.assertEqual(p2["nivel"], "nivel:i")
+        self.assertEqual(p2["carga_horaria_semanal"], 40)
+        self.assertEqual(p2["valor_anterior"], 420000)
+        self.assertEqual(p2["valor_novo"], 460000)
+        self.assertFalse(p2["viola_inciso_ii"])
+        self.assertTrue(p2["viola_inciso_iii"])
+        self.assertFalse(p2["viola_inciso_iv_a"])
+        self.assertTrue(p2["viola_inciso_iv_b"])
+
+        # LC 9404/2024: Mesa promulgation with unproved Mesa term -> IV(a) only
+        p3 = by_norma["LC 9404/2024"].payload
+        self.assertEqual(p3["agente"], "mesa_legislativo")
+        self.assertIsNone(p3["mandato_titular_inicio"])
+        self.assertFalse(p3["viola_inciso_ii"])
+        self.assertFalse(p3["viola_inciso_iii"])
+        self.assertTrue(p3["viola_inciso_iv_a"])
+        self.assertFalse(p3["viola_inciso_iv_b"])
+
+        # 4. Lean handler rendering, fail-closed validation, and unchanged MCR shard byte-identity.
+        content, count = _render_module(
+            "LrfCareerVerified", [asdict(a) for a in lrf_career]
+        )
+        self.assertEqual(count, 3)
+        self.assertIn(
+            "BrLaw.Evidencia.PlanoCarreiraPeriodoEleitoralLrfConfere", content
+        )
+        self.assertNotIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", content)
+
+        # Unverified fallback renderer emits refactored AtoPessoalLRF fields.
+        unverified_item = json.loads(json.dumps(asdict(by_norma["LC 9402/2024"])))
+        unverified_item["extracao"] = "nao_verificada"
+        unverified_item["evidencias"] = []
+        unverified_content, _ = _render_module("LrfCareerUnverified", [unverified_item])
+        self.assertIn("papelData := .sancao", unverified_content)
+        self.assertNotIn("dataSancao", unverified_content)
+
+        # Fail-closed validation checks: unknown escopo, mixed roles, zero cost, unproved Mesa term.
+        bad_escopo = json.loads(json.dumps(asdict(by_norma["LC 9402/2024"])))
+        bad_escopo["payload"]["escopo"] = "outro"
+        with self.assertRaises(ValueError):
+            _render_module("LrfBadEscopo", [bad_escopo])
+
+        bad_zero = json.loads(json.dumps(asdict(by_norma["LC 9402/2024"])))
+        for ev in bad_zero["evidencias"]:
+            if ev["papel"] == "custo_declarado":
+                ev["trecho_exato"] = (
+                    "O impacto orçamentário-financeiro anual será de R$ 0,00."
+                )
+                ev["fim"] = ev["inicio"] + len(ev["trecho_exato"])
+        bad_zero["payload"]["valor_aumento"] = 0
+        with self.assertRaises(ValueError):
+            _render_module("LrfBadZeroCost", [bad_zero])
+
+        bad_mesa = json.loads(json.dumps(asdict(by_norma["LC 9404/2024"])))
+        bad_mesa["payload"]["mandato_titular_inicio"] = 20210101
+        bad_mesa["payload"]["mandato_titular_fim"] = 20241231
+        with self.assertRaises(ValueError):
+            _render_module("LrfBadMesaTerm", [bad_mesa])
+
+        bad_inciso = json.loads(json.dumps(asdict(by_norma["LC 9404/2024"])))
+        bad_inciso["payload"]["viola_inciso_ii"] = True
+        with self.assertRaises(ValueError):
+            _render_module("LrfBadInciso", [bad_inciso])
+
+        bad_urn_alvo = json.loads(json.dumps(asdict(by_norma["LC 9403/2024"])))
+        bad_urn_alvo["urn_alvo"] = (
+            "urn:lex:br;parana;test:municipal:lei:2020-01-01;9999"
+        )
+        with self.assertRaises(ValueError):
+            _render_module("LrfBadUrnAlvo", [bad_urn_alvo])
+
+        # Existing 11 MCR political-pay findings render byte-identically to the checked-in shard.
+        repo_root = Path(__file__).resolve().parent.parent
+        mcr_items = sorted(
+            (
+                item
+                for item in json.loads(
+                    (repo_root / "resultados" / "mcr" / "achados.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+                if item.get("categoria") == "despesa_pessoal_periodo_eleitoral_lrf"
+            ),
+            key=lambda item: str(item["teorema"]),
+        )
+        self.assertEqual(len(mcr_items), 11)
+        rendered_mcr, rendered_count = _render_module("Mcr", mcr_items)
+        self.assertEqual(rendered_count, 11)
+        checked_in = (
+            repo_root
+            / "BrLaw"
+            / "Achados"
+            / "Mcr_despesa_pessoal_periodo_eleitoral_lrf.lean"
+        ).read_text(encoding="utf-8")
+        self.assertEqual(rendered_mcr, checked_in)
 
     def test_lrf_art44_requires_explicit_current_expense_earmark(self) -> None:
         category = "receita_alienacao_despesa_corrente_lrf"

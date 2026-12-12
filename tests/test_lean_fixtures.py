@@ -1292,6 +1292,218 @@ class TestLeanKernelFixtures(unittest.TestCase):
                         f"Tampered DespesaPessoalPeriodoEleitoralLrfConfere ({mut_name}) unexpectedly compiled",
                     )
 
+    def test_plano_carreira_periodo_eleitoral_lrf_tampering_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self, "verify Lean kernel tampering for LRF art. 21 career plans"
+        )
+        fixtures = [
+            (
+                _make_meta(
+                    9421,
+                    "LC",
+                    "9421",
+                    "2022-03-10",
+                    ementa="Institui o Plano de Cargos, Carreira e Remuneração dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Fica instituído o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º Enfermeiro - Nível I - 40h - R$ 4.200,00\n"
+                "Gabinete, em 10 de março de 2022.\n",
+            ),
+            (
+                _make_meta(
+                    9422,
+                    "LC",
+                    "9422",
+                    "2024-08-15",
+                    ementa="Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º O impacto orçamentário-financeiro anual será de R$ 480.000,00.\n"
+                "Art. 3º A primeira parcela produz efeitos a partir de 1º de setembro de 2024.\n"
+                "Art. 4º A segunda parcela produz efeitos a partir de 1º de janeiro de 2025.\n"
+                "Gabinete, em 15 de agosto de 2024.\n",
+            ),
+            (
+                _make_meta(
+                    9423,
+                    "LC",
+                    "9423",
+                    "2024-06-10",
+                    ementa="Reestrutura a tabela do Plano de Carreira dos Servidores.",
+                ),
+                "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Reestrutura o Plano de Carreira e Remuneração dos Servidores.\n"
+                "Art. 2º Enfermeiro - Nível I - 40h - R$ 4.600,00\n"
+                "Art. 3º A implementação das parcelas ocorre a partir de 1º de janeiro de 2025.\n"
+                "Gabinete, em 10 de junho de 2024.\n",
+            ),
+            (
+                _make_meta(
+                    9424,
+                    "LC",
+                    "9424",
+                    "2024-08-20",
+                    ementa="Reestrutura o Plano de Carreira dos Servidores do Legislativo.",
+                ),
+                "A Câmara aprovou e eu, Presidente da Câmara Municipal, promulgo a seguinte LEI:\n"
+                "Art. 1º Reestrutura o Plano de Cargos, Carreira e Remuneração dos Servidores da Câmara.\n"
+                "Art. 2º O aumento de despesa com pessoal anual estimado será de R$ 120.000,00.\n"
+                "Gabinete, em 20 de agosto de 2024.\n",
+            ),
+        ]
+        achados, _ = _run_fixture(fixtures)
+        career = [
+            a for a in achados if a.categoria == "despesa_pessoal_periodo_eleitoral_lrf"
+        ]
+        self.assertEqual(len(career), 3)
+        by_norma = {a.norma_origem: a for a in career}
+        ordered = [
+            by_norma["LC 9422/2024"],
+            by_norma["LC 9423/2024"],
+            by_norma["LC 9424/2024"],
+        ]
+        for idx, item in enumerate(ordered, start=1):
+            item.id = f"LRF-CP-0000{idx}"
+            item.teorema = f"lrf_cp_0000{idx}"
+
+        all_content, _ = _render_module(
+            "LrfCareerKernelCheck", [asdict(a) for a in ordered]
+        )
+        stated_content, _ = _render_module("LrfCareerStated", [asdict(ordered[0])])
+        pred_content, _ = _render_module("LrfCareerPred", [asdict(ordered[1])])
+        mesa_content, _ = _render_module("LrfCareerMesa", [asdict(ordered[2])])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            good_file = Path(tmp) / "lrf_career_good.lean"
+            good_file.write_text(all_content, encoding="utf-8")
+            ok = subprocess.run(
+                [lake, "env", "lean", str(good_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stdout + "\n" + ok.stderr)
+
+            mutations = (
+                (
+                    "forged_bare_promulgo",
+                    stated_content,
+                    [
+                        (
+                            "eu, Prefeito Municipal, sanciono a seguinte LEI",
+                            "promulgo a seguinte LEI",
+                        )
+                    ],
+                ),
+                (
+                    "zero_stated_cost",
+                    stated_content,
+                    [("R$ 480.000,00", "R$ 0,00"), (" 48000000)", " 0)")],
+                ),
+                (
+                    "forged_vacancy_clause",
+                    stated_content,
+                    [
+                        (
+                            "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.",
+                            "Art. 1º Cria 5 vagas de Enfermeiro no quadro efetivo.",
+                        )
+                    ],
+                ),
+                (
+                    "workload_mismatch",
+                    pred_content,
+                    [
+                        (
+                            "Enfermeiro - Nível I - 40h - R$ 4.600,00",
+                            "Enfermeiro - Nível I - 20h - R$ 4.600,00",
+                        )
+                    ],
+                ),
+                (
+                    "draft_predecessor",
+                    pred_content,
+                    [
+                        (
+                            'trechoExato := "eu, Prefeito Municipal, sanciono a seguinte LEI", inicio := 19, fim := 66, linhaInicio := 1, linhaFim := 1, ponteiroJson := "" }\ndef lrf_cp_00002_data_ant',
+                            'trechoExato := "aprovou a seguinte LEI", inicio := 19, fim := 41, linhaInicio := 1, linhaFim := 1, ponteiroJson := "" }\ndef lrf_cp_00002_data_ant',
+                        ),
+                    ],
+                ),
+                (
+                    "unproved_mesa_mandate",
+                    mesa_content,
+                    [
+                        (
+                            " none {",
+                            " (some { inicioMandato := 20210101, fimMandato := 20241231, titularReeleito := false }) {",
+                        )
+                    ],
+                ),
+                (
+                    "flipped_inciso_ii_on_mesa",
+                    mesa_content,
+                    [("false false true false", "true false true false")],
+                ),
+                (
+                    "cost_reduction_clause",
+                    stated_content,
+                    [
+                        (
+                            "Art. 2º O impacto orçamentário-financeiro anual será de R$ 480.000,00.",
+                            "Art. 2º A despesa com pessoal será reduzida em R$ 480.000,00.",
+                        )
+                    ],
+                ),
+                (
+                    "non_pay_date_clause",
+                    stated_content,
+                    [
+                        (
+                            "Art. 4º A segunda parcela produz efeitos a partir de 1º de janeiro de 2025.",
+                            "Art. 4º As inscrições abrem a partir de 1º de janeiro de 2025.",
+                        )
+                    ],
+                ),
+                (
+                    "vacancy_with_table_reference",
+                    stated_content,
+                    [
+                        (
+                            "Art. 1º Altera o Plano de Cargos, Carreira e Remuneração dos Servidores.",
+                            "Art. 1º Cria 5 vagas conforme a tabela de vencimentos vigente.",
+                        )
+                    ],
+                ),
+            )
+            for mut_name, base_code, repls in mutations:
+                with self.subTest(lrf_career_mutation=mut_name):
+                    mut_code = base_code
+                    for old_tok, new_tok in repls:
+                        if old_tok == new_tok:
+                            self.assertIn(old_tok, mut_code)
+                            continue
+                        updated = mut_code.replace(old_tok, new_tok, 1)
+                        self.assertNotEqual(
+                            updated, mut_code, f"Token {old_tok!r} not found"
+                        )
+                        mut_code = updated
+                    mut_file = Path(tmp) / f"lrf_career_{mut_name}.lean"
+                    mut_file.write_text(mut_code, encoding="utf-8")
+                    mut_res = subprocess.run(
+                        [lake, "env", "lean", str(mut_file)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertNotEqual(
+                        mut_res.returncode,
+                        0,
+                        f"Tampered PlanoCarreiraPeriodoEleitoralLrfConfere ({mut_name}) unexpectedly compiled",
+                    )
+
     def test_lrf_art44_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self, "verify Lean kernel tampering for LRF art. 44"

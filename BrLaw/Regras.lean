@@ -76,13 +76,232 @@ example : dentroUltimos180DiasMandato 20200705 = true := by decide
 example : dentroUltimos180DiasMandato 20201008 = true := by decide
 example : dentroUltimos180DiasMandato 20201231 = true := by decide
 example : dentroUltimos180DiasMandato 20120627 = false := by decide
-example : violaLrfArt21 { dataSancao := 20201008, dataEficacia := 20210101, valorAnteriorCentavos := 2600000, valorNovoCentavos := 2653560 } = true := by decide
-example : violaLrfArt21 { dataSancao := 20201008, dataEficacia := 20210101, valorAnteriorCentavos := 2600000, valorNovoCentavos := 2600000 } = false := by decide
-example : violaLrfArt21 { dataSancao := 20000926, dataEficacia := 20010101, valorAnteriorCentavos := 955000, valorNovoCentavos := 900000 } = false := by decide
-example : violaLrfArt21 { dataSancao := 20200527, dataEficacia := 20210101, valorAnteriorCentavos := 2600000, valorNovoCentavos := 2653560 } = false := by decide
-example : violaLrfArt21 { dataSancao := 20200528, dataEficacia := 20210101, valorAnteriorCentavos := 2600000, valorNovoCentavos := 2653560 } = true := by decide
-example : violaLrfArt21 { dataSancao := 20240603, dataEficacia := 20250101, valorAnteriorCentavos := 2653560, valorNovoCentavos := 3211500 } = true := by decide
-example : violaLrfArt21 { dataSancao := 20160603, dataEficacia := 20170101, valorAnteriorCentavos := 1477740, valorNovoCentavos := 2600000 } = false := by decide
+example : diaOrdinal 20241231 - diaOrdinal 20240705 = 179 := by decide
+example : diaOrdinal 20241231 - diaOrdinal 20240704 = 180 := by decide
+-- Subsídios de agentes políticos: II e III separados, nunca IV.
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20201008
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2020)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2020)
+      datasParcelas := [20210101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 2600000 2653560
+    }
+    violaLrfArt21IncisoII ato = true ∧
+    violaLrfArt21IncisoIII ato = true ∧
+    violaLrfArt21IncisoIV ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20201008
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2020)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2020)
+      datasParcelas := [20210101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 2600000 2600000
+    }
+    violaLrfArt21 ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20000926
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2000)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2000)
+      datasParcelas := [20010101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 955000 900000
+    }
+    violaLrfArt21 ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20200527
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2020)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2020)
+      datasParcelas := [20210101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 2600000 2653560
+    }
+    violaLrfArt21 ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20200528
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2020)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2020)
+      datasParcelas := [20210101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 2600000 2653560
+    }
+    violaLrfArt21IncisoII ato = false ∧
+    violaLrfArt21IncisoIII ato = true ∧
+    violaLrfArt21IncisoIV ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240603
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 2653560 3211500
+    }
+    violaLrfArt21IncisoII ato = false ∧
+    violaLrfArt21IncisoIII ato = true ∧
+    violaLrfArt21IncisoIV ato = false := by decide
+-- Anterioridade constitucional eletiva afasta o inciso III sem desligar o inciso II.
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240603
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250101]
+      baseAumento := .comparacaoSubsidioPolitico "vereador" "vereador" true 1000000 1200000
+      anterioridadeConstitucionalEletiva := true
+    }
+    violaLrfArt21IncisoII ato = false ∧
+    violaLrfArt21IncisoIII ato = false ∧
+    violaLrfArt21IncisoIV ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240915
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250101]
+      baseAumento := .comparacaoSubsidioPolitico "vereador" "vereador" true 1000000 1200000
+      anterioridadeConstitucionalEletiva := true
+    }
+    violaLrfArt21IncisoII ato = true ∧
+    violaLrfArt21IncisoIII ato = false ∧
+    violaLrfArt21IncisoIV ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20160603
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .subsidioAgentePolitico
+      mandatoTitular := some (mandatoExecutivoMunicipal 2016)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2016)
+      datasParcelas := [20170101]
+      baseAumento := .comparacaoSubsidioPolitico "prefeito" "prefeito" true 1477740 2600000
+    }
+    violaLrfArt21 ato = false := by decide
+-- Plano de carreira com Mesa da Câmara (mandato bienal 2021-2022) distinto do Executivo (2021-2024).
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20220915
+      papelData := .promulgacao
+      agente := .mesaLegislativo
+      escopo := .planoCarreira
+      mandatoTitular := some { inicioMandato := 20210101, fimMandato := 20221231, titularReeleito := true }
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2022 true)
+      datasParcelas := [20230301]
+      baseAumento := .custoDeclarado 12000000
+    }
+    violaLrfArt21IncisoII ato = true ∧
+    violaLrfArt21IncisoIII ato = true ∧
+    violaLrfArt21IncisoIVa ato = false ∧
+    violaLrfArt21IncisoIVb ato = false := by decide
+-- Plano de carreira sancionado antes de 05/07 com parcela dentro dos últimos 180 dias: IV(a) dispara, II não.
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240315
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .planoCarreira
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20240801]
+      baseAumento := .custoDeclarado 5000000
+    }
+    violaLrfArt21IncisoII ato = false ∧
+    violaLrfArt21IncisoIII ato = false ∧
+    violaLrfArt21IncisoIVa ato = true ∧
+    violaLrfArt21IncisoIVb ato = false := by decide
+-- Mesa com mandato titular desconhecido: II/III ficam não provados, IV ainda avalia contra mandatoExecutivo.
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240915
+      papelData := .promulgacao
+      agente := .mesaLegislativo
+      escopo := .planoCarreira
+      mandatoTitular := none
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250301]
+      baseAumento := .custoDeclarado 5000000
+    }
+    violaLrfArt21IncisoII ato = false ∧
+    violaLrfArt21IncisoIII ato = false ∧
+    violaLrfArt21IncisoIVa ato = false ∧
+    violaLrfArt21IncisoIVb ato = true := by decide
+-- Rejeições estruturais: criação de vagas sem nomeação, reorganização sem custo, data de publicação e carga horária divergente.
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240915
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .criacaoVagaSemNomeacao
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250101]
+      baseAumento := .custoDeclarado 1000000
+    }
+    violaLrfArt21 ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240915
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .reorganizacaoSemCustoComprovado
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250101]
+      baseAumento := .semAumentoComprovado
+    }
+    violaLrfArt21 ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240915
+      papelData := .publicacao
+      agente := .chefeExecutivo
+      escopo := .planoCarreira
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := [20250101]
+      baseAumento := .custoDeclarado 1000000
+    }
+    violaLrfArt21 ato = false := by decide
+example :
+    let ato : AtoPessoalLRF := {
+      dataAto := 20240915
+      papelData := .sancao
+      agente := .chefeExecutivo
+      escopo := .planoCarreira
+      mandatoTitular := some (mandatoExecutivoMunicipal 2024)
+      mandatoExecutivo := some (mandatoExecutivoMunicipal 2024)
+      datasParcelas := []
+      baseAumento := .comparacaoRemuneratoria
+        { cargoOuCarreira := "professor", nivelOuReferencia := "nivel:ii", cargaHorariaSemanal := 20 }
+        { cargoOuCarreira := "professor", nivelOuReferencia := "nivel:ii", cargaHorariaSemanal := 40 }
+        true 300000 450000
+    }
+    violaLrfArt21 ato = false := by decide
+-- Data do fim de mandato anterior (2020-12-31) não entra no mandato seguinte (2021-2024).
+example : dataNoMandatoLRF 20201231 (mandatoExecutivoMunicipal 2024) = false := by decide
 example : colisaoMesmaData
     ⟨10352, 20210629, 42, "livro.2:titulo.II:capitulo.III", .altera, false⟩
     ⟨10353, 20210629, 42, "livro.2:titulo.II:capitulo.III", .altera, false⟩ = true := by decide
