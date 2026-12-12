@@ -78,7 +78,7 @@
       <main class="content" id="view-home">
         <div class="home-intro">
           <section class="home-hero">
-            <h1>Auditoria da legislação de Marechal Cândido Rondon</h1>
+            <h1>Auditoria da legislação de ${city_name}</h1>
             <p class="home-lead">
               Pesquise as leis públicas da Câmara Municipal e consulte
               inconsistências objetivas verificadas automaticamente nos textos
@@ -227,20 +227,17 @@
             </p>
             <div class="home-pipeline-example">
               <p>
-                <strong>Exemplo real</strong> · LO 2157/1989 · linha 145 do
-                texto extraído
+                <strong>${pipeline_example_label}</strong> ·
+                ${pipeline_example_citation}
               </p>
-              <p>Trecho: <code>31 de novembro de 1989</code></p>
-              <p>
-                Proposição: decodificação da data citada e checagem da regra de
-                calendário; novembro não tem dia 31.
-              </p>
+              <p>Trecho: <code>${pipeline_example_excerpt}</code></p>
+              <p>${pipeline_example_proposition}</p>
               <div class="home-pipeline-links">
                 <a
-                  href="https://sapl.marechalcandidorondon.pr.leg.br/norma/12952"
+                  href="${pipeline_example_source_href}"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Consultar norma no SAPL</a
+                  >${pipeline_example_source_label}</a
                 >
                 <a
                   id="home-pipeline-audit-link"

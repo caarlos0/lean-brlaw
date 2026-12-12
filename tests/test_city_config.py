@@ -94,27 +94,27 @@ class TestCityConfig(unittest.TestCase):
             ("ibge = 4104808", "ibge = 4104808\nibge = 4104808", "Cannot overwrite"),
             (
                 "[cities.cac]",
-                '[cities.a1]\nstatus = "planned"\nibge = 4190001\n\n[cities.a-1]\nstatus = "planned"\nibge = 4190002\n\n[cities.cac]',
+                '[cities.a1]\nstatus = "planned"\nname = "A1"\nuf = "PR"\nibge = 4190001\n\n[cities.a-1]\nstatus = "planned"\nname = "A-1"\nuf = "PR"\nibge = 4190002\n\n[cities.cac]',
                 "Duplicate Lean module prefix 'A1'",
             ),
             (
                 "[cities.cac]",
-                '[cities.foobar]\nstatus = "planned"\nibge = 4190001\n\n[cities.foo-bar]\nstatus = "planned"\nibge = 4190002\n\n[cities.cac]',
+                '[cities.foobar]\nstatus = "planned"\nname = "Foobar"\nuf = "PR"\nibge = 4190001\n\n[cities.foo-bar]\nstatus = "planned"\nname = "Foo Bar"\nuf = "PR"\nibge = 4190002\n\n[cities.cac]',
                 "Duplicate Lean module prefix 'FooBar'",
             ),
             (
                 "[cities.cac]",
-                '[cities.mcr-root]\nstatus = "planned"\nibge = 4190001\n\n[cities.cac]',
+                '[cities.mcr-root]\nstatus = "planned"\nname = "MCR Root"\nuf = "PR"\nibge = 4190001\n\n[cities.cac]',
                 "collides with 'mcr'",
             ),
             (
                 "[cities.cac]",
-                '[cities.mcr-faixas]\nstatus = "planned"\nibge = 4190001\n\n[cities.cac]',
+                '[cities.mcr-faixas]\nstatus = "planned"\nname = "MCR Faixas"\nuf = "PR"\nibge = 4190001\n\n[cities.cac]',
                 "collides with 'mcr'",
             ),
             (
                 "[cities.cac]",
-                '[cities.foo-root]\nstatus = "planned"\nibge = 4190001\n\n[cities.foo]\nstatus = "planned"\nibge = 4190002\n\n[cities.cac]',
+                '[cities.foo-root]\nstatus = "planned"\nname = "Foo Root"\nuf = "PR"\nibge = 4190001\n\n[cities.foo]\nstatus = "planned"\nname = "Foo"\nuf = "PR"\nibge = 4190002\n\n[cities.cac]',
                 "collides with 'foo-root'",
             ),
         )

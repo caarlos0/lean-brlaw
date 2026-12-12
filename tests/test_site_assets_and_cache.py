@@ -297,8 +297,9 @@ import vm from "node:vm";
 
 const ctx = vm.createContext({{}});
 vm.runInContext({json.dumps(site["data_js"])}, ctx);
-assert.equal(ctx.MCR_SITE_DATA.rows[0].detalhe, {json.dumps(tricky_detail)});
-assert.equal(ctx.MCR_SITE_DATA.rows[0].trecho, "</script><script>alert(1)</script>");
+assert.equal(ctx.LAW_AUDIT_SITE_DATA.schema_version, 1);
+assert.equal(ctx.LAW_AUDIT_SITE_DATA.rows[0].detalhe, {json.dumps(tricky_detail)});
+assert.equal(ctx.LAW_AUDIT_SITE_DATA.rows[0].trecho, "</script><script>alert(1)</script>");
 """,
                 encoding="utf-8",
             )
@@ -325,7 +326,14 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 
 const appJs = {json.dumps(site["app_js"])};
-for (const badValue of [undefined, null, "broken", {{ rows: "not-an-array" }}]) {{
+for (const badValue of [
+  undefined,
+  null,
+  "broken",
+  {{ rows: "not-an-array" }},
+  {{ resumo: {{}}, rows: [], categories: {{}} }},
+  {{ schema_version: 99, resumo: {{}}, rows: [], categories: {{}} }},
+]) {{
   const startupEl = {{ hidden: true, textContent: "" }};
   const sandbox = {{
     console,
@@ -343,7 +351,7 @@ for (const badValue of [undefined, null, "broken", {{ rows: "not-an-array" }}]) 
     setTimeout,
     clearTimeout,
   }};
-  if (badValue !== undefined) sandbox.MCR_SITE_DATA = badValue;
+  if (badValue !== undefined) sandbox.LAW_AUDIT_SITE_DATA = badValue;
   const ctx = vm.createContext(sandbox);
   assert.throws(() => vm.runInContext(appJs, ctx), /assets\\/data\\.js/);
   assert.equal(startupEl.hidden, false);
@@ -645,7 +653,7 @@ assert.deepEqual(rendered, [
 ]);
 
 // Raw trecho_exato in DATA remains untouched for hash/audit/search fidelity
-assert.equal(ctx.MCR_SITE_DATA.rows[0].evidencias[0].trecho_exato, '"tipo_sigla":"LO"');
+assert.equal(ctx.LAW_AUDIT_SITE_DATA.rows[0].evidencias[0].trecho_exato, '"tipo_sigla":"LO"');
 """,
                 encoding="utf-8",
             )

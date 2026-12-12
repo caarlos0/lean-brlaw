@@ -24,7 +24,7 @@ def _resolve_site_asset_path(out_html: Path, url: str) -> tuple[Path, str]:
 
 def _parse_data_js_payload(data_js: str) -> dict:
     m = re.fullmatch(
-        r"globalThis\.MCR_SITE_DATA\s*=\s*JSON\.parse\((.+)\);\s*",
+        r"globalThis\.LAW_AUDIT_SITE_DATA\s*=\s*JSON\.parse\((.+)\);\s*",
         data_js,
         re.S,
     )

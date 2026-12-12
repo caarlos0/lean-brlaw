@@ -1,11 +1,14 @@
+const SITE_DATA_SCHEMA_VERSION = 1;
+
 function isPlainObject(v) {
   return Boolean(v) && typeof v === "object" && !Array.isArray(v);
 }
 
 function readSiteData() {
-  const data = globalThis.MCR_SITE_DATA;
+  const data = globalThis.LAW_AUDIT_SITE_DATA;
   if (
     !isPlainObject(data) ||
+    data.schema_version !== SITE_DATA_SCHEMA_VERSION ||
     !isPlainObject(data.resumo) ||
     !Array.isArray(data.rows) ||
     !isPlainObject(data.categories)

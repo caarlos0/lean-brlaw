@@ -379,7 +379,7 @@ function runApp(opts = {{}}) {{
   const sandbox = {{
     console,
     URLSearchParams,
-    MCR_SITE_DATA: JSON.parse(opts.payload ?? PAYLOAD),
+    LAW_AUDIT_SITE_DATA: JSON.parse(opts.payload ?? PAYLOAD),
     performance: {{ now: () => 1000 }},
     setTimeout(fn) {{ return 1; }},
     clearTimeout() {{}},
