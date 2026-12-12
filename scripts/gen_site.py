@@ -35,7 +35,11 @@ from scripts.city_config import (
     load_registry,
     select_city,
 )
-from scripts.extract_text import is_placeholder_text
+from scripts.extract_text import (
+    classify_published_norma_text,
+    decode_published_norma_text,
+    published_norma_text_sha256,
+)
 from scripts.legislaturas import (
     backfill_legislature_mayors,
     compute_legislature_aggregates,
@@ -414,7 +418,7 @@ def _resolve_norm_link_ids(
 
 
 CACHE_FILENAME = ".gen_site_cache.sqlite3"
-CACHE_SCHEMA_VERSION = 1
+CACHE_SCHEMA_VERSION = 2
 _RACY_CLEAN_NS = 1_000_000_000
 _CACHE_CONNECT_TIMEOUT = 5.0
 _SEARCH_MANIFEST_REL_PATH = "search/.manifest"
@@ -563,7 +567,10 @@ def _scan_txt_stats(txt_dir: Path) -> dict[int, tuple[int, int, int, int, Path]]
             if not name.endswith(".txt"):
                 continue
             sid_str = name[:-4]
-            if not sid_str.isdigit():
+            if not sid_str.isascii() or not sid_str.isdigit():
+                continue
+            sid = int(sid_str)
+            if sid_str != str(sid):
                 continue
             try:
                 if not entry.is_file():
@@ -571,7 +578,7 @@ def _scan_txt_stats(txt_dir: Path) -> dict[int, tuple[int, int, int, int, Path]]
                 st = entry.stat()
             except OSError:
                 continue
-            stats[int(sid_str)] = (
+            stats[sid] = (
                 st.st_mtime_ns,
                 st.st_size,
                 st.st_ctime_ns,
@@ -621,11 +628,22 @@ def _finite_float(val: object) -> float | None:
     return f if math.isfinite(f) else None
 
 
-def _load_ai_drafting(resultados_dir: Path) -> tuple[dict[int, dict], dict | None]:
+_AI_DRAFTING_SCHEMA_VERSION = "v3"
+_AI_DRAFTING_PROMPT_VERSION = "v3"
+_AI_DRAFTING_TARGET = "norma_text"
+_AI_DRAFTING_EVIDENCIA = "heuristic_unverified"
+_AI_DRAFTING_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _load_ai_drafting(
+    resultados_dir: Path,
+) -> tuple[dict[int, tuple[str, dict]], dict | None]:
     """Optionally load heuristic AI-drafting scores from the city's results.
 
-    Returns ``(by_sid, meta)``. Missing or malformed files fall back cleanly to
-    ``({}, None)``. Never touches Lean 4 formal findings.
+    Returns ``(by_sid, meta)``, where ``by_sid`` maps ``source_id`` to
+    ``(expected_text_sha256, compact_scores)``. Missing, malformed, or legacy
+    (non-v3 / non-``norma_text``) files fall back cleanly to ``({}, None)``.
+    Never touches Lean 4 formal findings.
     """
     path = resultados_dir / "ai_drafting.json"
     if not path.is_file():
@@ -635,6 +653,13 @@ def _load_ai_drafting(resultados_dir: Path) -> tuple[dict[int, dict], dict | Non
     except (OSError, ValueError):
         return {}, None
     if not isinstance(raw, dict):
+        return {}, None
+    if (
+        raw.get("schema_version") != _AI_DRAFTING_SCHEMA_VERSION
+        or raw.get("prompt_version") != _AI_DRAFTING_PROMPT_VERSION
+        or raw.get("target") != _AI_DRAFTING_TARGET
+        or raw.get("evidencia") != _AI_DRAFTING_EVIDENCIA
+    ):
         return {}, None
     items = raw.get("items")
     if not isinstance(items, list):
@@ -648,12 +673,23 @@ def _load_ai_drafting(resultados_dir: Path) -> tuple[dict[int, dict], dict | Non
         else 0.5
     )
 
-    by_sid: dict[int, dict] = {}
+    by_sid: dict[int, tuple[str, dict]] = {}
     for item in items:
         if not isinstance(item, dict) or item.get("status") != "ok":
             continue
+        if (
+            item.get("evidencia") != _AI_DRAFTING_EVIDENCIA
+            or item.get("target") != _AI_DRAFTING_TARGET
+            or item.get("truncated") is True
+        ):
+            continue
         sid = item.get("norma_source_id")
         if isinstance(sid, bool) or not isinstance(sid, int) or sid <= 0:
+            continue
+        text_sha256 = item.get("text_sha256")
+        if not isinstance(text_sha256, str) or not _AI_DRAFTING_SHA256_RE.match(
+            text_sha256
+        ):
             continue
         scores = item.get("scores")
         if not isinstance(scores, dict):
@@ -677,19 +713,7 @@ def _load_ai_drafting(resultados_dir: Path) -> tuple[dict[int, dict], dict | Non
             if v is not None and 0.0 <= v <= 1.0:
                 compact[dst_key] = round(v * 100)
 
-        pdf_url = str(item.get("source_pdf_url") or "").strip()
-        if pdf_url.startswith(("https://", "http://")):
-            compact["u"] = pdf_url
-        mat_url = str(item.get("source_materia_url") or "").strip()
-        if mat_url.startswith(("https://", "http://")):
-            compact["m"] = mat_url
-        section_kind = str(item.get("section_kind") or "").strip()
-        if section_kind:
-            compact["k"] = section_kind
-        if item.get("truncated") is True:
-            compact["tr"] = 1
-
-        by_sid[sid] = compact
+        by_sid[sid] = (text_sha256, compact)
 
     if not by_sid:
         return {}, None
@@ -708,7 +732,8 @@ def generate_catalog_assets(
     quality_by_sid_out: dict[int, dict] | None = None,
     asset_urls_out: dict | None = None,
     use_cache: bool = True,
-    ai_drafting_by_sid: dict[int, dict] | None = None,
+    ai_drafting_by_sid: dict[int, tuple[str, dict]] | None = None,
+    ai_attached_sids_out: set[int] | None = None,
     *,
     exempt_mixed_case: frozenset[str] = frozenset(),
     place_anchors: frozenset[str] = frozenset(),
@@ -731,6 +756,8 @@ def generate_catalog_assets(
             usable_text_ids_out.clear()
         if quality_by_sid_out is not None:
             quality_by_sid_out.clear()
+        if ai_attached_sids_out is not None:
+            ai_attached_sids_out.clear()
         if asset_urls_out is not None:
             asset_urls_out.clear()
             asset_urls_out.update({"laws": "", "search": {}, "txt": {}})
@@ -743,6 +770,8 @@ def generate_catalog_assets(
         usable_text_ids_out.clear()
     if quality_by_sid_out is not None:
         quality_by_sid_out.clear()
+    if ai_attached_sids_out is not None:
+        ai_attached_sids_out.clear()
     txt_dir = data_dir / "txt"
     revogadas = resumo.get("revogadas") or {}
 
@@ -824,15 +853,17 @@ def generate_catalog_assets(
                 txt_path = txt_dir / f"{sid}.txt"
                 raw: str | None = None
                 text = ""
+                txt_sha256 = ""
                 usable = 0
-                if txt_path.exists():
-                    raw = txt_path.read_text(encoding="utf-8", errors="replace")
-                    trimmed = raw.strip()
-                    if trimmed and not is_placeholder_text(trimmed):
-                        text = trimmed
+                if txt_path.is_file():
+                    raw = decode_published_norma_text(txt_path.read_bytes())
+                    txt_sha256 = published_norma_text_sha256(raw)
+                    if classify_published_norma_text(raw) is None:
+                        text = raw.strip()
                         usable = 1
                         raw_by_sid[sid] = raw
 
+                txt_sha_by_sid[sid] = txt_sha256
                 quality = compact_quality(score_quality(raw))
                 tokens = _tokenize(f"{numero} {ementa}")
                 if text:
@@ -867,25 +898,22 @@ def generate_catalog_assets(
                         txt_changed = False
                         txt_sha256 = cached[7]
                     else:
-                        raw_bytes = txt_path.read_bytes()
-                        txt_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+                        raw_decoded = decode_published_norma_text(txt_path.read_bytes())
+                        txt_sha256 = published_norma_text_sha256(raw_decoded)
                         if (
                             cached is not None
                             and cached[2] == 1
                             and cached[7] == txt_sha256
                         ):
                             txt_changed = False
+                            raw = raw_decoded
                             if not stat_matches:
                                 law_stat_updates.append(
                                     (mtime_ns, size, ctime_ns, ino, sid)
                                 )
                         else:
                             txt_changed = True
-                            raw = (
-                                raw_bytes.decode("utf-8", errors="replace")
-                                .replace("\r\n", "\n")
-                                .replace("\r", "\n")
-                            )
+                            raw = raw_decoded
 
                 txt_sha_by_sid[sid] = txt_sha256
                 meta_changed = cached is None or cached[8] != meta_sig
@@ -893,15 +921,13 @@ def generate_catalog_assets(
 
                 if cached is None or txt_changed or meta_changed:
                     if txt_exists == 1 and raw is None:
-                        raw = stat_info[4].read_text(encoding="utf-8", errors="replace")
+                        raw = decode_published_norma_text(stat_info[4].read_bytes())
                     text = ""
                     usable = 0
-                    if raw is not None:
-                        trimmed = raw.strip()
-                        if trimmed and not is_placeholder_text(trimmed):
-                            text = trimmed
-                            usable = 1
-                            raw_by_sid[sid] = raw
+                    if raw is not None and classify_published_norma_text(raw) is None:
+                        text = raw.strip()
+                        usable = 1
+                        raw_by_sid[sid] = raw
 
                     quality = compact_quality(score_quality(raw))
                     quality_json = json.dumps(
@@ -978,10 +1004,12 @@ def generate_catalog_assets(
                 "c": topic,
                 "q": quality,
             }
-            if ai_drafting_by_sid:
+            if ai_drafting_by_sid and usable:
                 ai_entry = ai_drafting_by_sid.get(sid)
-                if ai_entry is not None:
-                    law_row["ai"] = ai_entry
+                if ai_entry is not None and ai_entry[0] == txt_sha256:
+                    law_row["ai"] = ai_entry[1]
+                    if ai_attached_sids_out is not None:
+                        ai_attached_sids_out.add(sid)
             laws.append(law_row)
 
         removed_sids: list[int] = []
@@ -1070,8 +1098,8 @@ def generate_catalog_assets(
             for ysid in year_sids:
                 raw_text = raw_by_sid.get(ysid)
                 if raw_text is None:
-                    raw_text = (txt_dir / f"{ysid}.txt").read_text(
-                        encoding="utf-8", errors="replace"
+                    raw_text = decode_published_norma_text(
+                        (txt_dir / f"{ysid}.txt").read_bytes()
                     )
                 year_map[str(ysid)] = raw_text
             year_bytes = json.dumps(
@@ -1169,13 +1197,11 @@ def generate_catalog_assets(
                         if raw_text is None:
                             txt_path = txt_dir / f"{sid_int}.txt"
                             if txt_path.exists():
-                                raw_text = txt_path.read_text(
-                                    encoding="utf-8", errors="replace"
+                                raw_text = decode_published_norma_text(
+                                    txt_path.read_bytes()
                                 )
-                        if raw_text:
-                            trimmed = raw_text.strip()
-                            if trimmed and not is_placeholder_text(trimmed):
-                                tokens.update(_tokenize(trimmed))
+                        if raw_text and classify_published_norma_text(raw_text) is None:
+                            tokens.update(_tokenize(raw_text.strip()))
                         for tok in tokens:
                             postings.setdefault(tok, []).append(sid_int)
             shards = _build_search_shards(postings)
@@ -1479,7 +1505,7 @@ def _render_pipeline_mobile_svg() -> str:
         '     aria-labelledby="pipeline-mobile-title pipeline-mobile-desc"\n'
         '     data-figure="pipeline-infographic-mobile">\n'
         '  <title id="pipeline-mobile-title">Do SAPL ao painel: auditoria formal e análise de redação</title>\n'
-        '  <desc id="pipeline-mobile-desc">O SAPL fornece PDFs para extração de texto e metadados que seguem direto para as regras. O texto das normas passa pelo parser antes das regras. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O TypeSafe Jev analisa o texto das justificativas e gera escores heurísticos não verificados. O painel reúne os achados da auditoria e pode exibir os escores, que não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
+        '  <desc id="pipeline-mobile-desc">O SAPL fornece PDFs para extração de texto e metadados que seguem direto para as regras. O texto das normas passa pelo parser antes das regras. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O TypeSafe Jev analisa o texto extraído das normas e gera escores heurísticos não verificados. O painel reúne os achados da auditoria e pode exibir os escores, que não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
         "  <defs>\n"
         '    <marker id="pl-mobile-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">\n'
         '      <path class="pl-arrow" d="M0 0 L8 4 L0 8 Z" />\n'
@@ -1515,7 +1541,7 @@ def _render_pipeline_mobile_svg() -> str:
         '    <text class="pl-kicker" x="180" y="484" text-anchor="middle">03 · PROCESSAMENTO</text>\n'
         '    <text class="pl-kicker" x="180" y="624" text-anchor="middle">04 · ANÁLISE</text>\n'
         '    <text class="pl-kicker" x="16" y="764">05 · PUBLICAÇÃO</text>\n'
-        '    <text class="pl-legend-text pl-triage-ink" x="342" y="595" text-anchor="end">Justificativas</text>\n'
+        '    <text class="pl-legend-text pl-triage-ink" x="342" y="595" text-anchor="end">Texto da norma</text>\n'
         '    <text class="pl-legend-text" x="180" y="882" text-anchor="middle">Os escores do TypeSafe não entram nas provas</text>\n'
         '    <text class="pl-legend-text" x="180" y="900" text-anchor="middle">do Lean 4 nem comprovam autoria por IA.</text>\n'
         "  </g>\n"
@@ -1939,6 +1965,7 @@ def generate_site(
     quality_by_sid: dict[int, dict] = {}
     asset_urls: dict[str, object] = {}
     ai_drafting_by_sid, ai_drafting_meta = _load_ai_drafting(resultados_dir)
+    ai_attached_sids: set[int] = set()
     catalog_count = generate_catalog_assets(
         data_dir,
         achados,
@@ -1952,9 +1979,12 @@ def generate_site(
         asset_urls_out=asset_urls,
         use_cache=use_cache,
         ai_drafting_by_sid=ai_drafting_by_sid,
+        ai_attached_sids_out=ai_attached_sids,
         exempt_mixed_case=city.quality_exempt_mixed_case,
         place_anchors=city.quality_place_anchors,
     )
+    if not ai_attached_sids:
+        ai_drafting_meta = None
     origin_link_ids = _resolve_norm_link_ids(
         achados,
         catalog_entries,

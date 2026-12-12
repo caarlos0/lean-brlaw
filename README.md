@@ -9,14 +9,14 @@ Adapts the approach of [`dg996/dvns-law`](https://github.com/dg996/dvns-law) and
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-infographic-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-infographic.png">
-  <img alt="Five layers from SAPL to the public dashboard: source, extraction, processing, analysis, and publication. SAPL is the source; PDF, metadata, and text belong to extraction. Metadata goes straight to the audit rules. The TypeSafe Jev decision model scores legislative justification text. Lean 4 findings and TypeSafe scores go to the dashboard on separate paths." src="docs/pipeline-infographic.png">
+  <img alt="Five layers from SAPL to the public dashboard: source, extraction, processing, analysis, and publication. SAPL is the source; PDF, metadata, and text belong to extraction. Metadata goes straight to the audit rules. The TypeSafe Jev decision model scores extracted enacted norm text. Lean 4 findings and TypeSafe scores go to the dashboard on separate paths." src="docs/pipeline-infographic.png">
 </picture>
 
 [Editable SVG](docs/pipeline-infographic.svg)
 
 In the formal audit, a direct shortcut takes SAPL catalog metadata to the rules without PDF text extraction. On verified runs (`task analyze` or `python3 -m scripts.run_mcr --verify-lean`), the Lean 4 kernel (`decide +kernel`) checks propositions across all categories (decoding the quoted excerpt when applicable, and checking the rule over analyzer-extracted values in the remaining cases) and promotes rows to `kernel_verified` after `lake build` succeeds on the exact generated modules.
 
-[TypeSafe Jev](#opt-in-ai-drafting-triage-non-lean) scores the extracted text of legislative justifications. The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.
+[TypeSafe Jev](#opt-in-ai-drafting-triage-non-lean) scores the extracted text of enacted norms published in the catalog. The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.
 
 Real example from the cached text snapshot of LO 2157/1989 ([SAPL record 12952](https://sapl.marechalcandidorondon.pr.leg.br/norma/12952), line 145): the extracted quote `31 de novembro de 1989` feeds a `DataExtraidaConfere` proposition where Lean checks both that the cached quote decodes to `(31, 11, 1989)` (`decodificarDataExtenso`) and that November has no day 31 (`dataValida 31 11 1989 = false`). Neither check authenticates the official PDF, OCR output, or SAPL metadata; confirming those still requires inspecting the source. See [Source evidence and proof scope](#source-evidence-and-proof-scope).
 
@@ -149,7 +149,7 @@ Norms use LexML URNs (`urn:lex:br;parana;marechal.candido.rondon:municipal:lei.c
 
 ## Opt-in AI-drafting triage (non-Lean)
 
-`scripts/screen_ai_drafting.py` is a standalone, opt-in triage script. It sends cleaned, unmasked SAPL `materialegislativa` justification sections to TypeSafe System One (pinned to `jev-1.14.0`) for scoring. The prompt asks the model to judge prose style and rhetorical structure, but dates and legislative identifiers can still influence scores. By default, the script caches responses under gitignored `data/mcr/ai_drafting/` and writes scores to `resultados/mcr/ai_drafting.json` with `evidencia: "heuristic_unverified"`. It does not modify the Lean 4 pipeline or `resultados/mcr/achados.json`. The public dashboard can display available scores in the catalog, separately from formal Lean 4 findings.
+`scripts/screen_ai_drafting.py` is a standalone, opt-in triage script. It reads extracted enacted norm texts from `data/<city>/txt/<source_id>.txt` across all catalog norm types (LO, LC, Decreto, etc.) using the exact same decoding and placeholder rules as `scripts/gen_site.py`, and sends them to TypeSafe System One (pinned to `jev-1.14.0`, prompt/schema `v3`, target `norma_text`). Missing, blank, placeholder, and oversized (`> 24,000` characters by default) norms are skipped as unscored rather than truncated. The prompt accounts for statutory boilerplate and OCR noise and asks the model to judge prose style and drafting structure, though dates and legislative identifiers can still influence scores. Responses are cached under gitignored `data/<city>/ai_drafting/` keyed by target, exact published text SHA-256, model, and prompt version, and written to `resultados/<city>/ai_drafting.json` with `evidencia: "heuristic_unverified"`. Site generation ignores legacy (`v1`/`v2`) files and attaches scores only when the published text is usable and its SHA-256 matches. It does not modify the Lean 4 pipeline or `resultados/<city>/achados.json`. The public dashboard can display available scores in the catalog, separately from formal Lean 4 findings.
 
 Estimate token and USD cost without calling the API:
 
@@ -157,7 +157,7 @@ Estimate token and USD cost without calling the API:
 python3 -m scripts.screen_ai_drafting --years 2023-2026 --dry-run
 ```
 
-Run calibration on unmasked text (10 pre-2022 and 10 recent documents) and screening with `TYPESAFE_AI_API_KEY`:
+Run calibration on up to 10 pre-2022 and 10 recent enacted norm texts and screening with `TYPESAFE_AI_API_KEY`:
 
 ```bash
 TYPESAFE_AI_API_KEY=... task screen-ai -- --years 2023-2026 --calibrate
