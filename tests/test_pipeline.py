@@ -4747,16 +4747,17 @@ for (const badUrl of [
                 hi, lo = max(la, lb), min(la, lb)
                 return (hi + 0.05) / (lo + 0.05)
 
-            dark_block_m = re.search(
-                r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}",
-                styles_css,
+            dark_root_re = re.compile(
+                r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}\s*\}",
                 re.S,
             )
-            self.assertIsNotNone(dark_block_m)
-            light_block_m = re.search(r":root\s*\{([^}]*)\}", styles_css, re.S)
-            self.assertIsNotNone(light_block_m)
-            light_css = light_block_m.group(1)
-            dark_css = dark_block_m.group(1)
+            dark_blocks = dark_root_re.findall(styles_css)
+            self.assertTrue(dark_blocks)
+            styles_without_dark = dark_root_re.sub("", styles_css)
+            light_blocks = re.findall(r":root\s*\{([^}]*)\}", styles_without_dark, re.S)
+            self.assertTrue(light_blocks)
+            light_css = "\n".join(light_blocks)
+            dark_css = "\n".join(dark_blocks)
             light_bg = re.search(
                 r"--surface-subtle:\s*(#[0-9A-Fa-f]{6})", light_css
             ).group(1)

@@ -1344,9 +1344,13 @@ RE_THEOREM_DEF = re.compile(r"^theorem\s+(\S+)\s*:")
 
 SITE_ASSETS_DIR = Path(__file__).resolve().parent / "site"
 SITE_TEMPLATE_PATH = SITE_ASSETS_DIR / "index.html"
+SITE_SHARED_STYLES_PATH = SITE_ASSETS_DIR / "shared.css"
 SITE_STYLES_PATH = SITE_ASSETS_DIR / "styles.css"
+SITE_SWITCHER_TEMPLATE_PATH = SITE_ASSETS_DIR / "city-switcher.html"
+SITE_SWITCHER_JS_PATH = SITE_ASSETS_DIR / "city-switcher.js"
 SITE_APP_JS_PATH = SITE_ASSETS_DIR / "app.js"
 SITE_FAVICON_TEMPLATE_PATH = SITE_ASSETS_DIR / "favicon.svg"
+HUB_SWITCHER_LABEL = "Portal / Todas as cidades"
 SOCIAL_CARDS_DIR = Path(__file__).resolve().parent / "assets" / "social-cards"
 CITY_FLAGS_DIR = SITE_ASSETS_DIR / "hub" / "flags"
 CITY_FLAG_EXTENSIONS = (".svg", ".png")
@@ -1419,9 +1423,18 @@ def _render_switcher_flag_img(flag_url: str | None) -> str:
     )
 
 
+def compose_site_styles(local_styles_path: Path) -> str:
+    """Compose shared theme/navigation CSS ahead of a site-specific stylesheet."""
+    return (
+        SITE_SHARED_STYLES_PATH.read_text(encoding="utf-8")
+        + "\n"
+        + local_styles_path.read_text(encoding="utf-8")
+    )
+
+
 def _render_city_switcher_rows(
     entries: tuple[CityConfig | PlannedCity, ...],
-    current_slug: str,
+    current_slug: str | None,
     flag_urls: Mapping[str, str],
 ) -> str:
     rows: list[str] = []
@@ -1430,7 +1443,11 @@ def _render_city_switcher_rows(
         name = html_escape(entry.name, quote=True)
         if isinstance(entry, CityConfig):
             site_url = html_escape(entry.site_url, quote=True)
-            current_attr = ' aria-current="true"' if entry.slug == current_slug else ""
+            current_attr = (
+                ' aria-current="true"'
+                if current_slug is not None and entry.slug == current_slug
+                else ""
+            )
             rows.append(
                 f'<li><a class="city-switcher-link" href="{site_url}"{current_attr}>'
                 f'{flag_img}<span class="city-switcher-label">{name}</span>'
@@ -1444,6 +1461,32 @@ def _render_city_switcher_rows(
                 "</span></li>"
             )
     return "\n".join(rows)
+
+
+def render_city_switcher(
+    *,
+    trigger_label: str,
+    trigger_flag_url: str | None,
+    hub_url: str,
+    hub_is_current: bool,
+    entries: tuple[CityConfig | PlannedCity, ...],
+    current_slug: str | None,
+    flag_urls: Mapping[str, str],
+) -> str:
+    """Render the shared <details class="city-switcher"> disclosure fragment."""
+    hub_current_attr = ' aria-current="page"' if hub_is_current else ""
+    hub_link_html = (
+        '<a class="city-switcher-link city-switcher-hub" '
+        f'href="{html_escape(hub_url, quote=True)}"{hub_current_attr}>'
+        f"{html_escape(HUB_SWITCHER_LABEL, quote=True)}</a>"
+    )
+    template = Template(SITE_SWITCHER_TEMPLATE_PATH.read_text(encoding="utf-8"))
+    return template.substitute(
+        trigger_flag_html=_render_switcher_flag_img(trigger_flag_url),
+        trigger_label=html_escape(trigger_label, quote=True),
+        hub_link_html=hub_link_html,
+        city_switcher_rows=_render_city_switcher_rows(entries, current_slug, flag_urls),
+    )
 
 
 def _sync_city_flag_assets(
@@ -2271,8 +2314,9 @@ def generate_site(
     )
 
     template_text = SITE_TEMPLATE_PATH.read_text(encoding="utf-8")
-    styles_css = SITE_STYLES_PATH.read_text(encoding="utf-8")
+    styles_css = compose_site_styles(SITE_STYLES_PATH)
     styles_bytes = append_footer_css(styles_css)
+    switcher_js_bytes = SITE_SWITCHER_JS_PATH.read_bytes()
     app_js_bytes = SITE_APP_JS_PATH.read_bytes()
 
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
@@ -2281,6 +2325,9 @@ def generate_site(
 
     assets_dir = out_path.parent / "assets"
     styles_hash = _write_versioned_bytes(assets_dir / "styles.css", styles_bytes)
+    switcher_hash = _write_versioned_bytes(
+        assets_dir / "city-switcher.js", switcher_js_bytes
+    )
     data_hash = _write_versioned_bytes(assets_dir / "data.js", data_js_bytes)
     app_hash = _write_versioned_bytes(assets_dir / "app.js", app_js_bytes)
     published_flags = _sync_city_flag_assets(assets_dir, flag_sources)
@@ -2310,7 +2357,6 @@ def generate_site(
     )
     common_ctx = dict(
         city_name=html_escape(city.name, quote=True),
-        hub_url=html_escape(resolved_registry.hub_url, quote=True),
         site_title=html_escape(city.site_title, quote=True),
         site_name=html_escape(city.site_title, quote=True),
         site_description=html_escape(city.site_description, quote=True),
@@ -2347,14 +2393,18 @@ def generate_site(
             slug: f"{root_prefix}assets/flags/{filename}?v={file_hash}"
             for slug, (filename, file_hash) in published_flags.items()
         }
-        city_switcher_flag_html = _render_switcher_flag_img(flag_urls.get(city.slug))
-        city_switcher_rows = _render_city_switcher_rows(
-            switcher_entries, city.slug, flag_urls
+        city_switcher_html = render_city_switcher(
+            trigger_label=city.name,
+            trigger_flag_url=flag_urls.get(city.slug),
+            hub_url=resolved_registry.hub_url,
+            hub_is_current=False,
+            entries=switcher_entries,
+            current_slug=city.slug,
+            flag_urls=flag_urls,
         )
         return template.substitute(
             **common_ctx,
-            city_switcher_flag_html=city_switcher_flag_html,
-            city_switcher_rows=city_switcher_rows,
+            city_switcher_html=city_switcher_html,
             favicon_url=html_escape(f"{root_prefix}favicon.svg", quote=True),
             styles_css_url=html_escape(
                 f"{root_prefix}assets/styles.css?v={styles_hash}", quote=True
@@ -2368,6 +2418,9 @@ def generate_site(
                     rows, root_prefix=root_prefix, example_row=example_row
                 ),
                 quote=True,
+            ),
+            city_switcher_js_url=html_escape(
+                f"{root_prefix}assets/city-switcher.js?v={switcher_hash}", quote=True
             ),
             data_js_url=html_escape(
                 f"{root_prefix}assets/data.js?v={data_hash}", quote=True

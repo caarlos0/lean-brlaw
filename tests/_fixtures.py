@@ -46,36 +46,45 @@ def _load_generated_site(out_html: Path) -> dict:
     if not assets_m:
         raise AssertionError("Missing site-assets JSON script in generated HTML")
     script_srcs = re.findall(r'<script\s+src="([^"]+)"></script>', html)
-    if len(script_srcs) != 2:
+    if len(script_srcs) != 3:
         raise AssertionError(
-            f"Expected 2 external classic scripts (data.js, app.js), got {script_srcs!r}"
+            "Expected 3 external classic scripts "
+            f"(city-switcher.js, data.js, app.js), got {script_srcs!r}"
         )
     css_url = css_m.group(1)
-    data_url, app_url = script_srcs
+    city_switcher_url, data_url, app_url = script_srcs
 
     css_path, css_hash = _resolve_site_asset_path(out_html, css_url)
+    city_switcher_path, city_switcher_hash = _resolve_site_asset_path(
+        out_html, city_switcher_url
+    )
     data_path, data_hash = _resolve_site_asset_path(out_html, data_url)
     app_path, app_hash = _resolve_site_asset_path(out_html, app_url)
 
     styles_css = css_path.read_text(encoding="utf-8")
+    city_switcher_js = city_switcher_path.read_text(encoding="utf-8")
     data_js = data_path.read_text(encoding="utf-8")
     app_js = app_path.read_text(encoding="utf-8")
     asset_urls_raw = assets_m.group(1)
     return {
         "html": html,
         "styles_css": styles_css,
+        "city_switcher_js": city_switcher_js,
         "data_js": data_js,
         "app_js": app_js,
         "payload": _parse_data_js_payload(data_js),
         "asset_urls": json.loads(asset_urls_raw),
         "asset_urls_raw": asset_urls_raw,
         "styles_url": css_url,
+        "city_switcher_url": city_switcher_url,
         "data_url": data_url,
         "app_url": app_url,
         "styles_path": css_path,
+        "city_switcher_path": city_switcher_path,
         "data_path": data_path,
         "app_path": app_path,
         "styles_hash": css_hash,
+        "city_switcher_hash": city_switcher_hash,
         "data_hash": data_hash,
         "app_hash": app_hash,
     }

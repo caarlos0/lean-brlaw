@@ -77,6 +77,10 @@ class _CitySwitcherParser(HTMLParser):
         self.in_nav = False
         self.nav_depth = 0
         self.saw_nav_links = False
+        self.in_nav_links = False
+        self.nav_links_depth = 0
+        self.nav_links: list[dict[str, str]] = []
+        self._current_nav_link: dict[str, object] | None = None
         self.switcher_before_nav_links = False
         self.switcher_count = 0
         self.in_switcher = False
@@ -115,6 +119,16 @@ class _CitySwitcherParser(HTMLParser):
             and not self.in_switcher
         ):
             self.saw_nav_links = True
+            self.in_nav_links = True
+            self.nav_links_depth = 1
+            return
+
+        if self.in_nav_links:
+            if tag not in {"img", "br", "hr", "input", "meta", "link"}:
+                self.nav_links_depth += 1
+            if tag == "a":
+                self._current_nav_link = {"attrs": attr_map, "text_parts": []}
+            return
 
         if tag == "details" and self._has_class(attr_map, "city-switcher"):
             self.switcher_count += 1
@@ -173,6 +187,17 @@ class _CitySwitcherParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if not self.in_nav or tag in {"img", "br", "hr", "input", "meta", "link"}:
             return
+        if self.in_nav_links:
+            if tag == "a" and self._current_nav_link is not None:
+                entry = dict(self._current_nav_link["attrs"])
+                entry["text"] = " ".join(
+                    "".join(self._current_nav_link["text_parts"]).split()
+                )
+                self.nav_links.append(entry)
+                self._current_nav_link = None
+            self.nav_links_depth -= 1
+            if self.nav_links_depth <= 0:
+                self.in_nav_links = False
         if self.in_switcher:
             if tag == "summary" and self.in_summary:
                 self.in_summary = False
@@ -196,6 +221,8 @@ class _CitySwitcherParser(HTMLParser):
             self.summary_text_parts.append(data)
         elif self._current_item is not None:
             self._current_item["text_parts"].append(data)
+        elif self._current_nav_link is not None:
+            self._current_nav_link["text_parts"].append(data)
 
     @property
     def summary_text(self) -> str:
@@ -833,7 +860,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"../assets/flags/alt.svg?v={alt_hash}",
                     )
 
-            # Hub generator also uses registry.hub_url.
+            # Hub generator also uses registry.hub_url and renders the shared switcher.
             hub_out = root / "build" / "sites" / "hub"
             gen_hub.generate_hub(
                 hub_out,
@@ -844,6 +871,27 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             hub_html = (hub_out / "index.html").read_text(encoding="utf-8")
             self.assertIn(f'<link rel="canonical" href="{custom_hub}" />', hub_html)
             self.assertIn(f'content="{custom_hub}social-card.png"', hub_html)
+            hub_switcher = self._parse_city_switcher(hub_html)
+            self.assertEqual(hub_switcher.summary_text, gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(hub_switcher.summary_imgs, [])
+            self.assertEqual(len(hub_switcher.items), 7)
+            self.assertEqual(hub_switcher.items[0]["text"], gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(hub_switcher.items[0]["links"][0].get("href"), "./")
+            self.assertEqual(
+                hub_switcher.items[0]["links"][0].get("aria-current"), "page"
+            )
+            self.assertEqual(
+                [item["links"][0].get("href") for item in hub_switcher.items[1:3]],
+                ["https://mcr.lean.caarlos0.dev/", "https://alt.lean.caarlos0.dev/"],
+            )
+            self.assertNotIn("aria-current", hub_switcher.items[1]["links"][0])
+            self.assertNotIn("aria-current", hub_switcher.items[2]["links"][0])
+            self.assertEqual(
+                hub_switcher.items[2]["text"], "Cidade <Alternativa> & Cia"
+            )
+            self.assertEqual(
+                hub_switcher.items[3]["text"], "Mercedes & <Oeste> Em breve"
+            )
 
             # Explicit registry missing city.slug fails fast without emitting output.
             default_registry = load_registry()
@@ -1055,6 +1103,7 @@ for (const id of ["q", "law-q"]) getEl(id, "INPUT");
 getEl("site-assets", "SCRIPT").textContent = {json.dumps(site["asset_urls_raw"])};
 for (const id of ["audit-cat", "audit-sev", "audit-tipo", "audit-ano", "law-tema", "law-tipo", "law-ano", "law-status", "law-sort"]) getEl(id, "SELECT");
 const modal = getEl("law-modal", "DIALOG");
+const yearTooltip = getEl("year-tooltip", "DIV");
 
 const switcher = new FakeEl("switcher", "DETAILS");
 switcher.classList.add("city-switcher");
@@ -1126,6 +1175,7 @@ const sandbox = {{
     getElementById(id) {{ return getEl(id); }},
     querySelector(sel) {{
       if (sel === ".city-switcher") return switcher;
+      if (sel === "dialog[open]") return modal.open ? modal : null;
       return null;
     }},
     querySelectorAll() {{ return []; }},
@@ -1153,6 +1203,7 @@ function dispatchDoc(type, ev) {{
 }}
 
 const ctx = vm.createContext(sandbox);
+vm.runInContext({json.dumps(site["city_switcher_js"])}, ctx);
 vm.runInContext({json.dumps(site["data_js"])}, ctx);
 vm.runInContext({json.dumps(site["app_js"])}, ctx);
 
@@ -1193,21 +1244,30 @@ switcher.dispatchEvent("focusout", {{ relatedTarget: outsideBtn }});
 assert.equal(switcher.open, false);
 assert.equal(summary.focusCount, 0);
 
-// 6. Escape closes open switcher, prevents default, and returns focus to summary.
+// 6. Escape closes open switcher, prevents default, focuses summary, and does not dismiss tooltips.
 switcher.open = true;
 modal.open = false;
+yearTooltip.hidden = false;
 summary.focusCount = 0;
 const escEv = dispatchDoc("keydown", {{ key: "Escape" }});
 assert.equal(switcher.open, false);
 assert.equal(escEv.defaultPrevented, true);
 assert.equal(summary.focusCount, 1);
+assert.equal(yearTooltip.hidden, false);
 
-// 7. Escape while #law-modal is open does not touch switcher or steal focus.
+// 7. Second Escape with switcher already closed lets app.js dismiss tooltips.
+const escTooltipEv = dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(escTooltipEv.defaultPrevented, false);
+assert.equal(yearTooltip.hidden, true);
+
+// 8. Escape while #law-modal is open does not touch switcher, tooltips, or focus.
 switcher.open = true;
 modal.open = true;
+yearTooltip.hidden = false;
 summary.focusCount = 0;
 const modalEscEv = dispatchDoc("keydown", {{ key: "Escape" }});
 assert.equal(switcher.open, true);
+assert.equal(yearTooltip.hidden, false);
 assert.equal(summary.focusCount, 0);
 assert.equal(modalEscEv.defaultPrevented, false);
 """
@@ -1433,6 +1493,320 @@ class TestHubGenerator(unittest.TestCase):
             mcr_master = (gen_site.SOCIAL_CARDS_DIR / "mcr.png").read_bytes()
             self.assertEqual(hub_png, hub_master)
             self.assertNotEqual(hub_png, mcr_master)
+
+    def test_generate_hub_renders_sticky_pill_nav_and_city_switcher(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_summary(root, "mcr", normas=100, com_texto=98, total_achados=1)
+            out_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root)
+
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            styles_css = (out_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+
+            # Sticky pill header replaces old .hub-header / .hub-brand / .hub-nav.
+            self.assertIn('<header class="nav-wrap">', html)
+            self.assertIn(
+                '<nav class="nav-pill" aria-label="Navegação principal">', html
+            )
+            for removed in ("hub-header", "hub-brand", "hub-nav"):
+                self.assertNotIn(removed, html)
+                self.assertNotIn(f".{removed}", styles_css)
+
+            # Shared city switcher inside .nav-pill before .nav-links.
+            parser = _CitySwitcherParser()
+            parser.feed(html)
+            self.assertEqual(parser.switcher_count, 1)
+            self.assertTrue(parser.switcher_before_nav_links)
+            self.assertEqual(parser.summary_text, gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(parser.summary_imgs, [])
+            self.assertEqual(parser.summary_interactive_tags, [])
+            self.assertIsNotNone(parser.list_attrs)
+            assert parser.list_attrs is not None
+            self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
+
+            # Default registry order: Portal (./, aria-current="page"), active mcr, 4 planned.
+            self.assertEqual(len(parser.items), 6)
+            hub_row = parser.items[0]
+            self.assertEqual(hub_row["text"], gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(len(hub_row["links"]), 1)
+            self.assertEqual(hub_row["links"][0].get("href"), "./")
+            self.assertEqual(hub_row["links"][0].get("aria-current"), "page")
+            self.assertEqual(hub_row["imgs"], [])
+
+            mcr_row = parser.items[1]
+            self.assertEqual(mcr_row["text"], "Marechal Cândido Rondon")
+            self.assertEqual(len(mcr_row["links"]), 1)
+            self.assertEqual(
+                mcr_row["links"][0].get("href"), "https://mcr.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", mcr_row["links"][0])
+
+            for planned_item in parser.items[2:]:
+                self.assertEqual(planned_item["links"], [])
+                self.assertEqual(planned_item["buttons"], [])
+                self.assertEqual(planned_item["tabindexes"], [])
+                self.assertIn("Em breve", str(planned_item["text"]))
+
+            # Switcher flag URLs match the exact versioned flag URLs in the hub city cards.
+            card_flags = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
+            switcher_flags = [item["imgs"][0].get("src") for item in parser.items[1:]]
+            self.assertEqual(switcher_flags, card_flags)
+            for item in parser.items[1:]:
+                img = item["imgs"][0]
+                self.assertEqual(img.get("class"), "city-switcher-flag")
+                self.assertEqual(img.get("alt"), "")
+                self.assertEqual(img.get("aria-hidden"), "true")
+                self.assertEqual(img.get("width"), "24")
+                self.assertEqual(img.get("height"), "16")
+
+            # Hub nav links preserve native destinations without SPA controls.
+            self.assertEqual(
+                [
+                    (
+                        lnk.get("href"),
+                        lnk.get("text"),
+                        lnk.get("target"),
+                        lnk.get("rel"),
+                    )
+                    for lnk in parser.nav_links
+                ],
+                [
+                    ("#como-funciona", "Como funciona", None, None),
+                    ("#municipios", "Municípios", None, None),
+                    (
+                        gen_hub.DEFAULT_REPO_URL,
+                        "Código-fonte",
+                        "_blank",
+                        "noopener noreferrer",
+                    ),
+                ],
+            )
+            self.assertNotIn("data-view=", html)
+
+            # Exactly one versioned classic script on hub: city-switcher.js only.
+            script_srcs = re.findall(r'<script\s+src="([^"]+)"></script>', html)
+            self.assertEqual(len(script_srcs), 1)
+            switcher_url = script_srcs[0]
+            self.assertTrue(
+                switcher_url.startswith("./assets/city-switcher.js?v="), switcher_url
+            )
+            switcher_path = out_dir / "assets" / "city-switcher.js"
+            self.assertTrue(switcher_path.is_file())
+            expected_js_hash = hashlib.sha256(switcher_path.read_bytes()).hexdigest()[
+                :8
+            ]
+            self.assertEqual(
+                switcher_url, f"./assets/city-switcher.js?v={expected_js_hash}"
+            )
+            self.assertFalse((out_dir / "assets" / "app.js").exists())
+            self.assertFalse((out_dir / "assets" / "data.js").exists())
+            self.assertNotIn("site-assets", html)
+            self.assertIsNone(
+                re.search(r"<script(?:\s+type=\"text/javascript\")?>", html)
+            )
+
+            # Hub 404 remains headerless and scriptless.
+            hub_404 = (out_dir / "404.html").read_text(encoding="utf-8")
+            self.assertNotIn("<header", hub_404)
+            self.assertNotIn("nav-wrap", hub_404)
+            self.assertNotIn("nav-pill", hub_404)
+            self.assertNotIn("city-switcher", hub_404)
+            self.assertNotIn("<script", hub_404)
+
+            # Composed hub CSS carries shared nav/switcher rules and theme tokens.
+            for token in (
+                ".nav-wrap",
+                ".nav-pill",
+                ".city-switcher-trigger",
+                ".city-switcher-list",
+                'aria-current="page"',
+                "scroll-padding-top: var(--sticky-offset);",
+            ):
+                self.assertIn(token, styles_css)
+            self.assertEqual(
+                gen_site._extract_theme_bg_colors(styles_css),
+                ("#fcf9f3", "#10100f"),
+            )
+
+            # Shared asset edits invalidate hub's styles.css and city-switcher.js hashes independently.
+            site_copy = root / "site_src"
+            shutil.copytree(gen_site.SITE_ASSETS_DIR, site_copy)
+            orig_shared = gen_site.SITE_SHARED_STYLES_PATH
+            orig_switcher = gen_hub.SITE_SWITCHER_JS_PATH
+            try:
+                gen_site.SITE_SHARED_STYLES_PATH = site_copy / "shared.css"
+                gen_hub.SITE_SWITCHER_JS_PATH = site_copy / "city-switcher.js"
+                (site_copy / "shared.css").write_text(
+                    (site_copy / "shared.css").read_text(encoding="utf-8")
+                    + "\n/* hub-shared-cache */\n",
+                    encoding="utf-8",
+                )
+                out_shared = root / "build" / "sites" / "hub_shared"
+                gen_hub.generate_hub(out_shared, repo_root=root)
+                html_shared = (out_shared / "index.html").read_text(encoding="utf-8")
+                orig_css_m = re.search(r'href="(\./assets/styles\.css\?v=[^"]+)"', html)
+                new_css_m = re.search(
+                    r'href="(\./assets/styles\.css\?v=[^"]+)"', html_shared
+                )
+                self.assertIsNotNone(orig_css_m)
+                self.assertIsNotNone(new_css_m)
+                assert orig_css_m is not None and new_css_m is not None
+                self.assertNotEqual(new_css_m.group(1), orig_css_m.group(1))
+                self.assertIn(switcher_url, html_shared)
+
+                (site_copy / "city-switcher.js").write_text(
+                    (site_copy / "city-switcher.js").read_text(encoding="utf-8")
+                    + "\n// hub-js-cache\n",
+                    encoding="utf-8",
+                )
+                out_js = root / "build" / "sites" / "hub_js"
+                gen_hub.generate_hub(out_js, repo_root=root)
+                html_js = (out_js / "index.html").read_text(encoding="utf-8")
+                self.assertIn(new_css_m.group(1), html_js)
+                self.assertNotIn(switcher_url, html_js)
+            finally:
+                gen_site.SITE_SHARED_STYLES_PATH = orig_shared
+                gen_hub.SITE_SWITCHER_JS_PATH = orig_switcher
+
+    def test_hub_city_switcher_js_standalone_and_absent_noop(self) -> None:
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+            out_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root)
+            switcher_js = (out_dir / "assets" / "city-switcher.js").read_text(
+                encoding="utf-8"
+            )
+
+            harness = f"""
+const assert = require("assert");
+const vm = require("vm");
+
+class FakeEl {{
+  constructor(tag = "DIV") {{
+    this.tagName = tag;
+    this.listeners = new Map();
+    this.children = [];
+    this.parent = null;
+    this.open = false;
+    this.focusCount = 0;
+  }}
+  addEventListener(type, fn) {{
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(fn);
+  }}
+  dispatchEvent(type, ev = {{}}) {{
+    const event = Object.assign({{ target: this, currentTarget: this, preventDefault() {{ event.defaultPrevented = true; }} }}, ev);
+    for (const fn of this.listeners.get(type) || []) fn(event);
+    return event;
+  }}
+  appendChild(c) {{ c.parent = this; this.children.push(c); return c; }}
+  contains(node) {{
+    let cur = node;
+    while (cur) {{
+      if (cur === this) return true;
+      cur = cur.parent || null;
+    }}
+    return false;
+  }}
+  querySelector(sel) {{
+    if (sel === "summary") return this.children.find(c => c.tagName === "SUMMARY") || null;
+    return null;
+  }}
+  focus() {{ this.focusCount += 1; }}
+}}
+
+function runHarness(withSwitcher) {{
+  const switcher = withSwitcher ? new FakeEl("DETAILS") : null;
+  const summary = withSwitcher ? new FakeEl("SUMMARY") : null;
+  const portalLink = withSwitcher ? new FakeEl("A") : null;
+  const plannedRow = withSwitcher ? new FakeEl("SPAN") : null;
+  if (switcher) {{
+    switcher.appendChild(summary);
+    switcher.appendChild(portalLink);
+    switcher.appendChild(plannedRow);
+  }}
+  const outsideBtn = new FakeEl("BUTTON");
+  const openDialog = new FakeEl("DIALOG");
+  const docListeners = new Map();
+
+  const sandbox = {{
+    document: {{
+      getElementById() {{ return null; }},
+      querySelector(sel) {{
+        if (sel === ".city-switcher") return switcher;
+        if (sel === "dialog[open]") return openDialog.open ? openDialog : null;
+        return null;
+      }},
+      addEventListener(type, fn) {{
+        if (!docListeners.has(type)) docListeners.set(type, []);
+        docListeners.get(type).push(fn);
+      }},
+    }},
+  }};
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext({json.dumps(switcher_js)}, ctx);
+
+  function dispatchDoc(type, ev) {{
+    const event = Object.assign({{
+      defaultPrevented: false,
+      preventDefault() {{ this.defaultPrevented = true; }},
+    }}, ev);
+    for (const fn of docListeners.get(type) || []) fn(event);
+    return event;
+  }}
+
+  return {{ switcher, summary, portalLink, plannedRow, outsideBtn, openDialog, docListeners, dispatchDoc }};
+}}
+
+// Standalone hub switcher interactions (no data.js, no app.js).
+const env = runHarness(true);
+env.switcher.open = true;
+env.dispatchDoc("click", {{ target: env.outsideBtn }});
+assert.equal(env.switcher.open, false);
+assert.equal(env.summary.focusCount, 0);
+
+env.switcher.open = true;
+env.dispatchDoc("click", {{ target: env.plannedRow }});
+assert.equal(env.switcher.open, true);
+
+env.switcher.open = true;
+env.switcher.dispatchEvent("focusout", {{ relatedTarget: env.portalLink }});
+assert.equal(env.switcher.open, true);
+env.switcher.dispatchEvent("focusout", {{ relatedTarget: null }});
+assert.equal(env.switcher.open, true);
+env.switcher.dispatchEvent("focusout", {{ relatedTarget: env.outsideBtn }});
+assert.equal(env.switcher.open, false);
+assert.equal(env.summary.focusCount, 0);
+
+env.switcher.open = true;
+env.openDialog.open = false;
+const escEv = env.dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(env.switcher.open, false);
+assert.equal(escEv.defaultPrevented, true);
+assert.equal(env.summary.focusCount, 1);
+
+env.switcher.open = true;
+env.openDialog.open = true;
+env.summary.focusCount = 0;
+const dialogEscEv = env.dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(env.switcher.open, true);
+assert.equal(dialogEscEv.defaultPrevented, false);
+assert.equal(env.summary.focusCount, 0);
+
+// Clean no-op when .city-switcher is absent (e.g. 404.html).
+const absent = runHarness(false);
+assert.equal(absent.docListeners.size, 0);
+"""
+            probe = root / "probe_hub_switcher.cjs"
+            probe.write_text(harness, encoding="utf-8")
+            res = subprocess.run([node, str(probe)], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr or res.stdout)
 
     def test_generate_hub_real_registry_flags_are_vendored_and_static(self) -> None:
         registry = load_registry()
