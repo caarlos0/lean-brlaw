@@ -4,8 +4,6 @@ vars:
   CITY: "mcr"
   TIPOS: "all"
   CF_PROJECT: "mcr-law-lean"
-  CITY_CF_PROJECT: "{{.CITY}}-law-lean"
-  HUB_CF_PROJECT: "lean-caarlos0-dev"
   PORT: "8000"
   PRETTIER_VERSION: "3.10.2"
 
@@ -15,7 +13,7 @@ tasks:
     cmds:
       - task --list
 
-  check-node-version:
+  check:node:version:
     internal: true
     cmds:
       - >-
@@ -28,7 +26,7 @@ tasks:
     cmds:
       - uv run --locked ruff check .
       - uv run --locked ruff format --check .
-      - task: check-node-version
+      - task: check:node:version
       - node --check scripts/site/app.js
       - npx --yes prettier@{{.PRETTIER_VERSION}} --check scripts/site/index.html scripts/site/styles.css scripts/site/app.js scripts/site/hub/index.html scripts/site/hub/styles.css
 
@@ -37,7 +35,7 @@ tasks:
     cmds:
       - uv run --locked ruff check --fix .
       - uv run --locked ruff format .
-      - task: check-node-version
+      - task: check:node:version
       - npx --yes prettier@{{.PRETTIER_VERSION}} --write scripts/site/index.html scripts/site/styles.css scripts/site/app.js scripts/site/hub/index.html scripts/site/hub/styles.css
 
   test:
@@ -45,7 +43,7 @@ tasks:
     cmds:
       - RUN_LEAN_FIXTURES=0 uv run python -m unittest discover -s tests -v
 
-  test-lean-fixtures:
+  test:lean:fixtures:
     desc: Build BrLaw imports and run opted-in Lean kernel fixture tests
     cmds:
       - LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-2} lake build BrLaw
@@ -76,23 +74,34 @@ tasks:
     cmds:
       - uv run python -m scripts.gen_site --city {{.CITY | shellQuote}} {{.CLI_ARGS}}
 
-  build-sites:
+  build:sites:
     desc: Generate static dashboard bundles for all active cities under build/sites/<slug>/
     cmds:
       - uv run python -m scripts.gen_site --all-cities --out-dir build/sites {{.CLI_ARGS}}
 
-  build-hub:
+  build:hub:
     desc: Generate the lean.caarlos0.dev multi-city hub under build/sites/hub/
     cmds:
       - uv run python -m scripts.gen_hub --out-dir build/sites/hub {{.CLI_ARGS}}
 
-  build-sites-all:
+  build:all:
     desc: Generate static bundles for all active cities and the lean.caarlos0.dev hub
     cmds:
-      - task: build-sites
-      - task: build-hub
+      - task: build:sites
+        vars:
+          CLI_ARGS: ""
+      - task: build:hub
+        vars:
+          CLI_ARGS: ""
 
-  screen-ai:
+  build:*:
+    desc: Generate static dashboard bundle for a city under build/sites/<slug>/
+    vars:
+      SLUG: "{{index .MATCH 0}}"
+    cmds:
+      - uv run python -m scripts.gen_site --city {{.SLUG | shellQuote}} --out-dir {{printf "build/sites/%s" .SLUG | shellQuote}} {{.CLI_ARGS}}
+
+  screen:ai:
     desc: Opt-in heuristic AI-drafting triage on extracted enacted norm texts (isolated from Lean)
     cmds:
       - uv run python -m scripts.screen_ai_drafting --city {{.CITY | shellQuote}} {{.CLI_ARGS}}
@@ -111,28 +120,49 @@ tasks:
     cmds:
       - npx wrangler pages deploy docs --project-name={{.CF_PROJECT}}
 
-  deploy-city:
+  deploy:city:
     desc: Generate build/sites/<CITY>/ and deploy that city bundle to Cloudflare Pages
+    vars:
+      PROJECT: '{{.CITY_CF_PROJECT | default (printf "%s-law-lean" .CITY)}}'
     cmds:
       - uv run python -m scripts.gen_site --city {{.CITY | shellQuote}} --out-dir {{printf "build/sites/%s" .CITY | shellQuote}}
       - >-
         test -f {{printf "build/sites/%s/laws.json" .CITY | shellQuote}} ||
         { echo "Missing catalog bundle for {{.CITY}}; run 'task fetch CITY={{.CITY}}' first." >&2; exit 1; }
-      - npx wrangler pages deploy {{printf "build/sites/%s" .CITY | shellQuote}} --project-name={{.CITY_CF_PROJECT | shellQuote}}
+      - npx wrangler pages deploy {{printf "build/sites/%s" .CITY | shellQuote}} --project-name={{.PROJECT | shellQuote}}
 
-  deploy-hub:
+  deploy:hub:
     desc: Generate build/sites/hub/ and deploy the hub site to Cloudflare Pages
     deps:
-      - build-hub
+      - build:hub
+    vars:
+      PROJECT: '{{.HUB_CF_PROJECT | default "lean-caarlos0-dev"}}'
     cmds:
-      - npx wrangler pages deploy build/sites/hub --project-name={{.HUB_CF_PROJECT | shellQuote}}
+      - npx wrangler pages deploy build/sites/hub --project-name={{.PROJECT | shellQuote}}
+
+  deploy:all:
+    desc: Generate and deploy all active city sites and the hub to Cloudflare Pages
+    vars:
+      PROJECT: '{{.HUB_CF_PROJECT | default "lean-caarlos0-dev"}}'
+    cmds:
+      - task: build:all
+      - uv run python -m scripts.deploy_sites --hub-project {{.PROJECT | shellQuote}}
+
+  deploy:*:
+    desc: Generate build/sites/<slug>/ and deploy that city bundle to Cloudflare Pages
+    vars:
+      SLUG: "{{index .MATCH 0}}"
+    cmds:
+      - task: deploy:city
+        vars:
+          CITY: "{{.SLUG}}"
 
   check:
     desc: Run lint, tests, Lean kernel fixtures, re-analyze cached corpus, and verify Lean proofs
     cmds:
       - task: lint
       - task: test
-      - task: test-lean-fixtures
+      - task: test:lean:fixtures
       - task: analyze
         vars:
           CLI_ARGS: ""

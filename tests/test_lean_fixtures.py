@@ -96,7 +96,7 @@ class TestLeanFixtureSuiteGuard(unittest.TestCase):
         taskfile = (REPO_ROOT / "Taskfile.yaml").read_text(encoding="utf-8")
         test_block = re.search(r"(?ms)^  test:\n(.*?)(?=^  \S|\Z)", taskfile)
         fixtures_block = re.search(
-            r"(?ms)^  test-lean-fixtures:\n(.*?)(?=^  \S|\Z)", taskfile
+            r"(?ms)^  test:lean:fixtures:\n(.*?)(?=^  \S|\Z)", taskfile
         )
         analyze_block = re.search(r"(?ms)^  analyze:\n(.*?)(?=^  \S|\Z)", taskfile)
         check_block = re.search(r"(?ms)^  check:\n(.*?)(?=^  \S|\Z)", taskfile)
@@ -142,7 +142,7 @@ class TestLeanFixtureSuiteGuard(unittest.TestCase):
         )
 
         test_pos = check_block.group(1).find("task: test\n")
-        fixtures_pos = check_block.group(1).find("task: test-lean-fixtures")
+        fixtures_pos = check_block.group(1).find("task: test:lean:fixtures")
         analyze_pos = check_block.group(1).find("task: analyze")
         self.assertGreaterEqual(test_pos, 0)
         self.assertGreater(fixtures_pos, test_pos)
