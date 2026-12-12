@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
+from scripts.city_config import CityConfig, load_city
 from scripts.desig import (
     ROMAN_CHARS,
     decode_alinea,
@@ -3370,6 +3371,8 @@ def analyze_corpus(
     votacoes_source: str | None = None,
     usable_text_source_ids: Collection[int] | None = None,
     as_of_date: int | str | None = None,
+    *,
+    city: CityConfig | None = None,
 ) -> tuple[list[Achado], dict]:
     """Analyze parsed norms and return (findings, summary)."""
     from scripts.analyzers.colisoes import analyze_repeals_and_collisions
@@ -3474,6 +3477,7 @@ def analyze_corpus(
     achados_por_legislatura = compute_legislature_aggregates(
         catalog,
         achados,
+        city=city if city is not None else load_city(),
         usable_text_source_ids=effective_usable_sids,
     )
 

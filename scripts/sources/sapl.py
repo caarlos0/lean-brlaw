@@ -24,20 +24,13 @@ USER_AGENT = "mcr-law-lean/0.1 (+https://github.com/caarlos0/mcr-law-lean)"
 DEFAULT_MAX_PDF_BYTES = 50 * 1024 * 1024  # 50 MB
 
 
-@dataclass
+@dataclass(frozen=True)
 class SaplConfig:
     base_url: str
     estado: str
     municipio: str
     esfera: str = "M"
     delay_seconds: float = 0.2
-
-
-MCR_CONFIG = SaplConfig(
-    base_url="https://sapl.marechalcandidorondon.pr.leg.br",
-    estado="Paraná",
-    municipio="Marechal Cândido Rondon",
-)
 
 
 @dataclass

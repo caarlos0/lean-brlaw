@@ -6,7 +6,7 @@ cleaned, unmasked justification sections extracted from SAPL
 
 This module is strictly opt-in and isolated from the Lean 4 formal
 verification pipeline (``scripts/analyze.py``, ``scripts/gen_lean.py``,
-``resultados/achados.json``, and ``BrLaw/``). All emitted records carry
+``resultados/<city>/achados.json``, and ``BrLaw/``). All emitted records carry
 ``evidencia: "heuristic_unverified"`` and are triage hints, not proof of
 AI authorship.
 """
@@ -34,8 +34,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from scripts.city_config import CityConfig, add_city_argument, select_city
 from scripts.sources.sapl import (
-    MCR_CONFIG,
     USER_AGENT,
     NormaMeta,
     download_pdf_capped,
@@ -52,9 +52,6 @@ EVIDENCIA_HEURISTIC = "heuristic_unverified"
 DEFAULT_YEARS = "2023-2026"
 DEFAULT_WORKERS = 8
 DEFAULT_THRESHOLD = 0.5
-DEFAULT_OUT = Path("resultados/ai_drafting.json")
-DEFAULT_CACHE_DIR = Path("data/mcr/ai_drafting")
-DEFAULT_CATALOG_PATH = Path("data/mcr/catalog.json")
 DEFAULT_MAX_PDF_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_STATE_CHARS = 24_000
 
@@ -790,6 +787,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "using TypeSafe System One (jev-1.14.0). Isolated from Lean 4 Achados."
         )
     )
+    add_city_argument(parser)
     parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
@@ -828,25 +826,21 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--out",
         type=Path,
-        default=DEFAULT_OUT,
-        help=f"Output JSON path (default: {DEFAULT_OUT})",
+        help="Output JSON path (default: resultados/<city>/ai_drafting.json)",
     )
     parser.add_argument(
         "--cache-dir",
         type=Path,
-        default=DEFAULT_CACHE_DIR,
-        help=f"Disk cache directory (default: {DEFAULT_CACHE_DIR})",
+        help="Disk cache directory (default: data/<city>/ai_drafting)",
     )
     parser.add_argument(
         "--catalog",
         type=Path,
-        default=DEFAULT_CATALOG_PATH,
-        help=f"Optional SAPL catalog path (default: {DEFAULT_CATALOG_PATH})",
+        help="Optional SAPL catalog path (default: data/<city>/catalog.json)",
     )
     parser.add_argument(
         "--base-url",
-        default=MCR_CONFIG.base_url,
-        help=f"SAPL base URL (default: {MCR_CONFIG.base_url})",
+        help="SAPL base URL (default: city's official SAPL URL)",
     )
     parser.add_argument(
         "--max-pdf-bytes",
@@ -857,40 +851,38 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-_PROTECTED_RESULT_FILES = frozenset(
-    {
-        "achados.json",
-        "achados.csv",
-        "faixas_multa.json",
-        "resumo.json",
-        "quorum.json",
-    }
-)
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def validate_output_path(out_path: Path) -> None:
+def validate_output_path(out_path: Path, city: CityConfig, repo_root: Path) -> None:
     """Reject output paths that target protected Lean or main-pipeline artifacts."""
     resolved = out_path.resolve()
-    if (
-        resolved.name in _PROTECTED_RESULT_FILES
-        and resolved.parent.name == "resultados"
-    ):
-        raise ValueError(
-            f"Refusing to overwrite protected pipeline artifact: {out_path}"
-        )
-    for root in {_REPO_ROOT.resolve(), Path.cwd().resolve()}:
-        for protected_dir in (root / "BrLaw",):
-            if resolved == protected_dir or protected_dir in resolved.parents:
-                raise ValueError(
-                    f"Refusing to write heuristic output inside protected directory: {out_path}"
-                )
+    allowed = city.resultados_dir(repo_root.resolve()) / "ai_drafting.json"
+    lexical = Path(os.path.abspath(out_path))
+    if any("resultados" in path.parts for path in (out_path.absolute(), resolved)):
+        if resolved != allowed or lexical != allowed:
+            raise ValueError(
+                f"Refusing to overwrite protected pipeline artifact: {out_path}"
+            )
+    for root in {_REPO_ROOT.resolve(), repo_root.resolve(), Path.cwd().resolve()}:
+        if resolved.is_relative_to(root / "BrLaw"):
+            raise ValueError(
+                f"Refusing to write heuristic output inside protected directory: {out_path}"
+            )
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = _build_parser().parse_args(argv)
+def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    city = select_city(parser, args.city)
+    repo_root = repo_root.resolve()
+    data_dir = city.data_dir(repo_root)
+    args.out = args.out or city.resultados_dir(repo_root) / "ai_drafting.json"
+    args.cache_dir = args.cache_dir or data_dir / "ai_drafting"
+    args.catalog = args.catalog or data_dir / "catalog.json"
+    args.base_url = args.base_url or city.sapl.base_url
     try:
-        validate_output_path(args.out)
+        validate_output_path(args.out, city, repo_root)
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2

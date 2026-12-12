@@ -16,15 +16,9 @@ from pathlib import Path
 from scripts.gen_site import (
     CATEGORY_META,
     SITE_APP_JS_PATH,
-    SITE_DESCRIPTION,
-    SITE_NAME,
-    SITE_SOCIAL_IMAGE_ALT,
     SITE_SOCIAL_IMAGE_HEIGHT,
-    SITE_SOCIAL_IMAGE_URL,
     SITE_SOCIAL_IMAGE_WIDTH,
     SITE_STYLES_PATH,
-    SITE_TITLE,
-    SITE_URL,
     _extract_theme_bg_colors,
     _fnv1a32,
     generate_site,
@@ -33,6 +27,19 @@ from tests._fixtures import (
     EXPECTED_CATEGORIES,
     _HeadParser,
     _load_generated_site,
+)
+
+SITE_TITLE = "Auditoria da legislação de Marechal Cândido Rondon"
+SITE_NAME = SITE_TITLE
+SITE_DESCRIPTION = (
+    "Pesquise as leis públicas da Câmara Municipal de Marechal Cândido Rondon (PR) "
+    "e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+)
+SITE_URL = "https://mcr.lean.caarlos0.dev/"
+SITE_SOCIAL_IMAGE_URL = f"{SITE_URL}social-card.png"
+SITE_SOCIAL_IMAGE_ALT = (
+    f"{SITE_TITLE}: pesquisa de leis públicas "
+    "da Câmara Municipal e verificação automatizada dos textos oficiais."
 )
 
 

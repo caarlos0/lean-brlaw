@@ -63,7 +63,9 @@ task analyze
 
 `task analyze` and `task build` use half the logical CPUs for Lake workers (six on a 12-CPU machine, at least one). Each generated proof module uses one Lean thread. Lake reuses unchanged modules. To override the worker count, run `LEAN_NUM_THREADS=2 task analyze`.
 
-Direct `python3 -m scripts.run_mcr` calls without `--verify-lean` emit structural findings (`structurally_checked`). Standalone `lake build` checks the generated Lean modules without publishing statuses to `resultados/` or `docs/`. Standalone `task site` regenerates the static dashboard bundle (`docs/index.html` and `docs/assets/`) from `resultados/achados.json` and preserves each finding's persisted `evidencia` status without upgrading it.
+The registry in `config/cities.toml` defaults to Marechal Cândido Rondon (`mcr`). Select an active city with `--city <slug>` on the Python commands or `CITY=<slug>` on the fetch, analyze, reocr, site, and screen-ai tasks. Planned cities cannot run. The catalog, PDFs, extracted text, and vote and screening caches live under `data/<slug>/`; reports live under `resultados/<slug>/`. The generated Lean and dashboard directories remain shared and hold one city's output at a time.
+
+Direct `python3 -m scripts.run_mcr` calls without `--verify-lean` emit structural findings (`structurally_checked`). Standalone `lake build` checks the generated Lean modules without publishing statuses to `resultados/<slug>/` or `docs/`. Standalone `task site` regenerates the static dashboard bundle (`docs/index.html` and `docs/assets/`) from `resultados/mcr/achados.json` by default and preserves each finding's persisted `evidencia` status without upgrading it.
 
 ## Source evidence and proof scope
 
@@ -76,13 +78,13 @@ Every finding emitted by `scripts/analyze.py` carries structured source evidence
 
 ## Results
 
-The pipeline writes:
+The pipeline writes (paths shown for the default city):
 
-- `resultados/achados.json`: findings with SAPL links, source evidence spans (`evidencias`), snapshot hashes, extraction status (`extracao`), and `evidencia` status
-- `resultados/achados.csv`: tabular export of findings with SAPL links, short `trecho` snippets, and `evidencia` status
-- `resultados/faixas_multa.json`: machine-readable audit evidence for extracted fine ranges and checked pairs
-- `resultados/resumo.json`: coverage and counts by category and extraction mode
-- `resultados/quorum.json`: separate quorum verification report when `--quorum-config` is supplied (keeps unavailable records as `desconhecido` and malformed counts as `dadosInvalidos`)
+- `resultados/mcr/achados.json`: findings with SAPL links, source evidence spans (`evidencias`), snapshot hashes, extraction status (`extracao`), and `evidencia` status
+- `resultados/mcr/achados.csv`: tabular export of findings with SAPL links, short `trecho` snippets, and `evidencia` status
+- `resultados/mcr/faixas_multa.json`: machine-readable audit evidence for extracted fine ranges and checked pairs
+- `resultados/mcr/resumo.json`: coverage and counts by category and extraction mode
+- `resultados/mcr/quorum.json`: separate quorum verification report when quorum rules are configured (keeps unavailable records as `desconhecido` and malformed counts as `dadosInvalidos`)
 - `BrLaw/Achados/Mcr*.lean`: sharded `decide +kernel` proposition files (one theorem per finding)
 - `docs/index.html` and `docs/assets/`: static data dashboard bundle (`styles.css`, `data.js`, `app.js`, plus versioned `laws.json`, `search/`, and `txt/` shards)
 
@@ -145,7 +147,7 @@ Norms use LexML URNs (`urn:lex:br;parana;marechal.candido.rondon:municipal:lei.c
 
 ## Opt-in AI-drafting triage (non-Lean)
 
-`scripts/screen_ai_drafting.py` is a standalone, opt-in triage script. It sends cleaned, unmasked SAPL `materialegislativa` justification sections to TypeSafe System One (pinned to `jev-1.14.0`) for scoring. The prompt asks the model to judge prose style and rhetorical structure, but dates and legislative identifiers can still influence scores. The script caches responses under gitignored `data/mcr/ai_drafting/` and writes scores to `resultados/ai_drafting.json` with `evidencia: "heuristic_unverified"`. The public dashboard can display these scores separately from the formal Lean 4 findings in `resultados/achados.json`.
+`scripts/screen_ai_drafting.py` is a standalone, opt-in triage script. It sends cleaned, unmasked SAPL `materialegislativa` justification sections to TypeSafe System One (pinned to `jev-1.14.0`) for scoring. The prompt asks the model to judge prose style and rhetorical structure, but dates and legislative identifiers can still influence scores. By default, the script caches responses under gitignored `data/mcr/ai_drafting/` and writes scores to `resultados/mcr/ai_drafting.json` with `evidencia: "heuristic_unverified"`. The public dashboard can display these scores separately from the formal Lean 4 findings in `resultados/mcr/achados.json`.
 
 Estimate token and USD cost without calling the API:
 

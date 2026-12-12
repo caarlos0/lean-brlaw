@@ -842,7 +842,9 @@ class TestOcrPipelineUpgrade(unittest.TestCase):
             )
             self.assertIn("R$ 100,00 (duzentos reais)", year_txt["13664"])
             achados_json = json.loads(
-                (root / "resultados" / "achados.json").read_text(encoding="utf-8")
+                (root / "resultados" / "mcr" / "achados.json").read_text(
+                    encoding="utf-8"
+                )
             )
             self.assertTrue(
                 any(

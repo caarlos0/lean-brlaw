@@ -15,16 +15,11 @@ from scripts.analyze import (
     analyze_corpus,
     write_results,
 )
+from scripts.city_config import load_city
 from scripts.gen_site import (
     generate_site,
 )
 from scripts.legislaturas import (
-    DATE_OVERRIDES,
-    OFFICIAL_LEGISLATURAS,
-    OFFICIAL_PREFEITOS,
-    PREFEITURA_PREFEITOS_SOURCE_URL,
-    SAPL_LEGISLATURAS_CAPTURED_AT,
-    SAPL_LEGISLATURAS_SOURCE_URL,
     DateOverride,
     Legislatura,
     PrefeitoMandato,
@@ -44,6 +39,8 @@ from tests._fixtures import (
     _load_generated_site,
     _normalize_html_ws,
 )
+
+MCR = load_city()
 
 
 class TestLegislatureRankings(unittest.TestCase):
@@ -77,18 +74,16 @@ class TestLegislatureRankings(unittest.TestCase):
         )
 
     def test_official_snapshot_validation_and_rejection_cases(self) -> None:
-        self.assertEqual(len(OFFICIAL_LEGISLATURAS), 16)
-        self.assertEqual(
-            [leg.numero for leg in OFFICIAL_LEGISLATURAS], list(range(1, 17))
-        )
+        self.assertEqual(len(MCR.legislaturas), 16)
+        self.assertEqual([leg.numero for leg in MCR.legislaturas], list(range(1, 17)))
         self.assertTrue(
-            SAPL_LEGISLATURAS_SOURCE_URL.startswith(
+            MCR.legislature_source.url.startswith(
                 "https://sapl.marechalcandidorondon.pr.leg.br/"
             )
         )
-        self.assertIsNotNone(parse_strict_iso_date(SAPL_LEGISLATURAS_CAPTURED_AT))
-        self.assertIn(11292, DATE_OVERRIDES)
-        validate_legislaturas(OFFICIAL_LEGISLATURAS, DATE_OVERRIDES)
+        self.assertIsNotNone(parse_strict_iso_date(MCR.legislature_source.captured_at))
+        self.assertIn(11292, MCR.date_overrides)
+        validate_legislaturas(MCR.legislaturas, MCR.date_overrides)
 
         with self.assertRaises(ValueError):
             validate_legislaturas([])
@@ -116,7 +111,7 @@ class TestLegislatureRankings(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             validate_legislaturas(
-                OFFICIAL_LEGISLATURAS,
+                MCR.legislaturas,
                 {
                     999: DateOverride(
                         source_id=1000,
@@ -151,7 +146,7 @@ class TestLegislatureRankings(unittest.TestCase):
             ("2028-12-31", 16),
         ]
         for iso, expected_num in boundary_cases:
-            leg = assign_legislatura(parse_strict_iso_date(iso))
+            leg = assign_legislatura(parse_strict_iso_date(iso), MCR.legislaturas)
             self.assertIsNotNone(leg, iso)
             assert leg is not None
             self.assertEqual(leg.numero, expected_num, iso)
@@ -179,6 +174,7 @@ class TestLegislatureRankings(unittest.TestCase):
             [cross_year, missing_date, invalid_date, before_first, after_last],
             [],
             usable_text_source_ids={101, 102},
+            city=MCR,
         )
         by_num = {row["numero"]: row for row in agg["legislaturas"]}
         self.assertEqual(by_num[15]["normas_catalogo"], 1)
@@ -349,6 +345,7 @@ class TestLegislatureRankings(unittest.TestCase):
             catalog,
             achados,
             usable_text_source_ids={2002, 2005},
+            city=MCR,
         )
         by_num = {row["numero"]: row for row in agg["legislaturas"]}
         self.assertEqual(by_num[15]["normas_catalogo"], 4)
@@ -415,10 +412,8 @@ class TestLegislatureRankings(unittest.TestCase):
         )
 
     def test_mayor_intervals_split_legislatures_dedup_and_backfill(self) -> None:
-        self.assertTrue(
-            PREFEITURA_PREFEITOS_SOURCE_URL.startswith("https://www.mcr.pr.gov.br/")
-        )
-        validate_prefeitos(OFFICIAL_PREFEITOS)
+        self.assertTrue(MCR.mayor_source.url.startswith("https://www.mcr.pr.gov.br/"))
+        validate_prefeitos(MCR.prefeitos)
         with self.assertRaises(ValueError):
             validate_prefeitos([])
         with self.assertRaises(ValueError):
@@ -479,21 +474,21 @@ class TestLegislatureRankings(unittest.TestCase):
             15: ["Marcio Rauber"],
             16: ["Adriano Backes"],
         }
-        for leg in OFFICIAL_LEGISLATURAS:
+        for leg in MCR.legislaturas:
             self.assertEqual(
-                prefeitos_for_interval(leg.data_inicio, leg.data_fim),
+                prefeitos_for_interval(leg.data_inicio, leg.data_fim, MCR.prefeitos),
                 expected_by_leg[leg.numero],
                 f"legislature {leg.numero}",
             )
 
         # Consecutive same-person statuses (Verno Scherer interino + nomeado) deduplicate cleanly
         self.assertEqual(
-            prefeitos_for_interval("1978-04-17", "1983-01-31"),
+            prefeitos_for_interval("1978-04-17", "1983-01-31", MCR.prefeitos),
             ["Verno Scherer"],
         )
 
-        agg = compute_legislature_aggregates([], [])
-        self.assertEqual(agg["fonte_prefeitos"]["url"], PREFEITURA_PREFEITOS_SOURCE_URL)
+        agg = compute_legislature_aggregates([], [], city=MCR)
+        self.assertEqual(agg["fonte_prefeitos"]["url"], MCR.mayor_source.url)
         by_num = {row["numero"]: row for row in agg["legislaturas"]}
         for num, expected_names in expected_by_leg.items():
             self.assertEqual(by_num[num]["prefeitos"], expected_names)
@@ -530,10 +525,8 @@ class TestLegislatureRankings(unittest.TestCase):
                 },
             ],
         }
-        backfilled = backfill_legislature_mayors(old_persisted)
-        self.assertEqual(
-            backfilled["fonte_prefeitos"]["url"], PREFEITURA_PREFEITOS_SOURCE_URL
-        )
+        backfilled = backfill_legislature_mayors(old_persisted, city=MCR)
+        self.assertEqual(backfilled["fonte_prefeitos"]["url"], MCR.mayor_source.url)
         self.assertEqual(backfilled["legislaturas"][0]["prefeitos"], ["Marcio Rauber"])
         self.assertEqual(backfilled["legislaturas"][0]["achados"], 77)
         self.assertEqual(
@@ -821,7 +814,7 @@ class TestLegislatureRankings(unittest.TestCase):
             ]
             self.assertEqual(
                 old_embedded_leg["fonte_prefeitos"]["url"],
-                PREFEITURA_PREFEITOS_SOURCE_URL,
+                MCR.mayor_source.url,
             )
             old_by_num = {r["numero"]: r for r in old_embedded_leg["legislaturas"]}
             self.assertEqual(old_by_num[3]["achados"], 99)

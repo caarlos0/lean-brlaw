@@ -1,0 +1,222 @@
+"""City registry validation and offline CLI isolation."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scripts import city_config, gen_lean, gen_site, quorum, run_mcr, screen_ai_drafting
+from scripts.city_config import load_city
+from scripts.sources.sapl import NormaMeta
+
+REGISTRY = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
+
+
+class TestCityConfig(unittest.TestCase):
+    def test_default_snapshot_and_planned_cities(self) -> None:
+        city = load_city()
+        self.assertEqual(city.slug, "mcr")
+        self.assertEqual(city.ibge, 4114609)
+        self.assertEqual(
+            city.sapl.base_url, "https://sapl.marechalcandidorondon.pr.leg.br"
+        )
+        self.assertEqual(city.sapl.municipio, "Marechal Cândido Rondon")
+        self.assertEqual(city.sapl.delay_seconds, 0.2)
+        self.assertEqual(len(city.legislaturas), 16)
+        self.assertEqual(len(city.prefeitos), 15)
+        self.assertEqual(city.date_overrides[11292].data_efetiva, "2024-12-18")
+        self.assertEqual(city.quality_exempt_mixed_case, {"PreviMCR"})
+        for slug in ("mer", "nsr", "tol", "cac"):
+            with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "planned"):
+                load_city(slug)
+        with self.assertRaisesRegex(ValueError, "Unknown city"):
+            load_city("mrc")
+
+    def test_malformed_registry_is_rejected_before_selection(self) -> None:
+        override = REGISTRY.split("[[cities.mcr.date_overrides]]", 1)[1].split(
+            "[cities.mer]", 1
+        )[0]
+        cases = (
+            (
+                'default_city = "mcr"',
+                'default_city = "mer"',
+                "must name an active city",
+            ),
+            ("[cities.cac]", '[cities."../cac"]', "Invalid city slug"),
+            ('status = "planned"', 'status = "draft"', "status must be"),
+            ("ibge = 4104808", "ibge = 4114609", "Duplicate IBGE"),
+            ("ibge = 4104808", 'ibge = "4104808"', "seven-digit integer"),
+            ('uf = "PR"', 'state = "PR"', "Missing fields.*uf.*unknown fields.*state"),
+            ("default_act_type_id = 2", "default_act_type_id = true", "expected int"),
+            ("[1, 2, 3, 11]", "[1, 2, 2, 11]", "Duplicate act_type_ids"),
+            (
+                'base_url = "https://sapl.marechalcandidorondon.pr.leg.br"',
+                'base_url = "file:///etc/passwd"',
+                "Invalid URL",
+            ),
+            (
+                'captured_at = "2026-12-11"',
+                'captured_at = "2026-02-30"',
+                "Invalid captured_at date",
+            ),
+            (
+                'data_inicio = "1965-12-02"',
+                'data_inicio = "1965-12-01"',
+                "Overlapping legislature",
+            ),
+            (
+                'fontes = ["prefeitura", "unioeste", "lamb_posse"]',
+                'fontes = ["missing"]',
+                "Unknown mayor source",
+            ),
+            (
+                'data_efetiva = "2024-12-18"',
+                'data_efetiva = "2024-02-30"',
+                "Invalid override effective date",
+            ),
+            (
+                "[cities.mer]",
+                "[[cities.mcr.date_overrides]]" + override + "[cities.mer]",
+                "Duplicate override source_id",
+            ),
+            ("ibge = 4104808", "ibge = 4104808\nibge = 4104808", "Cannot overwrite"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cities.toml"
+            for old, new, error in cases:
+                with self.subTest(error=error):
+                    self.assertIn(old, REGISTRY)
+                    path.write_text(REGISTRY.replace(old, new, 1), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, error) as ctx:
+                        load_city("mcr", path=path)
+                    self.assertIn(str(path), str(ctx.exception))
+
+    def test_city_paths_isolate_overlapping_source_ids(self) -> None:
+        mcr_section = REGISTRY[
+            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.mer]")
+        ]
+        other_section = (
+            mcr_section.replace("cities.mcr", "cities.alt")
+            .replace("4114609", "4199999")
+            .replace("mcr.lean", "alt.lean")
+            .replace("Marechal Cândido Rondon", "Cidade Alternativa")
+            .replace("sapl.marechalcandidorondon.pr.leg.br", "sapl.alt.example")
+            .replace('["PreviMCR"]', "[]")
+            .replace('["parana", "marechal", "candido", "rondon"]', "[]")
+            .replace('"2024-12-18"', '"2025-02-01"')
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            root = Path(tmp)
+            path = root / "cities.toml"
+            path.write_text(REGISTRY + "\n" + other_section, encoding="utf-8")
+            rules = root / "quorum.json"
+            rules.write_text(
+                '{"membros": 9, "regras_por_tipo": {"LC": "maioriaAbsoluta"}}',
+                encoding="utf-8",
+            )
+            with (
+                mock.patch.object(city_config, "REGISTRY_PATH", path),
+                mock.patch.object(run_mcr, "iter_normas") as fetch,
+                mock.patch.object(
+                    screen_ai_drafting, "collect_materias_for_years", return_value=[]
+                ) as collect,
+                mock.patch.dict("os.environ", {"TYPESAFE_AI_API_KEY": "test-only"}),
+            ):
+                for slug, argv, term in (
+                    ("mcr", [], 15),
+                    ("alt", ["--city", "alt"], 16),
+                ):
+                    city = load_city(slug)
+                    endpoint = city.sapl.base_url
+                    sid = 11292
+                    fetch.return_value = [
+                        NormaMeta(
+                            urn=f"urn:{slug}:11292",
+                            source_id=sid,
+                            tipo_id=2,
+                            tipo_sigla="LC",
+                            tipo_descricao="Lei Complementar",
+                            numero="5553",
+                            ano=2025,
+                            data="2025-01-18",
+                            data_publicacao=None,
+                            ementa=slug,
+                            url_norma=f"{endpoint}/norma/{sid}",
+                            url_pdf=None,
+                        )
+                    ]
+                    data_dir = root / "data" / slug
+                    results = root / "resultados" / slug
+                    txt = data_dir / "txt"
+                    txt.mkdir(parents=True)
+                    (txt / f"{sid}.txt").write_text(
+                        "Art. 1º PreviMCR PreviMCR.\n", encoding="utf-8"
+                    )
+
+                    run_mcr.main([*argv, "--skip-download", "--no-ocr"], repo_root=root)
+                    fetch.assert_called_with(city.sapl, tipo_ids=[2], limit=None)
+                    self.assertEqual(
+                        json.loads((data_dir / "catalog.json").read_text())[0][
+                            "ementa"
+                        ],
+                        slug,
+                    )
+                    summary = json.loads((results / "resumo.json").read_text())
+                    history = summary["achados_por_legislatura"]
+                    self.assertEqual(
+                        [
+                            r["numero"]
+                            for r in history["legislaturas"]
+                            if r["normas_catalogo"]
+                        ],
+                        [term],
+                    )
+
+                    gen_site.main(argv, repo_root=root)
+                    laws = json.loads((root / "docs" / "laws.json").read_text())
+                    self.assertEqual(
+                        [(law["id"], law["e"]) for law in laws], [(sid, slug)]
+                    )
+                    self.assertEqual("mixed_case" in laws[0]["q"]["r"], slug == "alt")
+                    self.assertIn(
+                        city.hostname, (root / "docs" / "index.html").read_text()
+                    )
+
+                    quorum.main([*argv, "--quorum-config", str(rules)], repo_root=root)
+                    report = json.loads((results / "quorum.json").read_text())
+                    self.assertEqual(
+                        report["registros"][0]["url_norma"], f"{endpoint}/norma/{sid}"
+                    )
+
+                    with mock.patch.object(
+                        gen_lean, "generate_lean", return_value=0
+                    ) as generate:
+                        gen_lean.main(argv, repo_root=root)
+                        generate.assert_called_once_with(results / "achados.json", root)
+
+                    self.assertEqual(screen_ai_drafting.main(argv, repo_root=root), 0)
+                    self.assertTrue((results / "ai_drafting.json").is_file())
+                    self.assertEqual(collect.call_args.kwargs["base_url"], endpoint)
+                    self.assertEqual(
+                        collect.call_args.kwargs["cache_dir"], data_dir / "ai_drafting"
+                    )
+                    self.assertEqual(
+                        collect.call_args.kwargs["catalog_path"],
+                        data_dir / "catalog.json",
+                    )
+
+                self.assertEqual(
+                    json.loads((root / "data/mcr/catalog.json").read_text())[0][
+                        "ementa"
+                    ],
+                    "mcr",
+                )
+                self.assertFalse((root / "resultados/achados.json").exists())

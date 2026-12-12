@@ -1,9 +1,10 @@
-"""Generate the static data dashboard bundle (docs/index.html + assets/) from resultados/."""
+"""Generate the static dashboard bundle from a city's data and results."""
 
 from __future__ import annotations
 
 import argparse
 from datetime import date
+from functools import partial
 
 try:
     import fcntl
@@ -21,10 +22,9 @@ from pathlib import Path
 from string import Template
 
 from scripts.categorize import TOPIC_LABELS, categorize_law
+from scripts.city_config import CityConfig, add_city_argument, load_city, select_city
 from scripts.extract_text import is_placeholder_text
 from scripts.legislaturas import (
-    DATE_OVERRIDES,
-    OFFICIAL_LEGISLATURAS,
     backfill_legislature_mayors,
     compute_legislature_aggregates,
     resolve_norm_date,
@@ -439,9 +439,12 @@ CREATE TABLE IF NOT EXISTS outputs (
 """
 
 
-def _compute_cache_code_sig() -> str:
+def _compute_cache_code_sig(
+    exempt_mixed_case: frozenset[str], place_anchors: frozenset[str]
+) -> str:
     h = hashlib.sha256()
     h.update(f"schema={CACHE_SCHEMA_VERSION}\0".encode())
+    h.update(json.dumps([sorted(exempt_mixed_case), sorted(place_anchors)]).encode())
     for path in _CACHE_CODE_FILES:
         h.update(path.name.encode("utf-8"))
         h.update(b"\0")
@@ -601,7 +604,7 @@ def _finite_float(val: object) -> float | None:
 
 
 def _load_ai_drafting(resultados_dir: Path) -> tuple[dict[int, dict], dict | None]:
-    """Optionally load heuristic AI-drafting scores from resultados/ai_drafting.json.
+    """Optionally load heuristic AI-drafting scores from the city's results.
 
     Returns ``(by_sid, meta)``. Missing or malformed files fall back cleanly to
     ``({}, None)``. Never touches Lean 4 formal findings.
@@ -688,6 +691,9 @@ def generate_catalog_assets(
     asset_urls_out: dict | None = None,
     use_cache: bool = True,
     ai_drafting_by_sid: dict[int, dict] | None = None,
+    *,
+    exempt_mixed_case: frozenset[str] = frozenset(),
+    place_anchors: frozenset[str] = frozenset(),
 ) -> int:
     """Write docs/laws.json, docs/txt/<year>.json, and 64 inverted-index shards."""
     catalog_path = data_dir / "catalog.json"
@@ -727,7 +733,14 @@ def generate_catalog_assets(
     cache_path = data_dir / CACHE_FILENAME
     conn: sqlite3.Connection | None = None
     if use_cache:
-        conn = _open_site_cache(cache_path, _compute_cache_code_sig())
+        conn = _open_site_cache(
+            cache_path, _compute_cache_code_sig(exempt_mixed_case, place_anchors)
+        )
+    score_quality = partial(
+        score_text_quality,
+        exempt_mixed_case=exempt_mixed_case,
+        place_anchors=place_anchors,
+    )
 
     try:
         cached_laws: dict[int, tuple] = {}
@@ -795,7 +808,7 @@ def generate_catalog_assets(
                         usable = 1
                         raw_by_sid[sid] = raw
 
-                quality = compact_quality(score_text_quality(raw))
+                quality = compact_quality(score_quality(raw))
                 tokens = _tokenize(f"{numero} {ementa}")
                 if text:
                     tokens.update(_tokenize(text))
@@ -865,7 +878,7 @@ def generate_catalog_assets(
                             usable = 1
                             raw_by_sid[sid] = raw
 
-                    quality = compact_quality(score_text_quality(raw))
+                    quality = compact_quality(score_quality(raw))
                     quality_json = json.dumps(
                         quality, ensure_ascii=False, separators=(",", ":")
                     )
@@ -1248,22 +1261,9 @@ def generate_catalog_assets(
 
 
 REPO_URL = "https://github.com/caarlos0/mcr-law-lean"
-SAPL_URL = "https://sapl.marechalcandidorondon.pr.leg.br/"
 LEAN_URL = "https://lean-lang.org/"
-SITE_URL = "https://mcr.lean.caarlos0.dev/"
-SITE_TITLE = "Auditoria da legislação de Marechal Cândido Rondon"
-SITE_NAME = SITE_TITLE
-SITE_DESCRIPTION = (
-    "Pesquise as leis públicas da Câmara Municipal de Marechal Cândido Rondon (PR) "
-    "e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
-)
-SITE_SOCIAL_IMAGE_URL = f"{SITE_URL}social-card.png"
 SITE_SOCIAL_IMAGE_WIDTH = 1200
 SITE_SOCIAL_IMAGE_HEIGHT = 630
-SITE_SOCIAL_IMAGE_ALT = (
-    "Auditoria da legislação de Marechal Cândido Rondon: pesquisa de leis públicas "
-    "da Câmara Municipal e verificação automatizada dos textos oficiais."
-)
 RE_THEOREM_DEF = re.compile(r"^theorem\s+(\S+)\s*:")
 
 SITE_ASSETS_DIR = Path(__file__).resolve().parent / "site"
@@ -1532,14 +1532,16 @@ def _evidence_snapshot_fingerprint(rows: list[dict]) -> str:
     return h.hexdigest()[:12]
 
 
-def _build_legislatura_by_sid(catalog_entries: list[dict]) -> dict[int, int]:
+def _build_legislatura_by_sid(
+    catalog_entries: list[dict], city: CityConfig
+) -> dict[int, int]:
     leg_bounds = [
         (
             leg.numero,
             date.fromisoformat(leg.data_inicio),
             date.fromisoformat(leg.data_fim),
         )
-        for leg in OFFICIAL_LEGISLATURAS
+        for leg in city.legislaturas
     ]
     out: dict[int, int] = {}
     for entry in catalog_entries:
@@ -1549,7 +1551,7 @@ def _build_legislatura_by_sid(catalog_entries: list[dict]) -> dict[int, int]:
         sid_int = int(sid)
         if sid_int in out:
             continue
-        eff_date, _ = resolve_norm_date(entry, DATE_OVERRIDES)
+        eff_date, _ = resolve_norm_date(entry, city.date_overrides)
         if eff_date is None:
             continue
         for num, start, end in leg_bounds:
@@ -1629,15 +1631,18 @@ def generate_site(
     out_path: Path,
     data_dir: Path | None = None,
     use_cache: bool = True,
+    *,
+    city: CityConfig | None = None,
 ) -> int:
     """Write the HTML dashboard shell, versioned static assets, and catalog/search data. Returns finding count."""
     achados = json.loads((resultados_dir / "achados.json").read_text(encoding="utf-8"))
     resumo = json.loads((resultados_dir / "resumo.json").read_text(encoding="utf-8"))
     repo_root = out_path.parent.parent
+    city = city if city is not None else load_city()
     theorem_urls = _index_lean_theorems(repo_root)
 
     if data_dir is None:
-        data_dir = repo_root / "data" / "mcr"
+        data_dir = city.data_dir(repo_root)
     topic_by_norma: dict[str, str] = {}
     origin_law_ids: list[int | None] = []
     catalog_entries: list[dict] = []
@@ -1658,6 +1663,8 @@ def generate_site(
         asset_urls_out=asset_urls,
         use_cache=use_cache,
         ai_drafting_by_sid=ai_drafting_by_sid,
+        exempt_mixed_case=city.quality_exempt_mixed_case,
+        place_anchors=city.quality_place_anchors,
     )
     origin_link_ids = _resolve_norm_link_ids(
         achados,
@@ -1673,7 +1680,7 @@ def generate_site(
     ]
     target_link_ids = _resolve_norm_link_ids(target_records, catalog_entries)
     legislatura_by_sid = (
-        _build_legislatura_by_sid(catalog_entries) if catalog_entries else {}
+        _build_legislatura_by_sid(catalog_entries, city) if catalog_entries else {}
     )
     rows = _compact_rows(
         achados,
@@ -1721,12 +1728,13 @@ def generate_site(
     )
     if has_persisted_leg:
         resumo_embed["achados_por_legislatura"] = backfill_legislature_mayors(
-            persisted_leg
+            persisted_leg, city=city
         )
     elif catalog_entries:
         resumo_embed["achados_por_legislatura"] = compute_legislature_aggregates(
             catalog_entries,
             achados,
+            city=city,
             usable_text_source_ids=usable_text_ids,
         )
     evidence_fingerprint = _evidence_snapshot_fingerprint(rows)
@@ -1778,18 +1786,23 @@ def generate_site(
     ).replace("</", "<\\/")
 
     template = Template(template_text)
+    site_url = f"https://{city.hostname}/"
+    social_image_alt = (
+        f"{city.site_title}: pesquisa de leis públicas "
+        "da Câmara Municipal e verificação automatizada dos textos oficiais."
+    )
     common_ctx = dict(
-        site_title=html_escape(SITE_TITLE, quote=True),
-        site_name=html_escape(SITE_NAME, quote=True),
-        site_description=html_escape(SITE_DESCRIPTION, quote=True),
-        site_url=html_escape(SITE_URL, quote=True),
-        social_image_url=html_escape(SITE_SOCIAL_IMAGE_URL, quote=True),
+        site_title=html_escape(city.site_title, quote=True),
+        site_name=html_escape(city.site_title, quote=True),
+        site_description=html_escape(city.site_description, quote=True),
+        site_url=html_escape(site_url, quote=True),
+        social_image_url=html_escape(f"{site_url}social-card.png", quote=True),
         social_image_width=str(SITE_SOCIAL_IMAGE_WIDTH),
         social_image_height=str(SITE_SOCIAL_IMAGE_HEIGHT),
-        social_image_alt=html_escape(SITE_SOCIAL_IMAGE_ALT, quote=True),
+        social_image_alt=html_escape(social_image_alt, quote=True),
         theme_color_light=html_escape(theme_color_light, quote=True),
         theme_color_dark=html_escape(theme_color_dark, quote=True),
-        sapl_url=html_escape(SAPL_URL, quote=True),
+        sapl_url=html_escape(f"{city.sapl.base_url}/", quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
         repo_url=html_escape(REPO_URL, quote=True),
         pipeline_desktop_svg=pipeline_desktop_svg,
@@ -1828,26 +1841,29 @@ def generate_site(
         route_path.parent.mkdir(parents=True, exist_ok=True)
         route_path.write_text(route_shell_html, encoding="utf-8")
     (out_path.parent / "404.html").write_text(
-        _render_404_fallback(SITE_TITLE), encoding="utf-8"
+        _render_404_fallback(city.site_title), encoding="utf-8"
     )
     return len(rows)
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Generate the static dashboard bundle."
     )
+    add_city_argument(parser)
     parser.add_argument(
         "--no-cache",
         action="store_true",
         help="Disable the incremental SQLite cache and rebuild all catalog assets.",
     )
     args = parser.parse_args(argv)
-    repo_root = Path(__file__).resolve().parent.parent
+    city = select_city(parser, args.city)
+    repo_root = repo_root or Path(__file__).resolve().parent.parent
     n = generate_site(
-        repo_root / "resultados",
+        city.resultados_dir(repo_root),
         repo_root / "docs" / "index.html",
         use_cache=not args.no_cache,
+        city=city,
     )
     print(f"Generated docs/index.html with {n} findings.")
 
