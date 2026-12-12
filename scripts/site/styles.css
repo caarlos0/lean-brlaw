@@ -2041,33 +2041,6 @@ dialog.law-modal::backdrop {
 .pl-card-meta {
   fill: var(--surface-subtle);
 }
-.pl-chip {
-  fill: var(--accent-soft);
-}
-.pl-chip-num {
-  fill: var(--accent);
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 600;
-}
-.pl-tag {
-  fill: var(--text-muted);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-.pl-tag-kernel {
-  fill: var(--accent);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-}
-.pl-kernel-rule {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1;
-}
 .pl-title {
   fill: var(--text);
   font-family: var(--sans);
@@ -2080,18 +2053,6 @@ dialog.law-modal::backdrop {
   font-size: 13.5px;
   font-weight: 400;
 }
-.pl-meta-title {
-  fill: var(--text);
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 650;
-}
-.pl-meta-detail {
-  fill: var(--text-secondary);
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 400;
-}
 .pl-edge {
   fill: none;
   stroke: var(--accent);
@@ -2102,7 +2063,7 @@ dialog.law-modal::backdrop {
 .pl-arrow {
   fill: var(--accent);
 }
-.pl-triage-band {
+.pl-triage-card {
   fill: var(--pos-bg);
 }
 .pl-triage-card,
@@ -2155,9 +2116,6 @@ dialog.law-modal::backdrop {
   }
   [data-to="typesafe"] + .pl-signal {
     --signal-delay: 1850ms;
-  }
-  [data-to="materia"] + .pl-signal {
-    --signal-delay: 700ms;
   }
   [data-to="painel"] + .pl-signal-triage {
     --signal-delay: 2300ms;

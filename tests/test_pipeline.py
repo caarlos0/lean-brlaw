@@ -5354,15 +5354,9 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 (r"\.pl-card", ("var(--surface)", "var(--border-strong)")),
                 (r"\.pl-card-kernel", ("var(--accent-soft)", "var(--accent)")),
                 (r"\.pl-card-meta", ("var(--surface-subtle)",)),
-                (r"\.pl-chip", ("var(--accent-soft)",)),
-                (r"\.pl-chip-num", ("var(--accent)",)),
-                (r"\.pl-tag", ("var(--text-muted)",)),
-                (r"\.pl-tag-kernel", ("var(--accent)",)),
-                (r"\.pl-kernel-rule", ("var(--accent)",)),
                 (r"\.pl-title", ("var(--text)",)),
                 (r"\.pl-detail", ("var(--text-secondary)",)),
-                (r"\.pl-meta-title", ("var(--text)",)),
-                (r"\.pl-meta-detail", ("var(--text-secondary)",)),
+                (r"\.pl-triage-card", ("var(--pos-bg)",)),
                 (r"\.pl-edge", ("var(--accent)",)),
                 (r"\.pl-arrow", ("var(--accent)",)),
             ):
@@ -5380,260 +5374,122 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self, root_el: ET.Element, *, layout: str
     ) -> set[str]:
         svg_ns = {"svg": "http://www.w3.org/2000/svg"}
-        expected_stages = [
-            ("01", "sapl", "SAPL", "API / catálogo"),
-            ("02", "pdf", "PDF", "Arquivo oficial"),
-            ("03", "texto", "Texto", "UTF-8 / OCR"),
-            ("04", "parser", "Parser", "Artigos / refs."),
-            ("05", "regras", "Regras", "Trechos + hash"),
-            ("06", "lean", "Lean 4", "Kernel"),
-            ("07", "painel", "Painel", "Site estático"),
-        ]
-        if layout == "desktop":
-            expected_figure = "pipeline-infographic"
-            expected_dims = ("960", "664", "0 0 960 664")
-            expected_aria = ["pipeline-desktop-title", "pipeline-desktop-desc"]
-            expected_marker = "pl-desktop-arrow"
-            expected_solid = [
-                ("sapl", "pdf", "M232 132 H258"),
-                ("pdf", "texto", "M466 132 H492"),
-                ("texto", "parser", "M700 132 H726"),
-                ("parser", "regras", "M832 178 V214"),
-                ("regras", "lean", "M730 264 H704"),
-                ("lean", "painel", "M598 310 V340 H954 V604 H938"),
-            ]
-            expected_metadata = [
-                ("sapl", "metadados", "M130 178 V214"),
-                ("metadados", "regras", "M190 218 V198 H776 V214"),
-            ]
-        elif layout == "mobile":
-            expected_figure = "pipeline-infographic-mobile"
-            expected_dims = ("360", "1110", "0 0 360 1110")
-            expected_aria = ["pipeline-mobile-title", "pipeline-mobile-desc"]
-            expected_marker = "pl-mobile-arrow"
-            expected_solid = [
-                ("sapl", "pdf", "M244 146 V164"),
-                ("pdf", "texto", "M244 240 V258"),
-                ("texto", "parser", "M244 334 V352"),
-                ("parser", "regras", "M244 428 V446"),
-                ("regras", "lean", "M244 522 V540"),
-                ("lean", "painel", "M344 576 H354 V1076 H348"),
-            ]
-            expected_metadata = [
-                ("sapl", "metadados", "M144 110 H70 V282"),
-                ("metadados", "regras", "M70 354 V486 H140"),
-            ]
-        else:
-            self.fail(f"Unknown pipeline layout: {layout}")
-
         self.assertEqual(root_el.attrib.get("role"), "img")
-        self.assertEqual(root_el.attrib.get("data-figure"), expected_figure)
-        self.assertEqual(
-            (
-                root_el.attrib.get("width"),
-                root_el.attrib.get("height"),
-                root_el.attrib.get("viewBox"),
-            ),
-            expected_dims,
+        expected_figure = (
+            "pipeline-infographic"
+            if layout == "desktop"
+            else "pipeline-infographic-mobile"
         )
+        self.assertEqual(root_el.attrib.get("data-figure"), expected_figure)
 
         all_ids = [el.attrib["id"] for el in root_el.iter() if "id" in el.attrib]
         self.assertEqual(len(all_ids), len(set(all_ids)))
         local_ids = set(all_ids)
-        labelled_by = (root_el.attrib.get("aria-labelledby") or "").split()
-        self.assertEqual(labelled_by, expected_aria)
-        for ref_id in labelled_by:
-            self.assertIn(ref_id, local_ids)
-
-        title_el = root_el.find("svg:title", svg_ns)
-        desc_el = root_el.find("svg:desc", svg_ns)
-        self.assertIsNotNone(title_el)
-        self.assertIsNotNone(desc_el)
-        self.assertEqual(
-            (title_el.text or "").strip(),
-            "Auditoria formal em sete etapas e análise de redação por IA",
-        )
-        desc_text = (desc_el.text or "").strip()
-        self.assertTrue(
-            desc_text.startswith(
-                "Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Um atalho leva os metadados do SAPL diretamente a Regras, sem passar pelo PDF."
-            )
-        )
-        self.assertIn(
-            "Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL.",
-            desc_text,
-        )
-        self.assertNotIn("sem lean", desc_text.lower())
-        self.assertNotIn(
-            "Estamos trabalhando para provar todos os achados no Lean",
-            desc_text,
-        )
-        self.assertNotIn("26 categorias", desc_text)
-        self.assertIn("diretamente de TypeSafe", desc_text)
+        title_id = f"pipeline-{layout}-title"
+        desc_id = f"pipeline-{layout}-desc"
+        self.assertEqual(root_el.attrib.get("aria-labelledby"), f"{title_id} {desc_id}")
+        title = root_el.find(f"svg:title[@id='{title_id}']", svg_ns)
+        desc = root_el.find(f"svg:desc[@id='{desc_id}']", svg_ns)
+        self.assertIsNotNone(title)
+        self.assertIsNotNone(desc)
+        self.assertIn("Do SAPL ao painel", title.text or "")
+        desc_text = desc.text or ""
+        self.assertIn("metadados que seguem direto para as regras", desc_text)
+        self.assertIn("O TypeSafe analisa o texto das justificativas", desc_text)
         self.assertIn("escores heurísticos não verificados", desc_text)
-        self.assertIn("podem aparecer no catálogo do painel", desc_text)
         self.assertIn(
             "não entram nas provas do Lean 4 nem comprovam autoria por IA", desc_text
         )
+        self.assertIn(
+            "o kernel do Lean 4 (decide +kernel) checa proposições", desc_text
+        )
+        self.assertIn("sem certificar a fidelidade do PDF", desc_text)
+        self.assertNotIn("ocultação", desc_text)
 
-        marker_ids = [
-            el.attrib["id"]
-            for el in root_el.findall(".//svg:marker", svg_ns)
-            if "id" in el.attrib
+        cards = {
+            card.attrib["data-stage"]: card
+            for card in root_el.findall(
+                ".//svg:g[@data-layer='nodes']/svg:rect[@data-stage]", svg_ns
+            )
+        }
+        groups = (
+            ("sapl", "pdf", "metadados", "texto"),
+            ("parser", "regras"),
+            ("typesafe", "lean"),
+            ("painel",),
+        )
+        self.assertCountEqual(cards.keys(), (key for group in groups for key in group))
+        self.assertIsNone(root_el.find(".//svg:rect[@class='pl-triage-band']", svg_ns))
+        layers = [
+            [
+                (int(cards[key].attrib["y"]), int(cards[key].attrib["height"]))
+                for key in group
+            ]
+            for group in groups
         ]
-        triage_marker = expected_marker.replace("-arrow", "-triage-arrow")
-        self.assertEqual(marker_ids, [expected_marker, triage_marker])
-
-        self.assertEqual(
-            root_el.findall(".//svg:text[@class='pl-bypass-label']", svg_ns),
-            [],
+        for earlier, later in zip(layers[:-1], layers[1:], strict=True):
+            self.assertLess(
+                max(y + height for y, height in earlier),
+                min(y for y, _ in later),
+            )
+        self.assertIn("pl-triage-card", cards["typesafe"].attrib["class"].split())
+        self.assertIn("pl-card-kernel", cards["lean"].attrib["class"].split())
+        self.assertIn("pl-card-meta", cards["metadados"].attrib["class"].split())
+        titles = (
+            "SAPL",
+            "PDF",
+            "Metadados",
+            "Texto",
+            "Parser",
+            "Regras",
+            "TypeSafe",
+            "Lean 4",
+            "Painel",
         )
+        labels = {
+            group.attrib["data-stage"]: group.findtext("svg:text", namespaces=svg_ns)
+            for group in root_el.findall(
+                ".//svg:g[@data-layer='labels']/svg:g[@data-stage]", svg_ns
+            )
+        }
         self.assertEqual(
-            root_el.findall(".//svg:rect[@class='pl-bg']", svg_ns),
-            [],
+            labels,
+            dict(zip((key for group in groups for key in group), titles, strict=True)),
         )
-        self.assertEqual(
-            root_el.findall(".//svg:rect[@class='pl-frame']", svg_ns),
-            [],
-        )
-        self.assertEqual(
-            len(root_el.findall(".//svg:line[@class='pl-divider']", svg_ns)),
-            1,
-        )
-        kickers = [
-            "".join(el.itertext()).strip()
-            for el in root_el.findall(".//svg:text", svg_ns)
-            if "pl-kicker" in (el.attrib.get("class") or "").split()
-        ]
-        self.assertEqual(kickers, ["FLUXO DE AUDITORIA", "ANÁLISE DE REDAÇÃO"])
+        self.assertIsNotNone(root_el.find(".//svg:text[.='Justificativas']", svg_ns))
         svg_labels = {el.text for el in root_el.findall(".//svg:text", svg_ns)}
         self.assertTrue(
             svg_labels.isdisjoint({"Via PDF", "Via metadados", "VIA DIRETA"})
         )
 
-        stage_rects = root_el.findall(
-            ".//svg:g[@data-layer='nodes']/svg:rect[@data-stage]", svg_ns
-        )
-        self.assertEqual(
-            [r.attrib["data-stage"] for r in stage_rects],
-            [key for _, key, _, _ in expected_stages],
-        )
-        self.assertLessEqual(
-            max(int(r.attrib["y"]) + int(r.attrib["height"]) for r in stage_rects),
-            int(root_el.attrib["height"]),
-        )
-        kernel_rects = [
-            r.attrib["data-stage"]
-            for r in stage_rects
-            if "pl-card-kernel" in (r.attrib.get("class") or "").split()
-        ]
-        self.assertEqual(kernel_rects, ["lean"])
-
-        stage_groups = root_el.findall(
-            ".//svg:g[@data-layer='labels']/svg:g[@data-stage]", svg_ns
-        )
-        actual_stages = []
-        for group in stage_groups:
-            num_el = group.find("svg:text[@class='pl-chip-num']", svg_ns)
-            title_node = group.find("svg:text[@class='pl-title']", svg_ns)
-            detail_node = group.find("svg:text[@class='pl-detail']", svg_ns)
-            self.assertIsNotNone(num_el)
-            self.assertIsNotNone(title_node)
-            self.assertIsNotNone(detail_node)
-            actual_stages.append(
-                (
-                    "".join(num_el.itertext()).strip(),
-                    group.attrib["data-stage"],
-                    "".join(title_node.itertext()).strip(),
-                    "".join(detail_node.itertext()).strip(),
-                )
+        arrow = f"pl-{layout}-arrow"
+        ai_arrow = f"pl-{layout}-triage-arrow"
+        self.assertTrue({arrow, ai_arrow}.issubset(local_ids))
+        connectors = [
+            (
+                path.attrib["data-from"],
+                path.attrib["data-to"],
+                path.attrib["marker-end"],
             )
-        self.assertEqual(actual_stages, expected_stages)
-
-        meta_rects = root_el.findall(
-            ".//svg:g[@data-layer='nodes']/svg:rect[@data-node='metadados']", svg_ns
-        )
-        self.assertEqual(len(meta_rects), 1)
-        self.assertEqual(meta_rects[0].attrib.get("class"), "pl-card pl-card-meta")
-        meta_groups = root_el.findall(
-            ".//svg:g[@data-layer='labels']/svg:g[@data-node='metadados']", svg_ns
-        )
-        self.assertEqual(len(meta_groups), 1)
-        self.assertIsNone(meta_groups[0].find("svg:text[@class='pl-chip-num']", svg_ns))
-        meta_title = meta_groups[0].find("svg:text[@class='pl-meta-title']", svg_ns)
-        meta_detail = meta_groups[0].find("svg:text[@class='pl-meta-detail']", svg_ns)
-        self.assertIsNotNone(meta_title)
-        self.assertIsNotNone(meta_detail)
-        self.assertEqual("".join(meta_title.itertext()).strip(), "Metadados")
-        self.assertEqual("".join(meta_detail.itertext()).strip(), "JSON / catálogo")
-
-        connector_paths = root_el.findall(
-            ".//svg:g[@data-layer='connectors']/svg:path", svg_ns
-        )
-        solid_edges = [
-            (p.attrib.get("data-from"), p.attrib.get("data-to"), p.attrib.get("d"))
-            for p in connector_paths
-            if p.attrib.get("class") == "pl-edge"
-        ]
-        metadata_edges = [
-            (p.attrib.get("data-from"), p.attrib.get("data-to"), p.attrib.get("d"))
-            for p in connector_paths
-            if p.attrib.get("class") == "pl-edge pl-edge-bypass"
-        ]
-        self.assertEqual(solid_edges, expected_solid)
-        self.assertEqual(metadata_edges, expected_metadata)
-        triage_nodes = {
-            "materia": ("PDF da matéria", "SAPL / materialegislativa"),
-            "justificativa": ("Justificativa", "Extração + ocultação de dados"),
-            "typesafe": ("TypeSafe", "Escores heurísticos"),
-        }
-        triage_cards = root_el.findall(
-            ".//svg:g[@data-layer='nodes']/svg:rect[@class='pl-card pl-triage-card']",
-            svg_ns,
-        )
-        self.assertEqual(
-            [card.attrib["data-node"] for card in triage_cards], list(triage_nodes)
-        )
-        self.assertEqual(len(triage_cards), 3)
-        self.assertIsNone(root_el.find(".//svg:rect[@data-node='catalogo']", svg_ns))
-        self.assertGreater(
-            int(triage_cards[0].attrib["y"]),
-            int(stage_rects[-2].attrib["y"]) + int(stage_rects[-2].attrib["height"]),
-        )
-        self.assertGreater(
-            int(stage_rects[-1].attrib["y"]),
-            int(triage_cards[-1].attrib["y"]) + int(triage_cards[-1].attrib["height"]),
-        )
-        for key, expected_labels in triage_nodes.items():
-            group = root_el.find(
-                f".//svg:g[@data-layer='labels']/svg:g[@data-node='{key}']", svg_ns
+            for path in root_el.findall(
+                ".//svg:g[@data-layer='connectors']/svg:path[@data-from]", svg_ns
             )
-            self.assertIsNotNone(group)
-            self.assertEqual(tuple(el.text for el in group), expected_labels)
-        triage_edges = [
-            (p.attrib["data-from"], p.attrib["data-to"])
-            for p in connector_paths
-            if p.attrib.get("class") == "pl-edge pl-edge-triage"
         ]
-        triage_keys = ["sapl", *triage_nodes, "painel"]
-        self.assertEqual(
-            triage_edges, list(zip(triage_keys[:-1], triage_keys[1:], strict=True))
+        self.assertCountEqual(
+            connectors,
+            [
+                ("sapl", "pdf", f"url(#{arrow})"),
+                ("pdf", "texto", f"url(#{arrow})"),
+                ("sapl", "metadados", f"url(#{arrow})"),
+                ("metadados", "regras", f"url(#{arrow})"),
+                ("texto", "parser", f"url(#{arrow})"),
+                ("parser", "regras", f"url(#{arrow})"),
+                ("regras", "lean", f"url(#{arrow})"),
+                ("lean", "painel", f"url(#{arrow})"),
+                ("texto", "typesafe", f"url(#{ai_arrow})"),
+                ("typesafe", "painel", f"url(#{ai_arrow})"),
+            ],
         )
-        graph_edges = [
-            p
-            for p in connector_paths
-            if "data-from" in p.attrib or "data-to" in p.attrib
-        ]
-        self.assertEqual(
-            len(graph_edges), len(solid_edges) + len(metadata_edges) + len(triage_edges)
-        )
-        for edge in graph_edges:
-            marker = (
-                triage_marker
-                if edge.attrib["class"] == "pl-edge pl-edge-triage"
-                else expected_marker
-            )
-            self.assertEqual(edge.attrib["marker-end"], f"url(#{marker})")
         return local_ids
 
     def test_readme_pipeline_assets(self) -> None:
@@ -5684,7 +5540,10 @@ const plain = v => JSON.parse(JSON.stringify(v));
             self.assertEqual(png_bytes[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(png_bytes[12:16], b"IHDR")
             width, height = struct.unpack(">II", png_bytes[16:24])
-            self.assertEqual((width, height), (1920, 1328))
+            self.assertEqual(
+                (width, height),
+                (2 * int(svg_root.attrib["width"]), 2 * int(svg_root.attrib["height"])),
+            )
             self.assertIn(png_bytes[25], (2, 6), f"{asset_path.name} must be truecolor")
 
         readme = readme_path.read_text(encoding="utf-8")
@@ -5706,9 +5565,10 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIsNotNone(img_match)
         alt_text = img_match.group(1).strip()
         self.assertGreaterEqual(len(alt_text), 30)
-        self.assertIn("Seven stages from SAPL", alt_text)
-        self.assertIn("with a metadata shortcut to the rules", alt_text)
-        self.assertIn("optional catalog display, outside Lean 4", alt_text)
+        self.assertIn("Four layers from SAPL", alt_text)
+        self.assertIn("Metadata goes straight to the audit rules", alt_text)
+        self.assertIn("TypeSafe scores legislative justification text", alt_text)
+        self.assertIn("go to the dashboard on separate paths", alt_text)
         self.assertNotIn("no-lean", alt_text.lower())
         pipeline_section_match = re.search(
             r"## From PDFs to auditable findings\n(.*?)\n## ",
