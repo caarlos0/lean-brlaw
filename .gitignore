@@ -6,6 +6,7 @@ __pycache__/
 .venv/
 .wrangler/
 .DS_Store
+/build/sites/
 docs/index.html
 docs/404.html
 docs/inicio/

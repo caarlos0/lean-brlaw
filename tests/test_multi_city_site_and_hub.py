@@ -1,0 +1,668 @@
+"""Tests for multi-city static site builds, CityRegistry, and lean.caarlos0.dev hub."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import struct
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from unittest import mock
+
+from scripts import city_config, gen_hub, gen_site
+from scripts.city_config import load_city, load_registry
+from tests._fixtures import _load_generated_site
+
+REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
+
+
+def _alt_city_toml(
+    *,
+    slug: str = "alt",
+    name: str = "Cidade Alternativa",
+    ibge: int = 4199999,
+    repo_url: str | None = None,
+) -> str:
+    mcr_section = REGISTRY_TEXT[
+        REGISTRY_TEXT.index("[cities.mcr]") : REGISTRY_TEXT.index("[cities.mer]")
+    ]
+    section = (
+        mcr_section.replace("cities.mcr", f"cities.{slug}")
+        .replace("4114609", str(ibge))
+        .replace("mcr.lean", f"{slug}.lean")
+        .replace("Marechal Cândido Rondon", name)
+        .replace("sapl.marechalcandidorondon.pr.leg.br", f"sapl.{slug}.example")
+        .replace('["PreviMCR"]', "[]")
+        .replace('["parana", "marechal", "candido", "rondon"]', "[]")
+    )
+    if repo_url is not None:
+        section = section.replace(
+            f'hostname = "{slug}.lean.caarlos0.dev"\n',
+            f'hostname = "{slug}.lean.caarlos0.dev"\nrepo_url = "{repo_url}"\n',
+            1,
+        )
+    return section
+
+
+def _assert_valid_social_png(tc: unittest.TestCase, path: Path) -> bytes:
+    tc.assertTrue(path.is_file(), f"missing {path}")
+    raw = path.read_bytes()
+    tc.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+    tc.assertEqual(raw[12:16], b"IHDR")
+    width, height = struct.unpack(">II", raw[16:24])
+    tc.assertEqual((width, height), (1200, 630))
+    return raw
+
+
+class TestCityRegistryAndMultiCitySite(unittest.TestCase):
+    def test_load_registry_exposes_active_and_planned_metadata(self) -> None:
+        registry = load_registry()
+        self.assertEqual(registry.default_city, "mcr")
+        self.assertEqual(tuple(registry.active.keys()), ("mcr",))
+        self.assertEqual(
+            tuple(registry.planned.keys()),
+            ("mer", "nsr", "tol", "cac"),
+        )
+        self.assertEqual(
+            registry.order,
+            ("mcr", "mer", "nsr", "tol", "cac"),
+        )
+        self.assertEqual(
+            [(c.slug, c.name, c.uf, c.ibge) for c in registry.planned_cities()],
+            [
+                ("mer", "Mercedes", "PR", 4115853),
+                ("nsr", "Nova Santa Rosa", "PR", 4117222),
+                ("tol", "Toledo", "PR", 4127700),
+                ("cac", "Cascavel", "PR", 4104808),
+            ],
+        )
+
+    def test_load_registry_rejects_reserved_hub_slug_and_bad_planned_metadata(
+        self,
+    ) -> None:
+        cases = (
+            (
+                "[cities.cac]",
+                "[cities.hub]",
+                "Reserved city slug",
+            ),
+            (
+                'name = "Cascavel"\n',
+                "",
+                "Missing fields: \\['name'\\]",
+            ),
+            (
+                'name = "Cascavel"\nuf = "PR"',
+                'name = "Cascavel"\nuf = "pr"',
+                "Invalid UF",
+            ),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cities.toml"
+            for old, new, err in cases:
+                with self.subTest(err=err):
+                    path.write_text(
+                        REGISTRY_TEXT.replace(old, new, 1), encoding="utf-8"
+                    )
+                    with self.assertRaisesRegex(ValueError, err):
+                        load_registry(path=path)
+
+    def test_generate_site_nested_build_dir_resolves_repo_root_and_city_config(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT
+                + "\n"
+                + _alt_city_toml(repo_url="https://example.org/org/custom-repo/"),
+                encoding="utf-8",
+            )
+            alt_city = load_city("alt", path=reg_path)
+            self.assertEqual(alt_city.site_dir(root), root / "build" / "sites" / "alt")
+            self.assertEqual(
+                alt_city.proof_base_url,
+                "https://example.org/org/custom-repo/blob/main/BrLaw/Achados",
+            )
+
+            # Theorem fixture and catalog live under repo_root (not out_path.parent.parent).
+            achados_lean_dir = root / "BrLaw" / "Achados"
+            achados_lean_dir.mkdir(parents=True)
+            (achados_lean_dir / "AltShard.lean").write_text(
+                "theorem alt_thm_1 : True := by decide\n",
+                encoding="utf-8",
+            )
+
+            data_dir = root / "data" / "alt"
+            txt_dir = data_dir / "txt"
+            txt_dir.mkdir(parents=True)
+            (txt_dir / "501.txt").write_text(
+                "Art. 1º Lei da Cidade Alternativa.\n", encoding="utf-8"
+            )
+            (data_dir / "catalog.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "source_id": 501,
+                            "urn": "urn:lex:br;parana;alt:municipal:lei:2024-01-10;10",
+                            "tipo_sigla": "LO",
+                            "numero": "10",
+                            "ano": 2024,
+                            "data": "2024-01-10",
+                            "ementa": "Norma de teste.",
+                            "url_norma": "https://sapl.alt.example/norma/501",
+                            "url_pdf": "https://sapl.alt.example/norma/501.pdf",
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            res_dir = root / "resultados" / "alt"
+            res_dir.mkdir(parents=True)
+            (res_dir / "achados.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "ALT-00001",
+                            "categoria": "remissao_norma_revogada",
+                            "grau": "certo",
+                            "urn_origem": "urn:lex:br;parana;alt:municipal:lei:2024-01-10;10",
+                            "norma_origem": "LO 10/2024",
+                            "url_origem": "https://sapl.alt.example/norma/501",
+                            "norma_alvo": "LO 1/1990",
+                            "url_alvo": "https://sapl.alt.example/norma/1",
+                            "detalhe": "Cita norma revogada",
+                            "trecho": "Art. 1º Aplica-se a Lei 1/1990.",
+                            "teorema": "alt_thm_1",
+                            "evidencia": "kernel_verified",
+                        },
+                        {
+                            "id": "ALT-00002",
+                            "categoria": "data_impossivel",
+                            "grau": "certo",
+                            "urn_origem": "urn:lex:br;parana;alt:municipal:lei:2024-01-10;10",
+                            "norma_origem": "LO 2157/1989",
+                            "url_origem": "https://evil.example/norma/12952",
+                            "norma_alvo": "LO 2157/1989",
+                            "url_alvo": "https://evil.example/norma/12952",
+                            "detalhe": "Data inexistente",
+                            "trecho": "em 31 de novembro de 1989.",
+                            "teorema": "unmatched_thm",
+                            "evidencia": "structurally_checked",
+                        },
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (res_dir / "resumo.json").write_text(
+                json.dumps(
+                    {
+                        "normas_no_catalogo": 1,
+                        "normas_com_texto": 1,
+                        "total_achados": 2,
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            out_dir = root / "build" / "sites" / "alt"
+            out_index = out_dir / "index.html"
+            count = gen_site.generate_site(
+                res_dir,
+                out_index,
+                city=alt_city,
+                repo_root=root,
+            )
+            self.assertEqual(count, 2)
+
+            site = _load_generated_site(out_index)
+            html = site["html"]
+            payload = site["payload"]
+
+            # Route shells and fallback exist inside build/sites/alt/.
+            for route in gen_site.SITE_ROUTE_ENTRYPOINTS:
+                self.assertTrue((out_dir / route / "index.html").is_file())
+            self.assertTrue((out_dir / "404.html").is_file())
+
+            # Zero hardcoded MCR strings in rendered HTML, data.js, app.js, and favicon.
+            favicon_text = (out_dir / "favicon.svg").read_text(encoding="utf-8")
+            for label, text in (
+                ("html", html),
+                ("data_js", site["data_js"]),
+                ("app_js", site["app_js"]),
+                ("favicon", favicon_text),
+            ):
+                with self.subTest(artifact=label):
+                    self.assertNotIn("Marechal", text)
+                    self.assertNotIn("marechalcandidorondon", text)
+                    self.assertNotIn("MCR_SITE_DATA", text)
+
+            self.assertIn(
+                "<h1>Auditoria da legislação de Cidade Alternativa</h1>", html
+            )
+            self.assertIn(
+                '<link rel="canonical" href="https://alt.lean.caarlos0.dev/" />', html
+            )
+            self.assertIn(
+                'content="https://alt.lean.caarlos0.dev/social-card.png"', html
+            )
+            self.assertIn('href="https://example.org/org/custom-repo"', html)
+            # Cross-origin url_origem must not leak into the pipeline example link.
+            self.assertNotIn("https://evil.example/norma/12952", html)
+            self.assertIn('href="https://sapl.alt.example/"', html)
+
+            # Explicit repo_root resolved both catalog and Lean proof shard.
+            self.assertEqual(payload["schema_version"], 1)
+            self.assertEqual(payload["catalog_count"], 1)
+            rows_by_id = {row["id"]: row for row in payload["rows"]}
+            self.assertEqual(
+                rows_by_id["ALT-00001"]["url_prova"],
+                "https://example.org/org/custom-repo/blob/main/BrLaw/Achados/AltShard.lean#L1",
+            )
+            self.assertEqual(rows_by_id["ALT-00002"]["url_prova"], "")
+
+            # Favicon and neutral social card emitted into build/sites/alt/.
+            self.assertIn(
+                'aria-label="Legislação Municipal de Cidade Alternativa"',
+                favicon_text,
+            )
+            root_el = ET.fromstring(favicon_text)
+            self.assertTrue(root_el.tag.endswith("}svg") or root_el.tag == "svg")
+            alt_png = _assert_valid_social_png(self, out_dir / "social-card.png")
+            mcr_master = (gen_site.SOCIAL_CARDS_DIR / "mcr.png").read_bytes()
+            self.assertNotEqual(alt_png, mcr_master)
+
+    def test_social_card_sequence_mcr_alt_mcr_preserves_mcr_master(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+            )
+            mcr = load_city("mcr", path=reg_path)
+            alt = load_city("alt", path=reg_path)
+
+            res_dir = root / "resultados"
+            res_dir.mkdir()
+            (res_dir / "achados.json").write_text("[]", encoding="utf-8")
+            (res_dir / "resumo.json").write_text(
+                json.dumps(
+                    {
+                        "normas_no_catalogo": 0,
+                        "normas_com_texto": 0,
+                        "total_achados": 0,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            shared_index = root / "docs" / "index.html"
+            mcr_master = (gen_site.SOCIAL_CARDS_DIR / "mcr.png").read_bytes()
+
+            gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
+            first_mcr = _assert_valid_social_png(
+                self, root / "docs" / "social-card.png"
+            )
+            self.assertEqual(first_mcr, mcr_master)
+
+            gen_site.generate_site(res_dir, shared_index, city=alt, repo_root=root)
+            alt_png = _assert_valid_social_png(self, root / "docs" / "social-card.png")
+            self.assertNotEqual(alt_png, mcr_master)
+
+            gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
+            second_mcr = _assert_valid_social_png(
+                self, root / "docs" / "social-card.png"
+            )
+            self.assertEqual(second_mcr, mcr_master)
+
+    def test_gen_site_cli_out_dir_all_cities_and_mutual_exclusion(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+            )
+            for slug in ("mcr", "alt"):
+                res_dir = root / "resultados" / slug
+                res_dir.mkdir(parents=True)
+                (res_dir / "achados.json").write_text("[]", encoding="utf-8")
+                (res_dir / "resumo.json").write_text(
+                    json.dumps(
+                        {
+                            "normas_no_catalogo": 1,
+                            "normas_com_texto": 1,
+                            "total_achados": 0,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+
+            with (
+                mock.patch.object(city_config, "REGISTRY_PATH", reg_path),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                with self.assertRaises(SystemExit):
+                    gen_site.main(["--city", "mcr", "--all-cities"], repo_root=root)
+
+                # Default target remains docs/index.html.
+                gen_site.main([], repo_root=root)
+                self.assertTrue((root / "docs" / "index.html").is_file())
+
+                # Single-city --out-dir targets exact directory.
+                gen_site.main(
+                    ["--city", "alt", "--out-dir", "custom-out"],
+                    repo_root=root,
+                )
+                self.assertTrue((root / "custom-out" / "index.html").is_file())
+
+                # --all-cities builds every active city under build/sites/<slug>/.
+                gen_site.main(["--all-cities"], repo_root=root)
+                self.assertTrue(
+                    (root / "build" / "sites" / "mcr" / "index.html").is_file()
+                )
+                self.assertTrue(
+                    (root / "build" / "sites" / "alt" / "index.html").is_file()
+                )
+                self.assertFalse((root / "build" / "sites" / "mer").exists())
+
+
+class TestHubGenerator(unittest.TestCase):
+    def _write_summary(
+        self,
+        root: Path,
+        slug: str,
+        *,
+        normas: int = 100,
+        com_texto: int = 95,
+        total_achados: int = 2,
+        dados_ate: str | None = "2026-12-10",
+        achados: list[dict] | None = None,
+    ) -> None:
+        res_dir = root / "resultados" / slug
+        res_dir.mkdir(parents=True, exist_ok=True)
+        resumo: dict = {
+            "normas_no_catalogo": normas,
+            "normas_com_texto": com_texto,
+            "total_achados": total_achados,
+        }
+        if dados_ate is not None:
+            resumo["achados_por_legislatura"] = {"dados_ate": dados_ate}
+        (res_dir / "resumo.json").write_text(json.dumps(resumo), encoding="utf-8")
+        if achados is not None:
+            (res_dir / "achados.json").write_text(json.dumps(achados), encoding="utf-8")
+
+    def test_generate_hub_joins_active_and_planned_cities_and_escapes_html(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            raw_toml = (
+                REGISTRY_TEXT.replace(
+                    'name = "Mercedes"', 'name = "Mercedes & <Oeste>"', 1
+                )
+                + "\n"
+                + _alt_city_toml(name="Cidade <Segura> & Cia")
+            )
+            reg_path.write_text(raw_toml, encoding="utf-8")
+
+            # Active city mcr: all kernel_verified.
+            self._write_summary(
+                root,
+                "mcr",
+                normas=1000,
+                com_texto=994,
+                total_achados=2,
+                dados_ate="2026-12-10",
+                achados=[
+                    {"id": "1", "evidencia": "kernel_verified"},
+                    {"id": "2", "evidencia": "kernel_verified"},
+                ],
+            )
+            # Active city alt: 1 of 2 kernel_verified -> partial badge, not full.
+            self._write_summary(
+                root,
+                "alt",
+                normas=50,
+                com_texto=25,
+                total_achados=2,
+                dados_ate="2026-11-05",
+                achados=[
+                    {"id": "1", "evidencia": "kernel_verified"},
+                    {"id": "2", "evidencia": "structurally_checked"},
+                ],
+            )
+            # Stray summary for a planned city must NOT turn it active/completed.
+            self._write_summary(
+                root,
+                "mer",
+                normas=7777,
+                com_texto=7777,
+                total_achados=10,
+                dados_ate="2026-12-01",
+            )
+
+            out_dir = root / "build" / "sites" / "hub"
+            summary = gen_hub.generate_hub(
+                out_dir, repo_root=root, registry_path=reg_path
+            )
+            self.assertEqual(summary.active_count, 2)
+            self.assertEqual(summary.planned_count, 4)
+            self.assertEqual(summary.total_norms, 1050)
+            self.assertEqual(summary.total_findings, 4)
+
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn(
+                '<link rel="canonical" href="https://lean.caarlos0.dev/" />', html
+            )
+            self.assertIn('content="https://lean.caarlos0.dev/social-card.png"', html)
+            self.assertIn('href="https://mcr.lean.caarlos0.dev/"', html)
+            self.assertIn('href="https://alt.lean.caarlos0.dev/"', html)
+            self.assertIn("99,4%", html)
+            self.assertIn("Dados até", html)
+            self.assertIn("10/12/2026", html)
+            self.assertIn("Verificada no kernel do Lean 4", html)
+            self.assertIn("1 de 2 verificados no kernel", html)
+
+            # HTML escaping for untrusted/special characters in config.
+            self.assertIn("Cidade &lt;Segura&gt; &amp; Cia (PR)", html)
+            self.assertIn("Mercedes &amp; &lt;Oeste&gt; (PR)", html)
+            self.assertNotIn("<Segura>", html)
+            self.assertNotIn("<Oeste>", html)
+
+            # Planned cities are non-linked and stay planned even with stray summary.
+            self.assertNotIn("mer.lean.caarlos0.dev", html)
+            self.assertNotIn("tol.lean.caarlos0.dev", html)
+            self.assertIn('data-city="mer"', html)
+            self.assertIn('data-city="cac"', html)
+            self.assertNotIn("7.777", html)
+
+            # No BrLaw product branding or banned arrow glyphs.
+            self.assertNotIn("brlaw", html.lower())
+            for ch in "↗→←↖↘↙⇒⇐➜➔➝➞➡":
+                self.assertNotIn(ch, html)
+
+            # Emitted hub assets and 404 page.
+            self.assertTrue((out_dir / "assets" / "styles.css").is_file())
+            self.assertTrue((out_dir / "404.html").is_file())
+            hub_404 = (out_dir / "404.html").read_text(encoding="utf-8")
+            self.assertIn('href="/"', hub_404)
+            favicon_svg = (out_dir / "favicon.svg").read_text(encoding="utf-8")
+            self.assertIn("Auditoria formal de legislação municipal", favicon_svg)
+            self.assertNotIn("Marechal", favicon_svg)
+            hub_png = _assert_valid_social_png(self, out_dir / "social-card.png")
+            mcr_master = (gen_site.SOCIAL_CARDS_DIR / "mcr.png").read_bytes()
+            self.assertNotEqual(hub_png, mcr_master)
+
+    def test_generate_hub_fails_loudly_on_missing_active_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "build" / "sites" / "hub"
+            with self.assertRaisesRegex(FileNotFoundError, "mcr"):
+                gen_hub.generate_hub(out_dir, repo_root=root)
+
+    def test_generate_hub_handles_missing_achados_and_zero_findings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+            )
+            # mcr has findings but no achados.json -> unavailable.
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=3)
+            # alt has 0 findings -> no findings.
+            self._write_summary(root, "alt", normas=10, com_texto=0, total_achados=0)
+
+            out_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root, registry_path=reg_path)
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Verificação no kernel indisponível", html)
+            self.assertIn("Sem achados registrados", html)
+            self.assertNotIn("Verificada no kernel do Lean 4", html)
+
+    def test_generate_hub_flags_inconsistent_achados_count(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+            )
+            # mcr: achados has 3 verified rows while resumo says total_achados=2.
+            self._write_summary(
+                root,
+                "mcr",
+                normas=10,
+                com_texto=10,
+                total_achados=2,
+                achados=[
+                    {"id": "1", "evidencia": "kernel_verified"},
+                    {"id": "2", "evidencia": "kernel_verified"},
+                    {"id": "3", "evidencia": "kernel_verified"},
+                ],
+            )
+            # alt: resumo says 0 findings while achados has 1 row.
+            self._write_summary(
+                root,
+                "alt",
+                normas=10,
+                com_texto=10,
+                total_achados=0,
+                achados=[{"id": "1", "evidencia": "structurally_checked"}],
+            )
+
+            out_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root, registry_path=reg_path)
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count("Verificação inconsistente nos artefatos"), 2)
+            self.assertNotIn("3 de 2 verificados", html)
+            self.assertNotIn("Sem achados registrados", html)
+
+    def test_site_clears_stale_catalog_assets_and_renders_city_pipeline_example(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+            )
+            alt_city = load_city("alt", path=reg_path)
+
+            out_dir = root / "docs"
+            (out_dir / "search").mkdir(parents=True)
+            (out_dir / "txt").mkdir(parents=True)
+            (out_dir / "laws.json").write_text("[]", encoding="utf-8")
+            (out_dir / "search" / "00.json").write_text("{}", encoding="utf-8")
+            (out_dir / "txt" / "2020.json").write_text("{}", encoding="utf-8")
+
+            res_dir = root / "resultados" / "alt"
+            res_dir.mkdir(parents=True)
+            (res_dir / "resumo.json").write_text(
+                json.dumps(
+                    {
+                        "normas_no_catalogo": 1,
+                        "normas_com_texto": 1,
+                        "total_achados": 1,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (res_dir / "achados.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "alt-date-1",
+                            "categoria": "data_impossivel",
+                            "grau": "certo",
+                            "norma_origem": "LO 42/2020",
+                            "url_origem": "https://sapl.alt.pr.leg.br/norma/777",
+                            "detalhe": "Data inexistente: 30/02/2020",
+                            "trecho": "em 30 de fevereiro de 2020",
+                            "evidencia": "kernel_verified",
+                            "evidencias": [
+                                {
+                                    "papel": "data_citada",
+                                    "tipo_fonte": "texto_extraido",
+                                    "source_id": 777,
+                                    "trecho_exato": "30 de fevereiro de 2020",
+                                    "linha_inicio": 17,
+                                    "linha_fim": 17,
+                                }
+                            ],
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            gen_site.generate_site(
+                res_dir,
+                out_dir / "index.html",
+                data_dir=root / "data" / "alt",
+                city=alt_city,
+                repo_root=root,
+            )
+
+            # Stale catalog assets from a previous city build must be cleared.
+            self.assertFalse((out_dir / "laws.json").exists())
+            self.assertFalse((out_dir / "search").exists())
+            self.assertFalse((out_dir / "txt").exists())
+
+            # Pipeline example uses the city's own finding, not MCR's LO 2157/1989.
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn("LO 42/2020", html)
+            self.assertIn("linha 17 do texto extraído", html)
+            self.assertIn("30 de fevereiro de 2020", html)
+            self.assertIn("fevereiro não tem dia 30.", html)
+            self.assertIn('href="https://sapl.alt.example/norma/777"', html)
+            self.assertNotIn("sapl.alt.pr.leg.br", html)
+            self.assertNotIn("LO 2157/1989", html)
+            self.assertNotIn("linha 145", html)
+
+    def test_same_origin_rejects_ambiguous_authority_urls(self) -> None:
+        base = "https://sapl.alt.pr.leg.br"
+        self.assertTrue(
+            gen_site._same_origin("https://sapl.alt.pr.leg.br/norma/1", base)
+        )
+        self.assertFalse(
+            gen_site._same_origin(
+                r"https://sapl.alt.pr.leg.br\@evil.example/norma/1", base
+            )
+        )
+        self.assertFalse(
+            gen_site._same_origin(
+                "https://sapl.alt.pr.leg.br@evil.example/norma/1", base
+            )
+        )
+        self.assertFalse(
+            gen_site._same_origin("https://sapl.alt.pr.leg.br\n/norma/1", base)
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

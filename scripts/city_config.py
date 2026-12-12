@@ -24,7 +24,16 @@ from scripts.legislaturas import (
 from scripts.sources.sapl import SaplConfig
 
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "cities.toml"
+DEFAULT_REPO_URL = "https://github.com/caarlos0/mcr-law-lean"
 _SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+_RESERVED_SLUGS = frozenset({"hub"})
+
+
+def _validate_slug(slug: str) -> None:
+    if not _SLUG.fullmatch(slug):
+        raise ValueError(f"Invalid city slug: {slug!r}")
+    if slug in _RESERVED_SLUGS:
+        raise ValueError(f"Reserved city slug: {slug!r}")
 
 
 @dataclass(frozen=True)
@@ -35,6 +44,20 @@ class HistorySource:
 
     def metadata(self) -> dict[str, str]:
         return {"nome": self.name, "url": self.url, "capturado_em": self.captured_at}
+
+
+@dataclass(frozen=True)
+class PlannedCity:
+    """A planned municipality registered for display on the hub only."""
+
+    slug: str
+    status: str
+    name: str
+    uf: str
+    ibge: int
+
+    def __post_init__(self) -> None:
+        _validate_slug(self.slug)
 
 
 @dataclass(frozen=True)
@@ -65,16 +88,43 @@ class CityConfig:
     quality_exempt_mixed_case: frozenset[str]
     quality_place_anchors: frozenset[str]
     quorum_config: Path | None
+    repo_url: str = DEFAULT_REPO_URL
 
     def __post_init__(self) -> None:
-        if not _SLUG.fullmatch(self.slug):
-            raise ValueError(f"Invalid city slug: {self.slug!r}")
+        _validate_slug(self.slug)
+
+    @property
+    def site_url(self) -> str:
+        return f"https://{self.hostname}/"
+
+    @property
+    def proof_base_url(self) -> str:
+        return f"{self.repo_url.rstrip('/')}/blob/main/BrLaw/Achados"
 
     def data_dir(self, repo_root: Path) -> Path:
         return repo_root / "data" / self.slug
 
     def resultados_dir(self, repo_root: Path) -> Path:
         return repo_root / "resultados" / self.slug
+
+    def site_dir(self, repo_root: Path) -> Path:
+        return repo_root / "build" / "sites" / self.slug
+
+
+@dataclass(frozen=True)
+class CityRegistry:
+    """Validated view of active and planned municipalities from cities.toml."""
+
+    default_city: str
+    active: Mapping[str, CityConfig]
+    planned: Mapping[str, PlannedCity]
+    order: tuple[str, ...]
+
+    def active_cities(self) -> tuple[CityConfig, ...]:
+        return tuple(self.active.values())
+
+    def planned_cities(self) -> tuple[PlannedCity, ...]:
+        return tuple(self.planned.values())
 
 
 def _fields(
@@ -137,11 +187,9 @@ def _source(raw: dict) -> HistorySource:
     return HistorySource(**row)
 
 
-_COMMON = {"status": str, "ibge": int}
+_COMMON = {"status": str, "name": str, "uf": str, "ibge": int}
 _ACTIVE = {
     **_COMMON,
-    "name": str,
-    "uf": str,
     "adapter": str,
     "sapl": dict,
     "act_type_ids": list,
@@ -164,10 +212,19 @@ _ACTIVE = {
 }
 
 
-def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
-    row = _fields(raw, _ACTIVE, {"quorum_config": str}).copy()
+def _planned_city(slug: str, raw: dict) -> PlannedCity:
+    row = _fields(raw, _COMMON)
     if not re.fullmatch(r"[A-Z]{2}", row["uf"]):
         raise ValueError(f"Invalid UF: {row['uf']!r}")
+    return PlannedCity(slug=slug, **row)
+
+
+def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
+    row = _fields(raw, _ACTIVE, {"quorum_config": str, "repo_url": str}).copy()
+    if not re.fullmatch(r"[A-Z]{2}", row["uf"]):
+        raise ValueError(f"Invalid UF: {row['uf']!r}")
+    if "repo_url" in row:
+        row["repo_url"] = _url(row["repo_url"], "repo_url").rstrip("/")
     if row.pop("adapter") != "sapl":
         raise ValueError("Unsupported source adapter; expected sapl")
     if row["hostname"] != f"{slug}.lean.caarlos0.dev":
@@ -269,8 +326,8 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     return CityConfig(slug=slug, **row)
 
 
-def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfig:
-    """Validate the whole registry and select an active city (default: registry default)."""
+def load_registry(*, path: Path | None = None) -> CityRegistry:
+    """Validate and return the full registry of active and planned cities."""
     path = path if path is not None else REGISTRY_PATH
     try:
         with path.open("rb") as file:
@@ -278,11 +335,12 @@ def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfi
         _fields(raw, {"registry": dict, "cities": dict})
         default = _fields(raw["registry"], {"default_city": str})["default_city"]
         active: dict[str, CityConfig] = {}
+        planned: dict[str, PlannedCity] = {}
+        order: list[str] = []
         seen_ibge: set[int] = set()
         for key, city in raw["cities"].items():
             try:
-                if not _SLUG.fullmatch(key):
-                    raise ValueError(f"Invalid city slug: {key!r}")
+                _validate_slug(key)
                 if not isinstance(city, dict) or city.get("status") not in (
                     "active",
                     "planned",
@@ -295,9 +353,10 @@ def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfi
                     raise ValueError(f"Duplicate IBGE code: {ibge}")
                 seen_ibge.add(ibge)
                 if city["status"] == "planned":
-                    _fields(city, _COMMON, {"name": str, "uf": str})
+                    planned[key] = _planned_city(key, city)
                 else:
                     active[key] = _active_city(key, city, path.parent)
+                order.append(key)
             except ValueError as exc:
                 raise ValueError(f"cities.{key}: {exc}") from exc
         if default not in active:
@@ -307,13 +366,24 @@ def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfi
     except (OSError, ValueError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
 
-    selected = default if slug is None else slug
-    if selected in active:
-        return active[selected]
-    if selected in raw["cities"]:
+    return CityRegistry(
+        default_city=default,
+        active=MappingProxyType(active),
+        planned=MappingProxyType(planned),
+        order=tuple(order),
+    )
+
+
+def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfig:
+    """Validate the whole registry and select an active city (default: registry default)."""
+    registry = load_registry(path=path)
+    selected = registry.default_city if slug is None else slug
+    if selected in registry.active:
+        return registry.active[selected]
+    if selected in registry.planned:
         raise ValueError(f"City {selected!r} is planned and cannot run the audit")
     raise ValueError(
-        f"Unknown city {selected!r}; active cities: {', '.join(sorted(active))}"
+        f"Unknown city {selected!r}; active cities: {', '.join(sorted(registry.active))}"
     )
 
 

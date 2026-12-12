@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
-from functools import partial
+from functools import lru_cache, partial
 
 try:
     import fcntl
@@ -15,14 +15,25 @@ import json
 import math
 import os
 import re
+import shutil
 import sqlite3
+import struct
 import time
+import zlib
 from html import escape as html_escape
 from pathlib import Path
 from string import Template
+from urllib.parse import urlsplit
 
 from scripts.categorize import TOPIC_LABELS, categorize_law
-from scripts.city_config import CityConfig, add_city_argument, load_city, select_city
+from scripts.city_config import (
+    DEFAULT_REPO_URL,
+    CityConfig,
+    add_city_argument,
+    load_city,
+    load_registry,
+    select_city,
+)
 from scripts.extract_text import is_placeholder_text
 from scripts.legislaturas import (
     backfill_legislature_mayors,
@@ -704,6 +715,13 @@ def generate_catalog_assets(
     """Write docs/laws.json, docs/txt/<year>.json, and 64 inverted-index shards."""
     catalog_path = data_dir / "catalog.json"
     if not catalog_path.exists():
+        stale_laws = docs_dir / "laws.json"
+        if stale_laws.exists():
+            stale_laws.unlink()
+        for stale_dir_name in ("search", "txt"):
+            stale_dir = docs_dir / stale_dir_name
+            if stale_dir.is_dir():
+                shutil.rmtree(stale_dir)
         if origin_ids_out is not None:
             origin_ids_out[:] = [None] * len(achados)
         if catalog_out is not None:
@@ -1266,8 +1284,9 @@ def generate_catalog_assets(
             conn.close()
 
 
-REPO_URL = "https://github.com/caarlos0/mcr-law-lean"
+REPO_URL = DEFAULT_REPO_URL
 LEAN_URL = "https://lean-lang.org/"
+SITE_DATA_SCHEMA_VERSION = 1
 SITE_SOCIAL_IMAGE_WIDTH = 1200
 SITE_SOCIAL_IMAGE_HEIGHT = 630
 RE_THEOREM_DEF = re.compile(r"^theorem\s+(\S+)\s*:")
@@ -1276,6 +1295,106 @@ SITE_ASSETS_DIR = Path(__file__).resolve().parent / "site"
 SITE_TEMPLATE_PATH = SITE_ASSETS_DIR / "index.html"
 SITE_STYLES_PATH = SITE_ASSETS_DIR / "styles.css"
 SITE_APP_JS_PATH = SITE_ASSETS_DIR / "app.js"
+SITE_FAVICON_TEMPLATE_PATH = SITE_ASSETS_DIR / "favicon.svg"
+SOCIAL_CARDS_DIR = Path(__file__).resolve().parent / "assets" / "social-cards"
+
+
+def render_favicon_svg(aria_label: str) -> str:
+    """Render the shared SVG favicon with a site-specific accessible label."""
+    template = Template(SITE_FAVICON_TEMPLATE_PATH.read_text(encoding="utf-8"))
+    return template.substitute(aria_label=html_escape(aria_label, quote=True))
+
+
+def _png_chunk(tag: bytes, payload: bytes) -> bytes:
+    return (
+        struct.pack(">I", len(payload))
+        + tag
+        + payload
+        + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+    )
+
+
+def _fill_rect(
+    rows: list[bytearray],
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    rgb: tuple[int, int, int],
+) -> None:
+    color = bytes(rgb)
+    span = color * (x1 - x0)
+    start = 1 + x0 * 3
+    end = 1 + x1 * 3
+    for y in range(y0, y1):
+        rows[y][start:end] = span
+
+
+@lru_cache(maxsize=1)
+def render_neutral_social_card_png() -> bytes:
+    """Render a deterministic 1200x630 neutral editorial social card PNG."""
+    width = SITE_SOCIAL_IMAGE_WIDTH
+    height = SITE_SOCIAL_IMAGE_HEIGHT
+    paper = (252, 249, 243)
+    border = (228, 222, 211)
+    terracotta = (124, 62, 38)
+    ink = (24, 24, 23)
+    muted = (118, 112, 102)
+    green = (31, 92, 58)
+    pill_warm = (239, 231, 216)
+    pill_green = (217, 233, 220)
+
+    base_row = b"\x00" + bytes(paper) * width
+    rows = [bytearray(base_row) for _ in range(height)]
+
+    # Top editorial terracotta bar and document-check emblem.
+    _fill_rect(rows, 96, 118, 280, 128, terracotta)
+    _fill_rect(rows, 96, 176, 680, 216, ink)
+    _fill_rect(rows, 96, 236, 520, 276, ink)
+    _fill_rect(rows, 96, 310, 920, 314, terracotta)
+    _fill_rect(rows, 96, 352, 760, 368, muted)
+    _fill_rect(rows, 96, 386, 620, 402, muted)
+    _fill_rect(rows, 96, 470, 1104, 472, border)
+
+    # Bottom editorial pill accents and formal verification badge block.
+    _fill_rect(rows, 96, 504, 290, 548, pill_warm)
+    _fill_rect(rows, 314, 504, 578, 548, pill_green)
+    _fill_rect(rows, 336, 522, 354, 530, green)
+
+    # Right-side document emblem matching favicon geometry.
+    _fill_rect(rows, 960, 160, 1104, 330, border)
+    _fill_rect(rows, 968, 168, 1096, 322, paper)
+    _fill_rect(rows, 992, 206, 1072, 214, ink)
+    _fill_rect(rows, 992, 232, 1054, 240, terracotta)
+    _fill_rect(rows, 992, 258, 1044, 266, muted)
+    _fill_rect(rows, 1042, 280, 1078, 296, green)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    idat = zlib.compress(b"".join(rows), level=9)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", idat)
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def write_site_static_assets(
+    out_dir: Path, *, aria_label: str, slug: str | None = None
+) -> None:
+    """Emit favicon.svg and social-card.png into a generated site directory."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "favicon.svg").write_text(
+        render_favicon_svg(aria_label), encoding="utf-8"
+    )
+    city_card = SOCIAL_CARDS_DIR / f"{slug}.png" if slug else None
+    png_bytes = (
+        city_card.read_bytes()
+        if city_card is not None and city_card.is_file()
+        else render_neutral_social_card_png()
+    )
+    (out_dir / "social-card.png").write_bytes(png_bytes)
+
 
 RE_DARK_MEDIA_ROOT = re.compile(
     r"@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{\s*:root\s*\{([^}]*)\}",
@@ -1456,40 +1575,186 @@ def _render_404_fallback(site_title: str) -> str:
     )
 
 
-def _pipeline_example_audit_href(rows: list[dict], root_prefix: str = "./") -> str:
+_MONTH_NAMES_PT = (
+    "",
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+)
+_RE_IMPOSSIBLE_DMY = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+
+
+def _origin_key(url: str) -> tuple[str, str, int] | None:
+    if not url or "\\" in url or any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in url):
+        return None
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return None
+    if (
+        parts.scheme not in {"http", "https"}
+        or not parts.hostname
+        or parts.username is not None
+        or parts.password is not None
+    ):
+        return None
+    if port is None:
+        port = 443 if parts.scheme == "https" else 80
+    return (parts.scheme.lower(), parts.hostname.lower(), port)
+
+
+def _same_origin(url: str, base_url: str) -> bool:
+    left = _origin_key(url)
+    right = _origin_key(base_url)
+    return left is not None and left == right
+
+
+def _example_excerpt(row: dict) -> str:
+    for ev in row.get("evidencias") or []:
+        if isinstance(ev, dict):
+            exact = str(ev.get("trecho_exato") or "").strip()
+            if exact:
+                return exact[:120]
+    return str(row.get("trecho") or "").strip()[:120]
+
+
+def _example_line(row: dict) -> int | None:
+    for ev in row.get("evidencias") or []:
+        if isinstance(ev, dict):
+            line = ev.get("linha_inicio")
+            if isinstance(line, int) and not isinstance(line, bool) and line > 0:
+                return line
+    return None
+
+
+def _example_source_id(row: dict) -> int | None:
+    origin_id = row.get("origin_law_id")
+    if isinstance(origin_id, int) and not isinstance(origin_id, bool) and origin_id > 0:
+        return origin_id
+    for ev in row.get("evidencias") or []:
+        if isinstance(ev, dict):
+            sid = ev.get("source_id")
+            if isinstance(sid, int) and not isinstance(sid, bool) and sid > 0:
+                return sid
+    return None
+
+
+def _find_pipeline_example_row(rows: list[dict]) -> dict | None:
+    fallback: dict | None = None
     for row in rows:
         if row.get("categoria") != "data_impossivel":
             continue
+        norma = str(row.get("norma_origem") or "").strip()
+        excerpt = _example_excerpt(row)
+        if not norma or not excerpt:
+            continue
         origin_id = row.get("origin_law_id")
-        is_target_law = (
+        is_classic_mcr = (
             origin_id == 12952
             or "/norma/12952" in str(row.get("url_origem", ""))
-            or row.get("norma_origem") == "LO 2157/1989"
-        )
-        if not is_target_law:
-            continue
-        has_quote = "31 de novembro de 1989" in str(row.get("trecho", "")) or any(
-            isinstance(ev, dict) and ev.get("trecho_exato") == "31 de novembro de 1989"
-            for ev in (row.get("evidencias") or [])
-        )
-        if not has_quote:
-            continue
-        if isinstance(origin_id, int) and origin_id > 0:
-            return f"{root_prefix}achados?lei={origin_id}&categoria=data_impossivel"
-        tipo = str(row.get("tipo") or "")
-        ano = row.get("ano")
-        if tipo and isinstance(ano, int) and ano > 0:
-            return (
-                f"{root_prefix}achados?categoria=data_impossivel&tipo={tipo}&ano={ano}"
+            or norma == "LO 2157/1989"
+        ) and "31 de novembro de 1989" in (excerpt + " " + str(row.get("trecho") or ""))
+        if is_classic_mcr:
+            return row
+        if fallback is None:
+            fallback = row
+    return fallback
+
+
+def _pipeline_example_audit_href(
+    rows: list[dict],
+    root_prefix: str = "./",
+    *,
+    example_row: dict | None = None,
+) -> str:
+    row = example_row if example_row is not None else _find_pipeline_example_row(rows)
+    if row is None:
+        return f"{root_prefix}achados"
+    origin_id = row.get("origin_law_id")
+    if isinstance(origin_id, int) and origin_id > 0:
+        return f"{root_prefix}achados?lei={origin_id}&categoria=data_impossivel"
+    tipo = str(row.get("tipo") or "")
+    ano = row.get("ano")
+    if tipo and isinstance(ano, int) and ano > 0:
+        return f"{root_prefix}achados?categoria=data_impossivel&tipo={tipo}&ano={ano}"
+    return f"{root_prefix}achados?categoria=data_impossivel"
+
+
+def _pipeline_example_meta(
+    example_row: dict | None, city: CityConfig
+) -> dict[str, str]:
+    portal_url = f"{city.sapl.base_url}/"
+    if example_row is None:
+        return {
+            "label": "Exemplo ilustrativo",
+            "citation": "Data impossível em texto legislativo",
+            "excerpt": "31 de novembro",
+            "proposition": (
+                "Proposição: decodificação da data citada e checagem da regra de "
+                "calendário; novembro não tem dia 31."
+            ),
+            "source_href": portal_url,
+            "source_label": "Consultar portal SAPL",
+        }
+
+    norma = str(example_row.get("norma_origem") or "").strip()
+    line = _example_line(example_row)
+    citation = (
+        f"{norma} · linha {line} do texto extraído" if line is not None else norma
+    )
+    excerpt = _example_excerpt(example_row)
+    proposition = (
+        "Proposição: decodificação da data citada e checagem da regra de calendário."
+    )
+    date_match = _RE_IMPOSSIBLE_DMY.search(str(example_row.get("detalhe") or ""))
+    if date_match:
+        day = int(date_match.group(1))
+        month = int(date_match.group(2))
+        if 1 <= month <= 12 and day > 0:
+            proposition = (
+                "Proposição: decodificação da data citada e checagem da regra de "
+                f"calendário; {_MONTH_NAMES_PT[month]} não tem dia {day}."
             )
-        return f"{root_prefix}achados?categoria=data_impossivel"
-    return f"{root_prefix}achados"
+
+    source_id = _example_source_id(example_row)
+    raw_url = str(example_row.get("url_origem") or "").strip()
+    if source_id is not None:
+        source_href = f"{city.sapl.base_url.rstrip('/')}/norma/{source_id}"
+        source_label = "Consultar norma no SAPL"
+    elif raw_url and _same_origin(raw_url, city.sapl.base_url):
+        source_href = raw_url
+        source_label = "Consultar norma no SAPL"
+    else:
+        source_href = portal_url
+        source_label = "Consultar portal SAPL"
+
+    return {
+        "label": "Exemplo real",
+        "citation": citation,
+        "excerpt": excerpt,
+        "proposition": proposition,
+        "source_href": source_href,
+        "source_label": source_label,
+    }
 
 
-def _index_lean_theorems(repo_root: Path) -> dict[str, str]:
+def _index_lean_theorems(
+    repo_root: Path, proof_base_url: str | None = None
+) -> dict[str, str]:
     achados_dir = repo_root / "BrLaw" / "Achados"
     if not achados_dir.is_dir():
         return {}
+    base_url = (proof_base_url or f"{REPO_URL}/blob/main/BrLaw/Achados").rstrip("/")
     urls: dict[str, str] = {}
     for path in sorted(achados_dir.glob("*.lean")):
         for lineno, line in enumerate(
@@ -1498,9 +1763,7 @@ def _index_lean_theorems(repo_root: Path) -> dict[str, str]:
         ):
             m = RE_THEOREM_DEF.match(line)
             if m:
-                urls[m.group(1)] = (
-                    f"{REPO_URL}/blob/main/BrLaw/Achados/{path.name}#L{lineno}"
-                )
+                urls[m.group(1)] = f"{base_url}/{path.name}#L{lineno}"
     return urls
 
 
@@ -1646,13 +1909,14 @@ def generate_site(
     use_cache: bool = True,
     *,
     city: CityConfig | None = None,
+    repo_root: Path | None = None,
 ) -> int:
     """Write the HTML dashboard shell, versioned static assets, and catalog/search data. Returns finding count."""
     achados = json.loads((resultados_dir / "achados.json").read_text(encoding="utf-8"))
     resumo = json.loads((resultados_dir / "resumo.json").read_text(encoding="utf-8"))
-    repo_root = out_path.parent.parent
+    repo_root = repo_root if repo_root is not None else out_path.parent.parent
     city = city if city is not None else load_city()
-    theorem_urls = _index_lean_theorems(repo_root)
+    theorem_urls = _index_lean_theorems(repo_root, proof_base_url=city.proof_base_url)
 
     if data_dir is None:
         data_dir = city.data_dir(repo_root)
@@ -1753,6 +2017,7 @@ def generate_site(
     evidence_fingerprint = _evidence_snapshot_fingerprint(rows)
     payload_json = json.dumps(
         {
+            "schema_version": SITE_DATA_SCHEMA_VERSION,
             "resumo": resumo_embed,
             "rows": rows,
             "severities": SEVERITY_META,
@@ -1774,7 +2039,7 @@ def generate_site(
         "<", "\\u003c"
     )
     data_js_bytes = (
-        f"globalThis.MCR_SITE_DATA = JSON.parse({payload_js_literal});\n".encode()
+        f"globalThis.LAW_AUDIT_SITE_DATA = JSON.parse({payload_js_literal});\n".encode()
     )
 
     template_text = SITE_TEMPLATE_PATH.read_text(encoding="utf-8")
@@ -1799,12 +2064,15 @@ def generate_site(
     ).replace("</", "<\\/")
 
     template = Template(template_text)
-    site_url = f"https://{city.hostname}/"
+    site_url = city.site_url
     social_image_alt = (
         f"{city.site_title}: pesquisa de leis públicas "
         "da Câmara Municipal e verificação automatizada dos textos oficiais."
     )
+    example_row = _find_pipeline_example_row(rows)
+    pipeline_example = _pipeline_example_meta(example_row, city)
     common_ctx = dict(
+        city_name=html_escape(city.name, quote=True),
         site_title=html_escape(city.site_title, quote=True),
         site_name=html_escape(city.site_title, quote=True),
         site_description=html_escape(city.site_description, quote=True),
@@ -1817,9 +2085,21 @@ def generate_site(
         theme_color_dark=html_escape(theme_color_dark, quote=True),
         sapl_url=html_escape(f"{city.sapl.base_url}/", quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
-        repo_url=html_escape(REPO_URL, quote=True),
+        repo_url=html_escape(city.repo_url, quote=True),
         pipeline_desktop_svg=pipeline_desktop_svg,
         pipeline_mobile_svg=pipeline_mobile_svg,
+        pipeline_example_label=html_escape(pipeline_example["label"], quote=True),
+        pipeline_example_citation=html_escape(pipeline_example["citation"], quote=True),
+        pipeline_example_excerpt=html_escape(pipeline_example["excerpt"], quote=True),
+        pipeline_example_proposition=html_escape(
+            pipeline_example["proposition"], quote=True
+        ),
+        pipeline_example_source_href=html_escape(
+            pipeline_example["source_href"], quote=True
+        ),
+        pipeline_example_source_label=html_escape(
+            pipeline_example["source_label"], quote=True
+        ),
         asset_urls_json=asset_urls_json,
     )
 
@@ -1835,7 +2115,9 @@ def generate_site(
             findings_href=html_escape(f"{root_prefix}achados", quote=True),
             catalog_href=html_escape(f"{root_prefix}catalogo", quote=True),
             pipeline_example_audit_href=html_escape(
-                _pipeline_example_audit_href(rows, root_prefix=root_prefix),
+                _pipeline_example_audit_href(
+                    rows, root_prefix=root_prefix, example_row=example_row
+                ),
                 quote=True,
             ),
             data_js_url=html_escape(
@@ -1847,6 +2129,11 @@ def generate_site(
         )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    write_site_static_assets(
+        out_path.parent,
+        aria_label=f"Legislação Municipal de {city.name}",
+        slug=city.slug,
+    )
     out_path.write_text(_render_shell("./"), encoding="utf-8")
     route_shell_html = _render_shell("../")
     for route_name in SITE_ROUTE_ENTRYPOINTS:
@@ -1859,26 +2146,66 @@ def generate_site(
     return len(rows)
 
 
+def _resolve_out_dir(raw: Path | None, default: Path, repo_root: Path) -> Path:
+    if raw is None:
+        return default
+    return raw if raw.is_absolute() else repo_root / raw
+
+
 def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Generate the static dashboard bundle."
     )
     add_city_argument(parser)
     parser.add_argument(
+        "--all-cities",
+        action="store_true",
+        help="Build static bundles for every active city under build/sites/<slug>/ (or --out-dir/<slug>/).",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        help="Destination directory for one city, or parent directory of <slug>/ when --all-cities is set.",
+    )
+    parser.add_argument(
         "--no-cache",
         action="store_true",
         help="Disable the incremental SQLite cache and rebuild all catalog assets.",
     )
     args = parser.parse_args(argv)
-    city = select_city(parser, args.city)
+    if args.all_cities and args.city is not None:
+        parser.error("--city and --all-cities cannot be used together")
     repo_root = repo_root or Path(__file__).resolve().parent.parent
+    if args.all_cities:
+        try:
+            registry = load_registry()
+        except ValueError as exc:
+            parser.error(str(exc))
+        base_out = _resolve_out_dir(
+            args.out_dir, repo_root / "build" / "sites", repo_root
+        )
+        for city in registry.active_cities():
+            out_index = base_out / city.slug / "index.html"
+            n = generate_site(
+                city.resultados_dir(repo_root),
+                out_index,
+                use_cache=not args.no_cache,
+                city=city,
+                repo_root=repo_root,
+            )
+            print(f"Generated {out_index} with {n} findings.")
+        return
+    city = select_city(parser, args.city)
+    out_dir = _resolve_out_dir(args.out_dir, repo_root / "docs", repo_root)
+    out_index = out_dir / "index.html"
     n = generate_site(
         city.resultados_dir(repo_root),
-        repo_root / "docs" / "index.html",
+        out_index,
         use_cache=not args.no_cache,
         city=city,
+        repo_root=repo_root,
     )
-    print(f"Generated docs/index.html with {n} findings.")
+    print(f"Generated {out_index} with {n} findings.")
 
 
 if __name__ == "__main__":

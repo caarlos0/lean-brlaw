@@ -488,7 +488,7 @@ vm.runInContext({json.dumps(site["app_js"])}, ctx);
 // 1. Findings view:
 // - Compact rows render all 4 findings without inline OCR warnings or arrows
 // - low_quality_sources excludes metadata-only 11401 and includes texto_extraido 13663
-const embeddedData = sandbox.MCR_SITE_DATA;
+const embeddedData = sandbox.LAW_AUDIT_SITE_DATA;
 assert.equal("11401" in (embeddedData.low_quality_sources || {{}}), false);
 assert.equal("13663" in (embeddedData.low_quality_sources || {{}}), true);
 
@@ -1045,7 +1045,7 @@ function makeDom(initialUrl = "/achados", extraRows = 0) {{
   vm.runInContext(dataJs, ctx);
   if (extraRows > 0) {{
     vm.runInContext(
-      `for (let i = 0; i < ${{extraRows}}; i++) globalThis.MCR_SITE_DATA.rows.push({{ ...globalThis.MCR_SITE_DATA.rows[0], id: "MCR-EXTRA-" + i }});`,
+      `for (let i = 0; i < ${{extraRows}}; i++) globalThis.LAW_AUDIT_SITE_DATA.rows.push({{ ...globalThis.LAW_AUDIT_SITE_DATA.rows[0], id: "MCR-EXTRA-" + i }});`,
       ctx
     );
   }}

@@ -504,7 +504,7 @@ function boot(payloadObj) {{
   const sandbox = {{
     console,
     URLSearchParams,
-    MCR_SITE_DATA: payloadObj,
+    LAW_AUDIT_SITE_DATA: payloadObj,
     performance: {{ now: () => 1000 }},
     setTimeout() {{ return 1; }},
     clearTimeout() {{}},

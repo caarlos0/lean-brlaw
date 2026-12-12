@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${site_title}</title>
+    <meta name="description" content="${site_description}" />
+    <link rel="canonical" href="${site_url}" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="${theme_color_light}"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="${theme_color_dark}"
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="${site_name}" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="${site_title}" />
+    <meta property="og:description" content="${site_description}" />
+    <meta property="og:url" content="${site_url}" />
+    <meta property="og:image" content="${social_image_url}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="${social_image_width}" />
+    <meta property="og:image:height" content="${social_image_height}" />
+    <meta property="og:image:alt" content="${social_image_alt}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${site_title}" />
+    <meta name="twitter:description" content="${site_description}" />
+    <meta name="twitter:image" content="${social_image_url}" />
+    <meta name="twitter:image:alt" content="${social_image_alt}" />
+    <link rel="stylesheet" href="${styles_css_url}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hub-header">
+        <a class="hub-brand" href="./">lean.caarlos0.dev</a>
+        <nav class="hub-nav" aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#municipios">Municípios</a>
+          <a href="${repo_url}" target="_blank" rel="noopener noreferrer"
+            >Código-fonte</a
+          >
+        </nav>
+      </header>
+
+      <main class="hub-main">
+        <section class="hub-hero">
+          <p class="hub-eyebrow">Auditoria formal de legislação municipal</p>
+          <h1>Leis municipais auditadas com provas no kernel do Lean 4</h1>
+          <p class="hub-lead">
+            Cada município recebe um catálogo pesquisável das normas públicas e
+            uma auditoria automatizada de inconsistências objetivas com
+            proposições checadas via <code>decide +kernel</code>.
+          </p>
+          <div class="hub-actions">
+            <a class="btn-primary" href="#municipios">Explorar municípios</a>
+            <a
+              class="btn-secondary"
+              href="${repo_url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ver repositório no GitHub</a
+            >
+          </div>
+        </section>
+
+        <section class="hub-stats" aria-label="Resumo geral das auditorias">
+          <div class="stat-card">
+            <span class="stat-label">Municípios ativos</span>
+            <strong class="stat-value">${active_count}</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Municípios planejados</span>
+            <strong class="stat-value">${planned_count}</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Normas catalogadas</span>
+            <strong class="stat-value">${total_norms}</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Achados registrados</span>
+            <strong class="stat-value">${total_findings}</strong>
+          </div>
+        </section>
+
+        <section
+          class="hub-section"
+          id="como-funciona"
+          aria-labelledby="como-funciona-title"
+        >
+          <h2 class="section-title" id="como-funciona-title">
+            Como funciona a auditoria formal
+          </h2>
+          <div class="pipeline-grid">
+            <article class="pipeline-step">
+              <span class="step-index">01</span>
+              <h3>Coleta oficial no SAPL</h3>
+              <p>
+                Metadados e textos oficiais são coletados diretamente dos
+                portais legislativos municipais com registro de hashes SHA-256 e
+                posição exata de cada trecho citado.
+              </p>
+            </article>
+            <article class="pipeline-step">
+              <span class="step-index">02</span>
+              <h3>Verificação em Lean 4</h3>
+              <p>
+                Cada inconsistência gera uma proposição em Lean 4 verificada
+                pelo kernel (<code>decide +kernel</code>), sem bibliotecas
+                externas nem atalhos de prova.
+              </p>
+            </article>
+            <article class="pipeline-step">
+              <span class="step-index">03</span>
+              <h3>Painel público por cidade</h3>
+              <p>
+                Cada município publica um site estático independente com busca
+                no catálogo, filtros por categoria e link direto para o texto
+                oficial e para o teorema gerado.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section
+          class="hub-section"
+          id="municipios"
+          aria-labelledby="municipios-title"
+        >
+          <div class="section-head">
+            <h2 class="section-title" id="municipios-title">Municípios</h2>
+            <p class="section-note">
+              Cidades ativas abrem seu painel dedicado. Cidades planejadas
+              aguardam configuração e coleta inicial.
+            </p>
+          </div>
+
+          <h3 class="group-title">Ativos</h3>
+          <div class="city-grid" id="active-cities">${active_cards_html}</div>
+
+          <h3 class="group-title">Planejados</h3>
+          <div class="city-grid city-grid-planned" id="planned-cities">
+            ${planned_cards_html}
+          </div>
+        </section>
+      </main>
+
+      <footer class="hub-footer">
+        <p>
+          Provas formais verificadas com
+          <a href="${lean_url}" target="_blank" rel="noopener noreferrer"
+            >Lean 4</a
+          >. Código e metodologia abertos no
+          <a href="${repo_url}" target="_blank" rel="noopener noreferrer"
+            >GitHub</a
+          >. Mantido por
+          <a
+            href="https://caarlos0.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Carlos Becker</a
+          >.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

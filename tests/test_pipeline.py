@@ -3065,16 +3065,18 @@ III - terceiro.
             self.assertIn(
                 "O Lean verifica a proposição codificada.", pipeline_html_norm
             )
-            self.assertIn("LO 2157/1989", pipeline_html_norm)
-            self.assertIn("linha 145 do texto extraído", pipeline_html_norm)
-            self.assertIn("31 de novembro de 1989", pipeline_html_norm)
+            self.assertIn("Exemplo ilustrativo", pipeline_html_norm)
+            self.assertIn("Data impossível em texto legislativo", pipeline_html_norm)
+            self.assertNotIn("LO 2157/1989", pipeline_html_norm)
+            self.assertNotIn("linha 145 do texto extraído", pipeline_html_norm)
+            self.assertIn("31 de novembro", pipeline_html_norm)
             self.assertIn(
                 "Proposição: decodificação da data citada e checagem da regra de calendário; novembro não tem dia 31.",
                 pipeline_html_norm,
             )
             self.assertRegex(
                 pipeline_html_norm,
-                r'<a href="https://sapl\.marechalcandidorondon\.pr\.leg\.br/norma/12952" target="_blank" rel="noopener noreferrer">\s*Consultar norma no SAPL\s*</a>',
+                r'<a href="https://sapl\.marechalcandidorondon\.pr\.leg\.br/" target="_blank" rel="noopener noreferrer">\s*Consultar portal SAPL\s*</a>',
             )
             self.assertRegex(
                 pipeline_html_norm,
@@ -4864,7 +4866,7 @@ function runDashboard(payloadObj) {{
   }};
 
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(`globalThis.MCR_SITE_DATA = JSON.parse(${{JSON.stringify(JSON.stringify(payloadObj))}});`, ctx);
+  vm.runInContext(`globalThis.LAW_AUDIT_SITE_DATA = JSON.parse(${{JSON.stringify(JSON.stringify(payloadObj))}});`, ctx);
   vm.runInContext({json.dumps(site["app_js"])}, ctx);
   const getAno = () => vm.runInContext("state.ano", ctx);
   return {{ sandbox, getEl, getAno, getFocused: () => focusedEl }};
@@ -5711,10 +5713,16 @@ const plain = v => JSON.parse(JSON.stringify(v));
             generate_site(res_dir, out_html, data_dir=data_dir)
             site = _load_generated_site(out_html)
             html = site["html"]
+            html_norm = _normalize_html_ws(html)
+            self.assertIn("<strong>Exemplo real</strong>", html_norm)
+            self.assertRegex(
+                html_norm,
+                r'<a href="https://sapl\.marechalcandidorondon\.pr\.leg\.br/norma/12952" target="_blank" rel="noopener noreferrer">\s*Consultar norma no SAPL\s*</a>',
+            )
 
             link_match = re.search(
                 r'<a id="home-pipeline-audit-link" href="([^"]+)">\s*Ver achados na auditoria\s*</a>',
-                _normalize_html_ws(html),
+                html_norm,
             )
             self.assertIsNotNone(link_match)
             scoped_href = link_match.group(1)
@@ -6144,7 +6152,7 @@ function runApp(opts = {{}}) {{
   }};
 
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(`globalThis.MCR_SITE_DATA = JSON.parse(${{JSON.stringify(JSON.stringify(payloadObj))}});`, ctx);
+  vm.runInContext(`globalThis.LAW_AUDIT_SITE_DATA = JSON.parse(${{JSON.stringify(JSON.stringify(payloadObj))}});`, ctx);
   vm.runInContext({json.dumps(site["app_js"])}, ctx);
   return {{
     sandbox,

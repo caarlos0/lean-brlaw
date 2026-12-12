@@ -106,16 +106,24 @@ url_norma = "https://sapl.marechalcandidorondon.pr.leg.br/norma/11292"
 
 [cities.mer]
 status = "planned"
+name = "Mercedes"
+uf = "PR"
 ibge = 4115853
 
 [cities.nsr]
 status = "planned"
+name = "Nova Santa Rosa"
+uf = "PR"
 ibge = 4117222
 
 [cities.tol]
 status = "planned"
+name = "Toledo"
+uf = "PR"
 ibge = 4127700
 
 [cities.cac]
 status = "planned"
+name = "Cascavel"
+uf = "PR"
 ibge = 4104808

@@ -447,7 +447,7 @@ def emit_and_verify_outputs(
     def gen_site(results: Path, index: Path) -> int:
         if generate_site_fn is not None:
             return generate_site_fn(results, index)
-        return generate_site(results, index, city=city)
+        return generate_site(results, index, city=city, repo_root=repo_root)
 
     build_lean = lean_builder or _run_lake_build
     docs_index = repo_root / "docs" / "index.html"
