@@ -57,4 +57,33 @@ def violaLrfArt21IncisosIIIeIV (ato : AtoPessoalLRF) : Bool :=
 def violaLrfArt21 (ato : AtoPessoalLRF) : Bool :=
   violaLrfArt21IncisoII ato || violaLrfArt21IncisosIIIeIV ato
 
+inductive DestinoAlienacaoLRF where
+  | despesaCorrente
+  | despesaCapital
+  | rgpsPorLei
+  | rppsPorLei
+  | naoComprovado
+deriving Repr, DecidableEq
+
+structure AtoAlienacaoLRF where
+  dataSancao : Dia
+  receitaAlienacaoPatrimonioPublico : Bool
+  destino : DestinoAlienacaoLRF
+deriving Repr, DecidableEq
+
+/-- LRF, art. 44: destinação normativa de receita de alienação patrimonial, sem afirmar execução. -/
+def violaLrfArt44 (ato : AtoAlienacaoLRF) : Bool :=
+  dataValidaDia ato.dataSancao &&
+  ato.dataSancao ≥ inicioVigenciaLRF &&
+  ato.receitaAlienacaoPatrimonioPublico &&
+  ato.destino == .despesaCorrente
+
+example : violaLrfArt44 ⟨20000505, true, .despesaCorrente⟩ = true := by decide +kernel
+example : violaLrfArt44 ⟨20000504, true, .despesaCorrente⟩ = false := by decide +kernel
+example : violaLrfArt44 ⟨20000505, false, .despesaCorrente⟩ = false := by decide +kernel
+example : violaLrfArt44 ⟨20000505, true, .despesaCapital⟩ = false := by decide +kernel
+example : violaLrfArt44 ⟨20000505, true, .rgpsPorLei⟩ = false := by decide +kernel
+example : violaLrfArt44 ⟨20000505, true, .rppsPorLei⟩ = false := by decide +kernel
+example : violaLrfArt44 ⟨20000505, true, .naoComprovado⟩ = false := by decide +kernel
+
 end BrLaw.Regras

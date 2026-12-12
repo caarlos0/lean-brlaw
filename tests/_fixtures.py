@@ -135,6 +135,7 @@ EXPECTED_CATEGORIES = {
     "remissao_artigo_inexistente",
     "remissao_artigo_revogado",
     "despesa_pessoal_periodo_eleitoral_lrf",
+    "receita_alienacao_despesa_corrente_lrf",
     "remissao_dispositivo_duplicado",
     "vinculacao_salario_minimo",
     "anexo_normativo_ausente",
@@ -196,6 +197,27 @@ def _run_fixture(
     parsed = {m.urn: parse_norma_text(txt) for m, txt in entries}
     return analyze_corpus(
         catalog, parsed, quorum_config=quorum_config, votacoes=votacoes
+    )
+
+
+LRF_ART44_DIRECT = (
+    "O produto da alienação do imóvel municipal será destinado ao pagamento de pessoal."
+)
+LRF_ART44_AMOUNT = (
+    "O produto da alienação do imóvel municipal gerará receita de R$ 1.200,00;\n"
+    "dessa receita, R$1.200,00 serão destinados ao pagamento de despesas correntes."
+)
+LRF_ART44_SOURCE = (
+    "O produto da alienação do bem municipal constituirá receita da fonte 0501; "
+    "os recursos da fonte 0501 serão destinados ao pagamento de material de consumo (3.3.90.30)."
+)
+
+
+def _lrf_art44_text(body: str) -> str:
+    return (
+        "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+        f"Art. 1º {body}\n"
+        "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n"
     )
 
 
@@ -1654,6 +1676,26 @@ def _build_negative_control_cases() -> list[dict]:
                     "regime": "pos_lc173",
                 },
             },
+        },
+        {
+            "name": "receita_alienacao_despesa_corrente_lrf",
+            "categoria": "receita_alienacao_despesa_corrente_lrf",
+            "lean_token": "BrLaw.Evidencia.ReceitaAlienacaoDespesaCorrenteLrfConfere",
+            "bad": [
+                (
+                    _make_meta(9440, "LO", "9440", "2000-05-05"),
+                    _lrf_art44_text(LRF_ART44_DIRECT),
+                )
+            ],
+            "clean": [
+                [
+                    (
+                        _make_meta(9440, "LO", "9440", "2000-05-04"),
+                        _lrf_art44_text(LRF_ART44_DIRECT),
+                    )
+                ]
+            ],
+            "expect": {"artigo": 100},
         },
         {
             "name": "vinculacao_salario_minimo",

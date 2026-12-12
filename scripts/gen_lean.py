@@ -95,6 +95,7 @@ _EVIDENCE_FAMILY = {
     "delegacao_decreto_reserva_legal": "Delegacao",
     "comando_alterador_divergente": "Estrutura",
     "despesa_pessoal_periodo_eleitoral_lrf": "Lrf",
+    "receita_alienacao_despesa_corrente_lrf": "Lrf",
     "publicacao_anterior_sancao": "Valores",
     "vigencia_anterior_sancao": "Valores",
     "prazo_vencido_na_publicacao": "Valores",

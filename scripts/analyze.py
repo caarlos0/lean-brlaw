@@ -3378,7 +3378,10 @@ def analyze_corpus(
         analyze_norma_estrutura,
         analyze_paragrafo_unico_com_numerado,
     )
-    from scripts.analyzers.lrf import analyze_despesa_pessoal_periodo_eleitoral_lrf
+    from scripts.analyzers.lrf import (
+        analyze_despesa_pessoal_periodo_eleitoral_lrf,
+        analyze_receita_alienacao_despesa_corrente_lrf,
+    )
     from scripts.analyzers.norma_checks import (
         analyze_norma_budget_and_numerals,
         analyze_norma_dates_and_words,
@@ -3436,6 +3439,9 @@ def analyze_corpus(
     fine_audit = analyze_fine_ranges(ctx, achados)
     achados.extend(
         analyze_despesa_pessoal_periodo_eleitoral_lrf(catalog, parsed_by_urn)
+    )
+    achados.extend(
+        analyze_receita_alienacao_despesa_corrente_lrf(catalog, parsed_by_urn)
     )
 
     by_cat: dict[str, int] = {}

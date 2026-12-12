@@ -241,6 +241,7 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             "despesa_pessoal_periodo_eleitoral_lrf": 35,
             "anterioridade_e_irretroatividade_tributaria": 36,
             "remissao_dispositivo_duplicado": 37,
+            "receita_alienacao_despesa_corrente_lrf": 38,
         }
 
         self.assertEqual(
