@@ -1,8 +1,8 @@
 {
   "normas_no_catalogo": 5543,
-  "normas_com_texto": 5002,
-  "normas_revogadas_detectadas": 170,
-  "total_achados": 1876,
+  "normas_com_texto": 5202,
+  "normas_revogadas_detectadas": 173,
+  "total_achados": 1881,
   "por_categoria": {
     "revogacao_duplicada": 1,
     "salto_numeracao_inciso": 162,
@@ -15,16 +15,16 @@
     "publicacao_anterior_sancao": 11,
     "comando_alterador_divergente": 4,
     "vinculacao_salario_minimo": 20,
-    "paragrafo_unico_com_numerado": 20,
+    "paragrafo_unico_com_numerado": 21,
     "clausula_revogacao_generica": 248,
-    "numeracao_duplicada": 11,
+    "numeracao_duplicada": 13,
     "delegacao_decreto_reserva_legal": 9,
     "salto_numeracao_paragrafo": 11,
-    "numeral_extenso_divergente": 24,
+    "numeral_extenso_divergente": 25,
     "anexo_normativo_ausente": 38,
     "anterioridade_e_irretroatividade_tributaria": 19,
     "paragrafo_duplicado": 3,
-    "remissao_norma_revogada": 106,
+    "remissao_norma_revogada": 107,
     "vigencia_anterior_sancao": 5,
     "credito_adicional_sem_fonte_ou_ilimitado": 16,
     "remissao_futura": 2,
@@ -32,8 +32,8 @@
     "despesa_pessoal_periodo_eleitoral_lrf": 11
   },
   "por_extracao": {
-    "nao_verificada": 259,
-    "verificada_no_kernel": 1617
+    "nao_verificada": 263,
+    "verificada_no_kernel": 1618
   },
   "data_corte": 49860604,
   "revogadas": {
@@ -184,9 +184,11 @@
     "13753": "Cabeçalho oficial",
     "13130": "LO 2214/1990, Cabeçalho oficial",
     "13040": "Cabeçalho oficial",
+    "12582": "Cabeçalho oficial",
     "13134": "Cabeçalho oficial",
     "12148": "LO 1708/1987, Cabeçalho oficial",
     "12545": "Cabeçalho oficial",
+    "12153": "Cabeçalho oficial",
     "12178": "Cabeçalho oficial",
     "12087": "Cabeçalho oficial",
     "12085": "Cabeçalho oficial",
@@ -197,6 +199,7 @@
     "15328": "LO 1372/1980",
     "15326": "Cabeçalho oficial",
     "15325": "Cabeçalho oficial",
+    "15232": "Cabeçalho oficial",
     "15212": "Cabeçalho oficial",
     "14399": "Cabeçalho oficial",
     "12682": "LO 1021/1973",
@@ -560,10 +563,10 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 899,
-        "normas_com_texto": 848,
-        "normas_afetadas": 37,
-        "achados": 38,
-        "achados_por_100_normas": 4.2,
+        "normas_com_texto": 898,
+        "normas_afetadas": 39,
+        "achados": 40,
+        "achados_por_100_normas": 4.4,
         "por_categoria": {
           "anexo_normativo_ausente": 1,
           "anterioridade_e_irretroatividade_tributaria": 3,
@@ -571,13 +574,13 @@
           "credito_adicional_sem_fonte_ou_ilimitado": 4,
           "data_impossivel": 1,
           "numeracao_duplicada": 1,
-          "numeral_extenso_divergente": 3,
-          "remissao_norma_revogada": 22,
+          "numeral_extenso_divergente": 4,
+          "remissao_norma_revogada": 23,
           "vinculacao_salario_minimo": 2
         },
         "por_grau": {
           "certo": 12,
-          "provavel": 26
+          "provavel": 28
         }
       },
       {
@@ -592,7 +595,7 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 415,
-        "normas_com_texto": 359,
+        "normas_com_texto": 414,
         "normas_afetadas": 5,
         "achados": 6,
         "achados_por_100_normas": 1.4,
@@ -614,12 +617,18 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 190,
-        "normas_com_texto": 158,
-        "normas_afetadas": 0,
-        "achados": 0,
-        "achados_por_100_normas": 0.0,
-        "por_categoria": {},
-        "por_grau": {}
+        "normas_com_texto": 190,
+        "normas_afetadas": 1,
+        "achados": 2,
+        "achados_por_100_normas": 1.1,
+        "por_categoria": {
+          "numeracao_duplicada": 1,
+          "paragrafo_unico_com_numerado": 1
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 1
+        }
       },
       {
         "numero": 4,
@@ -631,18 +640,19 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 284,
-        "normas_com_texto": 248,
-        "normas_afetadas": 6,
-        "achados": 6,
-        "achados_por_100_normas": 2.1,
+        "normas_com_texto": 284,
+        "normas_afetadas": 7,
+        "achados": 7,
+        "achados_por_100_normas": 2.5,
         "por_categoria": {
           "credito_adicional_sem_fonte_ou_ilimitado": 4,
+          "numeracao_duplicada": 1,
           "remissao_norma_revogada": 1,
           "vigencia_anterior_sancao": 1
         },
         "por_grau": {
           "certo": 5,
-          "provavel": 1
+          "provavel": 2
         }
       },
       {
@@ -657,7 +667,7 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 350,
-        "normas_com_texto": 324,
+        "normas_com_texto": 349,
         "normas_afetadas": 3,
         "achados": 3,
         "achados_por_100_normas": 0.9,
@@ -680,7 +690,7 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 406,
-        "normas_com_texto": 401,
+        "normas_com_texto": 404,
         "normas_afetadas": 3,
         "achados": 3,
         "achados_por_100_normas": 0.7,
@@ -721,14 +731,14 @@
     },
     "reconciliacao": {
       "normas_catalogo_total": 5543,
-      "normas_com_texto_total": 5002,
-      "normas_afetadas_total": 748,
-      "achados_total": 1876,
+      "normas_com_texto_total": 5203,
+      "normas_afetadas_total": 752,
+      "achados_total": 1881,
       "achados_nao_vinculados": 0
     }
   },
   "extracao": {
-    "cached": 5002,
+    "cached": 5203,
     "pdftotext": 0,
     "pypdf": 0,
     "ocr": 0,
@@ -739,7 +749,7 @@
     "dry_run_reject": 0,
     "placeholder": 100,
     "none": 0,
-    "no_pdf": 227,
+    "no_pdf": 26,
     "no_pdf_sem_url": 26,
     "cached_none": 214,
     "skip_download": true,
