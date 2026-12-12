@@ -1,7 +1,8 @@
-"""Generate Lean 4 theorem candidates (for checking with `decide +kernel`) from resultados/achados.json."""
+"""Generate Lean 4 theorem candidates from a city's findings for checking with `decide +kernel`."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from collections.abc import Iterator
@@ -48,6 +49,7 @@ from scripts.analyze import (  # noqa: F401
     verify_salto_recorte_strict,
     violates_lrf_art21,
 )
+from scripts.city_config import add_city_argument, select_city
 from scripts.lean_handlers import CATEGORY_HANDLERS, CategoryHandler  # noqa: F401
 from scripts.lean_handlers.common import (  # noqa: F401
     _CAT_REQUIRED_FIELDS,
@@ -397,3 +399,17 @@ def generate_lean(
     root_file = repo_root / "BrLaw" / "Achados.lean"
     _write_if_changed(root_file, root_content)
     return total
+
+
+def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Generate Lean theorem candidates.")
+    add_city_argument(parser)
+    args = parser.parse_args(argv)
+    city = select_city(parser, args.city)
+    repo_root = repo_root or Path(__file__).resolve().parent.parent
+    total = generate_lean(city.resultados_dir(repo_root) / "achados.json", repo_root)
+    print(f"Generated {total} Lean theorem candidates.")
+
+
+if __name__ == "__main__":
+    main()

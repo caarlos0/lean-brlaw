@@ -133,7 +133,7 @@ class TestLeanFixtureSuiteGuard(unittest.TestCase):
         self.assertNotIn("tests.test_pipeline.", lean_job.group(1))
 
         self.assertIn(
-            "uv run python -m scripts.run_mcr --tipos {{.TIPOS}} --skip-fetch --skip-download --no-ocr --verify-lean {{.CLI_ARGS}}",
+            "--skip-fetch --skip-download --no-ocr --verify-lean",
             analyze_block.group(1),
         )
 
@@ -515,9 +515,9 @@ class TestLeanKernelFixtures(unittest.TestCase):
         lake = _require_lean_fixture_lake(self, "verify real corpus rows under Lean")
         if not (REPO_ROOT / "data" / "mcr").is_dir():
             self.skipTest("data/mcr/ corpus cache not present")
-        corpus_path = REPO_ROOT / "resultados" / "achados.json"
+        corpus_path = REPO_ROOT / "resultados" / "mcr" / "achados.json"
         if not corpus_path.exists():
-            self.skipTest("resultados/achados.json not present")
+            self.skipTest("resultados/mcr/achados.json not present")
         raw_items = json.loads(corpus_path.read_text(encoding="utf-8"))
         target_cats = {
             "data_impossivel",
@@ -682,7 +682,7 @@ class TestLeanKernelFixtures(unittest.TestCase):
                     repo_root=root,
                 )
 
-            out_dir = root / "resultados"
+            out_dir = root / "resultados" / "mcr"
             persisted_json = json.loads(
                 (out_dir / "achados.json").read_text(encoding="utf-8")
             )

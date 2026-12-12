@@ -1,7 +1,4 @@
-"""Official Marechal Cândido Rondon SAPL legislature intervals and aggregate metrics.
-
-Offline snapshot sourced from SAPL API; never performs live network requests.
-"""
+"""Municipal legislature intervals and aggregate metrics."""
 
 from __future__ import annotations
 
@@ -9,46 +6,10 @@ import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import TYPE_CHECKING
 
-SAPL_LEGISLATURAS_SOURCE_URL = "https://sapl.marechalcandidorondon.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
-SAPL_LEGISLATURAS_SOURCE_NAME = "SAPL Câmara Municipal de Marechal Cândido Rondon"
-SAPL_LEGISLATURAS_CAPTURED_AT = "2026-12-11"
-PREFEITURA_PREFEITOS_SOURCE_URL = (
-    "https://www.mcr.pr.gov.br/cidadao/pagina/prefeitos-de-marechal-candido-rondon"
-)
-PREFEITURA_PREFEITOS_SOURCE_NAME = (
-    "Prefeitura de Marechal Cândido Rondon (Galeria de Prefeitos)"
-)
-PREFEITURA_PREFEITOS_CAPTURED_AT = "2026-12-11"
-UNIDENTIFIED_PERIOD_LABEL = "Período não identificado"
-
-PREFEITO_SOURCES: dict[str, str] = {
-    "prefeitura": PREFEITURA_PREFEITOS_SOURCE_URL,
-    "prefeitura_mirror": "https://marechalcandidorondon.atende.net/cidadao/pagina/prefeitos-de-marechal-candido-rondon",
-    "prefeito_atual": "https://www.mcr.pr.gov.br/cidadao/pagina/prefeito",
-    "unioeste": "https://tede.unioeste.br/bitstream/tede/6112/5/Edina_Rautenberg_2022.pdf",
-    "lamb_posse": "https://memoriarondonense.com.br/colunas/um-capitulo-pouco-conhecido-da-historia-de-marechal-candido-rondon/",
-    "poersch_posse": "https://memoriarondonense.com.br/calendario-historico/21-de-fevereiro/",
-    "exoneracao_bauermann": "https://memoriarondonense.com.br/calendario-historico/13-de-abril/",
-    "dieter_posse": "https://memoriarondonense.com.br/galeria/posse-de-dieter-leonard-seyboth-mandato-temporario/",
-    "lei_597": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12673",
-    "lei_599": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12710",
-    "lei_871": "https://sapl.marechalcandidorondon.pr.leg.br/norma/13664",
-    "lei_1281": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14986",
-    "lei_1294": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15199",
-    "lei_1511": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12087",
-    "lei_1512": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12088",
-    "lei_1526": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12104",
-}
-
-PREFEITO_HISTORICAL_NOTES: tuple[str, ...] = (
-    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
-    "1965-12-02: a galeria municipal lista o fim de Arlindo Alberto Lamb e o início de Werner Wanderer na mesma data; o dia 1965-12-02 acompanha o início da 2ª Legislatura.",
-    "1970: a posse documentada de Dealmo Selmiro Poersch na Câmara ocorreu em 1970-02-21 (Decreto 18.275 de 1970-02-18; Lei 599 de 1970-03-20 já traz Dealmo como prefeito), divergindo da galeria (1970-12-22).",
-    "1978: Almiro Bauermann (grafado Bauerman na galeria) foi exonerado pelo Decreto 4.845 (1978-04-13); Verno Scherer assumiu interinamente em 1978-04-17 (tese Unioeste; Lei 1294) e como nomeado em 1979-03-01 (Decreto 6.373).",
-    "1985: há janela de transição disputada entre 1985-05-31 (posse de Dieter Leonhard Seyboth registrada no acervo) e 1985-06-04 (exoneração formal de Verno Scherer, Decreto 5.586). A Lei 1512 (1985-06-07) traz assinatura de Hensel em exercício sem duração verificada; não consta como mandato próprio.",
-    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
-)
+if TYPE_CHECKING:
+    from scripts.city_config import CityConfig
 
 _RE_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -81,129 +42,6 @@ class DateOverride:
     data_efetiva: str
     motivo: str
     url_norma: str
-
-
-OFFICIAL_LEGISLATURAS: tuple[Legislatura, ...] = (
-    Legislatura(1, "1961-12-02", "1965-12-01"),
-    Legislatura(2, "1965-12-02", "1970-01-30"),
-    Legislatura(3, "1970-01-31", "1973-01-30"),
-    Legislatura(4, "1973-01-31", "1977-01-30"),
-    Legislatura(5, "1977-01-31", "1983-01-31"),
-    Legislatura(6, "1983-02-01", "1988-12-31"),
-    Legislatura(7, "1989-01-01", "1992-12-31"),
-    Legislatura(8, "1993-01-01", "1996-12-31"),
-    Legislatura(9, "1997-01-01", "2000-12-31"),
-    Legislatura(10, "2001-01-01", "2004-12-31"),
-    Legislatura(11, "2005-01-01", "2008-12-31"),
-    Legislatura(12, "2009-01-01", "2012-12-31"),
-    Legislatura(13, "2013-01-01", "2016-12-31"),
-    Legislatura(14, "2017-01-01", "2020-12-31"),
-    Legislatura(15, "2021-01-01", "2024-12-31"),
-    Legislatura(16, "2025-01-01", "2028-12-31"),
-)
-
-OFFICIAL_PREFEITOS: tuple[PrefeitoMandato, ...] = (
-    PrefeitoMandato(
-        "Arlindo Alberto Lamb",
-        "1961-12-02",
-        "1965-12-01",
-        "eleito",
-        ("prefeitura", "unioeste", "lamb_posse"),
-    ),
-    PrefeitoMandato(
-        "Werner Wanderer",
-        "1965-12-02",
-        "1970-02-20",
-        "eleito",
-        ("prefeitura", "unioeste", "poersch_posse", "lei_597"),
-    ),
-    PrefeitoMandato(
-        "Dealmo Selmiro Poersch",
-        "1970-02-21",
-        "1972-08-17",
-        "nomeado",
-        ("poersch_posse", "unioeste", "lei_599", "lei_871", "prefeitura"),
-    ),
-    PrefeitoMandato(
-        "Almiro Bauermann",
-        "1972-08-18",
-        "1978-04-16",
-        "nomeado",
-        ("prefeitura", "unioeste", "exoneracao_bauermann", "lei_1281"),
-    ),
-    PrefeitoMandato(
-        "Verno Scherer",
-        "1978-04-17",
-        "1979-02-28",
-        "interino",
-        ("unioeste", "lei_1294"),
-    ),
-    PrefeitoMandato(
-        "Verno Scherer",
-        "1979-03-01",
-        "1985-05-30",
-        "nomeado",
-        ("prefeitura", "unioeste", "dieter_posse"),
-    ),
-    PrefeitoMandato(
-        "Dieter Leonhard Seyboth",
-        "1985-05-31",
-        "1985-12-31",
-        "interino",
-        ("dieter_posse", "lei_1511", "lei_1526"),
-    ),
-    PrefeitoMandato(
-        "Ilmar Priesnitz",
-        "1986-01-01",
-        "1988-12-31",
-        "eleito",
-        ("prefeitura", "dieter_posse"),
-    ),
-    PrefeitoMandato(
-        "Dieter Leonhard Seyboth",
-        "1989-01-01",
-        "1992-12-31",
-        "eleito",
-        ("prefeitura", "lei_1526"),
-    ),
-    PrefeitoMandato(
-        "Ademir Bier", "1993-01-01", "1996-12-31", "eleito", ("prefeitura",)
-    ),
-    PrefeitoMandato(
-        "Aríston Limberger", "1997-01-01", "2000-12-31", "eleito", ("prefeitura",)
-    ),
-    PrefeitoMandato(
-        "Edson Wasem", "2001-01-01", "2008-12-31", "eleito", ("prefeitura",)
-    ),
-    PrefeitoMandato(
-        "Moacir Froehlich", "2009-01-01", "2016-12-31", "eleito", ("prefeitura",)
-    ),
-    PrefeitoMandato(
-        "Marcio Rauber", "2017-01-01", "2024-12-31", "eleito", ("prefeitura",)
-    ),
-    PrefeitoMandato(
-        "Adriano Backes",
-        "2025-01-01",
-        "2028-12-31",
-        "eleito_em_exercicio_fim_previsto",
-        ("prefeitura", "prefeito_atual"),
-    ),
-)
-
-DATE_OVERRIDES: dict[int, DateOverride] = {
-    11292: DateOverride(
-        source_id=11292,
-        norma="LO 5553/2024",
-        data_catalogo="2025-01-18",
-        data_efetiva="2024-12-18",
-        motivo=(
-            "Cabeçalho e fecho do PDF oficial registram 18/12/2024, enquanto o catálogo SAPL "
-            "registra 18/01/2025; ajuste aplicado apenas ao agrupamento por legislatura, "
-            "mantendo o achado MCR-00069 inalterado."
-        ),
-        url_norma="https://sapl.marechalcandidorondon.pr.leg.br/norma/11292",
-    ),
-}
 
 
 def parse_strict_iso_date(raw: object) -> date | None:
@@ -331,13 +169,12 @@ def resolve_origin_law_ids(
 
 def resolve_norm_date(
     meta: object,
-    overrides: Mapping[int, DateOverride] | None = None,
+    overrides: Mapping[int, DateOverride],
 ) -> tuple[date | None, DateOverride | None]:
     """Return effective catalog date for a norm, strictly from catalog `data` or a source_id override.
 
     Never falls back to `ano` or `data_publicacao`.
     """
-    active_overrides = DATE_OVERRIDES if overrides is None else overrides
     raw_sid = _field(meta, "source_id")
     raw_data = _field(meta, "data")
     data_str = raw_data.strip() if isinstance(raw_data, str) else ""
@@ -345,9 +182,9 @@ def resolve_norm_date(
     if (
         isinstance(raw_sid, int)
         and not isinstance(raw_sid, bool)
-        and raw_sid in active_overrides
+        and raw_sid in overrides
     ):
-        ov = active_overrides[raw_sid]
+        ov = overrides[raw_sid]
         if not ov.data_catalogo or data_str == ov.data_catalogo:
             return parse_strict_iso_date(ov.data_efetiva), ov
 
@@ -356,7 +193,7 @@ def resolve_norm_date(
 
 def assign_legislatura(
     effective_date: date | None,
-    legislaturas: Sequence[Legislatura] = OFFICIAL_LEGISLATURAS,
+    legislaturas: Sequence[Legislatura],
 ) -> Legislatura | None:
     """Assign a date to its inclusive official legislature interval, or None if missing/out of range."""
     if effective_date is None:
@@ -415,7 +252,7 @@ def validate_prefeitos(prefeitos: Sequence[PrefeitoMandato]) -> None:
 def prefeitos_for_interval(
     data_inicio: str,
     data_fim: str,
-    prefeitos: Sequence[PrefeitoMandato] = OFFICIAL_PREFEITOS,
+    prefeitos: Sequence[PrefeitoMandato],
 ) -> list[str]:
     """Return distinct overlapping mayor names in chronological order, deduplicating consecutive statuses."""
     start = parse_strict_iso_date(data_inicio)
@@ -440,27 +277,17 @@ def prefeitos_for_interval(
     return names
 
 
-def mayor_source_metadata() -> dict:
-    """Return canonical serialized source metadata for municipal mayors."""
-    return {
-        "nome": PREFEITURA_PREFEITOS_SOURCE_NAME,
-        "url": PREFEITURA_PREFEITOS_SOURCE_URL,
-        "capturado_em": PREFEITURA_PREFEITOS_CAPTURED_AT,
-    }
-
-
 def backfill_legislature_mayors(
     leg_data: Mapping[str, object],
     *,
-    legislaturas: Sequence[Legislatura] = OFFICIAL_LEGISLATURAS,
-    prefeitos: Sequence[PrefeitoMandato] = OFFICIAL_PREFEITOS,
+    city: CityConfig,
 ) -> dict:
     """Backfill missing mayor metadata on persisted legislature aggregates without altering counts."""
     canonical_by_key: dict[tuple[int, str, str], list[str]] = {
         (leg.numero, leg.data_inicio, leg.data_fim): prefeitos_for_interval(
-            leg.data_inicio, leg.data_fim, prefeitos
+            leg.data_inicio, leg.data_fim, city.prefeitos
         )
-        for leg in legislaturas
+        for leg in city.legislaturas
     }
 
     out = dict(leg_data)
@@ -494,7 +321,7 @@ def backfill_legislature_mayors(
 
     existing_source = out.get("fonte_prefeitos")
     if not isinstance(existing_source, Mapping) or not existing_source.get("url"):
-        out["fonte_prefeitos"] = mayor_source_metadata()
+        out["fonte_prefeitos"] = city.mayor_source.metadata()
 
     return out
 
@@ -503,15 +330,13 @@ def compute_legislature_aggregates(
     catalog: Sequence[object],
     achados: Sequence[object],
     *,
+    city: CityConfig,
     usable_text_source_ids: Collection[int] | None = None,
-    legislaturas: Sequence[Legislatura] = OFFICIAL_LEGISLATURAS,
-    overrides: Mapping[int, DateOverride] | None = None,
-    prefeitos: Sequence[PrefeitoMandato] = OFFICIAL_PREFEITOS,
 ) -> dict:
     """Compute per-legislature catalog, usable-text, affected-norm, finding, and rate aggregates."""
-    active_overrides = DATE_OVERRIDES if overrides is None else overrides
-    validate_legislaturas(legislaturas, active_overrides)
-    validate_prefeitos(prefeitos)
+    legislaturas = city.legislaturas
+    active_overrides = city.date_overrides
+    prefeitos = city.prefeitos
 
     usable_sids: set[int] = set(usable_text_source_ids or ())
     leg_bounds: list[tuple[Legislatura, date, date]] = [
@@ -636,7 +461,7 @@ def compute_legislature_aggregates(
     unid_aff = len(affected_sids_by_bucket[None])
     unid_f = findings_by_bucket[None]
     periodo_nao_identificado = {
-        "rotulo": UNIDENTIFIED_PERIOD_LABEL,
+        "rotulo": city.unidentified_period_label,
         "normas_catalogo": unid_cat,
         "normas_com_texto": unid_txt,
         "normas_afetadas": unid_aff,
@@ -661,12 +486,8 @@ def compute_legislature_aggregates(
 
     return {
         "versao": 1,
-        "fonte": {
-            "nome": SAPL_LEGISLATURAS_SOURCE_NAME,
-            "url": SAPL_LEGISLATURAS_SOURCE_URL,
-            "capturado_em": SAPL_LEGISLATURAS_CAPTURED_AT,
-        },
-        "fonte_prefeitos": mayor_source_metadata(),
+        "fonte": city.legislature_source.metadata(),
+        "fonte_prefeitos": city.mayor_source.metadata(),
         "dados_ate": max_effective_date.isoformat()
         if max_effective_date is not None
         else None,
@@ -675,7 +496,3 @@ def compute_legislature_aggregates(
         "periodo_nao_identificado": periodo_nao_identificado,
         "reconciliacao": reconciliacao,
     }
-
-
-validate_legislaturas(OFFICIAL_LEGISLATURAS, DATE_OVERRIDES)
-validate_prefeitos(OFFICIAL_PREFEITOS)
