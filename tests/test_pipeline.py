@@ -5450,7 +5450,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIsNotNone(desc_el)
         self.assertEqual(
             (title_el.text or "").strip(),
-            "Auditoria formal em sete etapas e triagem opcional de IA",
+            "Auditoria formal em sete etapas e análise de redação por IA",
         )
         desc_text = (desc_el.text or "").strip()
         self.assertTrue(

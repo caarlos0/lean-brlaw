@@ -1396,7 +1396,7 @@ def _render_pipeline_mobile_svg() -> str:
         '     role="img"\n'
         '     aria-labelledby="pipeline-mobile-title pipeline-mobile-desc"\n'
         '     data-figure="pipeline-infographic-mobile">\n'
-        '  <title id="pipeline-mobile-title">Auditoria formal em sete etapas e triagem opcional de IA</title>\n'
+        '  <title id="pipeline-mobile-title">Auditoria formal em sete etapas e análise de redação por IA</title>\n'
         '  <desc id="pipeline-mobile-desc">Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Os metadados do SAPL seguem por um caminho tracejado até Regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. Um ramo opcional sai do SAPL e volta ao fluxo na publicação do painel. A justificativa extraída do PDF da matéria legislativa passa por ocultação de datas e números de normas e projetos. O TypeSafe gera escores heurísticos não verificados que podem aparecer no catálogo do painel. Os escores não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
         "  <defs>\n"
         '    <marker id="pl-mobile-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">\n'
@@ -1428,7 +1428,7 @@ def _render_pipeline_mobile_svg() -> str:
         "  </g>\n"
         '  <g data-layer="labels">\n'
         f"{labels_svg}\n"
-        '    <text class="pl-kicker pl-triage-ink" x="28" y="666">TRIAGEM OPCIONAL</text>\n'
+        '    <text class="pl-kicker pl-triage-ink" x="28" y="666">ANÁLISE DE REDAÇÃO</text>\n'
         '    <text class="pl-headline" x="28" y="687">Indícios de redação por IA</text>\n'
         '    <text class="pl-legend-text" x="28" y="1044">Escores não verificados. Não entram nas provas</text>\n'
         '    <text class="pl-legend-text" x="28" y="1062">do Lean 4 nem comprovam autoria por IA.</text>\n'
