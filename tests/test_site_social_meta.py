@@ -170,6 +170,73 @@ class TestSiteSocialMetaTags(unittest.TestCase):
         root_el = ET.fromstring(svg_text)
         self.assertTrue(root_el.tag.endswith("}svg") or root_el.tag == "svg")
 
+    def test_hub_head_social_icons_and_manifest_assets(self) -> None:
+        from scripts import gen_hub
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            res_dir = root / "resultados" / "mcr"
+            res_dir.mkdir(parents=True)
+            (res_dir / "resumo.json").write_text(
+                json.dumps(
+                    {
+                        "normas_no_catalogo": 10,
+                        "normas_com_texto": 10,
+                        "total_achados": 0,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            out_dir = root / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root)
+
+            parser = _HeadParser()
+            parser.feed((out_dir / "index.html").read_text(encoding="utf-8"))
+
+            by_prop = {
+                m["property"]: m.get("content")
+                for m in parser.metas
+                if m.get("property")
+            }
+            by_name = {
+                m["name"]: m.get("content") for m in parser.metas if m.get("name")
+            }
+            self.assertEqual(by_prop["og:url"], "https://lean.caarlos0.dev/")
+            self.assertEqual(
+                by_prop["og:image"], "https://lean.caarlos0.dev/social-card.png"
+            )
+            self.assertEqual(by_prop["og:image:width"], "1200")
+            self.assertEqual(by_prop["og:image:height"], "630")
+            self.assertEqual(by_name["twitter:card"], "summary_large_image")
+            self.assertEqual(
+                by_name["twitter:image"], "https://lean.caarlos0.dev/social-card.png"
+            )
+
+            links_by_rel = {lnk.get("rel"): lnk for lnk in parser.links}
+            self.assertEqual(
+                links_by_rel["apple-touch-icon"],
+                {
+                    "rel": "apple-touch-icon",
+                    "sizes": "180x180",
+                    "href": "./apple-touch-icon.png",
+                },
+            )
+            self.assertEqual(
+                links_by_rel["manifest"],
+                {"rel": "manifest", "href": "./site.webmanifest"},
+            )
+
+            card_raw = (out_dir / "social-card.png").read_bytes()
+            self.assertEqual(card_raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", card_raw[16:24]), (1200, 630))
+            manifest = json.loads(
+                (out_dir / "site.webmanifest").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                [(i["src"], i["sizes"]) for i in manifest["icons"]],
+                [("./icon-192.png", "192x192"), ("./icon-512.png", "512x512")],
+            )
+
     def test_gen_site_compiles_without_invalid_escape_warnings(self) -> None:
         gen_site_path = (
             Path(__file__).resolve().parent.parent / "scripts" / "gen_site.py"

@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
+import shutil
 import struct
 import tempfile
 import unittest
@@ -14,7 +16,7 @@ from unittest import mock
 
 from scripts import city_config, gen_hub, gen_site
 from scripts.city_config import load_city, load_registry
-from tests._fixtures import _load_generated_site
+from tests._fixtures import _HeadParser, _load_generated_site
 
 REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
 
@@ -47,14 +49,20 @@ def _alt_city_toml(
     return section
 
 
-def _assert_valid_social_png(tc: unittest.TestCase, path: Path) -> bytes:
+def _assert_valid_png(
+    tc: unittest.TestCase, path: Path, expected_size: tuple[int, int]
+) -> bytes:
     tc.assertTrue(path.is_file(), f"missing {path}")
     raw = path.read_bytes()
     tc.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
     tc.assertEqual(raw[12:16], b"IHDR")
     width, height = struct.unpack(">II", raw[16:24])
-    tc.assertEqual((width, height), (1200, 630))
+    tc.assertEqual((width, height), expected_size)
     return raw
+
+
+def _assert_valid_social_png(tc: unittest.TestCase, path: Path) -> bytes:
+    return _assert_valid_png(tc, path, (1200, 630))
 
 
 class TestCityRegistryAndMultiCitySite(unittest.TestCase):
@@ -71,12 +79,59 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             ("mcr", "mer", "nsr", "tol", "cac"),
         )
         self.assertEqual(
-            [(c.slug, c.name, c.uf, c.ibge) for c in registry.planned_cities()],
             [
-                ("mer", "Mercedes", "PR", 4115853),
-                ("nsr", "Nova Santa Rosa", "PR", 4117222),
-                ("tol", "Toledo", "PR", 4127700),
-                ("cac", "Cascavel", "PR", 4104808),
+                (c.slug, c.name, c.uf, c.ibge, c.source_label, c.source_url)
+                for c in registry.active_cities()
+            ],
+            [
+                (
+                    "mcr",
+                    "Marechal Cândido Rondon",
+                    "PR",
+                    4114609,
+                    "SAPL",
+                    "https://sapl.marechalcandidorondon.pr.leg.br/",
+                ),
+            ],
+        )
+        self.assertEqual(
+            [
+                (c.slug, c.name, c.uf, c.ibge, c.source_label, c.source_url)
+                for c in registry.planned_cities()
+            ],
+            [
+                (
+                    "mer",
+                    "Mercedes",
+                    "PR",
+                    4115853,
+                    "IPM Atende",
+                    "https://camaramercedes.atende.net/transparencia/item/legislacao-municipal",
+                ),
+                (
+                    "nsr",
+                    "Nova Santa Rosa",
+                    "PR",
+                    4117222,
+                    "IPM Atende",
+                    "https://camaranovasantarosa.atende.net/transparencia/item/legislacao-municipal",
+                ),
+                (
+                    "tol",
+                    "Toledo",
+                    "PR",
+                    4127700,
+                    "SAPL (legado)",
+                    "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0",
+                ),
+                (
+                    "cac",
+                    "Cascavel",
+                    "PR",
+                    4104808,
+                    "SAPL / Dados Abertos",
+                    "https://www.camaracascavel.pr.gov.br/dados-abertos/leis-municipais/",
+                ),
             ],
         )
 
@@ -372,6 +427,20 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
 
 
 class TestHubGenerator(unittest.TestCase):
+    def _make_flags_dir(self, root: Path, extra_slugs: tuple[str, ...] = ()) -> Path:
+        flags_dir = root / "flags"
+        flags_dir.mkdir(parents=True, exist_ok=True)
+        for src in gen_hub.HUB_FLAGS_DIR.iterdir():
+            if src.is_file() and src.suffix.lower() in gen_hub.HUB_FLAG_EXTENSIONS:
+                shutil.copy2(src, flags_dir / src.name)
+        for slug in extra_slugs:
+            (flags_dir / f"{slug}.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2">'
+                '<rect width="3" height="2" fill="#2d6a4f"/></svg>\n',
+                encoding="utf-8",
+            )
+        return flags_dir
+
     def _write_summary(
         self,
         root: Path,
@@ -405,11 +474,16 @@ class TestHubGenerator(unittest.TestCase):
             raw_toml = (
                 REGISTRY_TEXT.replace(
                     'name = "Mercedes"', 'name = "Mercedes & <Oeste>"', 1
+                ).replace(
+                    'source_label = "IPM Atende"',
+                    'source_label = "IPM <Atende> & Portal"',
+                    1,
                 )
                 + "\n"
                 + _alt_city_toml(name="Cidade <Segura> & Cia")
             )
             reg_path.write_text(raw_toml, encoding="utf-8")
+            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
 
             # Active city mcr: all kernel_verified.
             self._write_summary(
@@ -449,7 +523,10 @@ class TestHubGenerator(unittest.TestCase):
 
             out_dir = root / "build" / "sites" / "hub"
             summary = gen_hub.generate_hub(
-                out_dir, repo_root=root, registry_path=reg_path
+                out_dir,
+                repo_root=root,
+                registry_path=reg_path,
+                flags_dir=flags_dir,
             )
             self.assertEqual(summary.active_count, 2)
             self.assertEqual(summary.planned_count, 4)
@@ -457,8 +534,24 @@ class TestHubGenerator(unittest.TestCase):
             self.assertEqual(summary.total_findings, 4)
 
             html = (out_dir / "index.html").read_text(encoding="utf-8")
-            self.assertIn(
-                '<link rel="canonical" href="https://lean.caarlos0.dev/" />', html
+            head = _HeadParser()
+            head.feed(html)
+            links_by_rel = {lnk.get("rel"): lnk for lnk in head.links}
+            self.assertEqual(
+                links_by_rel["canonical"],
+                {"rel": "canonical", "href": "https://lean.caarlos0.dev/"},
+            )
+            self.assertEqual(
+                links_by_rel["apple-touch-icon"],
+                {
+                    "rel": "apple-touch-icon",
+                    "sizes": "180x180",
+                    "href": "./apple-touch-icon.png",
+                },
+            )
+            self.assertEqual(
+                links_by_rel["manifest"],
+                {"rel": "manifest", "href": "./site.webmanifest"},
             )
             self.assertIn('content="https://lean.caarlos0.dev/social-card.png"', html)
             self.assertIn('href="https://mcr.lean.caarlos0.dev/"', html)
@@ -469,13 +562,48 @@ class TestHubGenerator(unittest.TestCase):
             self.assertIn("Verificada no kernel do Lean 4", html)
             self.assertIn("1 de 2 verificados no kernel", html)
 
+            # Source-agnostic pipeline copy.
+            self.assertIn("Coleta em portais oficiais", html)
+            self.assertNotIn("Coleta oficial no SAPL", html)
+
             # HTML escaping for untrusted/special characters in config.
             self.assertIn("Cidade &lt;Segura&gt; &amp; Cia (PR)", html)
             self.assertIn("Mercedes &amp; &lt;Oeste&gt; (PR)", html)
+            self.assertIn("IPM &lt;Atende&gt; &amp; Portal", html)
             self.assertNotIn("<Segura>", html)
             self.assertNotIn("<Oeste>", html)
+            self.assertNotIn("<Atende>", html)
 
-            # Planned cities are non-linked and stay planned even with stray summary.
+            # Per-city source links rendered for active and planned cards.
+            self.assertIn('href="https://sapl.marechalcandidorondon.pr.leg.br/"', html)
+            self.assertIn(
+                'href="https://camaramercedes.atende.net/transparencia/item/legislacao-municipal"',
+                html,
+            )
+            self.assertIn(
+                'href="https://camaranovasantarosa.atende.net/transparencia/item/legislacao-municipal"',
+                html,
+            )
+            self.assertIn(
+                'href="https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"',
+                html,
+            )
+            self.assertIn(
+                'href="https://www.camaracascavel.pr.gov.br/dados-abertos/leis-municipais/"',
+                html,
+            )
+            self.assertIn("SAPL (legado)", html)
+            self.assertIn("SAPL / Dados Abertos", html)
+
+            # All city flags are self-hosted local assets under ./assets/flags/.
+            flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
+            self.assertEqual(len(flag_srcs), 6)
+            for src in flag_srcs:
+                self.assertTrue(src.startswith("./assets/flags/"), src)
+                rel_path = src.split("?", 1)[0].removeprefix("./")
+                self.assertTrue((out_dir / rel_path).is_file(), rel_path)
+
+            # Planned cities have no panel links and stay planned even with stray summary.
             self.assertNotIn("mer.lean.caarlos0.dev", html)
             self.assertNotIn("tol.lean.caarlos0.dev", html)
             self.assertIn('data-city="mer"', html)
@@ -487,17 +615,90 @@ class TestHubGenerator(unittest.TestCase):
             for ch in "↗→←↖↘↙⇒⇐➜➔➝➞➡":
                 self.assertNotIn(ch, html)
 
-            # Emitted hub assets and 404 page.
+            # Emitted hub assets, manifest, icons, social card, and 404 page.
             self.assertTrue((out_dir / "assets" / "styles.css").is_file())
             self.assertTrue((out_dir / "404.html").is_file())
             hub_404 = (out_dir / "404.html").read_text(encoding="utf-8")
             self.assertIn('href="/"', hub_404)
+            self.assertIn('href="/apple-touch-icon.png"', hub_404)
+            self.assertIn('href="/site.webmanifest"', hub_404)
             favicon_svg = (out_dir / "favicon.svg").read_text(encoding="utf-8")
             self.assertIn("Auditoria formal de legislação municipal", favicon_svg)
             self.assertNotIn("Marechal", favicon_svg)
+
+            _assert_valid_png(self, out_dir / "apple-touch-icon.png", (180, 180))
+            _assert_valid_png(self, out_dir / "icon-192.png", (192, 192))
+            _assert_valid_png(self, out_dir / "icon-512.png", (512, 512))
+            manifest = json.loads(
+                (out_dir / "site.webmanifest").read_text(encoding="utf-8")
+            )
+            self.assertEqual(manifest["start_url"], "/")
+            for icon in manifest["icons"]:
+                icon_file = out_dir / icon["src"].removeprefix("./")
+                self.assertTrue(icon_file.is_file(), icon["src"])
+
             hub_png = _assert_valid_social_png(self, out_dir / "social-card.png")
+            hub_master = (gen_site.SOCIAL_CARDS_DIR / "hub.png").read_bytes()
             mcr_master = (gen_site.SOCIAL_CARDS_DIR / "mcr.png").read_bytes()
+            self.assertEqual(hub_png, hub_master)
             self.assertNotEqual(hub_png, mcr_master)
+
+    def test_generate_hub_real_registry_flags_are_vendored_and_static(self) -> None:
+        registry = load_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+            out_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(out_dir, repo_root=root)
+
+            flags_out = out_dir / "assets" / "flags"
+            for slug in registry.order:
+                matches = [
+                    flags_out / f"{slug}{ext}"
+                    for ext in gen_hub.HUB_FLAG_EXTENSIONS
+                    if (flags_out / f"{slug}{ext}").is_file()
+                ]
+                self.assertEqual(len(matches), 1, f"expected 1 flag for {slug}")
+                flag_path = matches[0]
+                if flag_path.suffix == ".svg":
+                    text = flag_path.read_text(encoding="utf-8")
+                    root_el = ET.fromstring(text)
+                    self.assertTrue(
+                        root_el.tag.endswith("}svg") or root_el.tag == "svg"
+                    )
+                    self.assertTrue(root_el.attrib.get("viewBox"))
+                    lower = text.lower()
+                    self.assertNotIn("<script", lower)
+                    self.assertNotIn("<foreignobject", lower)
+                    self.assertIsNone(re.search(r"\bon[a-z]+\s*=", lower))
+                    self.assertIsNone(
+                        re.search(r'(?:xlink:)?href\s*=\s*["\']https?://', lower)
+                    )
+                else:
+                    raw = flag_path.read_bytes()
+                    self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+
+    def test_generate_hub_fails_loudly_on_missing_or_ambiguous_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+
+            empty_flags = root / "empty-flags"
+            empty_flags.mkdir()
+            with self.assertRaisesRegex(FileNotFoundError, "Missing municipal flag"):
+                gen_hub.generate_hub(
+                    root / "out-missing", repo_root=root, flags_dir=empty_flags
+                )
+
+            dup_flags = self._make_flags_dir(root)
+            (dup_flags / "mcr.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"/>',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "Ambiguous municipal flag"):
+                gen_hub.generate_hub(
+                    root / "out-dup", repo_root=root, flags_dir=dup_flags
+                )
 
     def test_generate_hub_fails_loudly_on_missing_active_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -513,13 +714,19 @@ class TestHubGenerator(unittest.TestCase):
             reg_path.write_text(
                 REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
+            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             # mcr has findings but no achados.json -> unavailable.
             self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=3)
             # alt has 0 findings -> no findings.
             self._write_summary(root, "alt", normas=10, com_texto=0, total_achados=0)
 
             out_dir = root / "build" / "sites" / "hub"
-            gen_hub.generate_hub(out_dir, repo_root=root, registry_path=reg_path)
+            gen_hub.generate_hub(
+                out_dir,
+                repo_root=root,
+                registry_path=reg_path,
+                flags_dir=flags_dir,
+            )
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             self.assertIn("Verificação no kernel indisponível", html)
             self.assertIn("Sem achados registrados", html)
@@ -532,6 +739,7 @@ class TestHubGenerator(unittest.TestCase):
             reg_path.write_text(
                 REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
+            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             # mcr: achados has 3 verified rows while resumo says total_achados=2.
             self._write_summary(
                 root,
@@ -556,7 +764,12 @@ class TestHubGenerator(unittest.TestCase):
             )
 
             out_dir = root / "build" / "sites" / "hub"
-            gen_hub.generate_hub(out_dir, repo_root=root, registry_path=reg_path)
+            gen_hub.generate_hub(
+                out_dir,
+                repo_root=root,
+                registry_path=reg_path,
+                flags_dir=flags_dir,
+            )
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count("Verificação inconsistente nos artefatos"), 2)
             self.assertNotIn("3 de 2 verificados", html)

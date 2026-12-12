@@ -71,6 +71,8 @@ class PlannedCity:
     name: str
     uf: str
     ibge: int
+    source_label: str
+    source_url: str
 
     def __post_init__(self) -> None:
         _validate_slug(self.slug)
@@ -85,6 +87,8 @@ class CityConfig:
     name: str
     uf: str
     ibge: int
+    source_label: str
+    source_url: str
     sapl: SaplConfig
     act_type_ids: tuple[int, ...]
     default_act_type_id: int
@@ -207,7 +211,14 @@ def _source(raw: dict) -> HistorySource:
     return HistorySource(**row)
 
 
-_COMMON = {"status": str, "name": str, "uf": str, "ibge": int}
+_COMMON = {
+    "status": str,
+    "name": str,
+    "uf": str,
+    "ibge": int,
+    "source_label": str,
+    "source_url": str,
+}
 _ACTIVE = {
     **_COMMON,
     "adapter": str,
@@ -236,6 +247,7 @@ def _planned_city(slug: str, raw: dict) -> PlannedCity:
     row = _fields(raw, _COMMON)
     if not re.fullmatch(r"[A-Z]{2}", row["uf"]):
         raise ValueError(f"Invalid UF: {row['uf']!r}")
+    _url(row["source_url"], "source_url")
     return PlannedCity(slug=slug, **row)
 
 
@@ -243,6 +255,7 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     row = _fields(raw, _ACTIVE, {"quorum_config": str, "repo_url": str}).copy()
     if not re.fullmatch(r"[A-Z]{2}", row["uf"]):
         raise ValueError(f"Invalid UF: {row['uf']!r}")
+    _url(row["source_url"], "source_url")
     if "repo_url" in row:
         row["repo_url"] = _url(row["repo_url"], "repo_url").rstrip("/")
     if row.pop("adapter") != "sapl":

@@ -6,6 +6,8 @@ status = "active"
 name = "Marechal Cândido Rondon"
 uf = "PR"
 ibge = 4114609
+source_label = "SAPL"
+source_url = "https://sapl.marechalcandidorondon.pr.leg.br/"
 adapter = "sapl"
 act_type_ids = [1, 2, 3, 11]
 default_act_type_id = 2
@@ -109,21 +111,29 @@ status = "planned"
 name = "Mercedes"
 uf = "PR"
 ibge = 4115853
+source_label = "IPM Atende"
+source_url = "https://camaramercedes.atende.net/transparencia/item/legislacao-municipal"
 
 [cities.nsr]
 status = "planned"
 name = "Nova Santa Rosa"
 uf = "PR"
 ibge = 4117222
+source_label = "IPM Atende"
+source_url = "https://camaranovasantarosa.atende.net/transparencia/item/legislacao-municipal"
 
 [cities.tol]
 status = "planned"
 name = "Toledo"
 uf = "PR"
 ibge = 4127700
+source_label = "SAPL (legado)"
+source_url = "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"
 
 [cities.cac]
 status = "planned"
 name = "Cascavel"
 uf = "PR"
 ibge = 4104808
+source_label = "SAPL / Dados Abertos"
+source_url = "https://www.camaracascavel.pr.gov.br/dados-abertos/leis-municipais/"

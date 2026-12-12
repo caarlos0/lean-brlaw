@@ -534,13 +534,20 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
             self.assertIs(getattr(gen_lean_mod, name), getattr(analyze_mod, name))
 
 
+_BINARY_SITE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".ico"})
+
+
 class TestDocsAndUiInvariants(unittest.TestCase):
     def test_readme_has_no_brlaw_product_branding(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(_readme_has_brlaw_branding(readme), [])
 
     def test_site_templates_have_no_brlaw_branding(self) -> None:
-        site_files = sorted(p for p in SITE_DIR.rglob("*") if p.is_file())
+        site_files = sorted(
+            p
+            for p in SITE_DIR.rglob("*")
+            if p.is_file() and p.suffix.lower() not in _BINARY_SITE_SUFFIXES
+        )
         self.assertGreater(len(site_files), 0)
         violations: list[str] = []
         for path in site_files:
@@ -550,7 +557,11 @@ class TestDocsAndUiInvariants(unittest.TestCase):
         self.assertEqual(violations, [], f"Found BrLaw branding in: {violations}")
 
     def test_site_templates_and_readme_links_have_no_arrow_glyphs(self) -> None:
-        site_files = sorted(p for p in SITE_DIR.rglob("*") if p.is_file())
+        site_files = sorted(
+            p
+            for p in SITE_DIR.rglob("*")
+            if p.is_file() and p.suffix.lower() not in _BINARY_SITE_SUFFIXES
+        )
         self.assertGreater(len(site_files), 0)
         violations: list[str] = []
         for path in site_files:

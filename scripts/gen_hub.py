@@ -42,6 +42,14 @@ HUB_SOCIAL_IMAGE_ALT = (
 HUB_ASSETS_DIR = Path(__file__).resolve().parent / "site" / "hub"
 HUB_TEMPLATE_PATH = HUB_ASSETS_DIR / "index.html"
 HUB_STYLES_PATH = HUB_ASSETS_DIR / "styles.css"
+HUB_FLAGS_DIR = HUB_ASSETS_DIR / "flags"
+HUB_FLAG_EXTENSIONS = (".svg", ".png")
+HUB_STATIC_ROOT_FILES = (
+    "site.webmanifest",
+    "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
+)
 
 
 @dataclass(frozen=True)
@@ -166,7 +174,47 @@ def _kernel_status_badge(summary: ActiveCitySummary) -> tuple[str, str]:
     return ("badge-neutral", "Sem verificação no kernel registrada")
 
 
-def _render_active_card(summary: ActiveCitySummary) -> str:
+def _resolve_flag_asset(slug: str, flags_dir: Path) -> Path:
+    matches = [
+        flags_dir / f"{slug}{ext}"
+        for ext in HUB_FLAG_EXTENSIONS
+        if (flags_dir / f"{slug}{ext}").is_file()
+    ]
+    if not matches:
+        expected = " or ".join(f"{slug}{ext}" for ext in HUB_FLAG_EXTENSIONS)
+        raise FileNotFoundError(
+            f"Missing municipal flag asset for city {slug!r} in {flags_dir} "
+            f"(expected {expected})"
+        )
+    if len(matches) > 1:
+        names = ", ".join(p.name for p in matches)
+        raise ValueError(
+            f"Ambiguous municipal flag assets for city {slug!r} in {flags_dir}: {names}"
+        )
+    return matches[0]
+
+
+def _render_source_line(label: str, url: str) -> str:
+    escaped_label = html_escape(label, quote=True)
+    escaped_url = html_escape(url, quote=True)
+    return (
+        '<p class="city-source">'
+        '<span class="city-source-label">Fonte:</span>'
+        f'<a class="city-source-link" href="{escaped_url}" '
+        'target="_blank" rel="noopener noreferrer">'
+        f"{escaped_label}</a>"
+        "</p>"
+    )
+
+
+def _render_flag_img(flag_url: str) -> str:
+    return (
+        f'<img class="city-flag" src="{html_escape(flag_url, quote=True)}" '
+        'alt="" width="44" height="30" loading="lazy" decoding="async" />'
+    )
+
+
+def _render_active_card(summary: ActiveCitySummary, flag_url: str) -> str:
     city = summary.city
     badge_cls, badge_text = _kernel_status_badge(summary)
     coverage = _fmt_pct(summary.normas_com_texto, summary.normas_no_catalogo)
@@ -178,12 +226,16 @@ def _render_active_card(summary: ActiveCitySummary) -> str:
     return (
         f'<article class="city-card city-card-active" data-city="{html_escape(city.slug, quote=True)}">'
         '<div class="city-card-head">'
+        '<div class="city-identity">'
+        f"{_render_flag_img(flag_url)}"
         "<div>"
         f'<h4 class="city-name">{name} ({uf})</h4>'
         f'<p class="city-meta">IBGE {city.ibge} · {hostname}</p>'
         "</div>"
+        "</div>"
         '<span class="badge badge-active">Ativo</span>'
         "</div>"
+        f"{_render_source_line(city.source_label, city.source_url)}"
         '<dl class="city-metrics">'
         '<div class="city-metric">'
         "<dt>Normas no catálogo</dt>"
@@ -210,18 +262,22 @@ def _render_active_card(summary: ActiveCitySummary) -> str:
     )
 
 
-def _render_planned_card(city: PlannedCity) -> str:
+def _render_planned_card(city: PlannedCity, flag_url: str) -> str:
     name = html_escape(city.name, quote=True)
     uf = html_escape(city.uf, quote=True)
     return (
         f'<article class="city-card city-card-planned" data-city="{html_escape(city.slug, quote=True)}">'
         '<div class="city-card-head">'
+        '<div class="city-identity">'
+        f"{_render_flag_img(flag_url)}"
         "<div>"
         f'<h4 class="city-name">{name} ({uf})</h4>'
         f'<p class="city-meta">IBGE {city.ibge}</p>'
         "</div>"
+        "</div>"
         '<span class="badge badge-planned">Planejado</span>'
         "</div>"
+        f"{_render_source_line(city.source_label, city.source_url)}"
         '<p class="city-planned-note">Auditoria planejada; painel ainda não publicado.</p>'
         "</article>"
     )
@@ -236,6 +292,8 @@ def _render_hub_404(styles_css_url: str) -> str:
         '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
         f"    <title>Página não encontrada · {html_escape(HUB_TITLE, quote=True)}</title>\n"
         '    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n'
+        '    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />\n'
+        '    <link rel="manifest" href="/site.webmanifest" />\n'
         f'    <link rel="stylesheet" href="{html_escape(styles_css_url, quote=True)}" />\n'
         "  </head>\n"
         "  <body>\n"
@@ -261,16 +319,28 @@ def generate_hub(
     *,
     repo_root: Path | None = None,
     registry_path: Path | None = None,
+    flags_dir: Path | None = None,
 ) -> HubBuildSummary:
     """Build the lean.caarlos0.dev hub site from the city registry and active summaries."""
     repo_root = (
         repo_root if repo_root is not None else Path(__file__).resolve().parent.parent
     )
+    resolved_flags_dir = flags_dir if flags_dir is not None else HUB_FLAGS_DIR
     registry = load_registry(path=registry_path)
     active_summaries = [
         _load_active_city_summary(city, repo_root) for city in registry.active_cities()
     ]
     planned_cities = registry.planned_cities()
+
+    flag_paths = {
+        slug: _resolve_flag_asset(slug, resolved_flags_dir) for slug in registry.order
+    }
+    static_root_bytes: dict[str, bytes] = {}
+    for filename in HUB_STATIC_ROOT_FILES:
+        src = HUB_ASSETS_DIR / filename
+        if not src.is_file():
+            raise FileNotFoundError(f"Missing required hub asset: {src}")
+        static_root_bytes[filename] = src.read_bytes()
 
     styles_bytes = HUB_STYLES_PATH.read_bytes()
     styles_css = styles_bytes.decode("utf-8")
@@ -281,14 +351,27 @@ def generate_hub(
         out_dir / "assets" / "styles.css", styles_bytes
     )
     write_site_static_assets(out_dir, aria_label=HUB_FAVICON_LABEL, slug="hub")
+    for filename, payload in static_root_bytes.items():
+        (out_dir / filename).write_bytes(payload)
+
+    flag_urls: dict[str, str] = {}
+    for slug, src_flag in flag_paths.items():
+        flag_hash = _write_versioned_bytes(
+            out_dir / "assets" / "flags" / src_flag.name,
+            src_flag.read_bytes(),
+        )
+        flag_urls[slug] = f"./assets/flags/{src_flag.name}?v={flag_hash}"
 
     total_norms = sum(item.normas_no_catalogo for item in active_summaries)
     total_findings = sum(item.total_achados for item in active_summaries)
     active_cards_html = "\n".join(
-        _render_active_card(item) for item in active_summaries
+        _render_active_card(item, flag_urls[item.city.slug])
+        for item in active_summaries
     )
     planned_cards_html = (
-        "\n".join(_render_planned_card(city) for city in planned_cities)
+        "\n".join(
+            _render_planned_card(city, flag_urls[city.slug]) for city in planned_cities
+        )
         if planned_cities
         else '<p class="section-note">Nenhum município planejado no momento.</p>'
     )
