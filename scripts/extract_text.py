@@ -397,6 +397,45 @@ def is_placeholder_text(text: str) -> bool:
     return False
 
 
+def decode_published_norma_text(raw_bytes: bytes) -> str:
+    """Decode extracted norma bytes into the exact string published in site shards."""
+    return (
+        raw_bytes.decode("utf-8", errors="replace")
+        .replace("\r\n", "\n")
+        .replace("\r", "\n")
+    )
+
+
+def published_norma_text_sha256(text: str) -> str:
+    """Return the lowercase SHA-256 hex digest of a decoded published norma string."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def classify_published_norma_text(text: str) -> str | None:
+    """Return a skip reason if decoded norma text is blank or a placeholder, else None."""
+    trimmed = text.strip()
+    if not trimmed:
+        return "empty_text"
+    if is_placeholder_text(trimmed):
+        return "placeholder_text"
+    return None
+
+
+def read_published_norma_text(txt_path: Path) -> tuple[str | None, str | None]:
+    """Read and validate a norma text file using the site's exact decoding rules.
+
+    Returns ``(text, None)`` for usable text, or ``(None, reason)`` where
+    ``reason`` is ``missing_text``, ``empty_text``, or ``placeholder_text``.
+    """
+    if not txt_path.is_file():
+        return None, "missing_text"
+    raw = decode_published_norma_text(txt_path.read_bytes())
+    reason = classify_published_norma_text(raw)
+    if reason is not None:
+        return None, reason
+    return raw, None
+
+
 def has_ocr_noise(text: str) -> bool:
     """Detect OCR corruption signals independent of missing-article absence checks."""
     if not text:

@@ -1,11 +1,15 @@
-"""Unit tests for the opt-in SAPL AI-drafting heuristic triage script."""
+"""Unit tests for opt-in heuristic AI-drafting triage on enacted norm texts."""
 
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
+import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 import urllib.error
@@ -14,6 +18,11 @@ from unittest import mock
 
 from scripts import screen_ai_drafting as sad
 from scripts.city_config import load_city
+from scripts.extract_text import (
+    decode_published_norma_text,
+    published_norma_text_sha256,
+)
+from scripts.sources.sapl import NormaMeta
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -70,7 +79,33 @@ def _sample_typesafe_response(
     }
 
 
-class TestYears(unittest.TestCase):
+def _make_norma(
+    source_id: int,
+    *,
+    ano: int = 2025,
+    tipo_sigla: str = "LO",
+    tipo_descricao: str = "Lei Ordinária",
+    numero: str = "5707",
+    materia_id: int | None = None,
+) -> NormaMeta:
+    return NormaMeta(
+        urn=f"urn:lex:br;parana;marechal.candido.rondon:municipal:lei:{ano}-03-12;{numero}",
+        source_id=source_id,
+        tipo_id=1,
+        tipo_sigla=tipo_sigla,
+        tipo_descricao=tipo_descricao,
+        numero=numero,
+        ano=ano,
+        data=f"{ano}-03-12",
+        data_publicacao=None,
+        ementa=f"Dispõe sobre norma {numero}/{ano}.",
+        url_norma=f"https://sapl.example.org/norma/{source_id}",
+        url_pdf=f"https://sapl.example.org/media/{source_id}.pdf",
+        materia_id=materia_id,
+    )
+
+
+class TestYearsAndCatalogSelection(unittest.TestCase):
     def test_parse_years_spec(self) -> None:
         self.assertEqual(sad.parse_years_spec("2023-2026"), [2023, 2024, 2025, 2026])
         self.assertEqual(sad.parse_years_spec("2025"), [2025])
@@ -80,127 +115,210 @@ class TestYears(unittest.TestCase):
         with self.assertRaises(ValueError):
             sad.parse_years_spec(" , ")
 
-
-class TestJustificationExtraction(unittest.TestCase):
-    def test_extracts_justificativa_after_bill(self) -> None:
-        text = (
-            "PROJETO DE LEI Nº 12/2025\n"
-            "Art. 1º Fica instituído o programa municipal conforme justificativa anexa.\n"
-            "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n\n"
-            "JUSTIFICATIVA\n\n"
-            "A presente proposição visa modernizar o atendimento ao cidadão.\n"
-            "Sala das Sessões, 10 de maio de 2025.\n"
-        )
-        section, kind, truncated = sad.extract_justification_section(text)
-        self.assertEqual(kind, "justificativa")
-        self.assertFalse(truncated)
-        self.assertTrue(section.startswith("JUSTIFICATIVA"))
-        self.assertNotIn("Art. 1º", section)
-        self.assertIn("modernizar o atendimento", section)
-
-    def test_extracts_exposicao_de_motivos(self) -> None:
-        text = (
-            "Art. 1º Dispõe sobre o orçamento.\n\n"
-            "EXPOSIÇÃO DE MOTIVOS\n"
-            "Encaminhamos a proposta para apreciação desta Casa de Leis.\n"
-        )
-        section, kind, truncated = sad.extract_justification_section(text)
-        self.assertEqual(kind, "exposicao_de_motivos")
-        self.assertFalse(truncated)
-        self.assertIn("apreciação desta Casa", section)
-
-    def test_extracts_mensagem_before_projeto_de_lei(self) -> None:
-        body = "Senhor Presidente, encaminhamos a matéria com foco na melhoria dos serviços públicos municipais e transparência administrativa."
-        text = (
-            "MENSAGEM Nº 22/2025\n\n"
-            f"{body}\n\n"
-            "PROJETO DE LEI Nº 22/2025\n"
-            "Art. 1º Fica criado o fundo municipal.\n"
-        )
-        section, kind, _ = sad.extract_justification_section(text)
-        self.assertEqual(kind, "mensagem")
-        self.assertIn("melhoria dos serviços públicos", section)
-        self.assertNotIn("Art. 1º", section)
-
-    def test_fallback_full_text_and_truncation(self) -> None:
-        text = "Texto corrido sem cabeçalho específico. " * 20
-        section, kind, truncated = sad.extract_justification_section(
-            text, max_chars=100
-        )
-        self.assertEqual(kind, "full_text")
-        self.assertTrue(truncated)
-        self.assertLessEqual(len(section), 100)
-
-
-class TestPdfDownloadCaps(unittest.TestCase):
-    def test_rejects_oversized_content_length(self) -> None:
+    def test_collect_normas_selects_all_types_without_materia_id_or_network(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            dest = Path(tmp) / "big.pdf"
+            catalog_path = Path(tmp) / "catalog.json"
+            catalog_rows = [
+                {
+                    "urn": "urn:lex:br;parana;mcr:municipal:decreto:2025-02-01;40",
+                    "source_id": 2002,
+                    "tipo_id": 3,
+                    "tipo_sigla": "DEC",
+                    "tipo_descricao": "Decreto",
+                    "numero": "40",
+                    "ano": 2025,
+                    "data": "2025-02-01",
+                    "data_publicacao": None,
+                    "ementa": "Decreto sem materia_id.",
+                    "url_norma": "https://sapl.example.org/norma/2002",
+                    "url_pdf": "https://sapl.example.org/media/2002.pdf",
+                    "materia_id": None,
+                },
+                {
+                    "urn": "urn:lex:br;parana;mcr:municipal:lei.complementar:2024-05-01;160",
+                    "source_id": 2001,
+                    "tipo_id": 2,
+                    "tipo_sigla": "LC",
+                    "tipo_descricao": "Lei Complementar",
+                    "numero": "160",
+                    "ano": 2024,
+                    "data": "2024-05-01",
+                    "data_publicacao": None,
+                    "ementa": "Lei Complementar sem materia_id.",
+                    "url_norma": "https://sapl.example.org/norma/2001",
+                    "url_pdf": "https://sapl.example.org/media/2001.pdf",
+                    "materia_id": None,
+                },
+                {
+                    "urn": "urn:lex:br;parana;mcr:municipal:lei:2025-03-01;5700",
+                    "source_id": 2003,
+                    "tipo_id": 1,
+                    "tipo_sigla": "LO",
+                    "tipo_descricao": "Lei Ordinária",
+                    "numero": "5700",
+                    "ano": 2025,
+                    "data": "2025-03-01",
+                    "data_publicacao": None,
+                    "ementa": "Lei Ordinária com materia_id.",
+                    "url_norma": "https://sapl.example.org/norma/2003",
+                    "url_pdf": "https://sapl.example.org/media/2003.pdf",
+                    "materia_id": 999,
+                },
+                {
+                    "urn": "urn:lex:br;parana;mcr:municipal:lei:2025-03-01;5700",
+                    "source_id": 2003,
+                    "tipo_id": 1,
+                    "tipo_sigla": "LO",
+                    "tipo_descricao": "Lei Ordinária",
+                    "numero": "5700",
+                    "ano": 2025,
+                    "data": "2025-03-01",
+                    "data_publicacao": None,
+                    "ementa": "Duplicata ignorada.",
+                    "url_norma": "https://sapl.example.org/norma/2003",
+                    "url_pdf": "https://sapl.example.org/media/2003.pdf",
+                    "materia_id": 999,
+                },
+                {
+                    "urn": "urn:lex:br;parana;mcr:municipal:lei:2020-01-01;5000",
+                    "source_id": 1999,
+                    "tipo_id": 1,
+                    "tipo_sigla": "LO",
+                    "tipo_descricao": "Lei Ordinária",
+                    "numero": "5000",
+                    "ano": 2020,
+                    "data": "2020-01-01",
+                    "data_publicacao": None,
+                    "ementa": "Fora do intervalo.",
+                    "url_norma": "https://sapl.example.org/norma/1999",
+                    "url_pdf": None,
+                    "materia_id": None,
+                },
+            ]
+            catalog_path.write_text(json.dumps(catalog_rows), encoding="utf-8")
 
-            def fake_open(_req: object, timeout: int = 30) -> _FakeHTTPResponse:
-                return _FakeHTTPResponse(
-                    b"%PDF-1.4 small", headers={"Content-Length": "99999999"}
+            with mock.patch(
+                "urllib.request.urlopen",
+                side_effect=AssertionError(
+                    "collect_normas_for_years must not call network"
+                ),
+            ):
+                selected = sad.collect_normas_for_years(
+                    [2024, 2025], catalog_path=catalog_path
                 )
-
-            ok, err = sad.download_pdf_capped(
-                "https://example.invalid/big.pdf",
-                dest,
-                max_bytes=1024,
-                urlopen=fake_open,
+            self.assertEqual(
+                [(n.ano, n.source_id, n.tipo_sigla) for n in selected],
+                [(2024, 2001, "LC"), (2025, 2002, "DEC"), (2025, 2003, "LO")],
             )
-            self.assertFalse(ok)
-            self.assertIn("pdf_too_large", err or "")
-            self.assertFalse(dest.exists())
-
-    def test_rejects_oversized_stream_and_non_pdf(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            dest = Path(tmp) / "stream.pdf"
-
-            def fake_stream(_req: object, timeout: int = 30) -> _FakeHTTPResponse:
-                return _FakeHTTPResponse(b"%PDF-" + b"x" * 2048)
-
-            ok, err = sad.download_pdf_capped(
-                "https://example.invalid/s.pdf",
-                dest,
-                max_bytes=512,
-                urlopen=fake_stream,
+            limited = sad.collect_normas_for_years(
+                [2024, 2025], catalog_path=catalog_path, limit=2
             )
-            self.assertFalse(ok)
-            self.assertIn("pdf_too_large", err or "")
-
-            def fake_html(_req: object, timeout: int = 30) -> _FakeHTTPResponse:
-                return _FakeHTTPResponse(b"<html><body>Not Found</body></html>")
-
-            ok2, err2 = sad.download_pdf_capped(
-                "https://example.invalid/h.pdf", dest, max_bytes=4096, urlopen=fake_html
+            self.assertEqual([n.source_id for n in limited], [2001, 2002])
+            self.assertEqual(
+                sad.collect_normas_for_years(
+                    [2024, 2025], catalog_path=catalog_path, limit=0
+                ),
+                [],
             )
-            self.assertFalse(ok2)
-            self.assertEqual(err2, "invalid_pdf_header")
 
 
-class TestCacheApiAndDryRun(unittest.TestCase):
-    def test_cache_key_depends_on_text_model_and_prompt_version(self) -> None:
-        k1 = sad.compute_cache_key("texto", "jev-1.14.0", "v1")
-        k2 = sad.compute_cache_key("texto", "jev-1.14.0", "v1")
-        k3 = sad.compute_cache_key("outro", "jev-1.14.0", "v1")
-        k4 = sad.compute_cache_key("texto", "jev-1.13.0", "v1")
-        k5 = sad.compute_cache_key("texto", "jev-1.14.0", "v2")
+class TestSkippingCacheApiAndDryRun(unittest.TestCase):
+    def test_cache_key_depends_on_target_sha256_model_and_prompt_version(self) -> None:
+        sha_a = published_norma_text_sha256("texto a")
+        sha_b = published_norma_text_sha256("texto b")
+        k1 = sad.compute_cache_key(sha_a, "jev-1.14.0", "v3", target="norma_text")
+        k2 = sad.compute_cache_key(sha_a, "jev-1.14.0", "v3", target="norma_text")
+        k3 = sad.compute_cache_key(sha_b, "jev-1.14.0", "v3", target="norma_text")
+        k4 = sad.compute_cache_key(sha_a, "jev-1.13.0", "v3", target="norma_text")
+        k5 = sad.compute_cache_key(sha_a, "jev-1.14.0", "v2", target="norma_text")
+        k6 = sad.compute_cache_key(sha_a, "jev-1.14.0", "v3", target="justificativa")
         self.assertEqual(k1, k2)
-        self.assertEqual(len({k1, k3, k4, k5}), 4)
+        self.assertEqual(len({k1, k3, k4, k5, k6}), 5)
+
+    def test_skips_missing_blank_placeholder_and_oversized_without_truncating(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            txt_dir = Path(tmp) / "txt"
+            txt_dir.mkdir()
+            cache_dir = Path(tmp) / "cache"
+
+            (txt_dir / "102.txt").write_text("   \n\t\r\n  ", encoding="utf-8")
+            (txt_dir / "103.txt").write_text(
+                "Lei proveniente do(a) Projeto de Lei nº 10/2025", encoding="utf-8"
+            )
+            oversized_text = "LEI ORDINÁRIA Nº 5.707/2025\nArt. 1º " + ("x" * 200)
+            (txt_dir / "104.txt").write_text(oversized_text, encoding="utf-8")
+
+            # Even if a cached response exists for oversized_text (from a higher limit),
+            # max_chars enforcement must skip before reading cache.
+            oversized_sha = published_norma_text_sha256(oversized_text)
+            oversized_key = sad.compute_cache_key(
+                oversized_sha, sad.DEFAULT_MODEL, sad.PROMPT_VERSION
+            )
+            sad.save_cached_response(
+                cache_dir, oversized_key, _sample_typesafe_response(ai_drafted=0.91)
+            )
+
+            def forbid_urlopen(_req: object, timeout: int = 60) -> _FakeHTTPResponse:
+                raise AssertionError("Skipped norms must never call TypeSafe API")
+
+            cases = [
+                (_make_norma(101), "missing_text"),
+                (_make_norma(102), "empty_text"),
+                (_make_norma(103), "placeholder_text"),
+                (_make_norma(104), "oversized"),
+            ]
+            rows = []
+            for norma, expected_err in cases:
+                row = sad.score_item(
+                    norma,
+                    txt_dir=txt_dir,
+                    cache_dir=cache_dir,
+                    model=sad.DEFAULT_MODEL,
+                    api_key="ts-secret",
+                    max_chars=120,
+                    urlopen=forbid_urlopen,
+                )
+                self.assertEqual(row["status"], "skipped")
+                self.assertEqual(row["error"], expected_err)
+                self.assertEqual(row["target"], "norma_text")
+                self.assertNotIn("scores", row)
+                rows.append(row)
+
+            self.assertEqual(rows[-1]["text_chars"], len(oversized_text))
+            self.assertEqual(rows[-1]["text_sha256"], oversized_sha)
+            self.assertEqual(rows[-1]["max_chars"], 120)
+
+            summary = sad.summarize_results(rows)
+            self.assertEqual(summary["scored"], 0)
+            self.assertEqual(summary["skipped"], 4)
+            self.assertEqual(summary["total_state_chars"], 0)
+            self.assertEqual(
+                summary["skipped_by_reason"],
+                {
+                    "empty_text": 1,
+                    "missing_text": 1,
+                    "oversized": 1,
+                    "placeholder_text": 1,
+                },
+            )
 
     def test_mocked_typesafe_api_call_and_disk_cache_hit(self) -> None:
         secret_key = "ts-secret-test-key-never-persist"
         captured_requests: list[tuple[str, dict[str, str], dict]] = []
-        expected_state = (
-            "JUSTIFICATIVA\n"
-            "O PL 12/2026 cita Marechal Cândido Rondon e a Lei nº 5.707/2026 "
-            "de 12 de março de 2026."
+        raw_bytes = (
+            b"  LEI ORDIN\xc3\x81RIA N\xc2\xba 5.707/2026\r\n"
+            b"Art. 1\xc2\xba Fica institu\xc3\xaddo o programa.\r"
+            b"Art. 2\xc2\xba Texto com byte inv\xc3\xa1lido \xff.\n  "
         )
+        expected_state = decode_published_norma_text(raw_bytes)
+        expected_sha = published_norma_text_sha256(expected_state)
 
         def fake_urlopen(req: object, timeout: int = 60) -> _FakeHTTPResponse:
             url = req.full_url  # type: ignore[attr-defined]
-            if url.endswith(".pdf"):
-                return _FakeHTTPResponse(b"%PDF-1.7 dummy")
             headers = dict(req.header_items())  # type: ignore[attr-defined]
             body = json.loads(req.data.decode("utf-8"))  # type: ignore[attr-defined]
             captured_requests.append((url, headers, body))
@@ -208,37 +326,34 @@ class TestCacheApiAndDryRun(unittest.TestCase):
                 json.dumps(_sample_typesafe_response()).encode("utf-8")
             )
 
-        def fake_extractor(_pdf: Path) -> tuple[str, None]:
-            return f"Art. 1º Cria norma.\n\n{expected_state}  \n", None
-
-        item = sad.MateriaItem(
-            materia_id=42,
-            ano=2026,
-            numero="12",
-            tipo="PL 12/2026",
-            ementa="Dispõe sobre atendimento.",
-            url_materia="https://sapl.example/materia/42",
-            url_pdf="https://sapl.example/media/pl_12.pdf",
-            norma_source_id=1001,
-            urn="urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-03-12;5707",
-        )
+        item = _make_norma(1001, ano=2026, tipo_sigla="DEC", tipo_descricao="Decreto")
 
         with tempfile.TemporaryDirectory() as tmp:
+            txt_dir = Path(tmp) / "txt"
+            txt_dir.mkdir()
+            (txt_dir / "1001.txt").write_bytes(raw_bytes)
             cache_dir = Path(tmp) / "cache"
-            v1_key = sad.compute_cache_key(expected_state, sad.DEFAULT_MODEL, "v1")
-            sad.save_cached_response(
-                cache_dir, v1_key, _sample_typesafe_response(ai_drafted=0.1)
+
+            # Legacy v2 cache entry must NOT be hit by v3 norma_text scoring.
+            legacy_key = sad.compute_cache_key(
+                expected_sha, sad.DEFAULT_MODEL, "v2", target="norma_text"
             )
+            sad.save_cached_response(
+                cache_dir, legacy_key, _sample_typesafe_response(ai_drafted=0.1)
+            )
+
             first = sad.score_item(
                 item,
+                txt_dir=txt_dir,
                 cache_dir=cache_dir,
                 model=sad.DEFAULT_MODEL,
                 api_key=secret_key,
                 urlopen=fake_urlopen,
-                pdf_extractor=fake_extractor,
             )
             self.assertEqual(first["status"], "ok")
             self.assertEqual(first["evidencia"], "heuristic_unverified")
+            self.assertEqual(first["target"], "norma_text")
+            self.assertEqual(first["tipo_sigla"], "DEC")
             self.assertFalse(first["cached"])
             self.assertTrue(first["flagged"])
             self.assertEqual(first["scores"]["ai_drafted"], 0.82)
@@ -260,11 +375,18 @@ class TestCacheApiAndDryRun(unittest.TestCase):
                     "ocr_artifacts",
                 },
             )
+            self.assertIn(
+                "boilerplate", payload["questions"]["ai_drafted"]["instructions"]
+            )
+            self.assertIn("OCR", payload["questions"]["ai_drafted"]["instructions"])
             self.assertEqual(payload["state"], expected_state)
-            self.assertEqual(first["raw_chars"], len(expected_state))
+            self.assertEqual(first["text_chars"], len(expected_state))
+            self.assertEqual(first["text_sha256"], expected_sha)
             self.assertEqual(
                 first["cache_key"],
-                sad.compute_cache_key(expected_state, sad.DEFAULT_MODEL, "v2"),
+                sad.compute_cache_key(
+                    expected_sha, sad.DEFAULT_MODEL, "v3", target="norma_text"
+                ),
             )
             self.assertEqual(
                 sad.summarize_results([first])["total_state_chars"], len(expected_state)
@@ -273,11 +395,11 @@ class TestCacheApiAndDryRun(unittest.TestCase):
             # Second call must hit disk cache and not invoke the API again.
             second = sad.score_item(
                 item,
+                txt_dir=txt_dir,
                 cache_dir=cache_dir,
                 model=sad.DEFAULT_MODEL,
                 api_key=secret_key,
                 urlopen=fake_urlopen,
-                pdf_extractor=fake_extractor,
             )
             self.assertEqual(second["status"], "ok")
             self.assertTrue(second["cached"])
@@ -289,63 +411,61 @@ class TestCacheApiAndDryRun(unittest.TestCase):
             for cached_file in (cache_dir / "responses").glob("*.json"):
                 self.assertNotIn(secret_key, cached_file.read_text(encoding="utf-8"))
 
-    def test_dry_run_estimates_cost_without_api_key_or_api_calls(self) -> None:
-        api_calls = 0
-        expected_state = (
-            "JUSTIFICATIVA\n"
-            + (
-                "O PL 7/2025 cita a Lei nº 4.321/2024 de 10 de maio de 2024. " * 40
-            ).rstrip()
+    def test_dry_run_estimates_cost_and_excludes_oversized_chars(self) -> None:
+        expected_state = "LEI ORDINÁRIA Nº 7/2025\n" + (
+            "Art. 1º Dispõe sobre a Lei nº 4.321/2024 de 10 de maio de 2024. " * 10
         )
 
-        def fake_urlopen(req: object, timeout: int = 60) -> _FakeHTTPResponse:
-            nonlocal api_calls
-            url = req.full_url  # type: ignore[attr-defined]
-            if url.endswith(".pdf"):
-                return _FakeHTTPResponse(b"%PDF-1.7 dummy")
-            api_calls += 1
+        def fake_urlopen(_req: object, timeout: int = 60) -> _FakeHTTPResponse:
             raise AssertionError("Dry-run must not call TypeSafe API")
 
-        def fake_extractor(_pdf: Path) -> tuple[str, None]:
-            return f"{expected_state}\n", None
-
-        item = sad.MateriaItem(
-            materia_id=7,
-            ano=2025,
-            numero="7",
-            tipo="PL 7/2025",
-            ementa="Teste dry run.",
-            url_materia="https://sapl.example/materia/7",
-            url_pdf="https://sapl.example/media/pl_7.pdf",
-        )
-
         with tempfile.TemporaryDirectory() as tmp:
-            row = sad.score_item(
-                item,
-                cache_dir=Path(tmp),
+            txt_dir = Path(tmp) / "txt"
+            txt_dir.mkdir()
+            (txt_dir / "7.txt").write_text(expected_state, encoding="utf-8")
+            (txt_dir / "8.txt").write_text("Art. 1º " + ("A" * 2000), encoding="utf-8")
+
+            ok_row = sad.score_item(
+                _make_norma(7),
+                txt_dir=txt_dir,
+                cache_dir=Path(tmp) / "cache",
                 model=sad.DEFAULT_MODEL,
                 api_key=None,
+                max_chars=1500,
                 dry_run=True,
                 urlopen=fake_urlopen,
-                pdf_extractor=fake_extractor,
             )
-            self.assertEqual(api_calls, 0)
-            self.assertEqual(row["status"], "dry_run")
-            self.assertFalse(row["cached"])
-            self.assertEqual(row["raw_chars"], len(expected_state))
-            self.assertNotIn("redacted_chars", row)
-            self.assertNotIn("redactions_count", row)
+            over_row = sad.score_item(
+                _make_norma(8),
+                txt_dir=txt_dir,
+                cache_dir=Path(tmp) / "cache",
+                model=sad.DEFAULT_MODEL,
+                api_key=None,
+                max_chars=1500,
+                dry_run=True,
+                urlopen=fake_urlopen,
+            )
+            self.assertEqual(ok_row["status"], "dry_run")
+            self.assertFalse(ok_row["cached"])
+            self.assertEqual(ok_row["text_chars"], len(expected_state))
             self.assertEqual(
-                row["estimated_input_tokens"], sad.estimate_tokens(len(expected_state))
+                ok_row["estimated_input_tokens"],
+                sad.estimate_tokens(len(expected_state)),
             )
-            self.assertGreater(row["estimated_cost_usd"], 0.0)
+            self.assertGreater(ok_row["estimated_cost_usd"], 0.0)
+            self.assertEqual(over_row["status"], "skipped")
+            self.assertEqual(over_row["error"], "oversized")
 
-            summary = sad.summarize_results([row], dry_run=True)
+            summary = sad.summarize_results([ok_row, over_row], dry_run=True)
+            self.assertEqual(summary["total"], 2)
             self.assertEqual(summary["eligible"], 1)
             self.assertEqual(summary["uncached"], 1)
+            self.assertEqual(summary["skipped"], 1)
+            self.assertEqual(summary["skipped_by_reason"], {"oversized": 1})
             self.assertEqual(summary["total_state_chars"], len(expected_state))
-            self.assertNotIn("total_redacted_chars", summary)
-            self.assertEqual(summary["estimated_cost_usd"], row["estimated_cost_usd"])
+            self.assertEqual(
+                summary["estimated_cost_usd"], ok_row["estimated_cost_usd"]
+            )
 
     def test_api_retries_on_429_without_leaking_key(self) -> None:
         attempts = 0
@@ -375,11 +495,59 @@ class TestCacheApiAndDryRun(unittest.TestCase):
 
 
 class TestCalibrationAndIsolation(unittest.TestCase):
-    def test_calibration_confusion_matrix_and_fpr(self) -> None:
+    def test_select_calibration_normas_skips_unscoreable_before_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            txt_dir = root / "txt"
+            txt_dir.mkdir()
+            catalog_path = root / "catalog.json"
+            entries = []
+            for sid in range(1, 6):
+                entries.append(
+                    {
+                        "urn": f"urn:lex:br;parana;mcr:municipal:lei:2020-01-0{sid};{sid}",
+                        "source_id": sid,
+                        "tipo_id": 1,
+                        "tipo_sigla": "LO",
+                        "tipo_descricao": "Lei Ordinária",
+                        "numero": str(sid),
+                        "ano": 2020,
+                        "data": f"2020-01-0{sid}",
+                        "data_publicacao": None,
+                        "ementa": f"Lei {sid}",
+                        "url_norma": f"https://sapl.example.org/norma/{sid}",
+                        "url_pdf": None,
+                        "materia_id": None,
+                    }
+                )
+            catalog_path.write_text(json.dumps(entries), encoding="utf-8")
+            # 1: missing, 2: blank, 3: oversized, 4 & 5: valid
+            (txt_dir / "2.txt").write_text("  \n ", encoding="utf-8")
+            (txt_dir / "3.txt").write_text("Art. 1º " + ("x" * 200), encoding="utf-8")
+            (txt_dir / "4.txt").write_text(
+                "LEI Nº 4/2020\nArt. 1º Norma válida quatro.", encoding="utf-8"
+            )
+            (txt_dir / "5.txt").write_text(
+                "LEI Nº 5/2020\nArt. 1º Norma válida cinco.", encoding="utf-8"
+            )
+
+            picked = sad.select_calibration_normas(
+                [2020],
+                catalog_path=catalog_path,
+                txt_dir=txt_dir,
+                max_chars=120,
+                limit=2,
+            )
+            self.assertEqual([n.source_id for n in picked], [4, 5])
+
+    def test_calibration_confusion_matrix_fpr_and_zero_denominator(self) -> None:
         pre = [
             {"status": "ok", "scores": {"ai_drafted": 0.1, "ai_likelihood": 0.5}}
             for _ in range(9)
-        ] + [{"status": "ok", "scores": {"ai_drafted": 0.7, "ai_likelihood": 3.0}}]
+        ] + [
+            {"status": "ok", "scores": {"ai_drafted": 0.7, "ai_likelihood": 3.0}},
+            {"status": "skipped", "error": "oversized"},
+        ]
         recent = [
             {"status": "ok", "scores": {"ai_drafted": 0.85, "ai_likelihood": 3.5}}
             for _ in range(6)
@@ -390,6 +558,8 @@ class TestCalibrationAndIsolation(unittest.TestCase):
         metrics = sad.compute_calibration_metrics(pre, recent, threshold=0.5)
         self.assertEqual(metrics["pre_2022_total"], 10)
         self.assertEqual(metrics["recent_total"], 10)
+        self.assertEqual(metrics["pre_2022_skipped"], 1)
+        self.assertEqual(metrics["recent_skipped"], 0)
         self.assertEqual(metrics["confusion_matrix"]["pre_2022_flagged_fp"], 1)
         self.assertEqual(metrics["confusion_matrix"]["pre_2022_unflagged_tn"], 9)
         self.assertEqual(metrics["confusion_matrix"]["recent_flagged"], 6)
@@ -398,6 +568,17 @@ class TestCalibrationAndIsolation(unittest.TestCase):
         self.assertAlmostEqual(metrics["recent_flag_rate"], 0.6)
         self.assertAlmostEqual(metrics["mean_ai_drafted_pre_2022"], 0.16)
         self.assertAlmostEqual(metrics["mean_ai_drafted_recent"], 0.59)
+
+        empty_metrics = sad.compute_calibration_metrics(
+            [{"status": "skipped", "error": "missing_text"}],
+            [{"status": "error", "error": "timeout"}],
+        )
+        self.assertEqual(empty_metrics["pre_2022_total"], 0)
+        self.assertEqual(empty_metrics["recent_total"], 0)
+        self.assertEqual(empty_metrics["pre_2022_skipped"], 1)
+        self.assertEqual(empty_metrics["recent_errors"], 1)
+        self.assertIsNone(empty_metrics["false_positive_rate"])
+        self.assertIsNone(empty_metrics["recent_flag_rate"])
 
     def test_cli_requires_api_key_unless_dry_run(self) -> None:
         buf = io.StringIO()
@@ -423,8 +604,8 @@ class TestCalibrationAndIsolation(unittest.TestCase):
                 ),
                 mock.patch.object(
                     sad,
-                    "collect_materias_for_years",
-                    side_effect=AssertionError("must not fetch"),
+                    "collect_normas_for_years",
+                    side_effect=AssertionError("must not read catalog"),
                 ),
                 contextlib.redirect_stderr(buf),
             ):
@@ -474,7 +655,7 @@ class TestCalibrationAndIsolation(unittest.TestCase):
 class TestSiteAiDraftingScores(unittest.TestCase):
     def _write_minimal_site_inputs(
         self, root: Path, *, with_ai: bool = True
-    ) -> tuple[Path, Path, Path]:
+    ) -> tuple[Path, Path, Path, str]:
         data_dir = root / "data" / "mcr"
         txt_dir = data_dir / "txt"
         txt_dir.mkdir(parents=True)
@@ -482,7 +663,12 @@ class TestSiteAiDraftingScores(unittest.TestCase):
         res_dir.mkdir(parents=True)
         docs_dir = root / "docs"
 
-        sample_text = "LEI ORDINÁRIA Nº 5.500/2025\nArt. 1º Fica instituído o programa municipal.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n"
+        sample_text = (
+            "LEI ORDINÁRIA Nº 5.500/2025\n"
+            "Art. 1º Fica instituído o programa municipal.\n"
+            "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        sample_sha = published_norma_text_sha256(sample_text)
         for sid in (1001, 1002, 1003, 1004):
             (txt_dir / f"{sid}.txt").write_text(sample_text, encoding="utf-8")
 
@@ -499,26 +685,26 @@ class TestSiteAiDraftingScores(unittest.TestCase):
                 "url_pdf": "https://sapl.example.org/media/1001.pdf",
             },
             {
-                "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-04-10;5502",
+                "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:decreto:2025-04-10;120",
                 "source_id": 1002,
-                "tipo_sigla": "LO",
-                "numero": "5502",
+                "tipo_sigla": "DEC",
+                "numero": "120",
                 "ano": 2025,
                 "data": "2025-04-10",
-                "ementa": "Lei com sinal moderado de IA.",
+                "ementa": "Decreto com sinal moderado de IA.",
                 "url_norma": "https://sapl.example.org/norma/1002",
                 "url_pdf": "https://sapl.example.org/media/1002.pdf",
             },
             {
-                "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-03-10;5403",
+                "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2024-03-10;150",
                 "source_id": 1003,
-                "tipo_sigla": "LO",
-                "numero": "5403",
+                "tipo_sigla": "LC",
+                "numero": "150",
                 "ano": 2024,
                 "data": "2024-03-10",
-                "ementa": "Lei com sinal baixo de IA.",
+                "ementa": "Lei complementar com sinal baixo de IA.",
                 "url_norma": "https://sapl.example.org/norma/1003",
-                "url_pdf": "https://sapl.example.org/media/1003.pdf",
+                "url_pdf": "",
             },
             {
                 "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2020-02-10;5100",
@@ -549,15 +735,18 @@ class TestSiteAiDraftingScores(unittest.TestCase):
         if with_ai:
             ai_payload = {
                 "evidencia": "heuristic_unverified",
+                "schema_version": "v3",
+                "prompt_version": "v3",
+                "target": "norma_text",
                 "model": "jev-1.14.0",
                 "threshold": 0.5,
                 "items": [
                     {
+                        "evidencia": "heuristic_unverified",
+                        "target": "norma_text",
                         "status": "ok",
                         "norma_source_id": 1001,
-                        "section_kind": "justificativa",
-                        "source_pdf_url": "https://sapl.example.org/justif/1001.pdf",
-                        "source_materia_url": "https://sapl.example.org/materia/1001",
+                        "text_sha256": sample_sha,
                         "scores": {
                             "ai_drafted": 0.76,
                             "ai_likelihood": 2.85,
@@ -567,10 +756,11 @@ class TestSiteAiDraftingScores(unittest.TestCase):
                         },
                     },
                     {
+                        "evidencia": "heuristic_unverified",
+                        "target": "norma_text",
                         "status": "ok",
                         "norma_source_id": 1002,
-                        "section_kind": "mensagem",
-                        "source_pdf_url": "https://sapl.example.org/justif/1002.pdf",
+                        "text_sha256": sample_sha,
                         "scores": {
                             "ai_drafted": 0.58,
                             "ai_likelihood": 1.9,
@@ -580,11 +770,11 @@ class TestSiteAiDraftingScores(unittest.TestCase):
                         },
                     },
                     {
+                        "evidencia": "heuristic_unverified",
+                        "target": "norma_text",
                         "status": "ok",
                         "norma_source_id": 1003,
-                        "section_kind": "full_text",
-                        "truncated": True,
-                        "source_pdf_url": "https://sapl.example.org/justif/1003.pdf",
+                        "text_sha256": sample_sha,
                         "scores": {
                             "ai_drafted": 0.35,
                             "ai_likelihood": 0.8,
@@ -594,23 +784,292 @@ class TestSiteAiDraftingScores(unittest.TestCase):
                         },
                     },
                     {
+                        "evidencia": "heuristic_unverified",
+                        "target": "norma_text",
                         "status": "skipped",
                         "norma_source_id": 1004,
-                        "error": "missing_pdf_url",
+                        "error": "oversized",
                     },
                 ],
             }
             (res_dir / "ai_drafting.json").write_text(
                 json.dumps(ai_payload), encoding="utf-8"
             )
-        return data_dir, res_dir, docs_dir
+        return data_dir, res_dir, docs_dir, sample_sha
+
+    def test_submitted_text_matches_published_shard_across_cache_modes_and_invalidates(
+        self,
+    ) -> None:
+        from scripts.gen_site import generate_site
+
+        raw_bytes = (
+            b"  LEI ORDIN\xc3\x81RIA N\xc2\xba 5.501/2025\r\n"
+            b"Art. 1\xc2\xba Fica institu\xc3\xaddo o programa com CR.\r"
+            b"Art. 2\xc2\xba Byte inv\xc3\xa1lido \xff\xfe e espa\xc3\xa7o final.\n  "
+        )
+        captured_states: list[str] = []
+
+        def fake_urlopen(req: object, timeout: int = 60) -> _FakeHTTPResponse:
+            body = json.loads(req.data.decode("utf-8"))  # type: ignore[attr-defined]
+            captured_states.append(body["state"])
+            return _FakeHTTPResponse(
+                json.dumps(_sample_typesafe_response(ai_drafted=0.77)).encode("utf-8")
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir, res_dir, docs_dir, _ = self._write_minimal_site_inputs(
+                root, with_ai=False
+            )
+            txt_path = data_dir / "txt" / "1001.txt"
+            txt_path.write_bytes(raw_bytes)
+            # Also plant a non-canonical leading-zero file to confirm _scan_txt_stats ignores it.
+            (data_dir / "txt" / "01001.txt").write_text("LEI ERRADA", encoding="utf-8")
+            aged = os.path.getmtime(txt_path) - 60.0
+            os.utime(txt_path, (aged, aged))
+
+            scored = sad.score_item(
+                _make_norma(1001, ano=2025, numero="5501"),
+                txt_dir=data_dir / "txt",
+                cache_dir=data_dir / "ai_drafting",
+                model=sad.DEFAULT_MODEL,
+                api_key="ts-test",
+                urlopen=fake_urlopen,
+            )
+            self.assertEqual(scored["status"], "ok")
+            self.assertEqual(len(captured_states), 1)
+
+            def _write_ai(item: dict) -> None:
+                payload = {
+                    "evidencia": "heuristic_unverified",
+                    "schema_version": "v3",
+                    "prompt_version": "v3",
+                    "target": "norma_text",
+                    "model": "jev-1.14.0",
+                    "threshold": 0.5,
+                    "items": [item],
+                }
+                (res_dir / "ai_drafting.json").write_text(
+                    json.dumps(payload), encoding="utf-8"
+                )
+
+            _write_ai(scored)
+
+            def _extract_assets(docs: Path) -> tuple[dict, dict | None]:
+                index_html = (docs / "index.html").read_text(encoding="utf-8")
+                m_assets = re.search(
+                    r'<script id="site-assets" type="application/json">\s*(\{.*?\})\s*</script>',
+                    index_html,
+                    re.S,
+                )
+                assert m_assets is not None
+                data_js = (docs / "assets" / "data.js").read_text(encoding="utf-8")
+                m_data = re.search(
+                    r"globalThis\.LAW_AUDIT_SITE_DATA = JSON\.parse\((.*)\);\n$",
+                    data_js,
+                )
+                assert m_data is not None
+                site_data = json.loads(json.loads(m_data.group(1)))
+                return json.loads(m_assets.group(1)), site_data["ai_drafting_meta"]
+
+            # 1) --no-cache path
+            generate_site(
+                res_dir, docs_dir / "index.html", data_dir=data_dir, use_cache=False
+            )
+            shard_str = json.loads(
+                (docs_dir / "txt" / "2025.json").read_text(encoding="utf-8")
+            )["1001"]
+            self.assertEqual(captured_states[0], shard_str)
+            independent_sha = hashlib.sha256(shard_str.encode("utf-8")).hexdigest()
+            self.assertEqual(scored["text_sha256"], independent_sha)
+            laws_nocache = {
+                row["id"]: row
+                for row in json.loads(
+                    (docs_dir / "laws.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertEqual(laws_nocache[1001]["ai"]["s"], 77)
+
+            # 2) Cold SQLite cache path
+            generate_site(
+                res_dir, docs_dir / "index.html", data_dir=data_dir, use_cache=True
+            )
+            shard_cold = json.loads(
+                (docs_dir / "txt" / "2025.json").read_text(encoding="utf-8")
+            )["1001"]
+            self.assertEqual(captured_states[0], shard_cold)
+            assets_cold, meta_cold = _extract_assets(docs_dir)
+            self.assertIsNotNone(meta_cold)
+            assert meta_cold is not None
+            self.assertEqual(meta_cold["model"], "jev-1.14.0")
+            laws_cold = {
+                row["id"]: row
+                for row in json.loads(
+                    (docs_dir / "laws.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertEqual(laws_cold[1001]["ai"]["s"], 77)
+
+            # 3) Aged-mtime warm SQLite stat-only hit
+            generate_site(
+                res_dir, docs_dir / "index.html", data_dir=data_dir, use_cache=True
+            )
+            shard_warm = json.loads(
+                (docs_dir / "txt" / "2025.json").read_text(encoding="utf-8")
+            )["1001"]
+            self.assertEqual(captured_states[0], shard_warm)
+            laws_warm = {
+                row["id"]: row
+                for row in json.loads(
+                    (docs_dir / "laws.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertEqual(laws_warm[1001]["ai"]["s"], 77)
+
+            # 4) Updating only ai_drafting.json updates laws.json without rebuilding txt/search shards
+            updated_item = {
+                **scored,
+                "scores": {**scored["scores"], "ai_drafted": 0.42},
+            }
+            _write_ai(updated_item)
+            generate_site(
+                res_dir, docs_dir / "index.html", data_dir=data_dir, use_cache=True
+            )
+            assets_updated, _ = _extract_assets(docs_dir)
+            self.assertNotEqual(assets_updated["laws"], assets_cold["laws"])
+            self.assertEqual(assets_updated["txt"], assets_cold["txt"])
+            self.assertEqual(assets_updated["search"], assets_cold["search"])
+            laws_updated = {
+                row["id"]: row
+                for row in json.loads(
+                    (docs_dir / "laws.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertEqual(laws_updated[1001]["ai"]["s"], 42)
+
+            # 5) Changing the law text without re-scoring suppresses stale score & meta
+            txt_path.write_text(
+                "LEI ORDINÁRIA Nº 5.501/2025\nArt. 1º Texto alterado após a triagem.\n",
+                encoding="utf-8",
+            )
+            for use_cache in (True, False):
+                generate_site(
+                    res_dir,
+                    docs_dir / "index.html",
+                    data_dir=data_dir,
+                    use_cache=use_cache,
+                )
+                _, meta_stale = _extract_assets(docs_dir)
+                self.assertIsNone(meta_stale)
+                laws_stale = {
+                    row["id"]: row
+                    for row in json.loads(
+                        (docs_dir / "laws.json").read_text(encoding="utf-8")
+                    )
+                }
+                self.assertNotIn("ai", laws_stale[1001])
+
+    def test_rejects_legacy_v1_v2_and_non_usable_text(self) -> None:
+        from scripts.gen_site import _load_ai_drafting, generate_site
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir, res_dir, docs_dir, sample_sha = self._write_minimal_site_inputs(
+                root, with_ai=False
+            )
+
+            # Legacy v1/v2 materia payloads must be ignored completely.
+            for legacy_payload in (
+                {
+                    "evidencia": "heuristic_unverified",
+                    "prompt_version": "v1",
+                    "model": "jev-1.14.0",
+                    "items": [
+                        {
+                            "status": "ok",
+                            "norma_source_id": 1001,
+                            "scores": {"ai_drafted": 0.9},
+                        }
+                    ],
+                },
+                {
+                    "evidencia": "heuristic_unverified",
+                    "schema_version": "v2",
+                    "prompt_version": "v2",
+                    "target": "justificativa",
+                    "model": "jev-1.14.0",
+                    "items": [
+                        {
+                            "evidencia": "heuristic_unverified",
+                            "target": "justificativa",
+                            "status": "ok",
+                            "norma_source_id": 1001,
+                            "text_sha256": sample_sha,
+                            "scores": {"ai_drafted": 0.9},
+                        }
+                    ],
+                },
+            ):
+                (res_dir / "ai_drafting.json").write_text(
+                    json.dumps(legacy_payload), encoding="utf-8"
+                )
+                by_sid, meta = _load_ai_drafting(res_dir)
+                self.assertEqual(by_sid, {})
+                self.assertIsNone(meta)
+
+            # Placeholder text with matching SHA-256 and truncated items must not attach.
+            placeholder = "Lei proveniente do(a) Projeto de Lei nº 5/2025"
+            placeholder_sha = published_norma_text_sha256(placeholder)
+            (data_dir / "txt" / "1001.txt").write_text(placeholder, encoding="utf-8")
+            v3_edge = {
+                "evidencia": "heuristic_unverified",
+                "schema_version": "v3",
+                "prompt_version": "v3",
+                "target": "norma_text",
+                "model": "jev-1.14.0",
+                "threshold": 0.5,
+                "items": [
+                    {
+                        "evidencia": "heuristic_unverified",
+                        "target": "norma_text",
+                        "status": "ok",
+                        "norma_source_id": 1001,
+                        "text_sha256": placeholder_sha,
+                        "scores": {"ai_drafted": 0.88},
+                    },
+                    {
+                        "evidencia": "heuristic_unverified",
+                        "target": "norma_text",
+                        "status": "ok",
+                        "norma_source_id": 1002,
+                        "text_sha256": sample_sha,
+                        "truncated": True,
+                        "scores": {"ai_drafted": 0.72},
+                    },
+                ],
+            }
+            (res_dir / "ai_drafting.json").write_text(
+                json.dumps(v3_edge), encoding="utf-8"
+            )
+            generate_site(
+                res_dir, docs_dir / "index.html", data_dir=data_dir, use_cache=False
+            )
+            laws = {
+                row["id"]: row
+                for row in json.loads(
+                    (docs_dir / "laws.json").read_text(encoding="utf-8")
+                )
+            }
+            self.assertEqual(laws[1001]["x"], 0)
+            self.assertNotIn("ai", laws[1001])
+            self.assertNotIn("ai", laws[1002])
 
     def test_generate_site_optional_ai_drafting_json(self) -> None:
         from scripts.gen_site import generate_site
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            data_dir, res_dir, docs_dir = self._write_minimal_site_inputs(
+            data_dir, res_dir, docs_dir, _ = self._write_minimal_site_inputs(
                 root, with_ai=False
             )
             generate_site(
@@ -622,7 +1081,7 @@ class TestSiteAiDraftingScores(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            data_dir, res_dir, docs_dir = self._write_minimal_site_inputs(
+            data_dir, res_dir, docs_dir, _ = self._write_minimal_site_inputs(
                 root, with_ai=True
             )
             generate_site(
@@ -638,13 +1097,11 @@ class TestSiteAiDraftingScores(unittest.TestCase):
             self.assertEqual(laws[1001]["ai"]["p"], 81)
             self.assertEqual(laws[1001]["ai"]["t"], 22)
             self.assertEqual(laws[1001]["ai"]["o"], 5)
-            self.assertEqual(
-                laws[1001]["ai"]["u"], "https://sapl.example.org/justif/1001.pdf"
-            )
+            self.assertNotIn("u", laws[1001]["ai"])
+            self.assertNotIn("m", laws[1001]["ai"])
             self.assertNotIn("tr", laws[1001]["ai"])
             self.assertEqual(laws[1002]["ai"]["s"], 58)
             self.assertEqual(laws[1003]["ai"]["s"], 35)
-            self.assertEqual(laws[1003]["ai"]["tr"], 1)
             self.assertNotIn("ai", laws[1004])
 
     def test_generate_site_ai_drafting_handles_overflow_integers(self) -> None:
@@ -652,18 +1109,21 @@ class TestSiteAiDraftingScores(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            data_dir, res_dir, docs_dir = self._write_minimal_site_inputs(
+            data_dir, res_dir, docs_dir, sample_sha = self._write_minimal_site_inputs(
                 root, with_ai=False
             )
             huge_int = "1" + "0" * 309
             raw_json = (
-                '{"evidencia":"heuristic_unverified","model":"jev-1.14.0",'
+                '{"evidencia":"heuristic_unverified","schema_version":"v3",'
+                '"prompt_version":"v3","target":"norma_text","model":"jev-1.14.0",'
                 f'"threshold":{huge_int},'
                 '"items":['
-                f'{{"status":"ok","norma_source_id":1001,"scores":{{"ai_drafted":{huge_int}}}}},'
-                '{"status":"ok","norma_source_id":1002,"section_kind":"full_text","scores":{"ai_drafted":0.64,"llm_prose_style":'
-                + huge_int
-                + "}}"
+                '{"evidencia":"heuristic_unverified","target":"norma_text",'
+                f'"status":"ok","norma_source_id":1001,"text_sha256":"{sample_sha}",'
+                f'"scores":{{"ai_drafted":{huge_int}}}}},'
+                '{"evidencia":"heuristic_unverified","target":"norma_text",'
+                f'"status":"ok","norma_source_id":1002,"text_sha256":"{sample_sha}",'
+                f'"scores":{{"ai_drafted":0.64,"llm_prose_style":{huge_int}}}}}'
                 "]}"
             )
             (res_dir / "ai_drafting.json").write_text(raw_json, encoding="utf-8")
@@ -673,8 +1133,9 @@ class TestSiteAiDraftingScores(unittest.TestCase):
             assert meta is not None
             self.assertEqual(meta["threshold"], 0.5)
             self.assertNotIn(1001, by_sid)
-            self.assertEqual(by_sid[1002]["s"], 64)
-            self.assertNotIn("p", by_sid[1002])
+            self.assertEqual(by_sid[1002][0], sample_sha)
+            self.assertEqual(by_sid[1002][1]["s"], 64)
+            self.assertNotIn("p", by_sid[1002][1])
 
             generate_site(
                 res_dir, docs_dir / "index.html", data_dir=data_dir, use_cache=False
@@ -689,9 +1150,6 @@ class TestSiteAiDraftingScores(unittest.TestCase):
             self.assertEqual(laws[1002]["ai"]["s"], 64)
 
     def test_site_ui_renders_catalog_ai_column_sorting_and_modal_section(self) -> None:
-        import shutil
-        import subprocess
-
         from scripts.gen_site import generate_site
 
         node = shutil.which("node")
@@ -700,7 +1158,7 @@ class TestSiteAiDraftingScores(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            data_dir, res_dir, docs_dir = self._write_minimal_site_inputs(
+            data_dir, res_dir, docs_dir, _ = self._write_minimal_site_inputs(
                 root, with_ai=True
             )
             out_html = docs_dir / "index.html"
@@ -712,6 +1170,10 @@ class TestSiteAiDraftingScores(unittest.TestCase):
             self.assertIn(
                 '<section class="modal-ai" id="modal-ai" hidden></section>', html
             )
+            self.assertIn(
+                "O TypeSafe Jev recebe o texto extraído das normas publicadas.", html
+            )
+            self.assertNotIn("justificativas de matérias", html)
             self.assertLess(
                 html.index("Qualidade do texto</th>"), html.index('id="cat-th-ia"')
             )
@@ -841,10 +1303,10 @@ vm.runInContext(scriptSrc, context);
 context.__lawsData = lawsData;
 vm.runInContext("catState.laws = __lawsData.slice(); renderCatalog();", context);
 const tbodyHtml = getEl("law-tbody").innerHTML;
-assert.match(tbodyHtml, /data-ai-band="alto"[^>]*title="[^"]*Triagem heurística da justificativa no SAPL[^"]*"[^>]*>Alto \\(76%\\)</);
-assert.match(tbodyHtml, /data-ai-band="moderado"[^>]*title="[^"]*Triagem heurística da mensagem no SAPL[^"]*"[^>]*>Moderado \\(58%\\)</);
-assert.match(tbodyHtml, /data-ai-band="baixo"[^>]*title="[^"]*Triagem heurística de trecho truncado do texto da matéria \\(justificativa não isolada\\) no SAPL[^"]*"[^>]*>Baixo \\(35%\\)</);
-assert.doesNotMatch(tbodyHtml, /texto completo/);
+assert.match(tbodyHtml, /data-ai-band="alto"[^>]*title="[^"]*Triagem heurística do texto extraído da norma \\(jev-1\\.14\\.0\\): Alto \\(76%\\)\\. Não constitui prova formal em Lean 4\\.[^"]*"[^>]*>Alto \\(76%\\)</);
+assert.match(tbodyHtml, /data-ai-band="moderado"[^>]*title="[^"]*Triagem heurística do texto extraído da norma \\(jev-1\\.14\\.0\\): Moderado \\(58%\\)[^"]*"[^>]*>Moderado \\(58%\\)</);
+assert.match(tbodyHtml, /data-ai-band="baixo"[^>]*title="[^"]*Triagem heurística do texto extraído da norma \\(jev-1\\.14\\.0\\): Baixo \\(35%\\)[^"]*"[^>]*>Baixo \\(35%\\)</);
+assert.doesNotMatch(tbodyHtml, /justificativa|matéria/);
 assert.match(tbodyHtml, /class="ai-unscored"[^>]*>—</);
 
 // Sort descending: 76 -> 58 -> 35 -> unscored (1004)
@@ -861,7 +1323,7 @@ const idsAsc = [...getEl("law-tbody").innerHTML.matchAll(/data-open-id="(\\d+)"/
   .filter((v, i, a) => a.indexOf(v) === i);
 assert.deepEqual(idsAsc, [1003, 1002, 1001, 1004]);
 
-// Modal for scored law shows #modal-ai with disclaimer, signals, and PDF link
+// Modal for scored law with PDF + SAPL URL shows official norma links, not materia PDF
 vm.runInContext(`
   const scoredLaw = __lawsData.find((l) => l.id === 1001);
   renderModalQuality(scoredLaw);
@@ -877,34 +1339,25 @@ assert.match(aiEl.innerHTML, /Lean 4/);
 assert.match(aiEl.innerHTML, /Estilo de prosa LLM: 81%/);
 assert.match(aiEl.innerHTML, /Modelo federal ou padrão institucional: 22%/);
 assert.match(aiEl.innerHTML, /Artefatos de OCR\\/extração: 5%/);
-assert.match(aiEl.innerHTML, /Triagem heurística da justificativa no SAPL via TypeSafe jev-1\\.14\\.0/);
-assert.ok(!aiEl.innerHTML.includes("(datas e números redigidos)"), aiEl.innerHTML);
-assert.match(aiEl.innerHTML, /https:\\/\\/sapl\\.example\\.org\\/justif\\/1001\\.pdf/);
-assert.match(aiEl.innerHTML, /Abrir PDF da matéria no SAPL/);
+assert.match(aiEl.innerHTML, /Triagem heurística do texto extraído da norma via TypeSafe jev-1\\.14\\.0/);
+assert.match(aiEl.innerHTML, /https:\\/\\/sapl\\.example\\.org\\/media\\/1001\\.pdf/);
+assert.match(aiEl.innerHTML, /Abrir PDF oficial da norma/);
+assert.match(aiEl.innerHTML, /https:\\/\\/sapl\\.example\\.org\\/norma\\/1001/);
+assert.match(aiEl.innerHTML, /Consultar norma no SAPL/);
+assert.doesNotMatch(aiEl.innerHTML, /PDF da matéria|justificativa/);
 assert.doesNotMatch(aiEl.innerHTML, /[↗→]/);
 
-// Modal for truncated full_text fallback identifies truncated excerpt and never claims full text
+// Modal for scored law without PDF URL still renders official SAPL norma link
 vm.runInContext(`
-  const fullTextLaw = __lawsData.find((l) => l.id === 1003);
-  renderModalQuality(fullTextLaw);
-  renderModalAi(fullTextLaw);
+  const noPdfLaw = __lawsData.find((l) => l.id === 1003);
+  renderModalQuality(noPdfLaw);
+  renderModalAi(noPdfLaw);
 `, context);
 assert.equal(aiEl.hidden, false);
 assert.equal(aiEl.className, "modal-ai");
-assert.match(aiEl.innerHTML, /Triagem heurística de trecho truncado do texto da matéria \\(justificativa não isolada\\) no SAPL via TypeSafe jev-1\\.14\\.0/);
-assert.doesNotMatch(aiEl.innerHTML, /Triagem heurística da justificativa/);
-assert.doesNotMatch(aiEl.innerHTML, /texto completo/);
-assert.match(aiEl.innerHTML, /https:\\/\\/sapl\\.example\\.org\\/justif\\/1003\\.pdf/);
-assert.match(aiEl.innerHTML, /Abrir PDF da matéria no SAPL/);
-
-// Modal for non-truncated full_text fallback uses neutral extracted-text phrasing
-vm.runInContext(`
-  const baseLaw = __lawsData.find((l) => l.id === 1003);
-  const fullTextNotTruncated = Object.assign({{}}, baseLaw, {{ ai: Object.assign({{}}, baseLaw.ai, {{ tr: 0 }}) }});
-  renderModalAi(fullTextNotTruncated);
-`, context);
-assert.match(aiEl.innerHTML, /Triagem heurística do texto extraído da matéria \\(justificativa não isolada\\) no SAPL via TypeSafe jev-1\\.14\\.0/);
-assert.doesNotMatch(aiEl.innerHTML, /texto completo/);
+assert.doesNotMatch(aiEl.innerHTML, /Abrir PDF oficial da norma/);
+assert.match(aiEl.innerHTML, /https:\\/\\/sapl\\.example\\.org\\/norma\\/1003/);
+assert.match(aiEl.innerHTML, /Consultar norma no SAPL/);
 
 // Modal for unscored law hides #modal-ai
 vm.runInContext(`

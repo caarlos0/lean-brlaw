@@ -158,7 +158,7 @@ class TestCityConfig(unittest.TestCase):
                 mock.patch.object(city_config, "REGISTRY_PATH", path),
                 mock.patch.object(run_mcr, "iter_normas") as fetch,
                 mock.patch.object(
-                    screen_ai_drafting, "collect_materias_for_years", return_value=[]
+                    screen_ai_drafting, "collect_normas_for_years", return_value=[]
                 ) as collect,
                 mock.patch.dict("os.environ", {"TYPESAFE_AI_API_KEY": "test-only"}),
             ):
@@ -240,10 +240,6 @@ class TestCityConfig(unittest.TestCase):
 
                     self.assertEqual(screen_ai_drafting.main(argv, repo_root=root), 0)
                     self.assertTrue((results / "ai_drafting.json").is_file())
-                    self.assertEqual(collect.call_args.kwargs["base_url"], endpoint)
-                    self.assertEqual(
-                        collect.call_args.kwargs["cache_dir"], data_dir / "ai_drafting"
-                    )
                     self.assertEqual(
                         collect.call_args.kwargs["catalog_path"],
                         data_dir / "catalog.json",

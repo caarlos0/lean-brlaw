@@ -381,27 +381,6 @@ function aiBand(law) {
   if (score >= 50) return "moderado";
   return "baixo";
 }
-function aiSectionLabel(law) {
-  const ai = law && law.ai && typeof law.ai === "object" ? law.ai : null;
-  const k = ai && typeof ai.k === "string" ? ai.k.trim() : "";
-  const truncated = Boolean(ai && ai.tr);
-  if (k === "justificativa") {
-    return truncated
-      ? "de trecho truncado da justificativa"
-      : "da justificativa";
-  }
-  if (k === "exposicao_de_motivos") {
-    return truncated
-      ? "de trecho truncado da exposição de motivos"
-      : "da exposição de motivos";
-  }
-  if (k === "mensagem") {
-    return truncated ? "de trecho truncado da mensagem" : "da mensagem";
-  }
-  return truncated
-    ? "de trecho truncado do texto da matéria (justificativa não isolada)"
-    : "do texto extraído da matéria (justificativa não isolada)";
-}
 function aiBadgeHtml(law) {
   const score = aiScoreValue(law);
   if (score === null) {
@@ -409,7 +388,7 @@ function aiBadgeHtml(law) {
   }
   const band = aiBand(law);
   const meta = AI_BAND_META[band] || AI_BAND_META.baixo;
-  const title = `Triagem heurística ${aiSectionLabel(law)} no SAPL (${AI_MODEL_NAME}): ${meta.label} (${score}%). Não constitui prova formal em Lean 4.`;
+  const title = `Triagem heurística do texto extraído da norma (${AI_MODEL_NAME}): ${meta.label} (${score}%). Não constitui prova formal em Lean 4.`;
   return `<span class="badge ${meta.cls}" data-ai-band="${esc(band)}" title="${esc(title)}">${esc(`${meta.label} (${score}%)`)}</span>`;
 }
 function qualityReasonText(code) {
@@ -517,7 +496,7 @@ function renderModalAi(law) {
   const ai = law.ai;
   const band = aiBand(law);
   const meta = AI_BAND_META[band] || AI_BAND_META.baixo;
-  const desc = `Triagem heurística ${aiSectionLabel(law)} no SAPL via TypeSafe ${AI_MODEL_NAME}. Não constitui prova formal em Lean 4 nem confirma autoria por IA.`;
+  const desc = `Triagem heurística do texto extraído da norma via TypeSafe ${AI_MODEL_NAME}. Não constitui prova formal em Lean 4 nem confirma autoria por IA.`;
   const signals = [];
   if (typeof ai.p === "number" && Number.isFinite(ai.p)) {
     signals.push(`Estilo de prosa LLM: ${Math.round(ai.p)}%`);
@@ -539,11 +518,26 @@ function renderModalAi(law) {
     ? `<ul class="modal-ai-signals">${signals.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`
     : "";
   const pdfUrl =
-    typeof ai.u === "string" && /^https?:\/\//i.test(ai.u.trim())
-      ? ai.u.trim()
+    typeof law.p === "string" && /^https?:\/\//i.test(law.p.trim())
+      ? law.p.trim()
       : "";
-  const linksHtml = pdfUrl
-    ? `<div class="modal-ai-links"><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF da matéria no SAPL</a></div>`
+  const normaUrl =
+    typeof law.u === "string" && /^https?:\/\//i.test(law.u.trim())
+      ? law.u.trim()
+      : "";
+  const linkItems = [];
+  if (pdfUrl) {
+    linkItems.push(
+      `<a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF oficial da norma</a>`,
+    );
+  }
+  if (normaUrl) {
+    linkItems.push(
+      `<a href="${esc(normaUrl)}" target="_blank" rel="noopener noreferrer">Consultar norma no SAPL</a>`,
+    );
+  }
+  const linksHtml = linkItems.length
+    ? `<div class="modal-ai-links">${linkItems.join("")}</div>`
     : "";
   el.className =
     band === "alto"

@@ -1,8 +1,8 @@
-"""Opt-in heuristic AI-drafting triage for SAPL legislative justifications.
+"""Opt-in heuristic AI-drafting triage for extracted enacted municipal norm texts.
 
-Uses the TypeSafe System One API (pinned to ``jev-1.14.0``) to score
-cleaned, unmasked justification sections extracted from SAPL
-``materialegislativa`` PDFs.
+Uses the TypeSafe System One API (pinned to ``jev-1.14.0``) to score the exact
+enacted norm text (``data/<city>/txt/<source_id>.txt``) published on the site
+across all catalog norm types (LO, LC, Decreto, etc.).
 
 This module is strictly opt-in and isolated from the Lean 4 formal
 verification pipeline (``scripts/analyze.py``, ``scripts/gen_lean.py``,
@@ -20,45 +20,39 @@ import hashlib
 import json
 import math
 import os
-import re
-import shutil
-import subprocess
 import sys
 import tempfile
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
+from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from scripts.city_config import CityConfig, add_city_argument, select_city
-from scripts.sources.sapl import (
-    USER_AGENT,
-    NormaMeta,
-    download_pdf_capped,
-    load_catalog,
+from scripts.extract_text import (
+    published_norma_text_sha256,
+    read_published_norma_text,
 )
-from scripts.sources.sapl import http_get_json as _http_get_json
-from scripts.sources.sapl import normalize_https as _normalize_https
+from scripts.sources.sapl import USER_AGENT, NormaMeta, load_catalog
 
 TYPESAFE_API_URL = "https://api.typesafe.ai/v1/systemone"
 DEFAULT_MODEL = "jev-1.14.0"
-PROMPT_VERSION = "v2"
+SCHEMA_VERSION = "v3"
+PROMPT_VERSION = "v3"
+SCORING_TARGET = "norma_text"
 EVIDENCIA_HEURISTIC = "heuristic_unverified"
 
 DEFAULT_YEARS = "2023-2026"
 DEFAULT_WORKERS = 8
 DEFAULT_THRESHOLD = 0.5
-DEFAULT_MAX_PDF_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_STATE_CHARS = 24_000
 
 # Published TypeSafe Jev 1.14 pricing: $0.042 per 1M input tokens, output free.
 INPUT_COST_PER_MILLION_USD = 0.042
 CHARS_PER_TOKEN_ESTIMATE = 4.0
-PROMPT_OVERHEAD_TOKENS = 380
+PROMPT_OVERHEAD_TOKENS = 420
 
 CALIBRATION_PRE_MAX_YEAR = 2021
 CALIBRATION_RECENT_MIN_YEAR = 2023
@@ -68,89 +62,59 @@ QUESTIONS_SCHEMA: dict[str, dict[str, Any]] = {
     "ai_drafted": {
         "type": "noul",
         "instructions": (
-            "Estimate the probability that this Brazilian municipal legislative "
-            "justification was substantially drafted or rewritten by an LLM/AI "
-            "assistant rather than written directly by a human municipal drafter. "
-            "Judge by prose style and rhetorical structure; do not infer authorship "
-            "from dates, years, or legislative identifiers."
+            "Estimate the probability that this enacted Brazilian municipal legal "
+            "norm (Lei Ordinária, Lei Complementar, Decreto, Resolução, or similar "
+            "act) was substantially drafted or rewritten by an LLM/AI assistant "
+            "rather than written directly by a human municipal drafter. Account for "
+            "mandatory statutory structure and standard legal boilerplate (epígrafe, "
+            "ementa, preâmbulo, numbered Art./§/incisos, promulgation, vigência, "
+            "and revogação clauses), as well as possible OCR or PDF extraction "
+            "noise. Judge by prose style, phrasing, and drafting structure; do not "
+            "infer authorship from dates, years, or legislative identifiers."
         ),
     },
     "ai_likelihood": {
         "type": "score",
         "instructions": (
-            "Rate the overall likelihood that this legislative justification was "
-            "drafted or heavily rewritten with an LLM, based solely on prose style "
-            "and rhetorical structure."
+            "Rate the overall likelihood that this enacted Brazilian municipal "
+            "norm was drafted or heavily rewritten with an LLM, based on prose "
+            "style and drafting structure while discounting mandatory statutory "
+            "boilerplate and OCR artifacts."
         ),
         "criteria": [
-            "0: Strongly human-written; idiosyncratic local phrasing, conventional bureaucratic syntax, or uneven drafting",
-            "1: Likely human-written; standard municipal administrative prose without clear LLM stylistic markers",
-            "2: Ambiguous or mixed; some polished or generic phrasing, insufficient signal to distinguish",
-            "3: Likely AI-assisted; multiple LLM markers such as formulaic transitions, symmetrical lists, or generic policy framing",
-            "4: Strongly AI-drafted; pervasive LLM rhetorical structure, overly smooth generic synthesis, and characteristic AI cadence",
+            "0: Strongly human-written; conventional Brazilian legislative drafting, local administrative phrasing, or uneven legacy drafting",
+            "1: Likely human-written; routine statutory structure and municipal legal boilerplate without clear LLM stylistic markers",
+            "2: Ambiguous or mixed; some polished or generic phrasing, insufficient signal beyond statutory boilerplate or OCR noise",
+            "3: Likely AI-assisted; multiple LLM markers in substantive clauses, definitions, principles, or recitals (e.g., generic policy framing, overly symmetrical enumerations, or synthetic phrasing)",
+            "4: Strongly AI-drafted; pervasive LLM phrasing, synthetic policy language, and characteristic AI cadence across substantive articles beyond routine legal boilerplate",
         ],
     },
     "llm_prose_style": {
         "type": "noul",
         "instructions": (
-            "Does the text exhibit characteristic LLM prose style in Portuguese "
-            "(formulaic topic-sentence paragraphs, generic policy platitudes, "
-            "symmetrical tripartite lists, and smooth transitional signposting)?"
+            "Does the substantive text of the norm exhibit characteristic LLM prose "
+            "style in Portuguese (generic policy platitudes, overly symmetrical "
+            "enumerations, or smooth explanatory phrasing in articles or recitals), "
+            "beyond standard Brazilian statutory boilerplate?"
         ),
     },
     "federal_or_model_template": {
         "type": "noul",
         "instructions": (
-            "Does the text appear to be copied or lightly adapted from a standard "
-            "federal, state, or institutional model template rather than freshly drafted?"
+            "Does the norm appear to be copied or lightly adapted from a standard "
+            "federal, state, or institutional model statute or template rather than "
+            "freshly drafted?"
         ),
     },
     "ocr_artifacts": {
         "type": "noul",
         "instructions": (
-            "Does the text contain noticeable OCR or PDF extraction artifacts "
-            "(broken words, garbled characters, merged columns, missing diacritics) "
-            "that could distort stylistic judgment?"
+            "Does the extracted text contain noticeable OCR or PDF extraction "
+            "artifacts (broken words, garbled characters, merged columns, missing "
+            "diacritics) that could distort stylistic judgment?"
         ),
     },
 }
-
-_JUSTIF_HEADER_RE = re.compile(
-    r"^\s*(?:[IVXLCDM]+\s*[-–\.\)]\s*)?"
-    r"(?P<kind>JUSTIFICATIVA|EXPOSI[ÇC][ÃA]O\s+DE\s+MOTIVOS)"
-    r"(?:\s*[:\-–].{0,80})?\s*$",
-    re.IGNORECASE | re.MULTILINE,
-)
-
-_MENSAGEM_HEADER_RE = re.compile(
-    r"^\s*(?:[IVXLCDM]+\s*[-–\.\)]\s*)?"
-    r"(?P<kind>MENSAGEM(?:\s+(?:DE\s+LEI|JUSTIFICATIVA|EXPLICATIVA))?)"
-    r"(?:\s+(?:N[\.\s]*[º°o]?\.?\s*\d+[^\n]{0,40})|\s*[:\-–].{0,80})?\s*$",
-    re.IGNORECASE | re.MULTILINE,
-)
-
-_BILL_START_RE = re.compile(
-    r"^\s*(?:"
-    r"PROJETO\s+DE\s+LEI\b|"
-    r"PROJETO\s+DE\s+RESOLU[ÇC][ÃA]O\b|"
-    r"PROJETO\s+DE\s+DECRETO\s+LEGISLATIVO\b|"
-    r"Art\.\s*1[º°o]?\b"
-    r")",
-    re.IGNORECASE | re.MULTILINE,
-)
-
-
-@dataclass
-class MateriaItem:
-    materia_id: int
-    ano: int
-    numero: str
-    tipo: str
-    ementa: str
-    url_materia: str
-    url_pdf: str | None
-    norma_source_id: int | None = None
-    urn: str | None = None
 
 
 def parse_years_spec(spec: str) -> list[int]:
@@ -174,63 +138,18 @@ def parse_years_spec(spec: str) -> list[int]:
     return sorted(years)
 
 
-def _clean_extracted_text(text: str) -> str:
-    cleaned = text.replace("\r\n", "\n").replace("\r", "\n").replace("\x0c", "\n\n")
-    cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
-    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
-    return cleaned.strip()
-
-
-def extract_justification_section(
-    text: str, max_chars: int = MAX_STATE_CHARS
-) -> tuple[str, str, bool]:
-    """Locate the justification section of a SAPL legislative bill text.
-
-    Returns ``(section_text, section_kind, truncated)`` where ``section_kind`` is
-    one of ``justificativa``, ``exposicao_de_motivos``, ``mensagem``, or
-    ``full_text``.
-    """
-    cleaned = _clean_extracted_text(text)
-    if not cleaned:
-        return "", "empty", False
-
-    section = cleaned
-    kind = "full_text"
-
-    m_justif = _JUSTIF_HEADER_RE.search(cleaned)
-    if m_justif:
-        raw_kind = m_justif.group("kind").lower()
-        kind = "exposicao_de_motivos" if "motivos" in raw_kind else "justificativa"
-        tail = cleaned[m_justif.start() :].strip()
-        # If the justification appears before the bill text, stop at the bill header.
-        after_header = cleaned[m_justif.end() :]
-        m_bill = _BILL_START_RE.search(after_header)
-        if m_bill and m_bill.start() >= 120:
-            tail = cleaned[m_justif.start() : m_justif.end() + m_bill.start()].strip()
-        section = tail
-    else:
-        m_msg = _MENSAGEM_HEADER_RE.search(cleaned)
-        if m_msg:
-            kind = "mensagem"
-            after_header = cleaned[m_msg.end() :]
-            m_bill = _BILL_START_RE.search(after_header)
-            if m_bill and m_bill.start() >= 120:
-                section = cleaned[m_msg.start() : m_msg.end() + m_bill.start()].strip()
-            else:
-                section = cleaned[m_msg.start() :].strip()
-
-    truncated = len(section) > max_chars
-    if truncated:
-        section = section[:max_chars].rstrip()
-    return section, kind, truncated
-
-
 def compute_cache_key(
-    section_text: str, model: str, prompt_version: str = PROMPT_VERSION
+    text_sha256: str,
+    model: str,
+    prompt_version: str = PROMPT_VERSION,
+    *,
+    target: str = SCORING_TARGET,
 ) -> str:
-    """Hash the submitted text, model, and prompt version with NUL separators."""
+    """Hash target, exact text SHA-256, model, and prompt version with NUL separators."""
     h = hashlib.sha256()
-    h.update(section_text.encode("utf-8"))
+    h.update(target.encode("utf-8"))
+    h.update(b"\x00")
+    h.update(text_sha256.encode("utf-8"))
     h.update(b"\x00")
     h.update(model.encode("utf-8"))
     h.update(b"\x00")
@@ -285,11 +204,11 @@ def estimate_cost_usd(input_tokens: int) -> float:
 
 
 def build_systemone_payload(
-    section_text: str, model: str = DEFAULT_MODEL
+    norma_text: str, model: str = DEFAULT_MODEL
 ) -> dict[str, Any]:
     return {
         "model": model,
-        "state": section_text,
+        "state": norma_text,
         "questions": QUESTIONS_SCHEMA,
     }
 
@@ -337,7 +256,7 @@ def parse_systemone_response(
 
 
 def call_typesafe_api(
-    section_text: str,
+    norma_text: str,
     *,
     api_key: str,
     model: str = DEFAULT_MODEL,
@@ -350,7 +269,7 @@ def call_typesafe_api(
 
     Never logs or returns ``api_key``.
     """
-    payload = build_systemone_payload(section_text, model=model)
+    payload = build_systemone_payload(norma_text, model=model)
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
         api_url,
@@ -392,147 +311,71 @@ def call_typesafe_api(
     raise RuntimeError(str(last_err or "TypeSafe API request failed"))
 
 
-def extract_pdf_text_pdftotext(
-    pdf_path: Path, timeout: int = 30
-) -> tuple[str | None, str | None]:
-    """Extract PDF text using ``pdftotext -layout -enc UTF-8``."""
-    binary = shutil.which("pdftotext")
-    if not binary:
-        return None, "pdftotext_not_found"
-    try:
-        proc = subprocess.run(
-            [binary, "-layout", "-enc", "UTF-8", str(pdf_path), "-"],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        return None, f"pdftotext_error:{exc}"
-    if proc.returncode != 0:
-        err = (proc.stderr or "").strip().splitlines()
-        detail = err[0] if err else f"rc={proc.returncode}"
-        return None, f"pdftotext_failed:{detail}"
-    return proc.stdout, None
-
-
-def _fetch_materia_detail(
-    base_url: str,
-    materia_id: int,
-    cache_dir: Path,
-    *,
-    timeout: int = 30,
-    urlopen: Callable[..., Any] = urllib.request.urlopen,
-) -> dict[str, Any] | None:
-    cache_path = cache_dir / "materias" / f"{materia_id}.json"
-    if cache_path.exists():
-        try:
-            data = json.loads(cache_path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-        except (OSError, ValueError):
-            pass
-
-    url = f"{base_url.rstrip('/')}/api/materia/materialegislativa/{materia_id}/?format=json"
-    try:
-        data = _http_get_json(url, timeout=timeout, urlopen=urlopen)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        return None
-    _atomic_write_json(cache_path, data)
-    return data
-
-
-def _materia_from_api_record(
-    rec: dict[str, Any],
-    base_url: str,
-    norma: NormaMeta | None = None,
-) -> MateriaItem | None:
-    raw_id = rec.get("id")
-    if not isinstance(raw_id, int) or raw_id <= 0:
-        return None
-    link_backend = rec.get("link_detail_backend") or f"/materia/{raw_id}"
-    return MateriaItem(
-        materia_id=raw_id,
-        ano=int(rec.get("ano") or (norma.ano if norma else 0)),
-        numero=str(rec.get("numero") or (norma.numero if norma else "")).strip(),
-        tipo=str(rec.get("__str__") or (norma.tipo_sigla if norma else "")).strip(),
-        ementa=str(rec.get("ementa") or (norma.ementa if norma else "")).strip(),
-        url_materia=_normalize_https(link_backend, base_url) or "",
-        url_pdf=_normalize_https(rec.get("texto_original"), base_url),
-        norma_source_id=norma.source_id if norma else None,
-        urn=norma.urn if norma else None,
-    )
-
-
-def collect_materias_for_years(
+def collect_normas_for_years(
     years: Iterable[int],
     *,
-    base_url: str,
-    cache_dir: Path,
-    catalog_path: Path | None = None,
+    catalog_path: Path,
     limit: int | None = None,
-    delay_seconds: float = 0.15,
-    urlopen: Callable[..., Any] = urllib.request.urlopen,
-) -> list[MateriaItem]:
-    """Collect SAPL ``materialegislativa`` items for ``years``.
+) -> list[NormaMeta]:
+    """Collect enacted catalog norms for ``years`` across all norm types.
 
-    Uses cached ``catalog.json`` when present to link laws to their originating
-    ``materia_id``; otherwise queries ``/api/materia/materialegislativa/?ano=...``
-    directly.
+    Reads ``catalog.json`` directly without requiring ``materia_id`` or making
+    any SAPL network requests. Deduplicates by ``source_id`` in deterministic
+    ``(ano, source_id)`` order.
     """
+    if limit is not None and limit <= 0:
+        return []
+    if not catalog_path.is_file():
+        raise FileNotFoundError(f"Catalog not found: {catalog_path}")
     year_set = set(years)
-    items: list[MateriaItem] = []
-    seen_materias: set[int] = set()
+    catalog = load_catalog(catalog_path)
+    matching = [n for n in catalog if n.ano in year_set]
+    matching.sort(key=lambda n: (n.ano, n.source_id))
 
-    if catalog_path is not None and catalog_path.exists():
-        catalog = load_catalog(catalog_path)
-        matching = [
-            n for n in catalog if n.ano in year_set and n.materia_id is not None
-        ]
-        matching.sort(key=lambda n: (n.ano, n.source_id))
-        for norma in matching:
-            assert norma.materia_id is not None
-            if norma.materia_id in seen_materias:
-                continue
-            seen_materias.add(norma.materia_id)
-            rec = _fetch_materia_detail(
-                base_url, norma.materia_id, cache_dir, urlopen=urlopen
-            )
-            if rec is None:
-                continue
-            item = _materia_from_api_record(rec, base_url, norma=norma)
-            if item is not None:
-                items.append(item)
-            if limit is not None and len(items) >= limit:
-                return items
-        return items
-
-    for year in sorted(year_set):
-        params = urllib.parse.urlencode(
-            {"format": "json", "ano": year, "page_size": 100}
-        )
-        url: str | None = (
-            f"{base_url.rstrip('/')}/api/materia/materialegislativa/?{params}"
-        )
-        seen_urls: set[str] = set()
-        while url and url not in seen_urls:
-            seen_urls.add(url)
-            data = _http_get_json(url, urlopen=urlopen)
-            for rec in data.get("results", []):
-                if not isinstance(rec, dict):
-                    continue
-                item = _materia_from_api_record(rec, base_url)
-                if item is None or item.materia_id in seen_materias:
-                    continue
-                seen_materias.add(item.materia_id)
-                items.append(item)
-                if limit is not None and len(items) >= limit:
-                    return items
-            next_url = data.get("pagination", {}).get("links", {}).get("next")
-            url = _normalize_https(next_url, base_url)
-            if url and delay_seconds > 0:
-                time.sleep(delay_seconds)
+    items: list[NormaMeta] = []
+    seen_sids: set[int] = set()
+    for norma in matching:
+        if norma.source_id in seen_sids:
+            continue
+        seen_sids.add(norma.source_id)
+        items.append(norma)
+        if limit is not None and len(items) >= limit:
+            break
     return items
+
+
+def select_calibration_normas(
+    years: Iterable[int],
+    *,
+    catalog_path: Path,
+    txt_dir: Path,
+    max_chars: int = MAX_STATE_CHARS,
+    limit: int = CALIBRATION_PER_COHORT,
+) -> list[NormaMeta]:
+    """Select up to ``limit`` scoreable norms in ``years`` for calibration.
+
+    Walks sorted catalog norms until ``limit`` usable, within-``max_chars``
+    texts are found or the cohort is exhausted.
+    """
+    if limit <= 0:
+        return []
+    candidates = collect_normas_for_years(years, catalog_path=catalog_path)
+    selected: list[NormaMeta] = []
+    for norma in candidates:
+        try:
+            text, skip_reason = read_published_norma_text(
+                txt_dir / f"{norma.source_id}.txt"
+            )
+        except OSError:
+            continue
+        if skip_reason is not None or text is None:
+            continue
+        if len(text) > max_chars:
+            continue
+        selected.append(norma)
+        if len(selected) >= limit:
+            break
+    return selected
 
 
 def compute_calibration_metrics(
@@ -574,6 +417,16 @@ def compute_calibration_metrics(
         "threshold": threshold,
         "pre_2022_total": len(pre_ok),
         "recent_total": len(rec_ok),
+        "pre_2022_skipped": sum(
+            1 for r in pre_2022_results if r.get("status") == "skipped"
+        ),
+        "recent_skipped": sum(
+            1 for r in recent_results if r.get("status") == "skipped"
+        ),
+        "pre_2022_errors": sum(
+            1 for r in pre_2022_results if r.get("status") == "error"
+        ),
+        "recent_errors": sum(1 for r in recent_results if r.get("status") == "error"),
         "confusion_matrix": {
             "pre_2022_flagged_fp": fp,
             "pre_2022_unflagged_tn": tn,
@@ -590,60 +443,63 @@ def compute_calibration_metrics(
 
 
 def score_item(
-    item: MateriaItem,
+    item: NormaMeta,
     *,
+    txt_dir: Path,
     cache_dir: Path,
     model: str,
     api_key: str | None,
     threshold: float = DEFAULT_THRESHOLD,
+    max_chars: int = MAX_STATE_CHARS,
     dry_run: bool = False,
-    max_pdf_bytes: int = DEFAULT_MAX_PDF_BYTES,
     api_url: str = TYPESAFE_API_URL,
     urlopen: Callable[..., Any] = urllib.request.urlopen,
-    pdf_extractor: Callable[
-        [Path], tuple[str | None, str | None]
-    ] = extract_pdf_text_pdftotext,
 ) -> dict[str, Any]:
-    """Download, extract, and score (or dry-run estimate) one SAPL materia."""
+    """Read, validate, and score (or dry-run estimate) one enacted norm text."""
     base: dict[str, Any] = {
         "evidencia": EVIDENCIA_HEURISTIC,
-        "materia_id": item.materia_id,
-        "norma_source_id": item.norma_source_id,
+        "target": SCORING_TARGET,
+        "norma_source_id": item.source_id,
         "urn": item.urn,
-        "tipo": item.tipo,
+        "tipo_sigla": item.tipo_sigla,
+        "tipo": item.tipo_descricao or item.tipo_sigla,
         "numero": item.numero,
         "ano": item.ano,
         "ementa": item.ementa,
-        "source_pdf_url": item.url_pdf,
-        "source_materia_url": item.url_materia,
+        "url_norma": item.url_norma,
+        "url_pdf": item.url_pdf,
     }
 
-    if not item.url_pdf:
-        return {**base, "status": "skipped", "error": "missing_pdf_url"}
+    txt_path = txt_dir / f"{item.source_id}.txt"
+    try:
+        published_text, skip_reason = read_published_norma_text(txt_path)
+    except OSError as exc:
+        return {**base, "status": "error", "error": f"read_error:{exc}"}
 
-    pdf_path = cache_dir / "pdfs" / f"materia_{item.materia_id}.pdf"
-    ok, err = download_pdf_capped(
-        item.url_pdf, pdf_path, max_bytes=max_pdf_bytes, urlopen=urlopen
+    if skip_reason is not None or published_text is None:
+        return {**base, "status": "skipped", "error": skip_reason or "missing_text"}
+
+    text_chars = len(published_text)
+    text_sha256 = published_norma_text_sha256(published_text)
+    if text_chars > max_chars:
+        return {
+            **base,
+            "text_chars": text_chars,
+            "text_sha256": text_sha256,
+            "max_chars": max_chars,
+            "status": "skipped",
+            "error": "oversized",
+        }
+
+    cache_key = compute_cache_key(
+        text_sha256, model, PROMPT_VERSION, target=SCORING_TARGET
     )
-    if not ok:
-        return {**base, "status": "error", "error": err or "download_failed"}
-
-    raw_text, ext_err = pdf_extractor(pdf_path)
-    if raw_text is None:
-        return {**base, "status": "error", "error": ext_err or "extraction_failed"}
-
-    section_text, section_kind, truncated = extract_justification_section(raw_text)
-    if not section_text:
-        return {**base, "status": "skipped", "error": "empty_text"}
-
-    cache_key = compute_cache_key(section_text, model, PROMPT_VERSION)
-    est_tokens = estimate_tokens(len(section_text))
+    est_tokens = estimate_tokens(text_chars)
 
     cached_raw = load_cached_response(cache_dir, cache_key)
     meta_fields = {
-        "section_kind": section_kind,
-        "raw_chars": len(section_text),
-        "truncated": truncated,
+        "text_chars": text_chars,
+        "text_sha256": text_sha256,
         "cache_key": cache_key,
         "estimated_input_tokens": est_tokens,
     }
@@ -672,7 +528,7 @@ def score_item(
             }
         try:
             raw_resp = call_typesafe_api(
-                section_text,
+                published_text,
                 api_key=api_key,
                 model=model,
                 api_url=api_url,
@@ -701,7 +557,7 @@ def score_item(
 
 
 def _score_batch(
-    items: list[MateriaItem],
+    items: list[NormaMeta],
     *,
     workers: int,
     **kwargs: Any,
@@ -726,12 +582,17 @@ def summarize_results(
     total = len(results)
     ok_rows = [r for r in results if r.get("status") == "ok"]
     dry_rows = [r for r in results if r.get("status") == "dry_run"]
+    skipped_rows = [r for r in results if r.get("status") == "skipped"]
     cached_count = sum(1 for r in results if r.get("cached") is True)
-    skipped_count = sum(1 for r in results if r.get("status") == "skipped")
+    skipped_count = len(skipped_rows)
+    skipped_by_reason = dict(
+        sorted(Counter(str(r.get("error") or "unknown") for r in skipped_rows).items())
+    )
     error_count = sum(1 for r in results if r.get("status") == "error")
     flagged_count = sum(1 for r in ok_rows if r.get("flagged") is True)
 
-    total_chars = sum(int(r.get("raw_chars") or 0) for r in results)
+    submitted_rows = dry_rows if dry_run else ok_rows
+    total_chars = sum(int(r.get("text_chars") or 0) for r in submitted_rows)
     if dry_run:
         uncached_tokens = sum(
             int(r.get("estimated_input_tokens") or 0)
@@ -747,6 +608,7 @@ def summarize_results(
             "cached": cached_count,
             "uncached": len(dry_rows) - cached_count,
             "skipped": skipped_count,
+            "skipped_by_reason": skipped_by_reason,
             "errors": error_count,
             "total_state_chars": total_chars,
             "estimated_total_input_tokens": total_est_tokens,
@@ -770,6 +632,7 @@ def summarize_results(
         "scored": len(ok_rows),
         "cached": cached_count,
         "skipped": skipped_count,
+        "skipped_by_reason": skipped_by_reason,
         "errors": error_count,
         "flagged": flagged_count,
         "total_state_chars": total_chars,
@@ -783,8 +646,9 @@ def summarize_results(
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Opt-in heuristic AI-drafting triage for SAPL legislative justifications "
-            "using TypeSafe System One (jev-1.14.0). Isolated from Lean 4 Achados."
+            "Opt-in heuristic AI-drafting triage for extracted enacted municipal "
+            "norm texts using TypeSafe System One (jev-1.14.0). Isolated from "
+            "Lean 4 Achados."
         )
     )
     add_city_argument(parser)
@@ -799,7 +663,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"Years to screen, e.g. 2023-2026 (default: {DEFAULT_YEARS})",
     )
     parser.add_argument(
-        "--limit", type=int, default=None, help="Maximum number of matters to process"
+        "--limit", type=int, default=None, help="Maximum number of norms to process"
+    )
+    parser.add_argument(
+        "--max-chars",
+        type=int,
+        default=MAX_STATE_CHARS,
+        help=(
+            "Maximum norm text length in characters; longer norms are skipped as "
+            f"oversized without truncation (default: {MAX_STATE_CHARS})"
+        ),
     )
     parser.add_argument(
         "--workers",
@@ -816,7 +689,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--calibrate",
         action="store_true",
-        help="Calibrate on unmasked text from 10 pre-2022 and 10 recent matters",
+        help="Calibrate on up to 10 pre-2022 and 10 recent scoreable enacted norms",
     )
     parser.add_argument(
         "--dry-run",
@@ -836,17 +709,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--catalog",
         type=Path,
-        help="Optional SAPL catalog path (default: data/<city>/catalog.json)",
+        help="SAPL catalog path (default: data/<city>/catalog.json)",
     )
     parser.add_argument(
-        "--base-url",
-        help="SAPL base URL (default: city's official SAPL URL)",
-    )
-    parser.add_argument(
-        "--max-pdf-bytes",
-        type=int,
-        default=DEFAULT_MAX_PDF_BYTES,
-        help=f"Max PDF size in bytes (default: {DEFAULT_MAX_PDF_BYTES})",
+        "--txt-dir",
+        type=Path,
+        help="Extracted norm text directory (default: data/<city>/txt)",
     )
     return parser
 
@@ -880,7 +748,10 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
     args.out = args.out or city.resultados_dir(repo_root) / "ai_drafting.json"
     args.cache_dir = args.cache_dir or data_dir / "ai_drafting"
     args.catalog = args.catalog or data_dir / "catalog.json"
-    args.base_url = args.base_url or city.sapl.base_url
+    args.txt_dir = args.txt_dir or data_dir / "txt"
+    if args.max_chars <= 0:
+        print("Error: --max-chars must be positive.", file=sys.stderr)
+        return 2
     try:
         validate_output_path(args.out, city, repo_root)
     except ValueError as exc:
@@ -897,12 +768,13 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
         return 2
 
     common_kwargs: dict[str, Any] = {
+        "txt_dir": args.txt_dir,
         "cache_dir": args.cache_dir,
         "model": args.model,
         "api_key": api_key,
         "threshold": args.threshold,
+        "max_chars": args.max_chars,
         "dry_run": args.dry_run,
-        "max_pdf_bytes": args.max_pdf_bytes,
     }
 
     calibration_meta: dict[str, Any] | None = None
@@ -914,20 +786,24 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
             2025,
             2026,
         ]
-        pre_items = collect_materias_for_years(
-            pre_years,
-            base_url=args.base_url,
-            cache_dir=args.cache_dir,
-            catalog_path=args.catalog,
-            limit=CALIBRATION_PER_COHORT,
-        )
-        recent_items = collect_materias_for_years(
-            recent_years,
-            base_url=args.base_url,
-            cache_dir=args.cache_dir,
-            catalog_path=args.catalog,
-            limit=CALIBRATION_PER_COHORT,
-        )
+        try:
+            pre_items = select_calibration_normas(
+                pre_years,
+                catalog_path=args.catalog,
+                txt_dir=args.txt_dir,
+                max_chars=args.max_chars,
+                limit=CALIBRATION_PER_COHORT,
+            )
+            recent_items = select_calibration_normas(
+                recent_years,
+                catalog_path=args.catalog,
+                txt_dir=args.txt_dir,
+                max_chars=args.max_chars,
+                limit=CALIBRATION_PER_COHORT,
+            )
+        except FileNotFoundError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
         pre_results = _score_batch(pre_items, workers=args.workers, **common_kwargs)
         recent_results = _score_batch(
             recent_items, workers=args.workers, **common_kwargs
@@ -964,13 +840,15 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
                 "  Warning: pre-2022 false-positive rate exceeds 10%.", file=sys.stderr
             )
 
-    items = collect_materias_for_years(
-        years,
-        base_url=args.base_url,
-        cache_dir=args.cache_dir,
-        catalog_path=args.catalog,
-        limit=args.limit,
-    )
+    try:
+        items = collect_normas_for_years(
+            years,
+            catalog_path=args.catalog,
+            limit=args.limit,
+        )
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     results = _score_batch(items, workers=args.workers, **common_kwargs)
     summary = summarize_results(results, dry_run=args.dry_run)
 
@@ -978,6 +856,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
         print(
             f"Dry-run ({args.model}, years={args.years}): "
             f"{summary['eligible']} eligible ({summary['cached']} cached, {summary['uncached']} uncached), "
+            f"{summary['skipped']} skipped, "
             f"{summary['total_state_chars']} input chars, "
             f"~{summary['estimated_uncached_input_tokens']} uncached input tokens, "
             f"~${summary['estimated_cost_usd']:.6f} USD"
@@ -986,12 +865,16 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
 
     output_payload = {
         "evidencia": EVIDENCIA_HEURISTIC,
+        "schema_version": SCHEMA_VERSION,
+        "target": SCORING_TARGET,
         "aviso": (
-            "Heuristic unverified triage scores from TypeSafe System One. "
-            "Isolated from Lean 4 formal proofs; scores do not prove AI authorship."
+            "Heuristic unverified triage scores from TypeSafe System One on "
+            "extracted enacted norm text. Isolated from Lean 4 formal proofs; "
+            "scores do not prove AI authorship."
         ),
         "model": args.model,
         "prompt_version": PROMPT_VERSION,
+        "max_chars": args.max_chars,
         "generated_at": dt.datetime.now(dt.UTC)
         .replace(microsecond=0)
         .isoformat()
@@ -1005,7 +888,8 @@ def main(argv: list[str] | None = None, *, repo_root: Path = _REPO_ROOT) -> int:
     _atomic_write_json(args.out, output_payload)
     print(
         f"Wrote {args.out}: {summary['scored']}/{summary['total']} scored "
-        f"({summary['cached']} cached, {summary['flagged']} flagged >= {args.threshold}, "
+        f"({summary['cached']} cached, {summary['skipped']} skipped, "
+        f"{summary['flagged']} flagged >= {args.threshold}, "
         f"~${summary['estimated_cost_usd']:.6f} USD)"
     )
     return 0

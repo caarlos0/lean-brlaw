@@ -93,7 +93,7 @@ tasks:
       - task: build-hub
 
   screen-ai:
-    desc: Opt-in heuristic AI-drafting triage on SAPL justifications (isolated from Lean)
+    desc: Opt-in heuristic AI-drafting triage on extracted enacted norm texts (isolated from Lean)
     cmds:
       - uv run python -m scripts.screen_ai_drafting --city {{.CITY | shellQuote}} {{.CLI_ARGS}}
 

@@ -5667,7 +5667,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIn("Do SAPL ao painel", title.text or "")
         desc_text = desc.text or ""
         self.assertIn("metadados que seguem direto para as regras", desc_text)
-        self.assertIn("O TypeSafe Jev analisa o texto das justificativas", desc_text)
+        self.assertIn("O TypeSafe Jev analisa o texto extraído das normas", desc_text)
         self.assertIn("escores heurísticos não verificados", desc_text)
         self.assertIn(
             "não entram nas provas do Lean 4 nem comprovam autoria por IA", desc_text
@@ -5736,7 +5736,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
             ),
             "Modelo de decisão",
         )
-        self.assertIsNotNone(root_el.find(".//svg:text[.='Justificativas']", svg_ns))
+        self.assertIsNotNone(root_el.find(".//svg:text[.='Texto da norma']", svg_ns))
         svg_labels = {el.text for el in root_el.findall(".//svg:text", svg_ns)}
         self.assertTrue(
             {
@@ -5857,7 +5857,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIn("Five layers from SAPL", alt_text)
         self.assertIn("Metadata goes straight to the audit rules", alt_text)
         self.assertIn(
-            "TypeSafe Jev decision model scores legislative justification text",
+            "TypeSafe Jev decision model scores extracted enacted norm text",
             alt_text,
         )
         self.assertIn("go to the dashboard on separate paths", alt_text)
