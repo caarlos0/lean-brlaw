@@ -16,12 +16,14 @@ from scripts.city_config import (
     load_registry,
 )
 from scripts.gen_site import (
+    FEEDBACK_LINK_TEXT,
     LEAN_URL,
     SITE_SOCIAL_IMAGE_HEIGHT,
     SITE_SOCIAL_IMAGE_WIDTH,
     _extract_theme_bg_colors,
     _resolve_out_dir,
     _write_versioned_bytes,
+    feedback_mailto_url,
     write_site_static_assets,
 )
 from scripts.legislaturas import parse_strict_iso_date
@@ -283,7 +285,8 @@ def _render_planned_card(city: PlannedCity, flag_url: str) -> str:
     )
 
 
-def _render_hub_404(styles_css_url: str) -> str:
+def _render_hub_404(styles_css_url: str, feedback_mailto: str) -> str:
+    escaped_mailto = html_escape(feedback_mailto, quote=True)
     return (
         "<!doctype html>\n"
         '<html lang="pt-BR">\n'
@@ -308,6 +311,9 @@ def _render_hub_404(styles_css_url: str) -> str:
         "          </div>\n"
         "        </section>\n"
         "      </main>\n"
+        '      <footer class="hub-footer">\n'
+        f'        <p><a href="{escaped_mailto}">{FEEDBACK_LINK_TEXT}</a></p>\n'
+        "      </footer>\n"
         "    </div>\n"
         "  </body>\n"
         "</html>\n"
@@ -376,6 +382,7 @@ def generate_hub(
         else '<p class="section-note">Nenhum município planejado no momento.</p>'
     )
 
+    feedback_mailto = feedback_mailto_url("Hub")
     template = Template(HUB_TEMPLATE_PATH.read_text(encoding="utf-8"))
     html = template.substitute(
         site_title=html_escape(HUB_TITLE, quote=True),
@@ -391,6 +398,7 @@ def generate_hub(
         styles_css_url=html_escape(f"./assets/styles.css?v={styles_hash}", quote=True),
         repo_url=html_escape(DEFAULT_REPO_URL, quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
+        feedback_mailto_url=html_escape(feedback_mailto, quote=True),
         active_count=html_escape(_fmt_int(len(active_summaries)), quote=True),
         planned_count=html_escape(_fmt_int(len(planned_cities)), quote=True),
         total_norms=html_escape(_fmt_int(total_norms), quote=True),
@@ -400,7 +408,7 @@ def generate_hub(
     )
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / "404.html").write_text(
-        _render_hub_404(f"/assets/styles.css?v={styles_hash}"),
+        _render_hub_404(f"/assets/styles.css?v={styles_hash}", feedback_mailto),
         encoding="utf-8",
     )
     return HubBuildSummary(

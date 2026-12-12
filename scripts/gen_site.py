@@ -23,7 +23,7 @@ import zlib
 from html import escape as html_escape
 from pathlib import Path
 from string import Template
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from scripts.categorize import TOPIC_LABELS, categorize_law
 from scripts.city_config import (
@@ -1325,6 +1325,8 @@ def generate_catalog_assets(
 
 REPO_URL = DEFAULT_REPO_URL
 LEAN_URL = "https://lean-lang.org/"
+FEEDBACK_EMAIL = "carlos+lean@becker.software"
+FEEDBACK_LINK_TEXT = "Reportar problemas ou sugestões"
 SITE_DATA_SCHEMA_VERSION = 1
 SITE_SOCIAL_IMAGE_WIDTH = 1200
 SITE_SOCIAL_IMAGE_HEIGHT = 630
@@ -1336,6 +1338,12 @@ SITE_STYLES_PATH = SITE_ASSETS_DIR / "styles.css"
 SITE_APP_JS_PATH = SITE_ASSETS_DIR / "app.js"
 SITE_FAVICON_TEMPLATE_PATH = SITE_ASSETS_DIR / "favicon.svg"
 SOCIAL_CARDS_DIR = Path(__file__).resolve().parent / "assets" / "social-cards"
+
+
+def feedback_mailto_url(scope: str) -> str:
+    """Build a mailto URL for reporting problems or suggestions scoped to a site."""
+    subject = quote(f"Problemas ou sugestões - {scope}", safe="")
+    return f"mailto:{FEEDBACK_EMAIL}?subject={subject}"
 
 
 def render_favicon_svg(aria_label: str) -> str:
@@ -1576,8 +1584,9 @@ def _with_pipeline_signals(svg: str) -> str:
 SITE_ROUTE_ENTRYPOINTS = ("inicio", "auditoria", "achados", "catalogo")
 
 
-def _render_404_fallback(site_title: str) -> str:
+def _render_404_fallback(site_title: str, feedback_mailto: str) -> str:
     escaped_title = html_escape(site_title, quote=True)
+    escaped_mailto = html_escape(feedback_mailto, quote=True)
     return (
         "<!doctype html>\n"
         '<html lang="pt-BR">\n'
@@ -1609,6 +1618,9 @@ def _render_404_fallback(site_title: str) -> str:
         "  </head>\n"
         "  <body>\n"
         '    <noscript><p><a href="/">Voltar ao início</a></p></noscript>\n'
+        "    <footer>\n"
+        f'      <p><a href="{escaped_mailto}">{FEEDBACK_LINK_TEXT}</a></p>\n'
+        "    </footer>\n"
         "  </body>\n"
         "</html>\n"
     )
@@ -2125,6 +2137,7 @@ def generate_site(
     )
     example_row = _find_pipeline_example_row(rows)
     pipeline_example = _pipeline_example_meta(example_row, city)
+    feedback_mailto = feedback_mailto_url(city.name)
     common_ctx = dict(
         city_name=html_escape(city.name, quote=True),
         site_title=html_escape(city.site_title, quote=True),
@@ -2140,6 +2153,7 @@ def generate_site(
         sapl_url=html_escape(f"{city.sapl.base_url}/", quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
         repo_url=html_escape(city.repo_url, quote=True),
+        feedback_mailto_url=html_escape(feedback_mailto, quote=True),
         pipeline_desktop_svg=pipeline_desktop_svg,
         pipeline_mobile_svg=pipeline_mobile_svg,
         pipeline_example_label=html_escape(pipeline_example["label"], quote=True),
@@ -2195,7 +2209,7 @@ def generate_site(
         route_path.parent.mkdir(parents=True, exist_ok=True)
         route_path.write_text(route_shell_html, encoding="utf-8")
     (out_path.parent / "404.html").write_text(
-        _render_404_fallback(city.site_title), encoding="utf-8"
+        _render_404_fallback(city.site_title, feedback_mailto), encoding="utf-8"
     )
     return len(rows)
 

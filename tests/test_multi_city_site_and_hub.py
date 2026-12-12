@@ -11,6 +11,7 @@ import struct
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 
@@ -875,6 +876,120 @@ class TestHubGenerator(unittest.TestCase):
         self.assertFalse(
             gen_site._same_origin("https://sapl.alt.pr.leg.br\n/norma/1", base)
         )
+
+    def test_footer_mailto_feedback_links_cover_hub_and_all_city_pages(self) -> None:
+        class _FooterLinksParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__()
+                self._in_footer = 0
+                self._cur_href: str | None = None
+                self._cur_text: list[str] = []
+                self.links: list[tuple[str, str]] = []
+
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
+                if tag == "footer":
+                    self._in_footer += 1
+                elif self._in_footer and tag == "a":
+                    self._cur_href = dict(attrs).get("href") or ""
+                    self._cur_text = []
+
+            def handle_endtag(self, tag: str) -> None:
+                if tag == "a" and self._cur_href is not None:
+                    text = " ".join("".join(self._cur_text).split())
+                    self.links.append((self._cur_href, text))
+                    self._cur_href = None
+                    self._cur_text = []
+                elif tag == "footer" and self._in_footer:
+                    self._in_footer -= 1
+
+            def handle_data(self, data: str) -> None:
+                if self._cur_href is not None:
+                    self._cur_text.append(data)
+
+        def _footer_feedback_hrefs(html: str) -> list[str]:
+            parser = _FooterLinksParser()
+            parser.feed(html)
+            return [
+                href
+                for href, text in parser.links
+                if text == "Reportar problemas ou sugestões"
+            ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT + "\n" + _alt_city_toml(name="Cidade <Segura> & Cia"),
+                encoding="utf-8",
+            )
+            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "alt", normas=5, com_texto=5, total_achados=0)
+
+            hub_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(
+                hub_dir,
+                repo_root=root,
+                registry_path=reg_path,
+                flags_dir=flags_dir,
+            )
+
+            expected_hub_href = (
+                "mailto:carlos+lean@becker.software"
+                "?subject=Problemas%20ou%20sugest%C3%B5es%20-%20Hub"
+            )
+            for rel_page in ("index.html", "404.html"):
+                with self.subTest(page=f"hub/{rel_page}"):
+                    page_html = (hub_dir / rel_page).read_text(encoding="utf-8")
+                    self.assertEqual(
+                        _footer_feedback_hrefs(page_html), [expected_hub_href]
+                    )
+
+            city_cases = (
+                (
+                    "mcr",
+                    "mailto:carlos+lean@becker.software"
+                    "?subject=Problemas%20ou%20sugest%C3%B5es%20-%20"
+                    "Marechal%20C%C3%A2ndido%20Rondon",
+                ),
+                (
+                    "alt",
+                    "mailto:carlos+lean@becker.software"
+                    "?subject=Problemas%20ou%20sugest%C3%B5es%20-%20"
+                    "Cidade%20%3CSegura%3E%20%26%20Cia",
+                ),
+            )
+            seen_hrefs = {expected_hub_href}
+            for slug, expected_city_href in city_cases:
+                city = load_city(slug, path=reg_path)
+                res_dir = root / "resultados" / slug
+                (res_dir / "achados.json").write_text("[]", encoding="utf-8")
+                city_dir = root / "build" / "sites" / slug
+                gen_site.generate_site(
+                    res_dir,
+                    city_dir / "index.html",
+                    city=city,
+                    repo_root=root,
+                )
+                seen_hrefs.add(expected_city_href)
+                city_pages = [
+                    "index.html",
+                    *(
+                        f"{route}/index.html"
+                        for route in gen_site.SITE_ROUTE_ENTRYPOINTS
+                    ),
+                    "404.html",
+                ]
+                for rel_page in city_pages:
+                    with self.subTest(page=f"{slug}/{rel_page}"):
+                        page_html = (city_dir / rel_page).read_text(encoding="utf-8")
+                        self.assertEqual(
+                            _footer_feedback_hrefs(page_html), [expected_city_href]
+                        )
+
+            self.assertEqual(len(seen_hrefs), 3)
 
 
 if __name__ == "__main__":
