@@ -9,10 +9,13 @@ from scripts.analyze import (
     decode_catalog_date_field_strict,
     decode_sanction_date_strict,
     decode_written_date_dia_strict,
+    evaluate_lrf_art21,
     is_sanction_formula_strict,
+    municipal_executive_mandate,
     violates_lrf_art21,
 )
 from scripts.analyzers.lrf import (
+    CareerPayIdentity,
     decode_lrf_art14_benefit_clause,
     decode_lrf_art14_compensation_date_clause,
     decode_lrf_art14_route_clause,
@@ -22,7 +25,12 @@ from scripts.analyzers.lrf import (
     decode_lrf_art14a_beneficiary_clause,
     decode_lrf_art14a_duration_clause,
     decode_lrf_art44_clauses,
+    decode_lrf_career_pay_entry,
+    decode_lrf_enacting_formula_actor,
+    decode_lrf_installment_date_clause,
+    decode_lrf_stated_cost_increase,
     is_lrf_art14_publication_effective_clause,
+    is_lrf_career_plan_clause,
     lrf_art14_schedule_compatible,
     lrf_art14a_clause_links_article,
 )
@@ -30,15 +38,250 @@ from scripts.lean_handlers.common import (
     CategoryHandler,
     _check_ev_kind,
     _check_same_source,
+    _escape_lean_str,
     _find_unique_ev,
     _fonte_trecho_lit,
     _validate_text_source_locator,
 )
 
+_LRF21_AGENTE_LEAN: dict[str, str] = {
+    "chefe_executivo": ".chefeExecutivo",
+    "mesa_legislativo": ".mesaLegislativo",
+    "presidente_tribunal": ".presidenteTribunal",
+    "chefe_ministerio_publico": ".chefeMinisterioPublico",
+    "outro_orgao_art20": ".outroOrgaoArt20",
+    "nao_qualificado": ".naoQualificado",
+}
+_LRF21_PAPEL_DATA_LEAN: dict[str, str] = {
+    "sancao": ".sancao",
+    "promulgacao": ".promulgacao",
+    "edicao": ".edicao",
+    "aprovacao": ".aprovacao",
+    "publicacao": ".publicacao",
+    "nao_comprovado": ".naoComprovado",
+}
+
+
+def _check_lrf_body_text_ev(
+    ev: dict, anchor: dict, ctx: dict, item_id: str, label: str
+) -> None:
+    _check_ev_kind(ev, "texto_extraido", "", item_id)
+    _validate_text_source_locator(ev, ctx, item_id, label)
+    _check_same_source(anchor, ev, True, item_id)
+    if int(anchor["fim"]) > int(ev["inicio"]):
+        raise ValueError(
+            f"Verified claim {item_id} {label} precedes {anchor.get('papel', 'formula_sancao')}"
+        )
+
+
+def _validate_plano_carreira_lrf(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    ev_sancao = _find_unique_ev(evidencias, "formula_sancao", item_id)
+    ev_data = _find_unique_ev(evidencias, "data_norma", item_id)
+    ev_clausula = _find_unique_ev(evidencias, "clausula_plano_carreira", item_id)
+    parcela_evs = [ev for ev in evidencias if ev.get("papel") == "data_parcela"]
+
+    base_tipo = payload.get("base_aumento_tipo")
+    if base_tipo == "custo_declarado":
+        ev_custo = _find_unique_ev(evidencias, "custo_declarado", item_id)
+        expected_count = 4 + len(parcela_evs)
+        if len(evidencias) != expected_count:
+            raise ValueError(f"Verified claim {item_id} has unexpected evidence roles")
+    elif base_tipo == "comparacao_predecessor":
+        ev_nova = _find_unique_ev(evidencias, "remuneracao_nova", item_id)
+        ev_ant = _find_unique_ev(evidencias, "remuneracao_anterior", item_id)
+        ev_sancao_ant = _find_unique_ev(evidencias, "formula_sancao_anterior", item_id)
+        ev_data_ant = _find_unique_ev(evidencias, "data_norma_anterior", item_id)
+        expected_count = 7 + len(parcela_evs)
+        if len(evidencias) != expected_count:
+            raise ValueError(f"Verified claim {item_id} has unexpected evidence roles")
+    else:
+        raise ValueError(
+            f"Verified claim {item_id} unsupported base_aumento_tipo {base_tipo!r}"
+        )
+
+    _check_ev_kind(ev_sancao, "texto_extraido", "", item_id)
+    _check_ev_kind(ev_data, "catalogo_sapl", "/data", item_id)
+    _validate_text_source_locator(ev_sancao, item, item_id, "formula_sancao")
+    _check_same_source(ev_sancao, ev_data, False, item_id)
+    _check_lrf_body_text_ev(
+        ev_clausula, ev_sancao, item, item_id, "clausula_plano_carreira"
+    )
+
+    actor_role = decode_lrf_enacting_formula_actor(str(ev_sancao["trecho_exato"]))
+    if actor_role is None:
+        raise ValueError(
+            f"Verified claim {item_id} formula_sancao {ev_sancao['trecho_exato']!r} lacks strict actor"
+        )
+    agente, papel_data = actor_role
+    if payload.get("agente") != agente or payload.get("papel_data") != papel_data:
+        raise ValueError(
+            f"Verified claim {item_id} actor/date-role ({agente}, {papel_data}) mismatches payload"
+        )
+
+    data_ato = decode_sanction_date_strict(str(ev_data["trecho_exato"]))
+    if data_ato is None or payload.get("data_ato") != data_ato:
+        raise ValueError(
+            f"Verified claim {item_id} data_ato={data_ato} mismatches payload {payload.get('data_ato')!r}"
+        )
+    if not is_lrf_career_plan_clause(str(ev_clausula["trecho_exato"])):
+        raise ValueError(
+            f"Verified claim {item_id} clausula_plano_carreira is not a valid career-plan clause"
+        )
+
+    m_exec = municipal_executive_mandate(data_ato // 10000)
+    if (
+        payload.get("mandato_executivo_inicio") != m_exec[0]
+        or payload.get("mandato_executivo_fim") != m_exec[1]
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} mandato_executivo mismatches {m_exec}"
+        )
+
+    if agente == "chefe_executivo":
+        m_titular: tuple[int, int] | None = m_exec
+        if (
+            payload.get("mandato_titular_inicio") != m_exec[0]
+            or payload.get("mandato_titular_fim") != m_exec[1]
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} mandato_titular mismatches {m_exec}"
+            )
+    elif agente == "mesa_legislativo":
+        m_titular = None
+        if (
+            payload.get("mandato_titular_inicio") is not None
+            or payload.get("mandato_titular_fim") is not None
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} mesa_legislativo cannot assert unproved mandato_titular"
+            )
+    else:
+        raise ValueError(f"Verified claim {item_id} unsupported agente {agente!r}")
+
+    datas_parcelas: list[int] = []
+    for ev_p in parcela_evs:
+        _check_lrf_body_text_ev(ev_p, ev_sancao, item, item_id, "data_parcela")
+        d_p = decode_lrf_installment_date_clause(str(ev_p["trecho_exato"]))
+        if d_p is None:
+            raise ValueError(
+                f"Verified claim {item_id} invalid data_parcela {ev_p['trecho_exato']!r}"
+            )
+        datas_parcelas.append(d_p)
+    if payload.get("datas_parcelas") != datas_parcelas:
+        raise ValueError(
+            f"Verified claim {item_id} datas_parcelas={datas_parcelas} mismatches payload {payload.get('datas_parcelas')!r}"
+        )
+
+    if base_tipo == "custo_declarado":
+        _check_lrf_body_text_ev(ev_custo, ev_sancao, item, item_id, "custo_declarado")
+        v_custo = decode_lrf_stated_cost_increase(str(ev_custo["trecho_exato"]))
+        if v_custo is None or payload.get("valor_aumento") != v_custo:
+            raise ValueError(
+                f"Verified claim {item_id} custo_declarado={v_custo} mismatches payload {payload.get('valor_aumento')!r}"
+            )
+        comprova_aumento = v_custo > 0
+    else:
+        urn_alvo = str(item.get("urn_alvo") or "")
+        if not urn_alvo or urn_alvo != str(payload.get("norma_anterior_urn") or ""):
+            raise ValueError(
+                f"Verified claim {item_id} predecessor urn_alvo={urn_alvo!r} mismatches payload {payload.get('norma_anterior_urn')!r}"
+            )
+        pred_ctx = {"urn_origem": urn_alvo}
+        _check_ev_kind(ev_sancao_ant, "texto_extraido", "", item_id)
+        _check_ev_kind(ev_data_ant, "catalogo_sapl", "/data", item_id)
+        _validate_text_source_locator(
+            ev_sancao_ant, pred_ctx, item_id, "formula_sancao_anterior"
+        )
+        _check_same_source(ev_sancao_ant, ev_data_ant, False, item_id)
+        _check_lrf_body_text_ev(ev_nova, ev_sancao, item, item_id, "remuneracao_nova")
+        _check_lrf_body_text_ev(
+            ev_ant, ev_sancao_ant, pred_ctx, item_id, "remuneracao_anterior"
+        )
+        if str(ev_ant.get("urn") or "") == str(ev_nova.get("urn") or ""):
+            raise ValueError(
+                f"Verified claim {item_id} predecessor norm must differ from target norm"
+            )
+        if (
+            decode_lrf_enacting_formula_actor(str(ev_sancao_ant["trecho_exato"]))
+            is None
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} formula_sancao_anterior is not a strict enacting formula"
+            )
+        d_ant = decode_sanction_date_strict(str(ev_data_ant["trecho_exato"]))
+        if (
+            d_ant is None
+            or d_ant >= data_ato
+            or payload.get("data_norma_anterior") != d_ant
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} invalid predecessor date ({d_ant}, {data_ato})"
+            )
+        row_nova = decode_lrf_career_pay_entry(str(ev_nova["trecho_exato"]))
+        row_ant = decode_lrf_career_pay_entry(str(ev_ant["trecho_exato"]))
+        if row_nova is None or row_ant is None:
+            raise ValueError(
+                f"Verified claim {item_id} invalid career remuneration row ({row_ant}, {row_nova})"
+            )
+        id_nova, v_novo = row_nova
+        id_ant, v_ant = row_ant
+        expected_id = CareerPayIdentity(
+            cargo=str(payload.get("cargo") or ""),
+            nivel=str(payload.get("nivel") or ""),
+            carga_horaria_semanal=int(payload.get("carga_horaria_semanal") or 0),
+        )
+        if id_nova != id_ant or id_nova != expected_id:
+            raise ValueError(
+                f"Verified claim {item_id} remuneration identity mismatch ({id_ant}, {id_nova}, {expected_id})"
+            )
+        if (
+            payload.get("valor_anterior") != v_ant
+            or payload.get("valor_novo") != v_novo
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} remuneration values ({v_ant}, {v_novo}) mismatch payload"
+            )
+        comprova_aumento = v_novo > v_ant
+
+    verdict = evaluate_lrf_art21(
+        data_ato=data_ato,
+        papel_data=papel_data,
+        agente=agente,
+        escopo="plano_carreira",
+        mandato_titular=m_titular,
+        mandato_executivo=m_exec,
+        datas_parcelas=datas_parcelas,
+        comprova_aumento=comprova_aumento,
+        titular_reeleito=bool(payload.get("titular_reeleito", False)),
+    )
+    if not verdict.any_violation:
+        raise ValueError(
+            f"Verified claim {item_id} does not violate LRF art. 21 ({data_ato}, {datas_parcelas})"
+        )
+    for key, actual in (
+        ("viola_inciso_ii", verdict.viola_ii),
+        ("viola_inciso_iii", verdict.viola_iii),
+        ("viola_inciso_iv_a", verdict.viola_iv_a),
+        ("viola_inciso_iv_b", verdict.viola_iv_b),
+    ):
+        if payload.get(key) is not actual:
+            raise ValueError(
+                f"Verified claim {item_id} {key}={payload.get(key)!r} mismatches verdict {actual!r}"
+            )
+
 
 def _validate_despesa_pessoal_lrf(
     item: dict, payload: dict, evidencias: list[dict], item_id: str
 ) -> None:
+    escopo = payload.get("escopo")
+    if escopo == "plano_carreira":
+        _validate_plano_carreira_lrf(item, payload, evidencias, item_id)
+        return
+    if escopo not in (None, "subsidio_agente_politico"):
+        raise ValueError(f"Verified claim {item_id} unsupported escopo {escopo!r}")
+
     ev_sancao = _find_unique_ev(evidencias, "formula_sancao", item_id)
     ev_data = _find_unique_ev(evidencias, "data_norma", item_id)
     ev_valor_novo = _find_unique_ev(evidencias, "valor_novo", item_id)
@@ -98,11 +341,109 @@ def _validate_despesa_pessoal_lrf(
             raise ValueError(
                 f"Verified claim {item_id} {key}={actual} does not match payload {expected!r}"
             )
-    viola_ii, viola_iii_iv = violates_lrf_art21(d_sancao, d_eff, v_ant, v_novo)
-    if not (viola_ii or viola_iii_iv):
+    viola_ii, viola_iii = violates_lrf_art21(d_sancao, d_eff, v_ant, v_novo)
+    if not (viola_ii or viola_iii):
         raise ValueError(
             f"Verified claim {item_id} does not violate LRF art. 21 ({d_sancao}, {d_eff}, {v_ant}, {v_novo})"
         )
+
+
+def _render_verified_plano_carreira_lrf(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+) -> None:
+    item_id = item["id"]
+    ev_sancao = _find_unique_ev(evidencias, "formula_sancao", item_id)
+    ev_data = _find_unique_ev(evidencias, "data_norma", item_id)
+    ev_clausula = _find_unique_ev(evidencias, "clausula_plano_carreira", item_id)
+    parcela_evs = [ev for ev in evidencias if ev.get("papel") == "data_parcela"]
+
+    lines.append(
+        f"def {thm}_sancao : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_sancao)}"
+    )
+    lines.append(
+        f"def {thm}_data : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_data)}"
+    )
+    lines.append(
+        f"def {thm}_clausula : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_clausula)}"
+    )
+    parcela_names: list[str] = []
+    for idx, ev_p in enumerate(parcela_evs, start=1):
+        pname = f"{thm}_parcela_{idx}"
+        parcela_names.append(pname)
+        lines.append(
+            f"def {pname} : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_p)}"
+        )
+    parcelas_ev_lit = f"[{', '.join(parcela_names)}]"
+    datas_parcelas_lit = (
+        f"[{', '.join(str(int(d)) for d in payload['datas_parcelas'])}]"
+    )
+
+    if payload["base_aumento_tipo"] == "custo_declarado":
+        ev_custo = _find_unique_ev(evidencias, "custo_declarado", item_id)
+        lines.append(
+            f"def {thm}_custo : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_custo)}"
+        )
+        aumento_arg = f"(.custoDeclarado {thm}_custo {int(payload['valor_aumento'])})"
+    else:
+        ev_nova = _find_unique_ev(evidencias, "remuneracao_nova", item_id)
+        ev_ant = _find_unique_ev(evidencias, "remuneracao_anterior", item_id)
+        ev_sancao_ant = _find_unique_ev(evidencias, "formula_sancao_anterior", item_id)
+        ev_data_ant = _find_unique_ev(evidencias, "data_norma_anterior", item_id)
+        lines.append(
+            f"def {thm}_remun_nova : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_nova)}"
+        )
+        lines.append(
+            f"def {thm}_remun_ant : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_ant)}"
+        )
+        lines.append(
+            f"def {thm}_sancao_ant : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_sancao_ant)}"
+        )
+        lines.append(
+            f"def {thm}_data_ant : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_data_ant)}"
+        )
+        ident_lit = (
+            f'{{ cargoOuCarreira := "{_escape_lean_str(str(payload["cargo"]))}", '
+            f'nivelOuReferencia := "{_escape_lean_str(str(payload["nivel"]))}", '
+            f"cargaHorariaSemanal := {int(payload['carga_horaria_semanal'])} }}"
+        )
+        aumento_arg = (
+            f"(.comparacaoPredecessor {thm}_remun_nova {thm}_remun_ant "
+            f"{thm}_sancao_ant {thm}_data_ant {int(payload['data_norma_anterior'])} "
+            f"{ident_lit} {int(payload['valor_anterior'])} {int(payload['valor_novo'])})"
+        )
+
+    reeleito_lit = "true" if payload.get("titular_reeleito", False) else "false"
+    m_exec_lit = (
+        f"{{ inicioMandato := {int(payload['mandato_executivo_inicio'])}, "
+        f"fimMandato := {int(payload['mandato_executivo_fim'])}, "
+        f"titularReeleito := {reeleito_lit} }}"
+    )
+    if payload.get("mandato_titular_inicio") is not None:
+        m_tit_lit = (
+            f"(some {{ inicioMandato := {int(payload['mandato_titular_inicio'])}, "
+            f"fimMandato := {int(payload['mandato_titular_fim'])}, "
+            f"titularReeleito := {reeleito_lit} }})"
+        )
+    else:
+        m_tit_lit = "none"
+
+    agente_lit = _LRF21_AGENTE_LEAN[str(payload["agente"])]
+    papel_lit = _LRF21_PAPEL_DATA_LEAN[str(payload["papel_data"])]
+    v_ii_lit = "true" if payload.get("viola_inciso_ii") else "false"
+    v_iii_lit = "true" if payload.get("viola_inciso_iii") else "false"
+    v_iva_lit = "true" if payload.get("viola_inciso_iv_a") else "false"
+    v_ivb_lit = "true" if payload.get("viola_inciso_iv_b") else "false"
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.PlanoCarreiraPeriodoEleitoralLrfConfere "
+        f"{thm}_sancao {thm}_data {thm}_clausula {parcelas_ev_lit} {aumento_arg} "
+        f"{agente_lit} {papel_lit} {int(payload['data_ato'])} "
+        f"{m_tit_lit} {m_exec_lit} {datas_parcelas_lit} "
+        f"{v_ii_lit} {v_iii_lit} {v_iva_lit} {v_ivb_lit} := by decide +kernel"
+    )
 
 
 def _render_verified_despesa_pessoal_lrf(
@@ -113,6 +454,9 @@ def _render_verified_despesa_pessoal_lrf(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
+    if payload.get("escopo") == "plano_carreira":
+        _render_verified_plano_carreira_lrf(lines, item, thm, payload, evidencias)
+        return
     ev_sancao = _find_unique_ev(evidencias, "formula_sancao", item["id"])
     ev_data = _find_unique_ev(evidencias, "data_norma", item["id"])
     ev_valor_novo = _find_unique_ev(evidencias, "valor_novo", item["id"])
@@ -153,12 +497,66 @@ def _render_verified_despesa_pessoal_lrf(
 def _render_unverified_despesa_pessoal_lrf(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
+    if payload.get("escopo") == "plano_carreira":
+        reeleito_lit = "true" if payload.get("titular_reeleito", False) else "false"
+        m_exec_lit = (
+            f"(some {{ inicioMandato := {int(payload['mandato_executivo_inicio'])}, "
+            f"fimMandato := {int(payload['mandato_executivo_fim'])}, "
+            f"titularReeleito := {reeleito_lit} }})"
+        )
+        m_tit_lit = (
+            f"(some {{ inicioMandato := {int(payload['mandato_titular_inicio'])}, "
+            f"fimMandato := {int(payload['mandato_titular_fim'])}, "
+            f"titularReeleito := {reeleito_lit} }})"
+            if payload.get("mandato_titular_inicio") is not None
+            else "none"
+        )
+        parcelas_lit = (
+            f"[{', '.join(str(int(d)) for d in payload.get('datas_parcelas', []))}]"
+        )
+        if payload.get("base_aumento_tipo") == "custo_declarado":
+            base_lit = f"(.custoDeclarado {int(payload['valor_aumento'])})"
+        else:
+            ident_lit = (
+                f'{{ cargoOuCarreira := "{_escape_lean_str(str(payload["cargo"]))}", '
+                f'nivelOuReferencia := "{_escape_lean_str(str(payload["nivel"]))}", '
+                f"cargaHorariaSemanal := {int(payload['carga_horaria_semanal'])} }}"
+            )
+            base_lit = (
+                f"(.comparacaoRemuneratoria {ident_lit} {ident_lit} true "
+                f"{int(payload['valor_anterior'])} {int(payload['valor_novo'])})"
+            )
+        agente_lit = _LRF21_AGENTE_LEAN[str(payload["agente"])]
+        papel_lit = _LRF21_PAPEL_DATA_LEAN[str(payload["papel_data"])]
+        return (
+            f"BrLaw.Regras.violaLrfArt21 "
+            f"{{ dataAto := {int(payload['data_ato'])}, "
+            f"papelData := {papel_lit}, "
+            f"agente := {agente_lit}, "
+            f"escopo := .planoCarreira, "
+            f"mandatoTitular := {m_tit_lit}, "
+            f"mandatoExecutivo := {m_exec_lit}, "
+            f"datasParcelas := {parcelas_lit}, "
+            f"baseAumento := {base_lit} }} = true"
+        )
+
+    data_sancao = int(payload["data_sancao"])
+    data_eficacia = int(payload["data_eficacia"])
+    m_ini, m_fim = municipal_executive_mandate(data_sancao // 10000)
+    m_lit = f"(some {{ inicioMandato := {m_ini}, fimMandato := {m_fim} }})"
+    parcelas_lit = f"[{data_eficacia}]" if data_eficacia > 0 else "[]"
+    cargo_lit = _escape_lean_str(str(payload.get("cargo") or "agente_politico"))
     return (
         f"BrLaw.Regras.violaLrfArt21 "
-        f"{{ dataSancao := {int(payload['data_sancao'])}, "
-        f"dataEficacia := {int(payload['data_eficacia'])}, "
-        f"valorAnterior := {int(payload['valor_anterior'])}, "
-        f"valorNovo := {int(payload['valor_novo'])} }} = true"
+        f"{{ dataAto := {data_sancao}, "
+        f"papelData := .sancao, "
+        f"agente := .chefeExecutivo, "
+        f"escopo := .subsidioAgentePolitico, "
+        f"mandatoTitular := {m_lit}, "
+        f"mandatoExecutivo := {m_lit}, "
+        f"datasParcelas := {parcelas_lit}, "
+        f'baseAumento := .comparacaoSubsidioPolitico "{cargo_lit}" "{cargo_lit}" true '
+        f"{int(payload['valor_anterior'])} {int(payload['valor_novo'])} }} = true"
     )
 
 

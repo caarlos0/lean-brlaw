@@ -11,12 +11,15 @@ from scripts.analyze import (
     LRF_EFFECTIVE_DATE,
     STRICT_MONTHS_PT,
     Achado,
+    LrfArt21Verdict,
     catalog_field_evidence,
     decode_brl_value_strict,
     decode_catalog_date_field_strict,
     decode_sanction_date_strict,
     decode_written_date_dia_strict,
+    evaluate_lrf_art21,
     is_sanction_formula_strict,
+    municipal_executive_mandate,
     text_span_evidence,
     violates_lrf_art21,
 )
@@ -28,6 +31,555 @@ _SANCTION_FORMULA_RE = re.compile(
     r"\b(?:sanciono\s+e\s+promulgo\s+a|sanciona\s+e\s+promulga\s+a|sanciono(?:\s+a)?|promulgo(?:\s+a)?)\s+seguinte\s+lei\b",
     re.IGNORECASE,
 )
+_ENACTING_FORMULA_ACTOR_RE = re.compile(
+    r"(?:"
+    r"(?:eu,\s*)?(?:prefeit[oa]|governador(?:a)?|presidente\s+da\s+c[âa]mara(?:\s+municipal)?|mesa(?:\s+diretora)?\s+da\s+c[âa]mara(?:\s+municipal)?)"
+    r"[^.\n;:]{0,80}?\b(?:sanciono\s+e\s+promulgo\s+a|sanciona\s+e\s+promulga\s+a|sanciono(?:\s+a)?|promulgo(?:\s+a)?|promulga\s+a)\s+seguinte\s+lei"
+    r"|\b(?:sanciono\s+e\s+promulgo\s+a|sanciona\s+e\s+promulga\s+a|sanciono(?:\s+a)?)\s+seguinte\s+lei"
+    r")\b",
+    re.IGNORECASE,
+)
+_CAREER_SEP_CHARS = ',;:.()"|-–—'
+_FORMULA_PUNCT_CHARS = ",;:.()"
+_CAREER_NEG_COST_TOKENS = frozenset(
+    {
+        "reducao",
+        "reduz",
+        "reduzida",
+        "reduzido",
+        "reduzidas",
+        "reduzidos",
+        "diminuicao",
+        "diminui",
+        "economia",
+        "economiza",
+        "contencao",
+    }
+)
+_CAREER_NEG_COST_SEQS: tuple[tuple[str, ...], ...] = (
+    ("sem", "aumento", "de", "despesa"),
+    ("sem", "aumento", "da", "despesa"),
+    ("sem", "acrescimo", "de", "despesa"),
+    ("sem", "acrescimo", "da", "despesa"),
+    ("sem", "impacto", "financeiro"),
+    ("sem", "impacto", "orcamentario"),
+    ("sem", "onus"),
+)
+_CAREER_COST_CUE_SEQS: tuple[tuple[str, ...], ...] = (
+    ("aumento", "de", "despesa"),
+    ("aumento", "da", "despesa"),
+    ("aumento", "mensal"),
+    ("aumento", "anual"),
+    ("acrescimo", "de", "despesa"),
+    ("acrescimo", "da", "despesa"),
+    ("acrescimo", "mensal"),
+    ("acrescimo", "anual"),
+    ("elevacao", "de", "despesa"),
+    ("elevacao", "da", "despesa"),
+    ("impacto", "financeiro"),
+    ("impacto", "orcamentario"),
+    ("impacto", "orcamentario-financeiro"),
+    ("impacto", "na", "folha"),
+    ("impacto", "de", "pessoal"),
+)
+_CAREER_ARTICLE_HEADER_RE = re.compile(r"([0-9]{1,4})(?:[º°o]\.?|\.)?")
+_DRAFT_OR_REJECTED_HEADER_RE = re.compile(
+    r"\b(?:projeto\s+de\s+lei|substitutivo|vetado|rejeitado|arquivado)\b",
+    re.IGNORECASE,
+)
+_CAREER_PLAN_SEQS: tuple[tuple[str, ...], ...] = (
+    ("plano", "de", "carreira"),
+    ("plano", "de", "carreiras"),
+    ("reestruturacao", "de", "carreira"),
+    ("reestruturacao", "de", "carreiras"),
+    ("reestruturacao", "da", "carreira"),
+    ("reestruturacao", "do", "plano"),
+    ("tabela", "de", "vencimentos"),
+    ("tabelas", "de", "vencimentos"),
+    ("escala", "de", "vencimentos"),
+    ("reajuste", "de", "vencimentos"),
+    ("reajuste", "dos", "vencimentos"),
+    ("alteracao", "de", "vencimentos"),
+    ("alteracao", "dos", "vencimentos"),
+)
+_CAREER_GRADE_MARKERS = frozenset(
+    {"nivel", "classe", "referencia", "padrao", "grau", "faixa", "simbolo"}
+)
+_CAREER_GRADE_STOPWORDS = frozenset(
+    {
+        "de",
+        "da",
+        "do",
+        "e",
+        "com",
+        "para",
+        "carga",
+        "horaria",
+        "horas",
+        "hora",
+        "semanais",
+    }
+)
+_CAREER_WORKLOAD_UNITS = frozenset({"h", "hs", "h/s", "h/sem", "hora", "horas"})
+_CAREER_META_CONNECTORS = frozenset(
+    {
+        "carga",
+        "horaria",
+        "jornada",
+        "de",
+        "da",
+        "do",
+        "com",
+        "semanais",
+        "semanal",
+        "por",
+        "semana",
+        "passa",
+        "a",
+        "ser",
+        "no",
+        "valor",
+        "vencimento",
+        "basico",
+        "base",
+        "mensal",
+        "fixado",
+        "reajustado",
+        "em",
+        "para",
+    }
+)
+_CAREER_CARGO_PREFIX_STOPWORDS = frozenset(
+    {
+        "o",
+        "a",
+        "os",
+        "as",
+        "vencimento",
+        "salario",
+        "remuneracao",
+        "basico",
+        "base",
+        "mensal",
+        "do",
+        "da",
+        "dos",
+        "das",
+        "de",
+        "cargo",
+        "carreira",
+        "funcao",
+        "emprego",
+        "publico",
+        "publica",
+        "efetivo",
+        "efetiva",
+        "para",
+        "ao",
+        "fica",
+        "fixado",
+        "alterado",
+        "reajustado",
+    }
+)
+_CAREER_FORBIDDEN_ROW_TOKENS = frozenset(
+    {
+        "subsidio",
+        "subsidios",
+        "prefeito",
+        "vice-prefeito",
+        "vereador",
+        "vereadores",
+        "vaga",
+        "vagas",
+        "sem",
+    }
+)
+_CAREER_POLITICAL_ROLES: frozenset[tuple[str, ...]] = frozenset(
+    {
+        ("secretario", "municipal"),
+        ("secretarios", "municipais"),
+        ("procurador", "geral"),
+        ("vice", "prefeito"),
+    }
+)
+
+
+@dataclass(frozen=True)
+class CareerPayIdentity:
+    cargo: str
+    nivel: str
+    carga_horaria_semanal: int
+
+
+def _career_tokens(text: str) -> list[str]:
+    out: list[str] = []
+    for raw in text.split():
+        tok = normalize_ascii(raw).strip(_CAREER_SEP_CHARS)
+        if tok:
+            out.append(tok)
+    return out
+
+
+def decode_lrf_enacting_formula_actor(text: str) -> tuple[str, str] | None:
+    """Mirror BrLaw.Evidencia.decodificarFormulaAgenteLrf."""
+    toks = [
+        tok
+        for raw in text.split()
+        if (tok := normalize_ascii(raw).strip(_FORMULA_PUNCT_CHARS))
+    ]
+    if not toks or len(toks) > 24:
+        return None
+    sanction_suffixes = (
+        ["sanciono", "a", "seguinte", "lei"],
+        ["sanciono", "seguinte", "lei"],
+        ["sanciono", "e", "promulgo", "a", "seguinte", "lei"],
+        ["sanciona", "e", "promulga", "a", "seguinte", "lei"],
+    )
+    if toks in sanction_suffixes:
+        return "chefe_executivo", "sancao"
+    if any(
+        len(toks) >= len(suf) and toks[-len(suf) :] == suf for suf in sanction_suffixes
+    ):
+        if any(
+            t in ("prefeito", "prefeita", "governador", "governadora") for t in toks
+        ):
+            return "chefe_executivo", "sancao"
+        return None
+    promulg_suffixes = (
+        ["promulgo", "a", "seguinte", "lei"],
+        ["promulgo", "seguinte", "lei"],
+        ["promulga", "a", "seguinte", "lei"],
+    )
+    if any(
+        len(toks) >= len(suf) and toks[-len(suf) :] == suf for suf in promulg_suffixes
+    ):
+        tem_exec = any(
+            t in ("prefeito", "prefeita", "governador", "governadora") for t in toks
+        )
+        tem_mesa = ("presidente" in toks and "camara" in toks) or (
+            "mesa" in toks
+            and any(t in toks for t in ("camara", "diretora", "legislativa"))
+        )
+        if tem_exec and not tem_mesa:
+            return "chefe_executivo", "promulgacao"
+        if tem_mesa and not tem_exec:
+            return "mesa_legislativo", "promulgacao"
+        return None
+    return None
+
+
+def _has_career_neg_cost(toks: list[str]) -> bool:
+    return any(t in _CAREER_NEG_COST_TOKENS for t in toks) or _has_any_seq(
+        _CAREER_NEG_COST_SEQS, toks
+    )
+
+
+def _is_career_article_header(token: str) -> bool:
+    m = _CAREER_ARTICLE_HEADER_RE.fullmatch(token)
+    return m is not None and int(m[1]) > 0
+
+
+def is_lrf_career_plan_clause(text: str) -> bool:
+    """Mirror BrLaw.Evidencia.decodificarClausulaPlanoCarreiraLrf."""
+    if not text or len(text) > 384:
+        return False
+    toks = _career_tokens(text)
+    if any(
+        t
+        in (
+            "subsidio",
+            "subsidios",
+            "prefeito",
+            "vice-prefeito",
+            "vereador",
+            "vereadores",
+            "legislatura",
+        )
+        for t in toks
+    ):
+        return False
+    if _has_career_neg_cost(toks):
+        return False
+    tem_vaga = "vaga" in toks or "vagas" in toks
+    tem_criacao_vaga = tem_vaga and any(
+        t
+        in (
+            "cria",
+            "criam",
+            "criacao",
+            "amplia",
+            "ampliacao",
+            "acresce",
+            "acrescenta",
+            "aumenta",
+        )
+        for t in toks
+    )
+    tem_sinal_remun = any(
+        t
+        in (
+            "reajuste",
+            "reajusta",
+            "reajustados",
+            "reajustadas",
+            "majora",
+            "majoracao",
+            "eleva",
+        )
+        for t in toks
+    ) or _has_any_seq(
+        (
+            ("alteracao", "de", "vencimentos"),
+            ("alteracao", "dos", "vencimentos"),
+            ("aumento", "de", "vencimentos"),
+            ("aumento", "dos", "vencimentos"),
+            ("altera", "a", "tabela"),
+            ("alteracao", "da", "tabela"),
+            ("nova", "tabela"),
+        ),
+        toks,
+    )
+    if tem_criacao_vaga and not tem_sinal_remun:
+        return False
+    return _has_any_seq(_CAREER_PLAN_SEQS, toks) or (
+        _has_seq(("plano", "de", "cargos"), toks)
+        and any(
+            t in ("carreira", "carreiras", "vencimentos", "remuneracao", "salarios")
+            for t in toks
+        )
+    )
+
+
+def _strip_trailing_value_punct(tok: str) -> str:
+    if tok and tok[-1] in ".;,":
+        return tok[:-1]
+    return tok
+
+
+def _extract_unique_brl_value_raw(text: str) -> int | None:
+    raw_toks = text.split()
+    found: list[int] = []
+    i = 0
+    while i < len(raw_toks):
+        tok = raw_toks[i]
+        if tok == "R$" and i + 1 < len(raw_toks):
+            val = decode_brl_value_strict(
+                f"R$ {_strip_trailing_value_punct(raw_toks[i + 1])}"
+            )
+            if val is None:
+                return None
+            found.append(val)
+            i += 2
+            continue
+        if tok.startswith("R$"):
+            val = decode_brl_value_strict(_strip_trailing_value_punct(tok))
+            if val is None:
+                return None
+            found.append(val)
+        i += 1
+    return found[0] if len(found) == 1 else None
+
+
+def _has_zero_stated_cost_clause(text: str) -> bool:
+    """Detect explicit R$ 0,00 or cost reduction in a clause (defeats fallback comparison)."""
+    if not text or len(text) > 384:
+        return False
+    toks = _career_tokens(text)
+    if _has_career_neg_cost(toks):
+        return True
+    if _has_any_seq(_CAREER_COST_CUE_SEQS, toks):
+        val = _extract_unique_brl_value_raw(text)
+        if val == 0:
+            return True
+    return False
+
+
+def decode_lrf_stated_cost_increase(text: str) -> int | None:
+    """Mirror BrLaw.Evidencia.decodificarCustoDeclaradoLrf."""
+    if not text or len(text) > 384:
+        return None
+    toks = _career_tokens(text)
+    if _has_career_neg_cost(toks):
+        return None
+    if not _has_any_seq(_CAREER_COST_CUE_SEQS, toks):
+        return None
+    val = _extract_unique_brl_value_raw(text)
+    return val if val is not None and val > 0 else None
+
+
+def _split_prefix_and_final_brl(raw_toks: list[str]) -> tuple[list[str], int] | None:
+    if not raw_toks:
+        return None
+    if len(raw_toks) >= 2 and raw_toks[-2] == "R$":
+        prefix = raw_toks[:-2]
+        val = decode_brl_value_strict(f"R$ {_strip_trailing_value_punct(raw_toks[-1])}")
+    elif raw_toks[-1].startswith("R$"):
+        prefix = raw_toks[:-1]
+        val = decode_brl_value_strict(_strip_trailing_value_punct(raw_toks[-1]))
+    else:
+        return None
+    if val is None:
+        return None
+    if any(t == "R$" or t.startswith("R$") for t in prefix):
+        return None
+    return prefix, val
+
+
+def _consume_career_workload(toks: list[str], idx: int) -> tuple[int, int] | None:
+    tok = toks[idx]
+    digits = ""
+    pos = 0
+    while pos < len(tok) and tok[pos].isascii() and tok[pos].isdigit():
+        digits += tok[pos]
+        pos += 1
+    suffix = tok[pos:]
+    if digits and len(digits) <= 2 and suffix in _CAREER_WORKLOAD_UNITS:
+        n = int(digits)
+        if 1 <= n <= 60:
+            nxt = idx + 1
+            if nxt < len(toks) and toks[nxt] in ("semanais", "semanal"):
+                nxt += 1
+            return n, nxt
+        return None
+    if (
+        tok.isascii()
+        and tok.isdigit()
+        and 1 <= len(tok) <= 2
+        and idx + 1 < len(toks)
+        and toks[idx + 1] in _CAREER_WORKLOAD_UNITS
+    ):
+        n = int(tok)
+        if 1 <= n <= 60:
+            nxt = idx + 2
+            if nxt < len(toks) and toks[nxt] in ("semanais", "semanal"):
+                nxt += 1
+            return n, nxt
+    return None
+
+
+def decode_lrf_career_pay_entry(text: str) -> tuple[CareerPayIdentity, int] | None:
+    """Mirror BrLaw.Evidencia.decodificarItemRemuneratorioLrf."""
+    if not text or len(text) > 256 or "\n" in text:
+        return None
+    split = _split_prefix_and_final_brl(text.split())
+    if split is None:
+        return None
+    prefix_raw, valor = split
+    if valor <= 0:
+        return None
+    toks = [
+        tok
+        for raw in prefix_raw
+        if (tok := normalize_ascii(raw).strip(_CAREER_SEP_CHARS))
+    ]
+    if any(t in _CAREER_FORBIDDEN_ROW_TOKENS for t in toks):
+        return None
+
+    em_meta = False
+    cargo_toks: list[str] = []
+    nivel: str | None = None
+    carga: int | None = None
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t in _CAREER_GRADE_MARKERS:
+            if nivel is not None or i + 1 >= len(toks):
+                return None
+            code = toks[i + 1]
+            if (
+                not code
+                or len(code) > 12
+                or code in _CAREER_GRADE_STOPWORDS
+                or not all(
+                    (c.isascii() and (c.isdigit() or ("a" <= c <= "z"))) or c == "-"
+                    for c in code
+                )
+            ):
+                return None
+            nivel = f"{t}:{code}"
+            em_meta = True
+            i += 2
+            continue
+        wk = _consume_career_workload(toks, i)
+        if wk is not None:
+            if carga is not None:
+                return None
+            carga, i = wk
+            em_meta = True
+            continue
+        if i + 1 < len(toks) and (
+            (t == "carga" and toks[i + 1] == "horaria")
+            or (t == "jornada" and toks[i + 1] == "de")
+        ):
+            em_meta = True
+            i += 1
+            continue
+        if em_meta:
+            if t in _CAREER_META_CONNECTORS:
+                i += 1
+                continue
+            return None
+        cargo_toks.append(t)
+        i += 1
+
+    if nivel is None or carga is None:
+        return None
+    if (
+        len(cargo_toks) >= 2
+        and cargo_toks[0] in ("art", "artigo")
+        and _is_career_article_header(cargo_toks[1])
+    ):
+        cargo_toks = cargo_toks[2:]
+    while cargo_toks and cargo_toks[0] in _CAREER_CARGO_PREFIX_STOPWORDS:
+        cargo_toks = cargo_toks[1:]
+    if not cargo_toks or tuple(cargo_toks) in _CAREER_POLITICAL_ROLES:
+        return None
+    return (
+        CareerPayIdentity(
+            cargo=" ".join(cargo_toks),
+            nivel=nivel,
+            carga_horaria_semanal=carga,
+        ),
+        valor,
+    )
+
+
+def decode_lrf_installment_date_clause(text: str) -> int | None:
+    """Mirror BrLaw.Evidencia.decodificarDataParcelaLrf."""
+    if not text or len(text) > 256:
+        return None
+    toks = _career_tokens(text)
+    if any(t in ("publicacao", "publicada", "publicado") for t in toks):
+        return None
+    tem_gatilho = any(
+        t
+        in (
+            "parcela",
+            "parcelas",
+            "etapa",
+            "etapas",
+            "efeito",
+            "efeitos",
+            "vigor",
+            "reajuste",
+            "vencimento",
+            "vencimentos",
+            "remuneracao",
+            "implementada",
+            "implementado",
+            "implementadas",
+            "implementados",
+            "implementacao",
+            "implantacao",
+        )
+        for t in toks
+    )
+    if not tem_gatilho:
+        return None
+    return _extract_unique_lrf_date(_lrf_raw_tokens(text), reject_ate=True)
+
+
 _BRL_VALUE_RE = re.compile(r"R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}")
 _WRITTEN_DATE_RE = re.compile(
     r"\b\d{1,2}\s*[º°]?\s+de\s+(?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+de\s+\d{4}\b",
@@ -311,9 +863,9 @@ def analyze_despesa_pessoal_periodo_eleitoral_lrf(
                     else "pre_lc173"
                 )
                 if viola_ii and viola_iii_iv:
-                    fundamento = "LRF art. 21, II, III e IV (redação LC 173/2020)"
+                    fundamento = "LRF art. 21, II e III (redação LC 173/2020)"
                 elif viola_iii_iv:
-                    fundamento = "LRF art. 21, III e IV (redação LC 173/2020)"
+                    fundamento = "LRF art. 21, III (redação LC 173/2020)"
                 elif regime == "pos_lc173":
                     fundamento = "LRF art. 21, II (redação LC 173/2020)"
                 else:
@@ -397,6 +949,417 @@ def analyze_despesa_pessoal_periodo_eleitoral_lrf(
 
         for role, entry in cur.roles.items():
             latest_by_role[role] = (cur, entry)
+
+    findings.extend(_analyze_career_plan_lrf_art21(catalog, parsed_by_urn))
+    return findings
+
+
+@dataclass(frozen=True)
+class _CareerLawFacts:
+    meta: NormaMeta
+    parsed: ParsedNorma
+    data_ato: int
+    agente: str
+    papel_data: str
+    sanction_span: TextSpan
+    career_clause_span: TextSpan | None
+    stated_cost: tuple[int, TextSpan] | None
+    zero_or_reduced_cost: bool
+    parcelas: list[tuple[int, TextSpan]]
+    pay_rows: dict[CareerPayIdentity, tuple[int, TextSpan]]
+
+
+def _iter_line_and_clause_spans(parsed: ParsedNorma, start: int) -> list[TextSpan]:
+    """Yield trimmed single-line and sentence spans starting at or after `start`."""
+    text = parsed._source_text
+    spans: list[TextSpan] = []
+    seen: set[tuple[int, int]] = set()
+
+    def _add(lo: int, hi: int) -> None:
+        while lo < hi and text[lo].isspace():
+            lo += 1
+        while hi > lo and text[hi - 1].isspace():
+            hi -= 1
+        if hi <= lo or (lo, hi) in seen:
+            return
+        sp = parsed.slice_span(lo, hi)
+        if sp is not None:
+            seen.add((lo, hi))
+            spans.append(sp)
+
+    pos = start
+    n = len(text)
+    while pos < n:
+        nl = text.find("\n", pos)
+        line_end = n if nl == -1 else nl
+        _add(pos, line_end)
+        # Split multi-sentence lines on `; ` or `. ` (avoiding `Art.` / `R$` abbreviations).
+        seg_start = pos
+        for m in re.finditer(
+            r"(?<!\bArt)(?<!\barts)(?<!\bNo)(?<!\bNr)[.;](?=\s|$)",
+            text[pos:line_end],
+            re.IGNORECASE,
+        ):
+            seg_end = pos + m.end()
+            _add(seg_start, seg_end)
+            seg_start = seg_end
+        if seg_start > pos and seg_start < line_end:
+            _add(seg_start, line_end)
+        if nl == -1:
+            break
+        pos = nl + 1
+    return spans
+
+
+def _extract_career_law_facts(
+    meta: NormaMeta,
+    parsed: ParsedNorma,
+) -> _CareerLawFacts | None:
+    if meta.tipo_sigla not in ("LO", "LC"):
+        return None
+    text = parsed._source_text
+    if not text or not parsed.source_sha256 or not meta.data:
+        return None
+    data_ev = catalog_field_evidence(meta, "data", "data_norma")
+    if data_ev is None:
+        return None
+    data_ato = decode_sanction_date_strict(data_ev.trecho_exato)
+    if data_ato is None:
+        return None
+
+    header = f"{meta.ementa}\n{text[:500]}"
+    if _DRAFT_OR_REJECTED_HEADER_RE.search(header):
+        return None
+
+    m_art1 = re.search(r"(?im)^\s*art\.?\s*1[º°o]?\b", text)
+    preamble_limit = min(len(text), 2500, m_art1.start() if m_art1 else len(text))
+    m_formula = _ENACTING_FORMULA_ACTOR_RE.search(text[:preamble_limit])
+    if m_formula is None:
+        return None
+    sanction_span = parsed.slice_span(m_formula.start(), m_formula.end())
+    if sanction_span is None:
+        return None
+    actor_and_role = decode_lrf_enacting_formula_actor(sanction_span.trecho_exato)
+    if actor_and_role is None:
+        return None
+    agente, papel_data = actor_and_role
+
+    if not _signature_date_matches_catalog(text, data_ato):
+        return None
+
+    head = f"{meta.ementa}\n{text[:1500]}"
+    if _SUBSIDY_LAW_RE.search(head) and _SUBSIDY_FIX_RE.search(head):
+        return None
+
+    body_spans = _iter_line_and_clause_spans(parsed, sanction_span.fim)
+    career_clause_span: TextSpan | None = None
+    stated_cost: tuple[int, TextSpan] | None = None
+    zero_or_reduced_cost = False
+    parcela_by_date: dict[int, TextSpan] = {}
+    pay_rows: dict[CareerPayIdentity, tuple[int, TextSpan]] = {}
+
+    for sp in body_spans:
+        chunk = sp.trecho_exato
+        if _has_zero_stated_cost_clause(chunk):
+            zero_or_reduced_cost = True
+        if career_clause_span is None and is_lrf_career_plan_clause(chunk):
+            career_clause_span = sp
+        if stated_cost is None:
+            cost_val = decode_lrf_stated_cost_increase(chunk)
+            if cost_val is not None:
+                stated_cost = (cost_val, sp)
+        d_parc = decode_lrf_installment_date_clause(chunk)
+        if d_parc is not None and d_parc not in parcela_by_date:
+            parcela_by_date[d_parc] = sp
+        row = decode_lrf_career_pay_entry(chunk)
+        if row is not None:
+            ident, valor = row
+            if ident not in pay_rows:
+                pay_rows[ident] = (valor, sp)
+
+    if career_clause_span is None and not pay_rows:
+        return None
+
+    parcelas = sorted(parcela_by_date.items(), key=lambda kv: kv[0])[:8]
+    return _CareerLawFacts(
+        meta=meta,
+        parsed=parsed,
+        data_ato=data_ato,
+        agente=agente,
+        papel_data=papel_data,
+        sanction_span=sanction_span,
+        career_clause_span=career_clause_span,
+        stated_cost=stated_cost,
+        zero_or_reduced_cost=zero_or_reduced_cost,
+        parcelas=parcelas,
+        pay_rows=pay_rows,
+    )
+
+
+def _format_lrf_art21_fundamento(verdict: LrfArt21Verdict, regime: str) -> str:
+    parts: list[str] = []
+    if verdict.viola_ii:
+        parts.append("II")
+    if verdict.viola_iii:
+        parts.append("III")
+    if verdict.viola_iv_a and verdict.viola_iv_b:
+        parts.append("IV, a e b")
+    elif verdict.viola_iv_a:
+        parts.append("IV, a")
+    elif verdict.viola_iv_b:
+        parts.append("IV, b")
+    if len(parts) == 1:
+        inc_txt = parts[0]
+    else:
+        inc_txt = ", ".join(parts[:-1]) + " e " + parts[-1]
+    suffix = (
+        "(redação LC 173/2020)"
+        if regime == "pos_lc173"
+        else "(redação original da LC 101/2000)"
+    )
+    return f"LRF art. 21, {inc_txt} {suffix}"
+
+
+def _analyze_career_plan_lrf_art21(
+    catalog: list[NormaMeta],
+    parsed_by_urn: dict[str, ParsedNorma],
+) -> list[Achado]:
+    extracted: list[_CareerLawFacts] = []
+    for meta in catalog:
+        parsed = parsed_by_urn.get(meta.urn)
+        if parsed is None:
+            continue
+        facts = _extract_career_law_facts(meta, parsed)
+        if facts is not None:
+            extracted.append(facts)
+
+    extracted.sort(
+        key=lambda f: (f.data_ato, f.meta.ano, f.meta.numero, f.meta.source_id)
+    )
+    latest_by_identity: dict[
+        CareerPayIdentity, tuple[_CareerLawFacts, int, TextSpan]
+    ] = {}
+    findings: list[Achado] = []
+
+    for cur in extracted:
+        m_exec = municipal_executive_mandate(cur.data_ato // 10000)
+        m_titular = m_exec if cur.agente == "chefe_executivo" else None
+        datas_parcelas = [d for d, _ in cur.parcelas]
+
+        if (
+            cur.data_ato >= LRF_EFFECTIVE_DATE
+            and cur.career_clause_span is not None
+            and not cur.zero_or_reduced_cost
+        ):
+            data_ev = catalog_field_evidence(cur.meta, "data", "data_norma")
+            verdict = evaluate_lrf_art21(
+                data_ato=cur.data_ato,
+                papel_data=cur.papel_data,
+                agente=cur.agente,
+                escopo="plano_carreira",
+                mandato_titular=m_titular,
+                mandato_executivo=m_exec,
+                datas_parcelas=datas_parcelas,
+                comprova_aumento=True,
+            )
+            if data_ev is not None and verdict.any_violation:
+                regime = (
+                    "pos_lc173" if cur.data_ato >= LC173_EFFECTIVE_DATE else "pre_lc173"
+                )
+                fundamento = _format_lrf_art21_fundamento(verdict, regime)
+                parcelas_txt = (
+                    f", com parcelas em {', '.join(_format_dia(d) for d in datas_parcelas)}"
+                    if datas_parcelas
+                    else ""
+                )
+                base_evidencias = [
+                    text_span_evidence(
+                        cur.meta, cur.parsed, cur.sanction_span, "formula_sancao"
+                    ),
+                    data_ev,
+                    text_span_evidence(
+                        cur.meta,
+                        cur.parsed,
+                        cur.career_clause_span,
+                        "clausula_plano_carreira",
+                    ),
+                    *(
+                        text_span_evidence(cur.meta, cur.parsed, sp, "data_parcela")
+                        for _, sp in cur.parcelas
+                    ),
+                ]
+                common_payload = {
+                    "escopo": "plano_carreira",
+                    "agente": cur.agente,
+                    "papel_data": cur.papel_data,
+                    "data_ato": cur.data_ato,
+                    "mandato_titular_inicio": m_titular[0] if m_titular else None,
+                    "mandato_titular_fim": m_titular[1] if m_titular else None,
+                    "mandato_executivo_inicio": m_exec[0],
+                    "mandato_executivo_fim": m_exec[1],
+                    "titular_reeleito": False,
+                    "datas_parcelas": datas_parcelas,
+                    "viola_inciso_ii": verdict.viola_ii,
+                    "viola_inciso_iii": verdict.viola_iii,
+                    "viola_inciso_iv_a": verdict.viola_iv_a,
+                    "viola_inciso_iv_b": verdict.viola_iv_b,
+                    "viola_inciso_iv": verdict.viola_iv,
+                    "regime": regime,
+                }
+
+                papel_txt = "sancionada" if cur.papel_data == "sancao" else "promulgada"
+                # Prefer stated aggregate cost increase over row-by-row comparison.
+                if cur.stated_cost is not None:
+                    valor_aumento, cost_span = cur.stated_cost
+                    evidencias = [
+                        *base_evidencias,
+                        text_span_evidence(
+                            cur.meta, cur.parsed, cost_span, "custo_declarado"
+                        ),
+                    ]
+                    detalhe = (
+                        f"{cur.meta.tipo_sigla} {cur.meta.numero}/{cur.meta.ano} "
+                        f"({papel_txt} em {_format_dia(cur.data_ato)}{parcelas_txt}) "
+                        f"altera plano de carreira com aumento/impacto declarado de "
+                        f"{_format_brl(valor_aumento)}, em potencial afronta ao {fundamento}."
+                    )
+                    findings.append(
+                        Achado(
+                            prefixo="lrf",
+                            categoria="despesa_pessoal_periodo_eleitoral_lrf",
+                            grau="certo",
+                            urn_origem=cur.meta.urn,
+                            norma_origem=f"{cur.meta.tipo_sigla} {cur.meta.numero}/{cur.meta.ano}",
+                            url_origem=cur.meta.url_norma,
+                            urn_alvo=cur.meta.urn,
+                            norma_alvo=f"{cur.meta.tipo_sigla} {cur.meta.numero}/{cur.meta.ano}",
+                            url_alvo=cur.meta.url_norma,
+                            artigo=1,
+                            paragrafo=0,
+                            detalhe=detalhe,
+                            trecho=cost_span.trecho_exato,
+                            payload={
+                                **common_payload,
+                                "base_aumento_tipo": "custo_declarado",
+                                "valor_aumento": valor_aumento,
+                            },
+                            evidencias=evidencias,
+                            extracao="verificada_no_kernel",
+                        )
+                    )
+                else:
+                    matched_pair: (
+                        tuple[
+                            CareerPayIdentity,
+                            int,
+                            TextSpan,
+                            _CareerLawFacts,
+                            int,
+                            TextSpan,
+                        ]
+                        | None
+                    ) = None
+                    for ident in sorted(
+                        cur.pay_rows,
+                        key=lambda x: (x.cargo, x.nivel, x.carga_horaria_semanal),
+                    ):
+                        prev = latest_by_identity.get(ident)
+                        if prev is None:
+                            continue
+                        prev_law, prev_val, prev_span = prev
+                        cur_val, cur_span = cur.pay_rows[ident]
+                        prev_effective_end = max(
+                            [prev_law.data_ato, *(d for d, _ in prev_law.parcelas)]
+                        )
+                        if (
+                            prev_law.meta.urn == cur.meta.urn
+                            or prev_law.data_ato >= cur.data_ato
+                            or prev_effective_end > cur.data_ato
+                            or cur_val <= prev_val
+                        ):
+                            continue
+                        matched_pair = (
+                            ident,
+                            cur_val,
+                            cur_span,
+                            prev_law,
+                            prev_val,
+                            prev_span,
+                        )
+                        break
+
+                    if matched_pair is not None:
+                        ident, cur_val, cur_span, prev_law, prev_val, prev_span = (
+                            matched_pair
+                        )
+                        prev_data_ev = catalog_field_evidence(
+                            prev_law.meta, "data", "data_norma_anterior"
+                        )
+                        if prev_data_ev is not None:
+                            prev_label = f"{prev_law.meta.tipo_sigla} {prev_law.meta.numero}/{prev_law.meta.ano}"
+                            evidencias = [
+                                *base_evidencias,
+                                text_span_evidence(
+                                    cur.meta,
+                                    cur.parsed,
+                                    cur_span,
+                                    "remuneracao_nova",
+                                ),
+                                text_span_evidence(
+                                    prev_law.meta,
+                                    prev_law.parsed,
+                                    prev_span,
+                                    "remuneracao_anterior",
+                                ),
+                                text_span_evidence(
+                                    prev_law.meta,
+                                    prev_law.parsed,
+                                    prev_law.sanction_span,
+                                    "formula_sancao_anterior",
+                                ),
+                                prev_data_ev,
+                            ]
+                            detalhe = (
+                                f"{cur.meta.tipo_sigla} {cur.meta.numero}/{cur.meta.ano} "
+                                f"({papel_txt} em {_format_dia(cur.data_ato)}{parcelas_txt}) "
+                                f"eleva o vencimento de {ident.cargo} ({ident.nivel}, {ident.carga_horaria_semanal}h) "
+                                f"de {_format_brl(prev_val)} ({prev_label}, {_format_dia(prev_law.data_ato)}) "
+                                f"para {_format_brl(cur_val)}, em potencial afronta ao {fundamento}."
+                            )
+                            findings.append(
+                                Achado(
+                                    prefixo="lrf",
+                                    categoria="despesa_pessoal_periodo_eleitoral_lrf",
+                                    grau="certo",
+                                    urn_origem=cur.meta.urn,
+                                    norma_origem=f"{cur.meta.tipo_sigla} {cur.meta.numero}/{cur.meta.ano}",
+                                    url_origem=cur.meta.url_norma,
+                                    urn_alvo=prev_law.meta.urn,
+                                    norma_alvo=prev_label,
+                                    url_alvo=prev_law.meta.url_norma,
+                                    artigo=1,
+                                    paragrafo=0,
+                                    detalhe=detalhe,
+                                    trecho=cur_span.trecho_exato,
+                                    payload={
+                                        **common_payload,
+                                        "base_aumento_tipo": "comparacao_predecessor",
+                                        "cargo": ident.cargo,
+                                        "nivel": ident.nivel,
+                                        "carga_horaria_semanal": ident.carga_horaria_semanal,
+                                        "valor_anterior": prev_val,
+                                        "valor_novo": cur_val,
+                                        "norma_anterior_urn": prev_law.meta.urn,
+                                        "norma_anterior_label": prev_label,
+                                        "data_norma_anterior": prev_law.data_ato,
+                                    },
+                                    evidencias=evidencias,
+                                    extracao="verificada_no_kernel",
+                                )
+                            )
+
+        for ident, (val, sp) in cur.pay_rows.items():
+            latest_by_identity[ident] = (cur, val, sp)
 
     return findings
 
