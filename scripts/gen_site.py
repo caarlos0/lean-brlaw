@@ -25,7 +25,7 @@ from html import escape as html_escape
 from pathlib import Path
 from string import Template
 from typing import Literal, overload
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 from scripts.categorize import TOPIC_LABELS, categorize_law
 from scripts.city_config import (
@@ -48,6 +48,15 @@ from scripts.legislaturas import (
     compute_legislature_aggregates,
     resolve_norm_date,
     resolve_origin_law_ids,
+)
+from scripts.site_footer import FEEDBACK_EMAIL as FEEDBACK_EMAIL
+from scripts.site_footer import FEEDBACK_LINK_TEXT as FEEDBACK_LINK_TEXT
+from scripts.site_footer import (
+    append_footer_css,
+    feedback_mailto_url,
+    render_city_glossary_slot,
+    render_city_source_slot,
+    render_site_footer,
 )
 from scripts.text_quality import (
     QUALITY_REASON_META,
@@ -1328,8 +1337,6 @@ def generate_catalog_assets(
 
 REPO_URL = DEFAULT_REPO_URL
 LEAN_URL = "https://lean-lang.org/"
-FEEDBACK_EMAIL = "carlos+lean@becker.software"
-FEEDBACK_LINK_TEXT = "Reportar problemas ou sugestões"
 SITE_DATA_SCHEMA_VERSION = 1
 SITE_SOCIAL_IMAGE_WIDTH = 1200
 SITE_SOCIAL_IMAGE_HEIGHT = 630
@@ -1465,12 +1472,6 @@ def _sync_city_flag_assets(
         )
         published[slug] = (flag_src.name, flag_hash)
     return published
-
-
-def feedback_mailto_url(scope: str) -> str:
-    """Build a mailto URL for reporting problems or suggestions scoped to a site."""
-    subject = quote(f"Problemas ou sugestões - {scope}", safe="")
-    return f"mailto:{FEEDBACK_EMAIL}?subject={subject}"
 
 
 def render_favicon_svg(aria_label: str) -> str:
@@ -1711,9 +1712,21 @@ def _with_pipeline_signals(svg: str) -> str:
 SITE_ROUTE_ENTRYPOINTS = ("inicio", "auditoria", "achados", "catalogo")
 
 
-def _render_404_fallback(site_title: str, feedback_mailto: str) -> str:
+def _render_404_fallback(
+    site_title: str,
+    *,
+    styles_css_rel: str,
+    repo_url: str,
+    feedback_mailto: str,
+) -> str:
     escaped_title = html_escape(site_title, quote=True)
-    escaped_mailto = html_escape(feedback_mailto, quote=True)
+    styles_rel_js = json.dumps(styles_css_rel).replace("</", "<\\/")
+    footer_html = render_site_footer(
+        repo_url=repo_url,
+        feedback_mailto=feedback_mailto,
+        compact=True,
+    )
+    indented_footer = "\n".join(f"      {line}" for line in footer_html.splitlines())
     return (
         "<!doctype html>\n"
         '<html lang="pt-BR">\n'
@@ -1739,15 +1752,24 @@ def _render_404_fallback(site_title: str, feedback_mailto: str) -> str:
         "        }\n"
         '        if (typeof location !== "undefined" && typeof location.replace === "function" && pathname !== basePath) {\n'
         "          location.replace(basePath);\n"
+        "          return;\n"
+        "        }\n"
+        '        if (typeof document !== "undefined" && document.head && typeof document.createElement === "function") {\n'
+        '          var link = document.createElement("link");\n'
+        '          link.rel = "stylesheet";\n'
+        f"          link.href = basePath + {styles_rel_js};\n"
+        "          document.head.appendChild(link);\n"
         "        }\n"
         "      })();\n"
         "    </script>\n"
         "  </head>\n"
         "  <body>\n"
-        '    <noscript><p><a href="/">Voltar ao início</a></p></noscript>\n'
-        "    <footer>\n"
-        f'      <p><a href="{escaped_mailto}">{FEEDBACK_LINK_TEXT}</a></p>\n'
-        "    </footer>\n"
+        '    <div class="page-shell">\n'
+        '      <main class="content">\n'
+        '        <noscript><p><a href="/">Voltar ao início</a></p></noscript>\n'
+        "      </main>\n"
+        f"{indented_footer}\n"
+        "    </div>\n"
         "  </body>\n"
         "</html>\n"
     )
@@ -2249,8 +2271,8 @@ def generate_site(
     )
 
     template_text = SITE_TEMPLATE_PATH.read_text(encoding="utf-8")
-    styles_bytes = SITE_STYLES_PATH.read_bytes()
-    styles_css = styles_bytes.decode("utf-8")
+    styles_css = SITE_STYLES_PATH.read_text(encoding="utf-8")
+    styles_bytes = append_footer_css(styles_css)
     app_js_bytes = SITE_APP_JS_PATH.read_bytes()
 
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
@@ -2278,7 +2300,14 @@ def generate_site(
     )
     example_row = _find_pipeline_example_row(rows)
     pipeline_example = _pipeline_example_meta(example_row, city)
+    sapl_url = f"{city.sapl.base_url}/"
     feedback_mailto = feedback_mailto_url(city.name)
+    site_footer_html = render_site_footer(
+        repo_url=city.repo_url,
+        feedback_mailto=feedback_mailto,
+        lead_slot_html=render_city_glossary_slot(),
+        context_item_html=render_city_source_slot(sapl_url),
+    )
     common_ctx = dict(
         city_name=html_escape(city.name, quote=True),
         hub_url=html_escape(resolved_registry.hub_url, quote=True),
@@ -2292,10 +2321,10 @@ def generate_site(
         social_image_alt=html_escape(social_image_alt, quote=True),
         theme_color_light=html_escape(theme_color_light, quote=True),
         theme_color_dark=html_escape(theme_color_dark, quote=True),
-        sapl_url=html_escape(f"{city.sapl.base_url}/", quote=True),
+        sapl_url=html_escape(sapl_url, quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
         repo_url=html_escape(city.repo_url, quote=True),
-        feedback_mailto_url=html_escape(feedback_mailto, quote=True),
+        site_footer_html=site_footer_html,
         pipeline_desktop_svg=pipeline_desktop_svg,
         pipeline_mobile_svg=pipeline_mobile_svg,
         pipeline_example_label=html_escape(pipeline_example["label"], quote=True),
@@ -2361,7 +2390,13 @@ def generate_site(
         route_path.parent.mkdir(parents=True, exist_ok=True)
         route_path.write_text(route_shell_html, encoding="utf-8")
     (out_path.parent / "404.html").write_text(
-        _render_404_fallback(city.site_title, feedback_mailto), encoding="utf-8"
+        _render_404_fallback(
+            city.site_title,
+            styles_css_rel=f"assets/styles.css?v={styles_hash}",
+            repo_url=city.repo_url,
+            feedback_mailto=feedback_mailto,
+        ),
+        encoding="utf-8",
     )
     return len(rows)
 

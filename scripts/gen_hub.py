@@ -18,18 +18,22 @@ from scripts.city_config import (
 from scripts.gen_site import (
     CITY_FLAG_EXTENSIONS,
     CITY_FLAGS_DIR,
-    FEEDBACK_LINK_TEXT,
     LEAN_URL,
     SITE_SOCIAL_IMAGE_HEIGHT,
     SITE_SOCIAL_IMAGE_WIDTH,
     _extract_theme_bg_colors,
     _resolve_out_dir,
     _write_versioned_bytes,
-    feedback_mailto_url,
     resolve_flag_asset,
     write_site_static_assets,
 )
 from scripts.legislaturas import parse_strict_iso_date
+from scripts.site_footer import (
+    append_footer_css,
+    feedback_mailto_url,
+    render_hub_methodology_slot,
+    render_site_footer,
+)
 
 HUB_TITLE = "Auditoria formal de legislação municipal em Lean 4"
 HUB_DESCRIPTION = (
@@ -266,8 +270,13 @@ def _render_planned_card(city: PlannedCity, flag_url: str) -> str:
     )
 
 
-def _render_hub_404(styles_css_url: str, feedback_mailto: str) -> str:
-    escaped_mailto = html_escape(feedback_mailto, quote=True)
+def _render_hub_404(styles_css_url: str, *, repo_url: str, feedback_mailto: str) -> str:
+    footer_html = render_site_footer(
+        repo_url=repo_url,
+        feedback_mailto=feedback_mailto,
+        compact=True,
+    )
+    indented_footer = "\n".join(f"      {line}" for line in footer_html.splitlines())
     return (
         "<!doctype html>\n"
         '<html lang="pt-BR">\n'
@@ -292,9 +301,7 @@ def _render_hub_404(styles_css_url: str, feedback_mailto: str) -> str:
         "          </div>\n"
         "        </section>\n"
         "      </main>\n"
-        '      <footer class="hub-footer">\n'
-        f'        <p><a href="{escaped_mailto}">{FEEDBACK_LINK_TEXT}</a></p>\n'
-        "      </footer>\n"
+        f"{indented_footer}\n"
         "    </div>\n"
         "  </body>\n"
         "</html>\n"
@@ -330,8 +337,8 @@ def generate_hub(
             raise FileNotFoundError(f"Missing required hub asset: {src}")
         static_root_bytes[filename] = src.read_bytes()
 
-    styles_bytes = HUB_STYLES_PATH.read_bytes()
-    styles_css = styles_bytes.decode("utf-8")
+    styles_css = HUB_STYLES_PATH.read_text(encoding="utf-8")
+    styles_bytes = append_footer_css(styles_css)
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -365,6 +372,11 @@ def generate_hub(
     )
 
     feedback_mailto = feedback_mailto_url("Hub")
+    site_footer_html = render_site_footer(
+        repo_url=DEFAULT_REPO_URL,
+        feedback_mailto=feedback_mailto,
+        context_item_html=render_hub_methodology_slot(LEAN_URL),
+    )
     template = Template(HUB_TEMPLATE_PATH.read_text(encoding="utf-8"))
     html = template.substitute(
         site_title=html_escape(HUB_TITLE, quote=True),
@@ -379,8 +391,7 @@ def generate_hub(
         theme_color_dark=html_escape(theme_color_dark, quote=True),
         styles_css_url=html_escape(f"./assets/styles.css?v={styles_hash}", quote=True),
         repo_url=html_escape(DEFAULT_REPO_URL, quote=True),
-        lean_url=html_escape(LEAN_URL, quote=True),
-        feedback_mailto_url=html_escape(feedback_mailto, quote=True),
+        site_footer_html=site_footer_html,
         active_count=html_escape(_fmt_int(len(active_summaries)), quote=True),
         planned_count=html_escape(_fmt_int(len(planned_cities)), quote=True),
         total_norms=html_escape(_fmt_int(total_norms), quote=True),
@@ -390,7 +401,11 @@ def generate_hub(
     )
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / "404.html").write_text(
-        _render_hub_404(f"/assets/styles.css?v={styles_hash}", feedback_mailto),
+        _render_hub_404(
+            f"/assets/styles.css?v={styles_hash}",
+            repo_url=DEFAULT_REPO_URL,
+            feedback_mailto=feedback_mailto,
+        ),
         encoding="utf-8",
     )
     return HubBuildSummary(

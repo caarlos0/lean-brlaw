@@ -17,7 +17,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 
-from scripts import city_config, gen_hub, gen_site
+from scripts import city_config, gen_hub, gen_site, site_footer
 from scripts.city_config import load_city, load_registry
 from tests._fixtures import _HeadParser, _load_generated_site
 from tests.test_invariants import _BANNED_ARROW_RE
@@ -1921,6 +1921,283 @@ class TestHubGenerator(unittest.TestCase):
                         )
 
             self.assertEqual(len(seen_hrefs), 3)
+
+    def test_unified_footer_structure_slots_styles_and_404_behavior(self) -> None:
+        class _FooterInspector(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__()
+                self._in_footer = 0
+                self._cur_href: str | None = None
+                self._cur_text: list[str] = []
+                self.footer_classes: list[str] = []
+                self.has_meta_div = False
+                self.has_glossary = False
+                self.links: list[tuple[str, str]] = []
+
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
+                attr_map = dict(attrs)
+                cls = attr_map.get("class") or ""
+                if tag == "footer":
+                    self._in_footer += 1
+                    self.footer_classes.append(cls)
+                elif self._in_footer:
+                    if tag == "div" and "site-foot-meta" in cls.split():
+                        self.has_meta_div = True
+                    elif tag == "details" and "glossary-disclosure" in cls.split():
+                        self.has_glossary = True
+                    elif tag == "a":
+                        self._cur_href = attr_map.get("href") or ""
+                        self._cur_text = []
+
+            def handle_endtag(self, tag: str) -> None:
+                if tag == "a" and self._cur_href is not None:
+                    text = " ".join("".join(self._cur_text).split())
+                    self.links.append((self._cur_href, text))
+                    self._cur_href = None
+                    self._cur_text = []
+                elif tag == "footer" and self._in_footer:
+                    self._in_footer -= 1
+
+            def handle_data(self, data: str) -> None:
+                if self._cur_href is not None:
+                    self._cur_text.append(data)
+
+        def _inspect(html: str) -> _FooterInspector:
+            inspector = _FooterInspector()
+            inspector.feed(html)
+            return inspector
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            alt_repo = "https://github.com/example/alt-law-lean"
+            reg_path = root / "cities.toml"
+            reg_path.write_text(
+                REGISTRY_TEXT
+                + "\n"
+                + _alt_city_toml(name="Cidade Alternativa", repo_url=alt_repo),
+                encoding="utf-8",
+            )
+            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
+            self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "alt", normas=5, com_texto=5, total_achados=0)
+
+            hub_dir = root / "build" / "sites" / "hub"
+            gen_hub.generate_hub(
+                hub_dir,
+                repo_root=root,
+                registry_path=reg_path,
+                flags_dir=flags_dir,
+            )
+
+            city = load_city("alt", path=reg_path)
+            res_dir = root / "resultados" / "alt"
+            (res_dir / "achados.json").write_text("[]", encoding="utf-8")
+            city_dir = root / "build" / "sites" / "alt"
+            gen_site.generate_site(
+                res_dir,
+                city_dir / "index.html",
+                city=city,
+                repo_root=root,
+                registry=load_registry(path=reg_path),
+            )
+
+            # Shared footer stylesheet appended to both hub and city styles.css.
+            hub_css = (hub_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+            city_css = (city_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+            for css_label, css_text in (("hub", hub_css), ("city", city_css)):
+                with self.subTest(styles=css_label):
+                    self.assertIn(".site-foot {", css_text)
+                    self.assertIn(".site-foot-meta {", css_text)
+                    self.assertIn(".site-foot-compact {", css_text)
+            self.assertNotIn(".hub-footer", hub_css)
+
+            hub_mailto = site_footer.feedback_mailto_url("Hub")
+            city_mailto = site_footer.feedback_mailto_url(city.name)
+
+            # Hub index: shared frame + hub methodology slot, no city glossary/SAPL.
+            hub_index_html = (hub_dir / "index.html").read_text(encoding="utf-8")
+            hub_index = _inspect(hub_index_html)
+            self.assertEqual(hub_index.footer_classes, ["site-foot"])
+            self.assertTrue(hub_index.has_meta_div)
+            self.assertFalse(hub_index.has_glossary)
+            self.assertEqual(
+                hub_index.links,
+                [
+                    (gen_site.LEAN_URL, "Lean 4"),
+                    (city_config.DEFAULT_REPO_URL, "GitHub"),
+                    (site_footer.MAINTAINER_URL, site_footer.MAINTAINER_NAME),
+                    (hub_mailto, site_footer.FEEDBACK_LINK_TEXT),
+                ],
+            )
+            self.assertNotIn("SAPL da Câmara Municipal", hub_index_html)
+
+            # Hub 404: compact shared footer + distinct root home button.
+            hub_404_html = (hub_dir / "404.html").read_text(encoding="utf-8")
+            hub_404 = _inspect(hub_404_html)
+            self.assertEqual(hub_404.footer_classes, ["site-foot site-foot-compact"])
+            self.assertTrue(hub_404.has_meta_div)
+            self.assertFalse(hub_404.has_glossary)
+            self.assertEqual(
+                hub_404.links,
+                [
+                    (city_config.DEFAULT_REPO_URL, "GitHub"),
+                    (site_footer.MAINTAINER_URL, site_footer.MAINTAINER_NAME),
+                    (hub_mailto, site_footer.FEEDBACK_LINK_TEXT),
+                ],
+            )
+            self.assertIn(
+                '<a class="btn-primary" href="/">Voltar para o início</a>',
+                hub_404_html,
+            )
+
+            # City index and four route shells: shared frame + glossary + SAPL source.
+            expected_city_full_links = [
+                (f"{city.sapl.base_url}/", "SAPL da Câmara Municipal"),
+                (alt_repo, "GitHub"),
+                (site_footer.MAINTAINER_URL, site_footer.MAINTAINER_NAME),
+                (city_mailto, site_footer.FEEDBACK_LINK_TEXT),
+            ]
+            for rel_page in (
+                "index.html",
+                *(f"{route}/index.html" for route in gen_site.SITE_ROUTE_ENTRYPOINTS),
+            ):
+                with self.subTest(page=f"alt/{rel_page}"):
+                    page_html = (city_dir / rel_page).read_text(encoding="utf-8")
+                    insp = _inspect(page_html)
+                    self.assertEqual(insp.footer_classes, ["site-foot"])
+                    self.assertTrue(insp.has_meta_div)
+                    self.assertTrue(insp.has_glossary)
+                    self.assertEqual(insp.links, expected_city_full_links)
+                    self.assertNotIn("Metodologia: provas formais", page_html)
+
+            # City 404: compact shared footer + noscript home fallback + no static <link>.
+            city_404_html = (city_dir / "404.html").read_text(encoding="utf-8")
+            city_404 = _inspect(city_404_html)
+            self.assertEqual(city_404.footer_classes, ["site-foot site-foot-compact"])
+            self.assertTrue(city_404.has_meta_div)
+            self.assertFalse(city_404.has_glossary)
+            self.assertEqual(
+                city_404.links,
+                [
+                    (alt_repo, "GitHub"),
+                    (site_footer.MAINTAINER_URL, site_footer.MAINTAINER_NAME),
+                    (city_mailto, site_footer.FEEDBACK_LINK_TEXT),
+                ],
+            )
+            self.assertIn(
+                '<noscript><p><a href="/">Voltar ao início</a></p></noscript>',
+                city_404_html,
+            )
+            self.assertNotIn("<link ", city_404_html)
+            self.assertNotIn("btn-primary", city_404_html)
+
+            # City 404 resolves its versioned stylesheet under root and GitHub Pages prefix.
+            node = shutil.which("node")
+            if node:
+                city_index_html = (city_dir / "index.html").read_text(encoding="utf-8")
+                css_href_m = re.search(
+                    r'href="\./(assets/styles\.css\?v=[0-9a-f]+)"', city_index_html
+                )
+                self.assertIsNotNone(css_href_m)
+                assert css_href_m is not None
+                styles_rel = css_href_m.group(1)
+
+                script_m = re.search(r"<script>([\s\S]*?)</script>", city_404_html)
+                self.assertIsNotNone(script_m)
+                assert script_m is not None
+                script_src = script_m.group(1)
+
+                harness = root / "test_city_404_css.mjs"
+                harness.write_text(
+                    rf"""
+import assert from "node:assert/strict";
+import vm from "node:vm";
+
+const scriptSrc = {json.dumps(script_src)};
+const stylesRel = {json.dumps(styles_rel)};
+
+function runCase({{ hostname, pathname, hasReplace = true }}) {{
+  let replaced = null;
+  const appended = [];
+  const location = {{ hostname, pathname }};
+  if (hasReplace) {{
+    location.replace = (target) => {{ replaced = target; }};
+  }}
+  const ctx = vm.createContext({{
+    location,
+    document: {{
+      createElement(tag) {{ return {{ tagName: tag.toUpperCase() }}; }},
+      head: {{ appendChild(node) {{ appended.push(node); }} }},
+    }},
+  }});
+  vm.runInContext(scriptSrc, ctx);
+  return {{ replaced, appended }};
+}}
+
+const prefixRoot = runCase({{ hostname: "caarlos0.github.io", pathname: "/mcr-law-lean/" }});
+assert.equal(prefixRoot.replaced, null);
+assert.equal(prefixRoot.appended.length, 1);
+assert.equal(prefixRoot.appended[0].rel, "stylesheet");
+assert.equal(prefixRoot.appended[0].href, `/mcr-law-lean/${{stylesRel}}`);
+
+const prefixDeepNoReplace = runCase({{
+  hostname: "caarlos0.github.io",
+  pathname: "/mcr-law-lean/achados/123",
+  hasReplace: false,
+}});
+assert.equal(prefixDeepNoReplace.replaced, null);
+assert.equal(prefixDeepNoReplace.appended.length, 1);
+assert.equal(prefixDeepNoReplace.appended[0].href, `/mcr-law-lean/${{stylesRel}}`);
+
+const prefixDeepRedirect = runCase({{
+  hostname: "caarlos0.github.io",
+  pathname: "/mcr-law-lean/achados/123",
+  hasReplace: true,
+}});
+assert.equal(prefixDeepRedirect.replaced, "/mcr-law-lean/");
+assert.equal(prefixDeepRedirect.appended.length, 0);
+
+const customRoot = runCase({{ hostname: "alt.lean.caarlos0.dev", pathname: "/" }});
+assert.equal(customRoot.replaced, null);
+assert.equal(customRoot.appended.length, 1);
+assert.equal(customRoot.appended[0].href, `/${{stylesRel}}`);
+""",
+                    encoding="utf-8",
+                )
+                proc = subprocess.run(
+                    [node, str(harness)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    proc.returncode,
+                    0,
+                    f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}",
+                )
+
+            # Shared footer helper escapes special characters in URLs.
+            escaped_footer = site_footer.render_site_footer(
+                repo_url='https://example.org/?a=1&b="2"<x>',
+                feedback_mailto="mailto:test@example.org?subject=a&b=<1>",
+                context_item_html=site_footer.render_city_source_slot(
+                    'https://sapl.example.org/?q="x"&y=1'
+                ),
+            )
+            self.assertIn(
+                'href="https://example.org/?a=1&amp;b=&quot;2&quot;&lt;x&gt;"',
+                escaped_footer,
+            )
+            self.assertIn(
+                'href="mailto:test@example.org?subject=a&amp;b=&lt;1&gt;"',
+                escaped_footer,
+            )
+            self.assertIn(
+                'href="https://sapl.example.org/?q=&quot;x&quot;&amp;y=1"',
+                escaped_footer,
+            )
 
 
 if __name__ == "__main__":
