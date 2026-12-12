@@ -83,6 +83,9 @@ code {
   max-width: 1040px;
   margin: 0 auto;
   padding: 24px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 .hub-header {
@@ -120,6 +123,8 @@ code {
 
 .hub-main {
   margin-top: 40px;
+  flex: 1;
+  padding-bottom: 48px;
 }
 
 .hub-hero {
@@ -959,16 +964,4 @@ code {
   margin: 0;
   font-size: 13px;
   color: var(--muted);
-}
-
-.hub-footer {
-  margin-top: 64px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.hub-footer p {
-  margin: 0;
 }

@@ -3435,13 +3435,33 @@ III - terceiro.
                 details_body_norm,
             )
             self.assertIn(
+                '<div class="site-foot-meta">',
+                foot_html_norm,
+            )
+            self.assertIn(
                 '<abbr title="Sistema de Apoio ao Processo Legislativo">SAPL</abbr> da Câmara Municipal',
                 foot_html_norm,
             )
             self.assertIn("GitHub", foot_html_norm)
+            self.assertIn(
+                '<span>Por <a href="https://caarlos0.dev" target="_blank" rel="noopener noreferrer">Carlos Becker</a></span>',
+                foot_html_norm,
+            )
+            self.assertIn(
+                'href="mailto:carlos+lean@becker.software?subject=Problemas%20ou%20sugest%C3%B5es%20-%20Marechal%20C%C3%A2ndido%20Rondon"',
+                foot_html_norm,
+            )
+            self.assertIn("Reportar problemas ou sugestões", foot_html_norm)
+            legal_caveat = (
+                "Um achado não decide se uma lei é válida ou inválida e não substitui "
+                "decisão judicial nem parecer jurídico oficial."
+            )
+            self.assertIn(legal_caveat, home_html_norm)
+            self.assertNotIn(legal_caveat, foot_html_norm)
             self.assertNotIn("Padrão:", foot_html_norm)
             self.assertNotIn("Prova:", foot_html_norm)
             self.assertNotIn("decide +kernel", foot_html_norm)
+            self.assertNotIn("Metodologia:", foot_html_norm)
 
             # Routing and search/shortcut guards
             self.assertIn("parseRoute", site["app_js"])
