@@ -11,7 +11,11 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import city_config, gen_lean, gen_site, quorum, run_mcr, screen_ai_drafting
-from scripts.city_config import load_city
+from scripts.city_config import (
+    lean_module_prefix_for_slug,
+    load_active_cities,
+    load_city,
+)
 from scripts.sources.sapl import NormaMeta
 
 REGISTRY = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
@@ -21,6 +25,9 @@ class TestCityConfig(unittest.TestCase):
     def test_default_snapshot_and_planned_cities(self) -> None:
         city = load_city()
         self.assertEqual(city.slug, "mcr")
+        self.assertEqual(city.lean_module_prefix, "Mcr")
+        self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
+        self.assertEqual([c.slug for c in load_active_cities()], ["mcr"])
         self.assertEqual(city.ibge, 4114609)
         self.assertEqual(
             city.sapl.base_url, "https://sapl.marechalcandidorondon.pr.leg.br"
@@ -85,6 +92,31 @@ class TestCityConfig(unittest.TestCase):
                 "Duplicate override source_id",
             ),
             ("ibge = 4104808", "ibge = 4104808\nibge = 4104808", "Cannot overwrite"),
+            (
+                "[cities.cac]",
+                '[cities.a1]\nstatus = "planned"\nibge = 4190001\n\n[cities.a-1]\nstatus = "planned"\nibge = 4190002\n\n[cities.cac]',
+                "Duplicate Lean module prefix 'A1'",
+            ),
+            (
+                "[cities.cac]",
+                '[cities.foobar]\nstatus = "planned"\nibge = 4190001\n\n[cities.foo-bar]\nstatus = "planned"\nibge = 4190002\n\n[cities.cac]',
+                "Duplicate Lean module prefix 'FooBar'",
+            ),
+            (
+                "[cities.cac]",
+                '[cities.mcr-root]\nstatus = "planned"\nibge = 4190001\n\n[cities.cac]',
+                "collides with 'mcr'",
+            ),
+            (
+                "[cities.cac]",
+                '[cities.mcr-faixas]\nstatus = "planned"\nibge = 4190001\n\n[cities.cac]',
+                "collides with 'mcr'",
+            ),
+            (
+                "[cities.cac]",
+                '[cities.foo-root]\nstatus = "planned"\nibge = 4190001\n\n[cities.foo]\nstatus = "planned"\nibge = 4190002\n\n[cities.cac]',
+                "collides with 'foo-root'",
+            ),
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "cities.toml"
@@ -200,7 +232,11 @@ class TestCityConfig(unittest.TestCase):
                         gen_lean, "generate_lean", return_value=0
                     ) as generate:
                         gen_lean.main(argv, repo_root=root)
-                        generate.assert_called_once_with(results / "achados.json", root)
+                        generate.assert_called_once_with(
+                            results / "achados.json",
+                            root,
+                            module_name=city.lean_module_prefix,
+                        )
 
                     self.assertEqual(screen_ai_drafting.main(argv, repo_root=root), 0)
                     self.assertTrue((results / "ai_drafting.json").is_file())

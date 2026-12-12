@@ -577,6 +577,28 @@ for (const id of ["MCR-00001", "MCR-00002", "MCR-00003", "MCR-00004", "MCR-00005
                 "structurally_checked",
             )
 
+            # Mid-build mutation of another city's flat module must also fail digest check.
+            achados_a3, summary_a3 = _run_fixture([(meta_a, text_a)])
+            other_shard = root / "BrLaw" / "Achados" / "Alt.lean"
+            other_shard.write_text("-- initial\n", encoding="utf-8")
+
+            def _builder_other_city_swap(r: Path) -> int:
+                (r / "BrLaw" / "Achados" / "Alt.lean").write_text(
+                    "-- mutated\n", encoding="utf-8"
+                )
+                return 0
+
+            rc_other = emit_and_verify_outputs(
+                achados_a3,
+                summary_a3,
+                out_dir,
+                root,
+                verify_lean=True,
+                lean_builder=_builder_other_city_swap,
+            )
+            self.assertEqual(rc_other, 1)
+            self.assertEqual(achados_a3[0].evidencia, "structurally_checked")
+
     def test_verify_lean_serializes_separate_processes_across_tmpdir_and_lake_reset(
         self,
     ) -> None:

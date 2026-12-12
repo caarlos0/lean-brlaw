@@ -22,7 +22,13 @@ from pathlib import Path
 from string import Template
 
 from scripts.categorize import TOPIC_LABELS, categorize_law
-from scripts.city_config import CityConfig, add_city_argument, load_city, select_city
+from scripts.city_config import (
+    CityConfig,
+    add_city_argument,
+    is_city_lean_module,
+    load_city,
+    select_city,
+)
 from scripts.extract_text import is_placeholder_text
 from scripts.legislaturas import (
     backfill_legislature_mayors,
@@ -1486,12 +1492,18 @@ def _pipeline_example_audit_href(rows: list[dict], root_prefix: str = "./") -> s
     return f"{root_prefix}achados"
 
 
-def _index_lean_theorems(repo_root: Path) -> dict[str, str]:
+def _index_lean_theorems(
+    repo_root: Path, *, module_prefix: str | None = None
+) -> dict[str, str]:
     achados_dir = repo_root / "BrLaw" / "Achados"
     if not achados_dir.is_dir():
         return {}
     urls: dict[str, str] = {}
     for path in sorted(achados_dir.glob("*.lean")):
+        if module_prefix is not None and not is_city_lean_module(
+            path.stem, module_prefix
+        ):
+            continue
         for lineno, line in enumerate(
             path.read_text(encoding="utf-8", errors="replace").splitlines(),
             start=1,
@@ -1652,7 +1664,9 @@ def generate_site(
     resumo = json.loads((resultados_dir / "resumo.json").read_text(encoding="utf-8"))
     repo_root = out_path.parent.parent
     city = city if city is not None else load_city()
-    theorem_urls = _index_lean_theorems(repo_root)
+    theorem_urls = _index_lean_theorems(
+        repo_root, module_prefix=city.lean_module_prefix
+    )
 
     if data_dir is None:
         data_dir = city.data_dir(repo_root)

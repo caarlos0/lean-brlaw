@@ -4,6 +4,8 @@ import BrLaw.Historico
 import BrLaw.Regras
 import BrLaw.Evidencia
 import BrLaw.Quorum
+import BrLaw.Achados.McrFaixas
+import BrLaw.Achados.McrRoot
 import BrLaw.Achados.Mcr_alinea_duplicada00
 import BrLaw.Achados.Mcr_alinea_duplicada01
 import BrLaw.Achados.Mcr_alinea_duplicada10
@@ -161,4 +163,3 @@ import BrLaw.Achados.Mcr_salto_numeracao_inciso1111
 import BrLaw.Achados.Mcr_salto_numeracao_paragrafo
 import BrLaw.Achados.Mcr_vigencia_anterior_sancao
 import BrLaw.Achados.Mcr_vinculacao_salario_minimo
-import BrLaw.Achados.McrFaixas
