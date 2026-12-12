@@ -286,6 +286,12 @@ CATEGORY_META = {
         "Lei sancionada nos últimos 180 dias do mandato ou com eficácia financeira após o término do mandato que eleva subsídios de agentes políticos em afronta ao art. 21, II, III e IV da LRF (LC 101/2000 e LC 173/2020).",
         35,
     ),
+    "receita_alienacao_despesa_corrente_lrf": (
+        "Receita de alienação destinada a despesa corrente (LRF)",
+        "high",
+        "Lei destina receita de alienação de patrimônio público a despesa corrente em afronta ao art. 44 da LRF (LC 101/2000). O achado não afirma execução financeira.",
+        38,
+    ),
 }
 
 RE_NORMA_LABEL = re.compile(r"^([A-Z]+)\s+.+?/(\d{4})$")

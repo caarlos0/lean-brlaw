@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 from scripts.analyze import (
+    LRF_EFFECTIVE_DATE,
     decode_brl_value_strict,
     decode_sanction_date_strict,
     decode_written_date_dia_strict,
     is_sanction_formula_strict,
     violates_lrf_art21,
 )
+from scripts.analyzers.lrf import decode_lrf_art44_clauses
 from scripts.lean_handlers.common import (
     CategoryHandler,
     _check_ev_kind,
     _check_same_source,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _validate_text_source_locator,
 )
 
 
@@ -144,10 +147,108 @@ def _render_unverified_despesa_pessoal_lrf(
     )
 
 
+_ART44_ROLES = (
+    "formula_sancao",
+    "data_norma",
+    "receita_alienacao",
+    "destino_despesa_corrente",
+)
+
+
+def _validate_receita_alienacao_lrf(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    if len(evidencias) != len(_ART44_ROLES):
+        raise ValueError(f"Verified claim {item_id} has unexpected evidence roles")
+    sancao, data, receita, destino = (
+        _find_unique_ev(evidencias, role, item_id) for role in _ART44_ROLES
+    )
+    _check_ev_kind(data, "catalogo_sapl", "/data", item_id)
+    _check_same_source(sancao, data, False, item_id)
+    if data["snapshot"] != f"catalog.json?source_id={data['source_id']}":
+        raise ValueError(f"Verified claim {item_id} has a noncanonical catalog locator")
+    for ev in (sancao, receita, destino):
+        _check_ev_kind(ev, "texto_extraido", "", item_id)
+        _validate_text_source_locator(ev, item, item_id, ev["papel"])
+        _check_same_source(sancao, ev, True, item_id)
+    if (
+        sancao["fim"] > receita["inicio"]
+        or receita["fim"] != destino["inicio"]
+        or receita["linha_fim"] != destino["linha_inicio"]
+        or destino["fim"] - receita["inicio"] > 512
+        or destino["trecho_exato"][0] not in " \t\r\n\xa0"
+    ):
+        raise ValueError(f"Verified claim {item_id} has disconnected art. 44 quotes")
+    date = decode_sanction_date_strict(data["trecho_exato"])
+    decoded = decode_lrf_art44_clauses(receita["trecho_exato"], destino["trecho_exato"])
+    if (
+        not is_sanction_formula_strict(sancao["trecho_exato"])
+        or date is None
+        or date < LRF_EFFECTIVE_DATE
+        or decoded is None
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} does not establish an art. 44 earmark"
+        )
+    article, link, value = decoded
+    if type(item.get("artigo")) is not int or item["artigo"] != article:
+        raise ValueError(f"Verified claim {item_id} has the wrong art. 44 article")
+    expected = {"data_sancao": date, "vinculo": link, "valor_vinculo": value}
+    if payload.keys() != expected.keys() or any(
+        type(payload[key]) is not type(actual) or payload[key] != actual
+        for key, actual in expected.items()
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} art. 44 payload must match {expected!r}"
+        )
+
+
+def _render_verified_receita_alienacao_lrf(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    args = []
+    for role in _ART44_ROLES:
+        name = f"{thm}_{role}"
+        lines.append(
+            f"def {name} : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel[role])}"
+        )
+        args.append(name)
+    value = payload["valor_vinculo"]
+    link = {
+        "direto": ".direto",
+        "valor": f"(.valor {value})",
+        "fonte": f'(.fonte "{value}")',
+    }
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.ReceitaAlienacaoDespesaCorrenteLrfConfere "
+        f"{' '.join(args)} {payload['data_sancao']} {item['artigo']} "
+        f"{link[payload['vinculo']]} := by decide +kernel"
+    )
+
+
+def _render_unverified_receita_alienacao_lrf(
+    lines: list[str], item: dict, thm: str, payload: dict
+) -> str:
+    return (
+        f"BrLaw.Regras.violaLrfArt44 ⟨{int(payload['data_sancao'])}, "
+        "true, .despesaCorrente⟩ = true"
+    )
+
+
 HANDLERS: dict[str, CategoryHandler] = {
     "despesa_pessoal_periodo_eleitoral_lrf": CategoryHandler(
         validate_verified=_validate_despesa_pessoal_lrf,
         render_verified=_render_verified_despesa_pessoal_lrf,
         render_unverified=_render_unverified_despesa_pessoal_lrf,
+    ),
+    "receita_alienacao_despesa_corrente_lrf": CategoryHandler(
+        validate_verified=_validate_receita_alienacao_lrf,
+        render_verified=_render_verified_receita_alienacao_lrf,
+        render_unverified=_render_unverified_receita_alienacao_lrf,
     ),
 }
