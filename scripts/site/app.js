@@ -514,7 +514,7 @@ function renderModalAi(law) {
   const ai = law.ai;
   const band = aiBand(law);
   const meta = AI_BAND_META[band] || AI_BAND_META.baixo;
-  const desc = `Triagem heurística ${aiSectionLabel(law)} no SAPL via TypeSafe ${AI_MODEL_NAME} (datas e números redigidos). Não constitui prova formal em Lean 4 nem confirma autoria por IA.`;
+  const desc = `Triagem heurística ${aiSectionLabel(law)} no SAPL via TypeSafe ${AI_MODEL_NAME}. Não constitui prova formal em Lean 4 nem confirma autoria por IA.`;
   const signals = [];
   if (typeof ai.p === "number" && Number.isFinite(ai.p)) {
     signals.push(`Estilo de prosa LLM: ${Math.round(ai.p)}%`);

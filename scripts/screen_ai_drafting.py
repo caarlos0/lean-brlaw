@@ -1,7 +1,7 @@
 """Opt-in heuristic AI-drafting triage for SAPL legislative justifications.
 
 Uses the TypeSafe System One API (pinned to ``jev-1.14.0``) to score
-date- and law-number-redacted justification sections extracted from SAPL
+cleaned, unmasked justification sections extracted from SAPL
 ``materialegislativa`` PDFs.
 
 This module is strictly opt-in and isolated from the Lean 4 formal
@@ -46,7 +46,7 @@ from scripts.sources.sapl import normalize_https as _normalize_https
 
 TYPESAFE_API_URL = "https://api.typesafe.ai/v1/systemone"
 DEFAULT_MODEL = "jev-1.14.0"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 EVIDENCIA_HEURISTIC = "heuristic_unverified"
 
 DEFAULT_YEARS = "2023-2026"
@@ -74,7 +74,8 @@ QUESTIONS_SCHEMA: dict[str, dict[str, Any]] = {
             "Estimate the probability that this Brazilian municipal legislative "
             "justification was substantially drafted or rewritten by an LLM/AI "
             "assistant rather than written directly by a human municipal drafter. "
-            "Ignore redacted placeholders like [ANO], [DATA], [NORMA], [PROPOSICAO]."
+            "Judge by prose style and rhetorical structure; do not infer authorship "
+            "from dates, years, or legislative identifiers."
         ),
     },
     "ai_likelihood": {
@@ -116,86 +117,6 @@ QUESTIONS_SCHEMA: dict[str, dict[str, Any]] = {
         ),
     },
 }
-
-_MONTHS_PT = (
-    r"janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|"
-    r"setembro|outubro|novembro|dezembro"
-)
-
-_NUM_MARKER = r"(?:n[\.\s]*[º°o]|n\.?|n[úu]mero)?\s*"
-_DOC_NUM = r"(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[-–]\d+)?(?:/(?:\d{4}|\d{2}))?(?!\d)"
-
-# Ordered from most specific compound patterns to general standalone years.
-_REDACTION_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
-    (
-        "proposicao",
-        re.compile(
-            r"\b(?:"
-            r"Projeto\s+de\s+Lei\s+Complementar|"
-            r"Projeto\s+de\s+Lei\s+Ordin[áa]ria|"
-            r"Projeto\s+de\s+Lei|"
-            r"Projeto\s+de\s+Resolu[çc][ãa]o|"
-            r"Projeto\s+de\s+Decreto\s+Legislativo|"
-            r"Emenda\s+[àa]\s+Lei\s+Org[âa]nica|"
-            r"PLC|PLO|PL|PR|PDL|"
-            r"Proposi[çc][ãa]o|Indica[çc][ãa]o|Requerimento|Mo[çc][ãa]o|"
-            r"Of[íi]cio|Mensagem(?:\s+de\s+Lei)?|Protocolo|"
-            r"Processo(?:\s+Administrativo|\s+Legislativo)?"
-            r")\s+" + _NUM_MARKER + _DOC_NUM,
-            re.IGNORECASE,
-        ),
-        "[PROPOSICAO]",
-    ),
-    (
-        "norma",
-        re.compile(
-            r"\b(?:"
-            r"Lei\s+Complementar(?:\s+(?:Municipal|Estadual|Federal))?|"
-            r"Lei\s+Ordin[áa]ria(?:\s+(?:Municipal|Estadual|Federal))?|"
-            r"Lei\s+(?:Municipal|Estadual|Federal)|"
-            r"Lei|"
-            r"Decreto\s+Legislativo|"
-            r"Decreto(?:\s+(?:Municipal|Estadual|Federal))?|"
-            r"Resolu[çc][ãa]o|Portaria|Medida\s+Provis[óo]ria|"
-            r"LC|LO|MP"
-            r")\s+" + _NUM_MARKER + _DOC_NUM,
-            re.IGNORECASE,
-        ),
-        "[NORMA]",
-    ),
-    (
-        "data_extenso_completa",
-        re.compile(
-            r"\b(?:aos\s+)?\d{1,2}\s*[º°o]?\s*(?:dias?\s+do\s+m[êe]s\s+)?de\s+"
-            r"(?:" + _MONTHS_PT + r")\s+de\s+(?:19|20)\d{2}\b",
-            re.IGNORECASE,
-        ),
-        "[DATA]",
-    ),
-    (
-        "data_mes_ano",
-        re.compile(
-            r"\b(?:" + _MONTHS_PT + r")\s*(?:de|/)\s*(?:19|20)\d{2}\b",
-            re.IGNORECASE,
-        ),
-        "[DATA]",
-    ),
-    (
-        "data_iso",
-        re.compile(r"\b(?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}\b"),
-        "[DATA]",
-    ),
-    (
-        "data_numerica",
-        re.compile(r"\b\d{1,2}[/\.-]\d{1,2}[/\.-](?:(?:19|20)\d{2}|\d{2})\b"),
-        "[DATA]",
-    ),
-    (
-        "ano",
-        re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)"),
-        "[ANO]",
-    ),
-)
 
 _JUSTIF_HEADER_RE = re.compile(
     r"^\s*(?:[IVXLCDM]+\s*[-–\.\)]\s*)?"
@@ -256,19 +177,6 @@ def parse_years_spec(spec: str) -> list[int]:
     return sorted(years)
 
 
-def redact_temporal_and_law_ids(text: str) -> tuple[str, int]:
-    """Redact years (19xx/20xx), dates, and law/project/protocol identifiers.
-
-    Returns ``(redacted_text, total_replacements)``.
-    """
-    redacted = text
-    total = 0
-    for _name, pattern, replacement in _REDACTION_RULES:
-        redacted, count = pattern.subn(replacement, redacted)
-        total += count
-    return redacted, total
-
-
 def _clean_extracted_text(text: str) -> str:
     cleaned = text.replace("\r\n", "\n").replace("\r", "\n").replace("\x0c", "\n\n")
     cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
@@ -321,11 +229,11 @@ def extract_justification_section(
 
 
 def compute_cache_key(
-    redacted_text: str, model: str, prompt_version: str = PROMPT_VERSION
+    section_text: str, model: str, prompt_version: str = PROMPT_VERSION
 ) -> str:
-    """Compute deterministic cache key ``sha256(redacted_text + model + prompt_version)``."""
+    """Hash the submitted text, model, and prompt version with NUL separators."""
     h = hashlib.sha256()
-    h.update(redacted_text.encode("utf-8"))
+    h.update(section_text.encode("utf-8"))
     h.update(b"\x00")
     h.update(model.encode("utf-8"))
     h.update(b"\x00")
@@ -380,11 +288,11 @@ def estimate_cost_usd(input_tokens: int) -> float:
 
 
 def build_systemone_payload(
-    redacted_text: str, model: str = DEFAULT_MODEL
+    section_text: str, model: str = DEFAULT_MODEL
 ) -> dict[str, Any]:
     return {
         "model": model,
-        "state": redacted_text,
+        "state": section_text,
         "questions": QUESTIONS_SCHEMA,
     }
 
@@ -432,7 +340,7 @@ def parse_systemone_response(
 
 
 def call_typesafe_api(
-    redacted_text: str,
+    section_text: str,
     *,
     api_key: str,
     model: str = DEFAULT_MODEL,
@@ -445,7 +353,7 @@ def call_typesafe_api(
 
     Never logs or returns ``api_key``.
     """
-    payload = build_systemone_payload(redacted_text, model=model)
+    payload = build_systemone_payload(section_text, model=model)
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
         api_url,
@@ -699,7 +607,7 @@ def score_item(
         [Path], tuple[str | None, str | None]
     ] = extract_pdf_text_pdftotext,
 ) -> dict[str, Any]:
-    """Download, extract, redact, and score (or dry-run estimate) one SAPL materia."""
+    """Download, extract, and score (or dry-run estimate) one SAPL materia."""
     base: dict[str, Any] = {
         "evidencia": EVIDENCIA_HEURISTIC,
         "materia_id": item.materia_id,
@@ -731,17 +639,14 @@ def score_item(
     if not section_text:
         return {**base, "status": "skipped", "error": "empty_text"}
 
-    redacted_text, redactions_count = redact_temporal_and_law_ids(section_text)
-    cache_key = compute_cache_key(redacted_text, model, PROMPT_VERSION)
-    est_tokens = estimate_tokens(len(redacted_text))
+    cache_key = compute_cache_key(section_text, model, PROMPT_VERSION)
+    est_tokens = estimate_tokens(len(section_text))
 
     cached_raw = load_cached_response(cache_dir, cache_key)
     meta_fields = {
         "section_kind": section_kind,
         "raw_chars": len(section_text),
-        "redacted_chars": len(redacted_text),
         "truncated": truncated,
-        "redactions_count": redactions_count,
         "cache_key": cache_key,
         "estimated_input_tokens": est_tokens,
     }
@@ -770,7 +675,7 @@ def score_item(
             }
         try:
             raw_resp = call_typesafe_api(
-                redacted_text,
+                section_text,
                 api_key=api_key,
                 model=model,
                 api_url=api_url,
@@ -829,7 +734,7 @@ def summarize_results(
     error_count = sum(1 for r in results if r.get("status") == "error")
     flagged_count = sum(1 for r in ok_rows if r.get("flagged") is True)
 
-    total_chars = sum(int(r.get("redacted_chars") or 0) for r in results)
+    total_chars = sum(int(r.get("raw_chars") or 0) for r in results)
     if dry_run:
         uncached_tokens = sum(
             int(r.get("estimated_input_tokens") or 0)
@@ -846,7 +751,7 @@ def summarize_results(
             "uncached": len(dry_rows) - cached_count,
             "skipped": skipped_count,
             "errors": error_count,
-            "total_redacted_chars": total_chars,
+            "total_state_chars": total_chars,
             "estimated_total_input_tokens": total_est_tokens,
             "estimated_uncached_input_tokens": uncached_tokens,
             "estimated_cost_usd": estimate_cost_usd(uncached_tokens),
@@ -870,7 +775,7 @@ def summarize_results(
         "skipped": skipped_count,
         "errors": error_count,
         "flagged": flagged_count,
-        "total_redacted_chars": total_chars,
+        "total_state_chars": total_chars,
         "total_input_tokens": total_in,
         "total_output_tokens": total_out,
         "uncached_input_tokens": uncached_in,
@@ -913,12 +818,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--calibrate",
         action="store_true",
-        help="Run 20-doc date-masked pre-2022 vs recent calibration check",
+        help="Calibrate on unmasked text from 10 pre-2022 and 10 recent matters",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Estimate char/token/USD cost without calling TypeSafe API",
+        help="Estimate input characters, tokens, and USD cost without calling TypeSafe API",
     )
     parser.add_argument(
         "--out",
@@ -1081,7 +986,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"Dry-run ({args.model}, years={args.years}): "
             f"{summary['eligible']} eligible ({summary['cached']} cached, {summary['uncached']} uncached), "
-            f"{summary['total_redacted_chars']} redacted chars, "
+            f"{summary['total_state_chars']} input chars, "
             f"~{summary['estimated_uncached_input_tokens']} uncached input tokens, "
             f"~${summary['estimated_cost_usd']:.6f} USD"
         )

@@ -6,7 +6,6 @@ import contextlib
 import io
 import json
 import os
-import re
 import tempfile
 import unittest
 import urllib.error
@@ -70,7 +69,7 @@ def _sample_typesafe_response(
     }
 
 
-class TestRedactionAndYears(unittest.TestCase):
+class TestYears(unittest.TestCase):
     def test_parse_years_spec(self) -> None:
         self.assertEqual(sad.parse_years_spec("2023-2026"), [2023, 2024, 2025, 2026])
         self.assertEqual(sad.parse_years_spec("2025"), [2025])
@@ -79,26 +78,6 @@ class TestRedactionAndYears(unittest.TestCase):
             sad.parse_years_spec("2026-2023")
         with self.assertRaises(ValueError):
             sad.parse_years_spec(" , ")
-
-    def test_redact_dates_years_and_law_numbers(self) -> None:
-        sample = (
-            "A Lei nº 5.707/2026 e a Lei Complementar n.º 167/2025 alteram a Lei 1.234/1998. "
-            "Conforme o PL 12/2026, o Projeto de Lei Ordinária nº 34/2025 e o Protocolo nº 9876/2026, "
-            "encaminhados pela Mensagem nº 15/2026 em 12 de dezembro de 2025 e 1º de janeiro de 2024 "
-            "(publicado em março de 2026, vigência em 05/03/2026, ISO 2025-11-30, ponto 14.07.2023). "
-            "O plano plurianual de 2022 a 2026 e o censo de 1995 embasam esta proposta."
-        )
-        expected = (
-            "A [NORMA] e a [NORMA] alteram a [NORMA]. "
-            "Conforme o [PROPOSICAO], o [PROPOSICAO] e o [PROPOSICAO], "
-            "encaminhados pela [PROPOSICAO] em [DATA] e [DATA] "
-            "(publicado em [DATA], vigência em [DATA], ISO [DATA], ponto [DATA]). "
-            "O plano plurianual de [ANO] a [ANO] e o censo de [ANO] embasam esta proposta."
-        )
-        redacted, count = sad.redact_temporal_and_law_ids(sample)
-        self.assertEqual(redacted, expected)
-        self.assertGreaterEqual(count, 10)
-        self.assertIsNone(re.search(r"\d", redacted), redacted)
 
 
 class TestJustificationExtraction(unittest.TestCase):
@@ -211,6 +190,11 @@ class TestCacheApiAndDryRun(unittest.TestCase):
     def test_mocked_typesafe_api_call_and_disk_cache_hit(self) -> None:
         secret_key = "ts-secret-test-key-never-persist"
         captured_requests: list[tuple[str, dict[str, str], dict]] = []
+        expected_state = (
+            "JUSTIFICATIVA\n"
+            "O PL 12/2026 cita Marechal Cândido Rondon e a Lei nº 5.707/2026 "
+            "de 12 de março de 2026."
+        )
 
         def fake_urlopen(req: object, timeout: int = 60) -> _FakeHTTPResponse:
             url = req.full_url  # type: ignore[attr-defined]
@@ -224,11 +208,7 @@ class TestCacheApiAndDryRun(unittest.TestCase):
             )
 
         def fake_extractor(_pdf: Path) -> tuple[str, None]:
-            return (
-                "Art. 1º Cria norma.\n\nJUSTIFICATIVA\n"
-                "A Lei nº 5.707/2026 de 12 de março de 2026 propõe melhoria contínua.\n",
-                None,
-            )
+            return f"Art. 1º Cria norma.\n\n{expected_state}  \n", None
 
         item = sad.MateriaItem(
             materia_id=42,
@@ -244,6 +224,10 @@ class TestCacheApiAndDryRun(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             cache_dir = Path(tmp) / "cache"
+            v1_key = sad.compute_cache_key(expected_state, sad.DEFAULT_MODEL, "v1")
+            sad.save_cached_response(
+                cache_dir, v1_key, _sample_typesafe_response(ai_drafted=0.1)
+            )
             first = sad.score_item(
                 item,
                 cache_dir=cache_dir,
@@ -275,10 +259,14 @@ class TestCacheApiAndDryRun(unittest.TestCase):
                     "ocr_artifacts",
                 },
             )
-            # Ensure redacted text was sent to the API without years/law IDs or trailing digits.
+            self.assertEqual(payload["state"], expected_state)
+            self.assertEqual(first["raw_chars"], len(expected_state))
             self.assertEqual(
-                payload["state"],
-                "JUSTIFICATIVA\nA [NORMA] de [DATA] propõe melhoria contínua.",
+                first["cache_key"],
+                sad.compute_cache_key(expected_state, sad.DEFAULT_MODEL, "v2"),
+            )
+            self.assertEqual(
+                sad.summarize_results([first])["total_state_chars"], len(expected_state)
             )
 
             # Second call must hit disk cache and not invoke the API again.
@@ -302,6 +290,12 @@ class TestCacheApiAndDryRun(unittest.TestCase):
 
     def test_dry_run_estimates_cost_without_api_key_or_api_calls(self) -> None:
         api_calls = 0
+        expected_state = (
+            "JUSTIFICATIVA\n"
+            + (
+                "O PL 7/2025 cita a Lei nº 4.321/2024 de 10 de maio de 2024. " * 40
+            ).rstrip()
+        )
 
         def fake_urlopen(req: object, timeout: int = 60) -> _FakeHTTPResponse:
             nonlocal api_calls
@@ -312,10 +306,7 @@ class TestCacheApiAndDryRun(unittest.TestCase):
             raise AssertionError("Dry-run must not call TypeSafe API")
 
         def fake_extractor(_pdf: Path) -> tuple[str, None]:
-            return (
-                "JUSTIFICATIVA\n" + ("Texto de justificativa municipal. " * 40),
-                None,
-            )
+            return f"{expected_state}\n", None
 
         item = sad.MateriaItem(
             materia_id=7,
@@ -340,14 +331,19 @@ class TestCacheApiAndDryRun(unittest.TestCase):
             self.assertEqual(api_calls, 0)
             self.assertEqual(row["status"], "dry_run")
             self.assertFalse(row["cached"])
-            self.assertGreater(
-                row["estimated_input_tokens"], sad.PROMPT_OVERHEAD_TOKENS
+            self.assertEqual(row["raw_chars"], len(expected_state))
+            self.assertNotIn("redacted_chars", row)
+            self.assertNotIn("redactions_count", row)
+            self.assertEqual(
+                row["estimated_input_tokens"], sad.estimate_tokens(len(expected_state))
             )
             self.assertGreater(row["estimated_cost_usd"], 0.0)
 
             summary = sad.summarize_results([row], dry_run=True)
             self.assertEqual(summary["eligible"], 1)
             self.assertEqual(summary["uncached"], 1)
+            self.assertEqual(summary["total_state_chars"], len(expected_state))
+            self.assertNotIn("total_redacted_chars", summary)
             self.assertEqual(summary["estimated_cost_usd"], row["estimated_cost_usd"])
 
     def test_api_retries_on_429_without_leaking_key(self) -> None:
@@ -371,7 +367,7 @@ class TestCacheApiAndDryRun(unittest.TestCase):
 
         with mock.patch.object(sad.time, "sleep", return_value=None):
             resp = sad.call_typesafe_api(
-                "texto redigido", api_key=secret_key, urlopen=flaky_urlopen
+                "texto extraído", api_key=secret_key, urlopen=flaky_urlopen
             )
         self.assertEqual(attempts, 2)
         self.assertIn("answers", resp)
@@ -877,6 +873,7 @@ assert.match(aiEl.innerHTML, /Estilo de prosa LLM: 81%/);
 assert.match(aiEl.innerHTML, /Modelo federal ou padrão institucional: 22%/);
 assert.match(aiEl.innerHTML, /Artefatos de OCR\\/extração: 5%/);
 assert.match(aiEl.innerHTML, /Triagem heurística da justificativa no SAPL via TypeSafe jev-1\\.14\\.0/);
+assert.ok(!aiEl.innerHTML.includes("(datas e números redigidos)"), aiEl.innerHTML);
 assert.match(aiEl.innerHTML, /https:\\/\\/sapl\\.example\\.org\\/justif\\/1001\\.pdf/);
 assert.match(aiEl.innerHTML, /Abrir PDF da matéria no SAPL/);
 assert.doesNotMatch(aiEl.innerHTML, /[↗→]/);

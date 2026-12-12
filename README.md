@@ -145,7 +145,7 @@ Norms use LexML URNs (`urn:lex:br;parana;marechal.candido.rondon:municipal:lei.c
 
 ## Opt-in AI-drafting triage (non-Lean)
 
-`scripts/screen_ai_drafting.py` is a standalone, opt-in triage script that scores SAPL `materialegislativa` justification sections with TypeSafe System One (pinned to `jev-1.14.0`). It redacts years, dates, and law or project numbers before scoring to avoid temporal priors, caches responses under gitignored `data/mcr/ai_drafting/`, and writes solely to `resultados/ai_drafting.json` with `evidencia: "heuristic_unverified"`. It is isolated from the Lean 4 pipeline, `resultados/achados.json`, and the public dashboard.
+`scripts/screen_ai_drafting.py` is a standalone, opt-in triage script. It sends cleaned, unmasked SAPL `materialegislativa` justification sections to TypeSafe System One (pinned to `jev-1.14.0`) for scoring. The prompt asks the model to judge prose style and rhetorical structure, but dates and legislative identifiers can still influence scores. The script caches responses under gitignored `data/mcr/ai_drafting/` and writes scores to `resultados/ai_drafting.json` with `evidencia: "heuristic_unverified"`. The public dashboard can display these scores separately from the formal Lean 4 findings in `resultados/achados.json`.
 
 Estimate token and USD cost without calling the API:
 
@@ -153,7 +153,7 @@ Estimate token and USD cost without calling the API:
 python3 -m scripts.screen_ai_drafting --years 2023-2026 --dry-run
 ```
 
-Run calibration (20 date-masked pre-2022 vs recent documents) and screening with `TYPESAFE_AI_API_KEY`:
+Run calibration on unmasked text (10 pre-2022 and 10 recent documents) and screening with `TYPESAFE_AI_API_KEY`:
 
 ```bash
 TYPESAFE_AI_API_KEY=... task screen-ai -- --years 2023-2026 --calibrate
