@@ -132,7 +132,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             # Theorem fixture and catalog live under repo_root (not out_path.parent.parent).
             achados_lean_dir = root / "BrLaw" / "Achados"
             achados_lean_dir.mkdir(parents=True)
-            (achados_lean_dir / "AltShard.lean").write_text(
+            (achados_lean_dir / "Alt_shard.lean").write_text(
                 "theorem alt_thm_1 : True := by decide\n",
                 encoding="utf-8",
             )
@@ -262,7 +262,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             rows_by_id = {row["id"]: row for row in payload["rows"]}
             self.assertEqual(
                 rows_by_id["ALT-00001"]["url_prova"],
-                "https://example.org/org/custom-repo/blob/main/BrLaw/Achados/AltShard.lean#L1",
+                "https://example.org/org/custom-repo/blob/main/BrLaw/Achados/Alt_shard.lean#L1",
             )
             self.assertEqual(rows_by_id["ALT-00002"]["url_prova"], "")
 

@@ -2039,7 +2039,13 @@ III - terceiro.
             original = generate(entries)
             self.assertFalse(single.exists())
             self.assertEqual(len(original), 4)
-            before = {p: p.read_bytes() for p in shards.glob("*.lean")}
+            city_root = shards / "McrRoot.lean"
+            self.assertTrue(city_root.is_file())
+            before = {
+                p: p.read_bytes()
+                for p in shards.glob("*.lean")
+                if p.name != "McrRoot.lean"
+            }
             self.assertGreaterEqual(len(before), 2)
             for path in before:
                 os.utime(path, (1, 1))
@@ -2054,6 +2060,10 @@ III - terceiro.
                 self.assertEqual(path.read_bytes(), content)
                 self.assertEqual(path.stat().st_mtime, 1)
                 self.assertNotIn(b"import BrLaw.Evidencia.Estrutura", content)
+            self.assertIn(
+                "import BrLaw.Achados.Mcr_salto_numeracao_artigo",
+                city_root.read_text(encoding="utf-8"),
+            )
             links = _index_lean_theorems(root)
             self.assertEqual(set(links), set(updated.values()))
             for theorem, url in links.items():
@@ -2064,7 +2074,14 @@ III - terceiro.
                 )
 
             self.assertEqual(generate(entries), original)
-            self.assertEqual(set(shards.glob("*.lean")), set(before))
+            self.assertEqual(
+                {p for p in shards.glob("*.lean") if p.name != "McrRoot.lean"},
+                set(before),
+            )
+            self.assertNotIn(
+                "import BrLaw.Achados.Mcr_salto_numeracao_artigo",
+                city_root.read_text(encoding="utf-8"),
+            )
 
     def test_tampered_or_missing_verified_evidence_fails_generation(self) -> None:
         meta = NormaMeta(
@@ -2140,9 +2157,11 @@ III - terceiro.
                 generate_lean(two_valid_path, root, module_name="Shard", shard_size=1),
                 2,
             )
-            shard1, shard2 = sorted((root / "BrLaw" / "Achados").glob("Shard*.lean"))
+            shard1, shard2 = sorted((root / "BrLaw" / "Achados").glob("Shard_*.lean"))
+            shard_root = root / "BrLaw" / "Achados" / "ShardRoot.lean"
             prior_shard1 = shard1.read_text(encoding="utf-8")
             prior_shard2 = shard2.read_text(encoding="utf-8")
+            prior_shard_root = shard_root.read_text(encoding="utf-8")
             prior_root = valid_root.read_text(encoding="utf-8")
 
             two_bad = json.loads(json.dumps(two_valid))
@@ -2154,6 +2173,7 @@ III - terceiro.
                 generate_lean(two_bad_path, root, module_name="Shard", shard_size=1)
             self.assertEqual(shard1.read_text(encoding="utf-8"), prior_shard1)
             self.assertEqual(shard2.read_text(encoding="utf-8"), prior_shard2)
+            self.assertEqual(shard_root.read_text(encoding="utf-8"), prior_shard_root)
             self.assertEqual(valid_root.read_text(encoding="utf-8"), prior_root)
 
             # LC 95 article formatting verified evidence tampering checks.
@@ -2834,7 +2854,10 @@ III - terceiro.
         self.assertNotIn("trechoPartes", lit_non_chunkable)
 
     def test_bounded_lake_build_flags_and_env(self) -> None:
-        from scripts.run_mcr import _run_lake_build
+        from dataclasses import replace
+
+        from scripts.city_config import load_city
+        from scripts.run_mcr import _run_lake_build, emit_and_verify_outputs
 
         repo_root = Path(__file__).resolve().parent.parent
         lakefile = (repo_root / "lakefile.toml").read_text(encoding="utf-8")
@@ -2865,6 +2888,253 @@ III - terceiro.
                 args, kwargs = mock_run.call_args
                 self.assertEqual(args[0], ["lake", "--fail-fast", "build"])
                 self.assertEqual(kwargs["env"]["LEAN_NUM_THREADS"], expected)
+
+                self.assertEqual(
+                    _run_lake_build(repo_root, target="BrLawAchadosMcr"), 0
+                )
+                args, kwargs = mock_run.call_args
+                self.assertEqual(
+                    args[0], ["lake", "--fail-fast", "build", "BrLawAchadosMcr"]
+                )
+                self.assertEqual(kwargs["env"]["LEAN_NUM_THREADS"], expected)
+
+        alt_city = replace(
+            load_city("mcr"), slug="alt", hostname="alt.lean.caarlos0.dev"
+        )
+        achados, summary = _run_fixture(
+            [
+                (
+                    _make_meta(91, "LO", "91", "2024-06-15"),
+                    "Art. 1º Prazo: 31 de abril de 2024.\n",
+                )
+            ]
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch("scripts.run_mcr._run_lake_build", return_value=0) as mock_build,
+        ):
+            root = Path(tmp)
+            out_dir = root / "resultados" / "alt"
+            rc = emit_and_verify_outputs(
+                achados,
+                summary,
+                out_dir,
+                root,
+                verify_lean=True,
+                city=alt_city,
+            )
+            self.assertEqual(rc, 0)
+            mock_build.assert_called_once_with(root, target="BrLawAchadosAlt")
+            self.assertTrue((root / "BrLaw" / "Achados" / "Alt.lean").is_file())
+            self.assertTrue((root / "BrLaw" / "Achados" / "AltRoot.lean").is_file())
+
+            with self.assertRaisesRegex(ValueError, "does not match city"):
+                emit_and_verify_outputs(
+                    achados,
+                    summary,
+                    out_dir,
+                    root,
+                    verify_lean=False,
+                    module_name="Mcr",
+                    city=alt_city,
+                )
+
+            with self.assertRaisesRegex(ValueError, "does not match city"):
+                emit_and_verify_outputs(
+                    achados,
+                    summary,
+                    out_dir,
+                    root,
+                    verify_lean=False,
+                    module_name="Alt",
+                )
+
+    def test_city_scoped_lean_generation_isolates_cities_and_preserves_proof_urls(
+        self,
+    ) -> None:
+        from dataclasses import replace
+
+        from scripts.city_config import load_city
+        from scripts.gen_lean import _fits_shard
+
+        repo_root = Path(__file__).resolve().parent.parent
+        mcr_urls = _index_lean_theorems(repo_root, module_prefix="Mcr")
+        self.assertEqual(
+            mcr_urls.get("data_imp_96df5c871d7ff8a4"),
+            "https://github.com/caarlos0/mcr-law-lean/blob/main/BrLaw/Achados/Mcr_data_impossivel.lean#L16",
+        )
+
+        mcr_entries = [
+            (
+                _make_meta(i, "LO", str(i), "2024-06-15"),
+                "Art. 1º Prazo: 31 de abril de 2024.\n",
+            )
+            for i in range(1, 4)
+        ]
+        alt_entries = [
+            (
+                _make_meta(10 + i, "LO", str(10 + i), "2024-06-15"),
+                "Art. 1º Um.\nArt. 3º Três.\n",
+            )
+            for i in range(1, 4)
+        ]
+        mcr2_entries = [
+            (
+                _make_meta(20, "LO", "20", "2024-06-15"),
+                "Art. 1º Prazo: 31 de abril de 2024.\n",
+            )
+        ]
+
+        fine_audit = {
+            "ranges": [
+                {
+                    "norma": "LO 1/2024",
+                    "artigo": "1",
+                    "paragrafo": None,
+                    "inciso": None,
+                    "unit": "UFM",
+                    "min_value": 10,
+                    "max_value": 20,
+                    "operative": True,
+                    "ordered": True,
+                }
+            ],
+            "pairs": [],
+        }
+
+        def _populate(root: Path, order: list[str]) -> dict[str, bytes]:
+            datasets = {
+                "Mcr": (mcr_entries, True),
+                "Alt": (alt_entries, False),
+                "Mcr2": (mcr2_entries, False),
+            }
+            for mod in order:
+                rows, with_faixas = datasets[mod]
+                out = root / "resultados" / mod.lower()
+                findings, summary = _run_fixture(rows)
+                write_results(findings, summary, out)
+                if with_faixas:
+                    (out / "faixas_multa.json").write_text(
+                        json.dumps(fine_audit), encoding="utf-8"
+                    )
+                generate_lean(out / "achados.json", root, module_name=mod, shard_size=2)
+            snapshot = {
+                "Achados.lean": (root / "BrLaw" / "Achados.lean").read_bytes(),
+                **{
+                    p.name: p.read_bytes()
+                    for p in sorted((root / "BrLaw" / "Achados").glob("*.lean"))
+                },
+            }
+            return snapshot
+
+        with (
+            tempfile.TemporaryDirectory() as tmp_a,
+            tempfile.TemporaryDirectory() as tmp_b,
+        ):
+            root_a = Path(tmp_a)
+            root_b = Path(tmp_b)
+            snap_a = _populate(root_a, ["Mcr", "Alt", "Mcr2"])
+            snap_b = _populate(root_b, ["Mcr2", "Alt", "Mcr"])
+            self.assertEqual(snap_a, snap_b)
+
+            shards_dir = root_a / "BrLaw" / "Achados"
+            mcr_root_text = (shards_dir / "McrRoot.lean").read_text(encoding="utf-8")
+            alt_root_text = (shards_dir / "AltRoot.lean").read_text(encoding="utf-8")
+            mcr2_root_text = (shards_dir / "Mcr2Root.lean").read_text(encoding="utf-8")
+            agg_text = (root_a / "BrLaw" / "Achados.lean").read_text(encoding="utf-8")
+
+            self.assertIn("import BrLaw.Achados.McrFaixas", mcr_root_text)
+            self.assertNotIn("BrLaw.Achados.Alt", mcr_root_text)
+            self.assertNotIn("BrLaw.Achados.Mcr2", mcr_root_text)
+            self.assertNotIn("BrLaw.Achados.McrRoot", mcr_root_text)
+
+            self.assertNotIn("BrLaw.Achados.Mcr", alt_root_text)
+            self.assertNotIn("BrLaw.Achados.AltRoot", alt_root_text)
+            self.assertEqual(mcr2_root_text, "import BrLaw.Achados.Mcr2\n")
+
+            all_stems = sorted(p.stem for p in shards_dir.glob("*.lean"))
+            self.assertEqual(
+                [
+                    line.removeprefix("import BrLaw.Achados.")
+                    for line in agg_text.splitlines()
+                    if line.startswith("import BrLaw.Achados.")
+                ],
+                all_stems,
+            )
+
+            # Regenerating Mcr (dropping Faixas and shrinking to a single shard)
+            # leaves Alt and Mcr2 files byte-identical and preserves mtimes.
+            preserved = {
+                p: p.read_bytes()
+                for p in shards_dir.glob("*.lean")
+                if p.name.startswith(("Alt", "Mcr2"))
+            }
+            self.assertGreaterEqual(len(preserved), 4)
+            for p in preserved:
+                os.utime(p, (1, 1))
+
+            mcr_out = root_a / "resultados" / "mcr"
+            (mcr_out / "faixas_multa.json").unlink()
+            mcr_small, mcr_small_summary = _run_fixture(mcr_entries[:1])
+            write_results(mcr_small, mcr_small_summary, mcr_out)
+            generate_lean(
+                mcr_out / "achados.json", root_a, module_name="Mcr", shard_size=2
+            )
+
+            self.assertTrue((shards_dir / "Mcr.lean").is_file())
+            self.assertFalse((shards_dir / "McrFaixas.lean").exists())
+            self.assertEqual(list(shards_dir.glob("Mcr_*.lean")), [])
+            for p, expected_bytes in preserved.items():
+                self.assertTrue(p.is_file(), f"Deleted foreign shard {p.name}")
+                self.assertEqual(p.read_bytes(), expected_bytes)
+                self.assertEqual(p.stat().st_mtime, 1)
+
+            agg_after = (root_a / "BrLaw" / "Achados.lean").read_text(encoding="utf-8")
+            self.assertEqual(
+                [
+                    line.removeprefix("import BrLaw.Achados.")
+                    for line in agg_after.splitlines()
+                    if line.startswith("import BrLaw.Achados.")
+                ],
+                sorted(p.stem for p in shards_dir.glob("*.lean")),
+            )
+
+            # Identical theorem names in two cities resolve to each city's own proof URL.
+            shared_findings, shared_summary = _run_fixture(mcr_entries[:1])
+            shared_thm = shared_findings[0].teorema
+            alt_out = root_a / "resultados" / "alt"
+            write_results(shared_findings, shared_summary, alt_out)
+            generate_lean(
+                alt_out / "achados.json", root_a, module_name="Alt", shard_size=2
+            )
+            mcr_city = load_city("mcr")
+            alt_city = replace(mcr_city, slug="alt", hostname="alt.lean.caarlos0.dev")
+
+            generate_site(mcr_out, root_a / "docs" / "index.html", city=mcr_city)
+            mcr_site_rows = _load_generated_site(root_a / "docs" / "index.html")[
+                "payload"
+            ]["rows"]
+            self.assertEqual(mcr_site_rows[0]["teorema"], shared_thm)
+            self.assertIn("/BrLaw/Achados/Mcr.lean#L", mcr_site_rows[0]["url_prova"])
+
+            generate_site(alt_out, root_a / "docs" / "index.html", city=alt_city)
+            alt_site_rows = _load_generated_site(root_a / "docs" / "index.html")[
+                "payload"
+            ]["rows"]
+            self.assertEqual(alt_site_rows[0]["teorema"], shared_thm)
+            self.assertIn("/BrLaw/Achados/Alt.lean#L", alt_site_rows[0]["url_prova"])
+
+            # Shard bounds: <= 80 items and <= 4,000 scanned chars (with singleton exception).
+            self.assertTrue(_fits_shard([{"extracao": "nao_verificada"}] * 80, 80))
+            self.assertFalse(_fits_shard([{"extracao": "nao_verificada"}] * 81, 80))
+            big_item = {
+                "extracao": "verificada_no_kernel",
+                "evidencias": [
+                    {"tipo_fonte": "texto_extraido", "trecho_exato": "x" * 4_001}
+                ],
+            }
+            self.assertTrue(_fits_shard([big_item], 80))
+            self.assertFalse(_fits_shard([big_item, big_item], 80))
 
     def test_generate_site_home_view_and_shared_footer(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

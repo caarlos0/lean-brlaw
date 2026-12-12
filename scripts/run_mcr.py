@@ -26,7 +26,12 @@ except ImportError:  # pragma: no cover - non-POSIX fallback
     fcntl = None
 
 from scripts.analyze import Achado, analyze_corpus, write_results
-from scripts.city_config import CityConfig, add_city_argument, select_city
+from scripts.city_config import (
+    CityConfig,
+    add_city_argument,
+    load_city,
+    select_city,
+)
 from scripts.extract_text import (
     extract_pdf_text_with_provenance,
     has_pending_ocr_retry,
@@ -357,14 +362,15 @@ def extract_corpus_texts(
     return parsed_by_urn, usable_text_source_ids, counts
 
 
-def _run_lake_build(repo_root: Path) -> int:
+def _run_lake_build(repo_root: Path, target: str | None = None) -> int:
     env = os.environ.copy()
     if not env.get("LEAN_NUM_THREADS"):
         env["LEAN_NUM_THREADS"] = str(max(1, (os.cpu_count() or 1) // 2))
+    cmd = ["lake", "--fail-fast", "build"]
+    if target:
+        cmd.append(target)
     try:
-        res = subprocess.run(
-            ["lake", "--fail-fast", "build"], cwd=repo_root, env=env, check=False
-        )
+        res = subprocess.run(cmd, cwd=repo_root, env=env, check=False)
     except FileNotFoundError:
         print(
             "      Error: `lake` executable not found in PATH.",
@@ -430,7 +436,7 @@ def emit_and_verify_outputs(
     repo_root: Path,
     *,
     verify_lean: bool = False,
-    module_name: str = "Mcr",
+    module_name: str | None = None,
     quorum_report: dict | None = None,
     city: CityConfig | None = None,
     lean_builder: Callable[[Path], int] | None = None,
@@ -438,6 +444,14 @@ def emit_and_verify_outputs(
     generate_site_fn: Callable[[Path, Path], int] | None = None,
 ) -> int:
     """Write unverified outputs, generate Lean + site, and optionally verify and promote."""
+    resolved_city = city if city is not None else load_city()
+    if module_name is not None and module_name != resolved_city.lean_module_prefix:
+        raise ValueError(
+            f"module_name {module_name!r} does not match city {resolved_city.slug!r} prefix {resolved_city.lean_module_prefix!r}"
+        )
+    resolved_module = resolved_city.lean_module_prefix
+    lake_target = f"BrLawAchados{resolved_module}"
+
     gen_lean = generate_lean_fn or (
         lambda achados_path, root, mod: generate_lean(
             achados_path, root, module_name=mod
@@ -447,9 +461,11 @@ def emit_and_verify_outputs(
     def gen_site(results: Path, index: Path) -> int:
         if generate_site_fn is not None:
             return generate_site_fn(results, index)
-        return generate_site(results, index, city=city, repo_root=repo_root)
+        return generate_site(results, index, city=resolved_city, repo_root=repo_root)
 
-    build_lean = lean_builder or _run_lake_build
+    build_lean = lean_builder or (
+        lambda root: _run_lake_build(root, target=lake_target)
+    )
     docs_index = repo_root / "docs" / "index.html"
 
     with _repo_publish_lock(repo_root):
@@ -461,7 +477,7 @@ def emit_and_verify_outputs(
 
         print("[4/5] Generating Lean 4 theorem candidates...", flush=True)
         try:
-            n_theorems = gen_lean(out_dir / "achados.json", repo_root, module_name)
+            n_theorems = gen_lean(out_dir / "achados.json", repo_root, resolved_module)
         except Exception as exc:
             gen_site(out_dir, docs_index)
             print(
@@ -499,7 +515,10 @@ def emit_and_verify_outputs(
             return 0
 
         digest_before = _lean_outputs_digest(repo_root)
-        print("[6/6] Verifying generated propositions with `lake build`...", flush=True)
+        print(
+            f"[6/6] Verifying generated propositions with `lake build {lake_target}`...",
+            flush=True,
+        )
         rc = build_lean(repo_root)
         if rc != 0:
             print(
@@ -776,6 +795,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         out_dir,
         repo_root,
         verify_lean=args.verify_lean,
+        module_name=city.lean_module_prefix,
         quorum_report=quorum_report,
         city=city,
     )

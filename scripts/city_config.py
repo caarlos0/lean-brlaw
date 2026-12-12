@@ -36,6 +36,22 @@ def _validate_slug(slug: str) -> None:
         raise ValueError(f"Reserved city slug: {slug!r}")
 
 
+def lean_module_prefix_for_slug(slug: str) -> str:
+    if not _SLUG.fullmatch(slug):
+        raise ValueError(f"Invalid city slug: {slug!r}")
+    return "".join(part.capitalize() for part in slug.split("-"))
+
+
+def is_city_lean_module(stem: str, module_prefix: str) -> bool:
+    """Return True when a flat BrLaw/Achados/<stem>.lean module belongs to module_prefix."""
+    return (
+        stem == module_prefix
+        or stem == f"{module_prefix}Faixas"
+        or stem == f"{module_prefix}Root"
+        or stem.startswith(f"{module_prefix}_")
+    )
+
+
 @dataclass(frozen=True)
 class HistorySource:
     name: str
@@ -100,6 +116,10 @@ class CityConfig:
     @property
     def proof_base_url(self) -> str:
         return f"{self.repo_url.rstrip('/')}/blob/main/BrLaw/Achados"
+
+    @property
+    def lean_module_prefix(self) -> str:
+        return lean_module_prefix_for_slug(self.slug)
 
     def data_dir(self, repo_root: Path) -> Path:
         return repo_root / "data" / self.slug
@@ -338,9 +358,28 @@ def load_registry(*, path: Path | None = None) -> CityRegistry:
         planned: dict[str, PlannedCity] = {}
         order: list[str] = []
         seen_ibge: set[int] = set()
+        seen_prefixes: dict[str, str] = {}
+        seen_stems: dict[str, tuple[str, str]] = {}
         for key, city in raw["cities"].items():
             try:
                 _validate_slug(key)
+                prefix = lean_module_prefix_for_slug(key)
+                prefix_key = prefix.lower()
+                if prefix_key in seen_prefixes:
+                    raise ValueError(
+                        f"Duplicate Lean module prefix {prefix!r} (conflicts with {seen_prefixes[prefix_key]!r})"
+                    )
+                reserved_stems = (prefix, f"{prefix}Faixas", f"{prefix}Root")
+                for stem in reserved_stems:
+                    stem_key = stem.lower()
+                    if stem_key in seen_stems:
+                        other_slug, other_stem = seen_stems[stem_key]
+                        raise ValueError(
+                            f"Lean module prefix {prefix!r} collides with {other_slug!r} ({other_stem!r})"
+                        )
+                seen_prefixes[prefix_key] = key
+                for stem in reserved_stems:
+                    seen_stems[stem.lower()] = (key, stem)
                 if not isinstance(city, dict) or city.get("status") not in (
                     "active",
                     "planned",
@@ -372,6 +411,11 @@ def load_registry(*, path: Path | None = None) -> CityRegistry:
         planned=MappingProxyType(planned),
         order=tuple(order),
     )
+
+
+def load_active_cities(*, path: Path | None = None) -> tuple[CityConfig, ...]:
+    """Validate the whole registry and return all active cities in registry order."""
+    return tuple(load_registry(path=path).active.values())
 
 
 def load_city(slug: str | None = None, *, path: Path | None = None) -> CityConfig:

@@ -30,6 +30,7 @@ from scripts.city_config import (
     DEFAULT_REPO_URL,
     CityConfig,
     add_city_argument,
+    is_city_lean_module,
     load_city,
     load_registry,
     select_city,
@@ -1749,7 +1750,10 @@ def _pipeline_example_meta(
 
 
 def _index_lean_theorems(
-    repo_root: Path, proof_base_url: str | None = None
+    repo_root: Path,
+    *,
+    proof_base_url: str | None = None,
+    module_prefix: str | None = None,
 ) -> dict[str, str]:
     achados_dir = repo_root / "BrLaw" / "Achados"
     if not achados_dir.is_dir():
@@ -1757,6 +1761,10 @@ def _index_lean_theorems(
     base_url = (proof_base_url or f"{REPO_URL}/blob/main/BrLaw/Achados").rstrip("/")
     urls: dict[str, str] = {}
     for path in sorted(achados_dir.glob("*.lean")):
+        if module_prefix is not None and not is_city_lean_module(
+            path.stem, module_prefix
+        ):
+            continue
         for lineno, line in enumerate(
             path.read_text(encoding="utf-8", errors="replace").splitlines(),
             start=1,
@@ -1916,7 +1924,11 @@ def generate_site(
     resumo = json.loads((resultados_dir / "resumo.json").read_text(encoding="utf-8"))
     repo_root = repo_root if repo_root is not None else out_path.parent.parent
     city = city if city is not None else load_city()
-    theorem_urls = _index_lean_theorems(repo_root, proof_base_url=city.proof_base_url)
+    theorem_urls = _index_lean_theorems(
+        repo_root,
+        proof_base_url=city.proof_base_url,
+        module_prefix=city.lean_module_prefix,
+    )
 
     if data_dir is None:
         data_dir = city.data_dir(repo_root)
