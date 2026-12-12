@@ -3041,7 +3041,11 @@ III - terceiro.
             pipeline_html_norm = _normalize_html_ws(pipeline_html)
             self.assertIn("Como o pipeline funciona", pipeline_html_norm)
             self.assertIn(
-                "O caminho tracejado leva os metadados do SAPL direto às regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias: decodifica o trecho citado quando aplicável e checa a regra sobre valores extraídos pelo analisador nos demais casos.",
+                "Na auditoria formal, o desvio tracejado leva os metadados do SAPL direto às regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias: decodifica o trecho citado quando aplicável e checa a regra sobre valores extraídos pelo analisador nos demais casos.",
+                pipeline_html_norm,
+            )
+            self.assertIn(
+                "Os escores heurísticos podem aparecer no catálogo do painel. Eles não entram nas provas do Lean 4 nem comprovam autoria por IA.",
                 pipeline_html_norm,
             )
             self.assertNotIn("sem lean", pipeline_html_norm.lower())
@@ -5386,7 +5390,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         ]
         if layout == "desktop":
             expected_figure = "pipeline-infographic"
-            expected_dims = ("960", "356", "0 0 960 356")
+            expected_dims = ("960", "664", "0 0 960 664")
             expected_aria = ["pipeline-desktop-title", "pipeline-desktop-desc"]
             expected_marker = "pl-desktop-arrow"
             expected_solid = [
@@ -5395,15 +5399,15 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 ("texto", "parser", "M700 132 H726"),
                 ("parser", "regras", "M832 178 V214"),
                 ("regras", "lean", "M730 264 H704"),
-                ("lean", "painel", "M496 264 H470"),
+                ("lean", "painel", "M598 310 V340 H954 V604 H938"),
             ]
             expected_dashed = [
                 ("sapl", "metadados", "M130 178 V214"),
-                ("metadados", "regras", "M130 310 V332 H832 V314"),
+                ("metadados", "regras", "M190 218 V198 H776 V214"),
             ]
         elif layout == "mobile":
             expected_figure = "pipeline-infographic-mobile"
-            expected_dims = ("360", "742", "0 0 360 742")
+            expected_dims = ("360", "1198", "0 0 360 1198")
             expected_aria = ["pipeline-mobile-title", "pipeline-mobile-desc"]
             expected_marker = "pl-mobile-arrow"
             expected_solid = [
@@ -5412,7 +5416,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 ("texto", "parser", "M244 334 V352"),
                 ("parser", "regras", "M244 428 V446"),
                 ("regras", "lean", "M244 522 V540"),
-                ("lean", "painel", "M244 616 V634"),
+                ("lean", "painel", "M344 576 H354 V1146 H348"),
             ]
             expected_dashed = [
                 ("sapl", "metadados", "M144 110 H70 V282"),
@@ -5446,7 +5450,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIsNotNone(desc_el)
         self.assertEqual(
             (title_el.text or "").strip(),
-            "Pipeline em sete etapas do SAPL ao painel público",
+            "Auditoria formal em sete etapas e triagem opcional de IA",
         )
         desc_text = (desc_el.text or "").strip()
         self.assertTrue(
@@ -5464,15 +5468,20 @@ const plain = v => JSON.parse(JSON.stringify(v));
             desc_text,
         )
         self.assertNotIn("26 categorias", desc_text)
+        self.assertIn("sai do SAPL e volta ao fluxo na publicação", desc_text)
+        self.assertIn("escores heurísticos não verificados", desc_text)
+        self.assertIn("podem aparecer no catálogo do painel", desc_text)
+        self.assertIn(
+            "não entram nas provas do Lean 4 nem comprovam autoria por IA", desc_text
+        )
 
         marker_ids = [
             el.attrib["id"]
             for el in root_el.findall(".//svg:marker", svg_ns)
             if "id" in el.attrib
         ]
-        self.assertEqual(marker_ids, [expected_marker])
-        for path_el in root_el.findall(".//svg:path[@marker-end]", svg_ns):
-            self.assertEqual(path_el.attrib["marker-end"], f"url(#{expected_marker})")
+        triage_marker = expected_marker.replace("-arrow", "-triage-arrow")
+        self.assertEqual(marker_ids, [expected_marker, triage_marker])
 
         self.assertEqual(
             root_el.findall(".//svg:text[@class='pl-bypass-label']", svg_ns),
@@ -5495,6 +5504,8 @@ const plain = v => JSON.parse(JSON.stringify(v));
             for el in root_el.findall(".//svg:text[@class='pl-kicker']", svg_ns)
         ]
         self.assertEqual(kickers, ["FLUXO DE AUDITORIA"])
+        svg_labels = {el.text for el in root_el.findall(".//svg:text", svg_ns)}
+        self.assertTrue(svg_labels.isdisjoint({"Via PDF", "Via metadados"}))
 
         stage_rects = root_el.findall(
             ".//svg:g[@data-layer='nodes']/svg:rect[@data-stage]", svg_ns
@@ -5563,6 +5574,57 @@ const plain = v => JSON.parse(JSON.stringify(v));
         ]
         self.assertEqual(solid_edges, expected_solid)
         self.assertEqual(dashed_edges, expected_dashed)
+        triage_nodes = {
+            "materia": ("PDF da matéria", "SAPL / materialegislativa"),
+            "justificativa": ("Justificativa", "Extração + ocultação de dados"),
+            "typesafe": ("TypeSafe", "Escores heurísticos"),
+            "catalogo": ("Catálogo do painel", "Exibição opcional"),
+        }
+        triage_cards = root_el.findall(
+            ".//svg:g[@data-layer='nodes']/svg:rect[@class='pl-card pl-triage-card']",
+            svg_ns,
+        )
+        self.assertEqual(
+            [card.attrib["data-node"] for card in triage_cards], list(triage_nodes)
+        )
+        self.assertGreater(
+            int(triage_cards[0].attrib["y"]),
+            int(stage_rects[-2].attrib["y"]) + int(stage_rects[-2].attrib["height"]),
+        )
+        self.assertGreater(
+            int(stage_rects[-1].attrib["y"]),
+            int(triage_cards[-1].attrib["y"]) + int(triage_cards[-1].attrib["height"]),
+        )
+        for key, expected_labels in triage_nodes.items():
+            group = root_el.find(
+                f".//svg:g[@data-layer='labels']/svg:g[@data-node='{key}']", svg_ns
+            )
+            self.assertIsNotNone(group)
+            self.assertEqual(tuple(el.text for el in group), expected_labels)
+        triage_edges = [
+            (p.attrib["data-from"], p.attrib["data-to"])
+            for p in connector_paths
+            if p.attrib.get("class") == "pl-edge pl-edge-triage"
+        ]
+        triage_keys = ["sapl", *triage_nodes, "painel"]
+        self.assertEqual(
+            triage_edges, list(zip(triage_keys[:-1], triage_keys[1:], strict=True))
+        )
+        graph_edges = [
+            p
+            for p in connector_paths
+            if "data-from" in p.attrib or "data-to" in p.attrib
+        ]
+        self.assertEqual(
+            len(graph_edges), len(solid_edges) + len(dashed_edges) + len(triage_edges)
+        )
+        for edge in graph_edges:
+            marker = (
+                triage_marker
+                if edge.attrib["class"] == "pl-edge pl-edge-triage"
+                else expected_marker
+            )
+            self.assertEqual(edge.attrib["marker-end"], f"url(#{marker})")
         return local_ids
 
     def test_readme_pipeline_assets(self) -> None:
@@ -5612,10 +5674,8 @@ const plain = v => JSON.parse(JSON.stringify(v));
             self.assertEqual(png_bytes[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(png_bytes[12:16], b"IHDR")
             width, height = struct.unpack(">II", png_bytes[16:24])
-            self.assertEqual((width, height), (1920, 712))
-            self.assertEqual(
-                png_bytes[25], 6, f"{asset_path.name} must be RGBA (color type 6)"
-            )
+            self.assertEqual((width, height), (1920, 1328))
+            self.assertIn(png_bytes[25], (2, 6), f"{asset_path.name} must be truecolor")
 
         readme = readme_path.read_text(encoding="utf-8")
         picture_match = re.search(r"<picture>(.*?)</picture>", readme, re.S)
@@ -5637,12 +5697,8 @@ const plain = v => JSON.parse(JSON.stringify(v));
         alt_text = img_match.group(1).strip()
         self.assertGreaterEqual(len(alt_text), 30)
         self.assertIn("Seven stages from SAPL", alt_text)
-        self.assertIn(
-            "SAPL metadata takes a dashed path directly to the rules", alt_text
-        )
-        self.assertIn(
-            "Lean 4 kernel checks span all categories on verified runs", alt_text
-        )
+        self.assertIn("with a metadata shortcut to the rules", alt_text)
+        self.assertIn("optional catalog display, outside Lean 4", alt_text)
         self.assertNotIn("no-lean", alt_text.lower())
         pipeline_section_match = re.search(
             r"## From PDFs to auditable findings\n(.*?)\n## ",
@@ -5651,7 +5707,11 @@ const plain = v => JSON.parse(JSON.stringify(v));
         )
         self.assertIsNotNone(pipeline_section_match)
         self.assertIn(
-            "The dashed path takes SAPL catalog metadata directly to the rules without PDF text extraction.",
+            "the dashed shortcut takes SAPL catalog metadata directly to the rules without PDF text extraction.",
+            pipeline_section_match.group(1),
+        )
+        self.assertIn(
+            "The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.",
             pipeline_section_match.group(1),
         )
         self.assertNotIn("no-lean", pipeline_section_match.group(1).lower())

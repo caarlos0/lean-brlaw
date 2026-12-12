@@ -2106,6 +2106,99 @@ dialog.law-modal::backdrop {
 .pl-arrow {
   fill: var(--accent);
 }
+.pl-triage-band {
+  fill: var(--pos-bg);
+}
+.pl-triage-card,
+.pl-edge-triage {
+  stroke: var(--pos);
+}
+.pl-triage-ink {
+  fill: var(--pos);
+}
+.pl-edge-triage {
+  stroke-dasharray: 3 4;
+}
+.home-pipeline-svg [data-layer="labels"] {
+  pointer-events: none;
+}
+.pl-card:hover {
+  stroke-width: 2;
+}
+.home-pipeline-panel:focus-within .pl-card-kernel {
+  stroke-width: 2.5;
+}
+.pl-signal {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 22 100;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-signal {
+    animation: pl-signal-flow 800ms ease-out var(--signal-delay, 0ms) both;
+  }
+  [data-to="texto"] + .pl-signal {
+    --signal-delay: 300ms;
+  }
+  [data-to="parser"] + .pl-signal {
+    --signal-delay: 600ms;
+  }
+  [data-to="regras"] + .pl-signal {
+    --signal-delay: 900ms;
+  }
+  [data-to="lean"] + .pl-signal {
+    --signal-delay: 1200ms;
+  }
+  [data-to="painel"] + .pl-signal {
+    --signal-delay: 1500ms;
+  }
+  .pl-signal-triage {
+    stroke: var(--pos);
+    stroke-dasharray: 9 6 9 100;
+    animation-duration: 1400ms;
+    --signal-delay: 1400ms;
+  }
+  [data-to="typesafe"] + .pl-signal {
+    --signal-delay: 1850ms;
+  }
+  [data-to="catalogo"] + .pl-signal {
+    --signal-delay: 2300ms;
+  }
+  [data-from="catalogo"] + .pl-signal {
+    --signal-delay: 2750ms;
+  }
+  [data-from="lean"] + .pl-signal {
+    stroke-dasharray: 6 100;
+  }
+  [data-to="materia"] + .pl-signal {
+    stroke-dasharray: 2 1 2 100;
+    --signal-delay: 700ms;
+  }
+  .pl-card-kernel {
+    animation: pl-kernel-glow 950ms ease-out 1700ms;
+  }
+}
+@keyframes pl-signal-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes pl-kernel-glow {
+  45% {
+    stroke-width: 2.5;
+    fill: color-mix(in srgb, var(--accent) 15%, var(--accent-soft));
+  }
+}
 .home-pipeline-caption {
   margin: 0;
   font-size: 13.5px;

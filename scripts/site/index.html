@@ -205,14 +205,21 @@
             <figure class="home-pipeline-figure">
               ${pipeline_desktop_svg} ${pipeline_mobile_svg}
               <figcaption class="home-pipeline-caption">
-                O caminho tracejado leva os metadados do SAPL direto às regras,
-                sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean
-                4 (<code>decide +kernel</code>) checa proposições em todas as
-                categorias: decodifica o trecho citado quando aplicável e checa
-                a regra sobre valores extraídos pelo analisador nos demais
-                casos.
+                Na auditoria formal, o desvio tracejado leva os metadados do
+                SAPL direto às regras, sem passar pelo PDF. Nas execuções
+                verificadas, o kernel do Lean 4 (<code>decide +kernel</code>)
+                checa proposições em todas as categorias: decodifica o trecho
+                citado quando aplicável e checa a regra sobre valores extraídos
+                pelo analisador nos demais casos.
               </figcaption>
             </figure>
+            <p class="home-pipeline-caveat">
+              O ramo opcional de IA sai do SAPL, analisa justificativas de
+              matérias legislativas e se junta à auditoria na publicação do
+              painel. Os escores heurísticos podem aparecer no catálogo do
+              painel. Eles não entram nas provas do Lean 4 nem comprovam autoria
+              por IA.
+            </p>
             <p class="home-pipeline-caveat">
               O Lean verifica a proposição codificada. A conferência do
               <abbr title="Portable Document Format">PDF</abbr>, do
