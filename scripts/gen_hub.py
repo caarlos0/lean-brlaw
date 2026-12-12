@@ -16,12 +16,15 @@ from scripts.city_config import (
     load_registry,
 )
 from scripts.gen_site import (
+    CITY_FLAG_EXTENSIONS,
+    CITY_FLAGS_DIR,
     LEAN_URL,
     SITE_SOCIAL_IMAGE_HEIGHT,
     SITE_SOCIAL_IMAGE_WIDTH,
     _extract_theme_bg_colors,
     _resolve_out_dir,
     _write_versioned_bytes,
+    resolve_flag_asset,
     write_site_static_assets,
 )
 from scripts.legislaturas import parse_strict_iso_date
@@ -42,8 +45,8 @@ HUB_SOCIAL_IMAGE_ALT = (
 HUB_ASSETS_DIR = Path(__file__).resolve().parent / "site" / "hub"
 HUB_TEMPLATE_PATH = HUB_ASSETS_DIR / "index.html"
 HUB_STYLES_PATH = HUB_ASSETS_DIR / "styles.css"
-HUB_FLAGS_DIR = HUB_ASSETS_DIR / "flags"
-HUB_FLAG_EXTENSIONS = (".svg", ".png")
+HUB_FLAGS_DIR = CITY_FLAGS_DIR
+HUB_FLAG_EXTENSIONS = CITY_FLAG_EXTENSIONS
 HUB_STATIC_ROOT_FILES = (
     "site.webmanifest",
     "apple-touch-icon.png",
@@ -172,26 +175,6 @@ def _kernel_status_badge(summary: ActiveCitySummary) -> tuple[str, str]:
             f"{_fmt_int(summary.total_achados)} verificados no kernel",
         )
     return ("badge-neutral", "Sem verificação no kernel registrada")
-
-
-def _resolve_flag_asset(slug: str, flags_dir: Path) -> Path:
-    matches = [
-        flags_dir / f"{slug}{ext}"
-        for ext in HUB_FLAG_EXTENSIONS
-        if (flags_dir / f"{slug}{ext}").is_file()
-    ]
-    if not matches:
-        expected = " or ".join(f"{slug}{ext}" for ext in HUB_FLAG_EXTENSIONS)
-        raise FileNotFoundError(
-            f"Missing municipal flag asset for city {slug!r} in {flags_dir} "
-            f"(expected {expected})"
-        )
-    if len(matches) > 1:
-        names = ", ".join(p.name for p in matches)
-        raise ValueError(
-            f"Ambiguous municipal flag assets for city {slug!r} in {flags_dir}: {names}"
-        )
-    return matches[0]
 
 
 def _render_source_line(label: str, url: str) -> str:
@@ -333,7 +316,8 @@ def generate_hub(
     planned_cities = registry.planned_cities()
 
     flag_paths = {
-        slug: _resolve_flag_asset(slug, resolved_flags_dir) for slug in registry.order
+        slug: resolve_flag_asset(slug, resolved_flags_dir, required=True)
+        for slug in registry.order
     }
     static_root_bytes: dict[str, bytes] = {}
     for filename in HUB_STATIC_ROOT_FILES:

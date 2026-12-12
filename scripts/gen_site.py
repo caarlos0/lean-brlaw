@@ -23,6 +23,7 @@ import zlib
 from html import escape as html_escape
 from pathlib import Path
 from string import Template
+from typing import Literal, overload
 from urllib.parse import urlsplit
 
 from scripts.categorize import TOPIC_LABELS, categorize_law
@@ -1336,6 +1337,79 @@ SITE_STYLES_PATH = SITE_ASSETS_DIR / "styles.css"
 SITE_APP_JS_PATH = SITE_ASSETS_DIR / "app.js"
 SITE_FAVICON_TEMPLATE_PATH = SITE_ASSETS_DIR / "favicon.svg"
 SOCIAL_CARDS_DIR = Path(__file__).resolve().parent / "assets" / "social-cards"
+CITY_FLAGS_DIR = SITE_ASSETS_DIR / "hub" / "flags"
+CITY_FLAG_EXTENSIONS = (".svg", ".png")
+
+
+@overload
+def resolve_flag_asset(
+    slug: str, flags_dir: Path = ..., *, required: Literal[True] = ...
+) -> Path: ...
+
+
+@overload
+def resolve_flag_asset(
+    slug: str, flags_dir: Path = ..., *, required: Literal[False]
+) -> Path | None: ...
+
+
+def resolve_flag_asset(
+    slug: str,
+    flags_dir: Path = CITY_FLAGS_DIR,
+    *,
+    required: bool = True,
+) -> Path | None:
+    """Resolve a city's vendored municipal flag asset (.svg or .png)."""
+    matches = [
+        flags_dir / f"{slug}{ext}"
+        for ext in CITY_FLAG_EXTENSIONS
+        if (flags_dir / f"{slug}{ext}").is_file()
+    ]
+    if not matches:
+        if required:
+            expected = " or ".join(f"{slug}{ext}" for ext in CITY_FLAG_EXTENSIONS)
+            raise FileNotFoundError(
+                f"Missing municipal flag asset for city {slug!r} in {flags_dir} "
+                f"(expected {expected})"
+            )
+        return None
+    if len(matches) > 1:
+        names = ", ".join(p.name for p in matches)
+        raise ValueError(
+            f"Ambiguous municipal flag assets for city {slug!r} in {flags_dir}: {names}"
+        )
+    return matches[0]
+
+
+def _render_nav_flag_html(flag_url: str, city_name: str) -> str:
+    src = html_escape(flag_url, quote=True)
+    alt = html_escape(f"Bandeira de {city_name}", quote=True)
+    return (
+        f'<img class="nav-city-flag" src="{src}" alt="{alt}" '
+        'width="28" height="20" decoding="async" />'
+    )
+
+
+def _sync_city_flag_asset(
+    assets_dir: Path, flag_src: Path | None
+) -> tuple[str, str] | None:
+    flags_dir = assets_dir / "flags"
+    if flags_dir.is_dir() and not flags_dir.is_symlink():
+        if flag_src is None:
+            shutil.rmtree(flags_dir)
+            return None
+        for existing in flags_dir.iterdir():
+            if existing.name != flag_src.name:
+                if existing.is_dir() and not existing.is_symlink():
+                    shutil.rmtree(existing)
+                else:
+                    existing.unlink()
+    elif flags_dir.exists() or flags_dir.is_symlink():
+        flags_dir.unlink()
+    if flag_src is None:
+        return None
+    flag_hash = _write_versioned_bytes(flags_dir / flag_src.name, flag_src.read_bytes())
+    return flag_src.name, flag_hash
 
 
 def render_favicon_svg(aria_label: str) -> str:
@@ -1956,12 +2030,15 @@ def generate_site(
     *,
     city: CityConfig | None = None,
     repo_root: Path | None = None,
+    flags_dir: Path | None = None,
 ) -> int:
     """Write the HTML dashboard shell, versioned static assets, and catalog/search data. Returns finding count."""
     achados = json.loads((resultados_dir / "achados.json").read_text(encoding="utf-8"))
     resumo = json.loads((resultados_dir / "resumo.json").read_text(encoding="utf-8"))
     repo_root = repo_root if repo_root is not None else out_path.parent.parent
     city = city if city is not None else load_city()
+    resolved_flags_dir = flags_dir if flags_dir is not None else CITY_FLAGS_DIR
+    flag_src = resolve_flag_asset(city.slug, resolved_flags_dir, required=False)
     theorem_urls = _index_lean_theorems(
         repo_root,
         proof_base_url=city.proof_base_url,
@@ -2109,6 +2186,7 @@ def generate_site(
     styles_hash = _write_versioned_bytes(assets_dir / "styles.css", styles_bytes)
     data_hash = _write_versioned_bytes(assets_dir / "data.js", data_js_bytes)
     app_hash = _write_versioned_bytes(assets_dir / "app.js", app_js_bytes)
+    flag_asset = _sync_city_flag_asset(assets_dir, flag_src)
 
     asset_urls_json = json.dumps(
         asset_urls,
@@ -2158,8 +2236,17 @@ def generate_site(
     )
 
     def _render_shell(root_prefix: str) -> str:
+        nav_flag_html = (
+            _render_nav_flag_html(
+                f"{root_prefix}assets/flags/{flag_asset[0]}?v={flag_asset[1]}",
+                city.name,
+            )
+            if flag_asset is not None
+            else ""
+        )
         return template.substitute(
             **common_ctx,
+            nav_flag_html=nav_flag_html,
             favicon_url=html_escape(f"{root_prefix}favicon.svg", quote=True),
             styles_css_url=html_escape(
                 f"{root_prefix}assets/styles.css?v={styles_hash}", quote=True
