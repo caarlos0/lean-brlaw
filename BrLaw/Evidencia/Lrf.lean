@@ -117,10 +117,10 @@ private def tokensArt44 (s : String) : List String :=
 private def retirarPrefixoArt44 (prefixo tokens : List String) : Option (List String) :=
   if tokens.take prefixo.length == prefixo then some (tokens.drop prefixo.length) else none
 
-private def artigoArt44 (token : String) : Option Nat := do
+private def artigoCabecalhoLrf (token : String) : Option Nat := do
   let chars := BrLaw.Texto.stringToChars token
   let digitos := chars.takeWhile ehDigitoAscii
-  if !([[], ['.'], ['º'], ['º', '.']].contains (chars.drop digitos.length)) then none else
+  if !([[], ['.'], ['º'], ['º', '.'], ['°'], ['°', '.']].contains (chars.drop digitos.length)) then none else
     let n ← decodificarNatDigitos (String.ofList digitos) 1 4
     if n > 0 then some (100 * n) else none
 
@@ -143,7 +143,7 @@ private def destinoCorrenteArt44 (tokens : List String) : Bool :=
 private def decodificarAlienacaoArt44 (receita destino : String) :
     Option (Nat × VinculoAlienacaoLrf) := do
   let "art." :: num :: corpo := tokensArt44 receita | none
-  let artigo ← artigoArt44 num
+  let artigo ← artigoCabecalhoLrf num
   let origem ← retirarPrefixoArt44 ["o", "produto", "da", "alienacao", "do"] corpo
   let bem :: "municipal" :: resto := origem | none
   if bem != "imovel" && bem != "bem" then none else
@@ -167,10 +167,25 @@ private def decodificarAlienacaoArt44 (receita destino : String) :
     | _, _ => none
     some (artigo, vinculo)
 
-private def recorteArt44 (ev : FonteTrecho) : Bool :=
-  ev.fim > ev.inicio && ev.fim - ev.inicio == ev.trechoExato.length &&
-  ev.linhaInicio > 0 && ev.linhaInicio ≤ ev.linhaFim &&
+private def contarQuebrasAntesUltimoChars : List Char → Nat → Nat
+  | [], acc | [_], acc => acc
+  | c :: rest, acc =>
+    contarQuebrasAntesUltimoChars rest (if c == '\n' then acc + 1 else acc)
+
+private def recorteTextoLrfComChars (ev : FonteTrecho) (cs : List Char) : Bool :=
+  ev.fim > ev.inicio && ev.fim - ev.inicio == cs.length &&
+  ev.linhaInicio > 0 &&
+  ev.linhaFim == ev.linhaInicio + contarQuebrasAntesUltimoChars cs 0 &&
   ev.ponteiroJson == "" && ev.trechoPartes.isEmpty
+
+private def recorteTextoLrf (ev : FonteTrecho) : Bool :=
+  recorteTextoLrfComChars ev (BrLaw.Texto.stringToChars ev.trechoExato)
+
+private def recorteCatalogoLrf (ev : FonteTrecho) : Bool :=
+  let cs := BrLaw.Texto.stringToChars ev.trechoExato
+  ev.fim > ev.inicio && ev.fim - ev.inicio == cs.length &&
+  ev.linhaInicio == 1 && ev.linhaFim == 1 &&
+  ev.trechoPartes.isEmpty
 
 def checkReceitaAlienacaoDespesaCorrenteLrf
     (evSancao evData evReceita evDestino : FonteTrecho)
@@ -181,7 +196,7 @@ def checkReceitaAlienacaoDespesaCorrenteLrf
   evData.trechoPartes.isEmpty &&
   mesmoTexto evSancao evReceita && mesmoTexto evReceita evDestino &&
   mesmaFonteTextoCatalogo evSancao evData &&
-  recorteArt44 evSancao && recorteArt44 evReceita && recorteArt44 evDestino &&
+  recorteTextoLrf evSancao && recorteTextoLrf evReceita && recorteTextoLrf evDestino &&
   evSancao.fim ≤ evReceita.inicio && evReceita.fim == evDestino.inicio &&
   evReceita.linhaFim == evDestino.linhaInicio &&
   (BrLaw.Texto.stringToChars evDestino.trechoExato).head?.any ehEspaco &&
@@ -202,6 +217,1445 @@ instance (evSancao evData evReceita evDestino : FonteTrecho)
     (dataSancao : Dia) (artigo : Nat) (vinculo : VinculoAlienacaoLrf) :
     Decidable (ReceitaAlienacaoDespesaCorrenteLrfConfere evSancao evData evReceita evDestino
       dataSancao artigo vinculo) :=
+  inferInstanceAs (Decidable (_ = true))
+
+/-! ### LRF arts. 14 e 14-A (renúncia de receita e benefícios de longo prazo a PJ) -/
+
+private def ehPontuacaoBordaLrf (c : Char) : Bool :=
+  c == '.' || c == ',' || c == ';' || c == ':' || c == '(' || c == ')' || c == '"'
+
+private def decodificarNatDigitosChars (cs : List Char) (minLen maxLen : Nat) : Option Nat :=
+  let rec go : List Char → Nat → Nat → Option Nat
+    | [], count, acc =>
+      if minLen ≤ count && count ≤ maxLen then some acc else none
+    | c :: rest, count, acc =>
+      if ehDigitoAscii c && count < maxLen then
+        go rest (count + 1) (acc * 10 + (c.toNat - '0'.toNat))
+      else
+        none
+  go cs 0 0
+
+private def fraseCompletaChars (cs : List Char) : Bool :=
+  let n := cs.length
+  if n == 0 || n > 384 then false
+  else
+    match cs.reverse.dropWhile ehEspaco with
+    | '.' :: _ | ';' :: _ => true
+    | _ => false
+
+private def tokenizarNormChars (cs : List Char) : List (List Char) :=
+  let rec go (rest : List Char) (cur : List Char) (acc : List (List Char)) : List (List Char) :=
+    match rest with
+    | [] =>
+      let acc := if cur.isEmpty then acc else cur.reverse :: acc
+      acc.reverse
+    | c :: tail =>
+      if ehEspaco c then
+        if cur.isEmpty then go tail [] acc
+        else go tail [] (cur.reverse :: acc)
+      else
+        go tail (charAsciiMinuscula c :: cur) acc
+  go cs [] []
+
+private def limparTokenChars (cs : List Char) : List Char :=
+  let cs1 := cs.dropWhile ehPontuacaoBordaLrf
+  (cs1.reverse.dropWhile ehPontuacaoBordaLrf).reverse
+
+private def tokensLimposChars (raw : List (List Char)) : List (List Char) :=
+  (raw.map limparTokenChars).filter (fun t => !t.isEmpty)
+
+private def artigoCabecalhoChars (cs : List Char) : Option Nat := do
+  let digitos := cs.takeWhile ehDigitoAscii
+  let resto := cs.drop digitos.length
+  let okSufixo := match resto with
+    | [] | ['.'] | ['º'] | ['º', '.'] | ['°'] | ['°', '.'] => true
+    | _ => false
+  if !okSufixo then none else
+    let n ← decodificarNatDigitosChars digitos 1 4
+    if n > 0 then some (100 * n) else none
+
+private def mesPtChars : List Char → Option Nat
+  | ['j', 'a', 'n', 'e', 'i', 'r', 'o'] => some 1
+  | ['f', 'e', 'v', 'e', 'r', 'e', 'i', 'r', 'o'] => some 2
+  | ['m', 'a', 'r', 'c', 'o'] | ['m', 'a', 'r', 'ç', 'o'] => some 3
+  | ['a', 'b', 'r', 'i', 'l'] => some 4
+  | ['m', 'a', 'i', 'o'] => some 5
+  | ['j', 'u', 'n', 'h', 'o'] => some 6
+  | ['j', 'u', 'l', 'h', 'o'] => some 7
+  | ['a', 'g', 'o', 's', 't', 'o'] => some 8
+  | ['s', 'e', 't', 'e', 'm', 'b', 'r', 'o'] => some 9
+  | ['o', 'u', 't', 'u', 'b', 'r', 'o'] => some 10
+  | ['n', 'o', 'v', 'e', 'm', 'b', 'r', 'o'] => some 11
+  | ['d', 'e', 'z', 'e', 'm', 'b', 'r', 'o'] => some 12
+  | _ => none
+
+private def decodificarDataBarraChars (cs : List Char) : Option Dia :=
+  match limparTokenChars cs with
+  | [d1, d2, '/', m1, m2, '/', y1, y2, y3, y4] =>
+    match decodificarNatDigitosChars [d1, d2] 2 2,
+          decodificarNatDigitosChars [m1, m2] 2 2,
+          decodificarNatDigitosChars [y1, y2, y3, y4] 4 4 with
+    | some dia, some mes, some ano => BrLaw.Texto.dataParaInt dia mes ano
+    | _, _, _ => none
+  | _ => none
+
+/-- Decodifica estritamente uma data `DD/MM/YYYY` válida (com pontuação final opcional). -/
+def decodificarDataBarraDia (s : String) : Option Dia :=
+  decodificarDataBarraChars (BrLaw.Texto.stringToChars s)
+
+private def removerOrdinalDiaChars (cs : List Char) : List Char :=
+  match cs.reverse with
+  | 'º' :: revRest | '°' :: revRest => revRest.reverse
+  | _ => cs
+
+private def decodificarDataExtenso5Chars
+    (dTok de1 mTok de2 aTok : List Char) : Option Dia :=
+  if de1 != ['d', 'e'] || de2 != ['d', 'e'] then none
+  else
+    match decodificarNatDigitosChars (removerOrdinalDiaChars dTok) 1 2,
+          mesPtChars mTok,
+          decodificarNatDigitosChars (limparTokenChars aTok) 4 4 with
+    | some dia, some mes, some ano => BrLaw.Texto.dataParaInt dia mes ano
+    | _, _, _ => none
+
+private def decodificarDataExtenso6Chars
+    (dTok ordTok de1 mTok de2 aTok : List Char) : Option Dia :=
+  if (ordTok != ['º'] && ordTok != ['°']) || de1 != ['d', 'e'] || de2 != ['d', 'e'] then none
+  else
+    match decodificarNatDigitosChars dTok 1 2,
+          mesPtChars mTok,
+          decodificarNatDigitosChars (limparTokenChars aTok) 4 4 with
+    | some dia, some mes, some ano => BrLaw.Texto.dataParaInt dia mes ano
+    | _, _, _ => none
+
+private def ehAteOuLimiteChars : List Char → Bool
+  | ['a', 't', 'e'] | ['l', 'i', 'm', 'i', 't', 'e'] => true
+  | _ => false
+
+private def ehPreenchedorAteChars : List Char → Bool
+  | ['o'] | ['a'] | ['d', 'i', 'a'] | ['d', 'a', 't', 'a'] | ['d', 'e'] | ['e', 'm'] => true
+  | _ => false
+
+private def avancarJanelaPrazoChars (tok : List Char) (ateWin antesWin : Nat) : Nat × Nat :=
+  let ate' :=
+    if ehAteOuLimiteChars tok then 4
+    else if ateWin > 0 && ehPreenchedorAteChars tok then ateWin - 1
+    else 0
+  let antes' :=
+    if tok == ['a', 'n', 't', 'e', 's'] then 2
+    else if antesWin > 0 && tok == ['d', 'e'] then antesWin - 1
+    else 0
+  (ate', antes')
+
+/-- Extrai uma única data válida (por extenso ou `DD/MM/YYYY`) dos tokens já normalizados.
+    Quando `rejeitarAte = true`, rejeita datas precedidas por `até [o/a] [dia/data] [de]`,
+    `limite` ou `antes de` (prazos-limite). -/
+private def extrairDataUnicaChars (rawToks : List (List Char)) (rejeitarAte : Bool) : Option Dia :=
+  let rec go : Nat → List (List Char) → Nat → Nat → List Dia → Bool → Option Dia
+    | _, [], _, _, found, rejected =>
+      if rejected then none
+      else
+        match found with
+        | [d] => some d
+        | _ => none
+    | 0, _, _, _, _, _ => none
+    | fuel + 1, rest, ateWin, antesWin, found, rejected =>
+      if rejected then none
+      else
+        match rest with
+        | [] => none
+        | t :: tail =>
+          let curClean := limparTokenChars t
+          let emPrazoLimite := rejeitarAte && (ateWin > 0 || antesWin > 0)
+          match decodificarDataBarraChars t with
+          | some d =>
+            let (a', b') := avancarJanelaPrazoChars curClean ateWin antesWin
+            go fuel tail a' b' (d :: found) emPrazoLimite
+          | none =>
+            let ext5? :=
+              match rest with
+              | dTok :: de1 :: mTok :: de2 :: aTok :: after5 =>
+                match decodificarDataExtenso5Chars dTok de1 mTok de2 aTok with
+                | some dt => some (dt, aTok, after5)
+                | none => none
+              | _ => none
+            match ext5? with
+            | some (dt, lastTok, after5) =>
+              let (a', b') := avancarJanelaPrazoChars (limparTokenChars lastTok) 0 0
+              go fuel after5 a' b' (dt :: found) emPrazoLimite
+            | none =>
+              let ext6? :=
+                match rest with
+                | dTok :: ordTok :: de1 :: mTok :: de2 :: aTok :: after6 =>
+                  match decodificarDataExtenso6Chars dTok ordTok de1 mTok de2 aTok with
+                  | some dt => some (dt, aTok, after6)
+                  | none => none
+                | _ => none
+              match ext6? with
+              | some (dt, lastTok, after6) =>
+                let (a', b') := avancarJanelaPrazoChars (limparTokenChars lastTok) 0 0
+                go fuel after6 a' b' (dt :: found) emPrazoLimite
+              | none =>
+                let (a', b') := avancarJanelaPrazoChars curClean ateWin antesWin
+                go fuel tail a' b' found false
+  go rawToks.length rawToks 0 0 [] false
+
+private def ehMarcadorNumLrf : List Char → Bool
+  | ['n'] | ['n', 'º'] | ['n', '°'] => true
+  | _ => false
+
+/-- Verifica referência explícita ao art. 14 da LRF (LC 101/2000), distinguindo `14` de `14-a`. -/
+private def contemRefLrfArt14Chars (clean : List (List Char)) : Bool :=
+  let rec go : List (List Char) → Bool → Bool → Bool
+    | [], temArt14, temLrf => temArt14 && temLrf
+    | toks, temArt14, temLrf =>
+      if temArt14 && temLrf then true
+      else
+        let art14' := temArt14 || match toks with
+          | ['a', 'r', 't'] :: ['1', '4'] :: _
+          | ['a', 'r', 't', 'i', 'g', 'o'] :: ['1', '4'] :: _ => true
+          | _ => false
+        let lrf' := temLrf || match toks with
+          | ['l', 'r', 'f'] :: _ => true
+          | ['r', 'e', 's', 'p', 'o', 'n', 's', 'a', 'b', 'i', 'l', 'i', 'd', 'a', 'd', 'e'] ::
+            ['f', 'i', 's', 'c', 'a', 'l'] :: _ => true
+          | ['l', 'c'] :: ['1', '0', '1', '/', '2', '0', '0', '0'] :: _ => true
+          | ['l', 'c'] :: ['1', '0', '1'] :: ['d', 'e'] :: ['2', '0', '0', '0'] :: _ => true
+          | ['l', 'c'] :: m :: ['1', '0', '1', '/', '2', '0', '0', '0'] :: _ => ehMarcadorNumLrf m
+          | ['l', 'e', 'i'] :: ['c', 'o', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'r'] ::
+            ['1', '0', '1', '/', '2', '0', '0', '0'] :: _ => true
+          | ['l', 'e', 'i'] :: ['c', 'o', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'r'] ::
+            m :: ['1', '0', '1', '/', '2', '0', '0', '0'] :: _ =>
+            ehMarcadorNumLrf m || m == ['n', 'o']
+          | ['l', 'e', 'i'] :: ['c', 'o', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'r'] ::
+            ['1', '0', '1'] :: ['d', 'e'] :: ['2', '0', '0', '0'] :: _ => true
+          | ['l', 'e', 'i'] :: ['c', 'o', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'r'] ::
+            m :: ['1', '0', '1'] :: ['d', 'e'] :: ['2', '0', '0', '0'] :: _ => ehMarcadorNumLrf m
+          | _ => false
+        match toks with
+        | _ :: rest => go rest art14' lrf'
+        | [] => art14' && lrf'
+  go clean false false
+
+private def contemViaIChars : List (List Char) → Bool
+  | [] => false
+  | toks =>
+    let hit := match toks with
+      | ['i', 'n', 'c', 'i', 's', 'o'] :: ['i'] :: _ => true
+      | ['a', 'r', 't'] :: ['1', '4'] :: ['i'] :: _
+      | ['a', 'r', 't', 'i', 'g', 'o'] :: ['1', '4'] :: ['i'] :: _ => true
+      | ['e', 's', 't', 'i', 'm', 'a', 't', 'i', 'v', 'a'] :: ['d', 'e'] ::
+        ['r', 'e', 'c', 'e', 'i', 't', 'a'] :: ['d', 'a'] ::
+        ['l', 'e', 'i'] :: ['o', 'r', 'c', 'a', 'm', 'e', 'n', 't', 'a', 'r', 'i', 'a'] :: _ => true
+      | ['e', 's', 't', 'i', 'm', 'a', 't', 'i', 'v', 'a'] :: ['d', 'e'] ::
+        ['r', 'e', 'c', 'e', 'i', 't', 'a'] :: ['d', 'a'] :: ['l', 'o', 'a'] :: _ => true
+      | ['n', 'a', 'o'] :: ['a', 'f', 'e', 't', 'a', 'r', 'a'] :: ['a', 's'] ::
+        ['m', 'e', 't', 'a', 's'] :: ['d', 'e'] ::
+        ['r', 'e', 's', 'u', 'l', 't', 'a', 'd', 'o', 's'] :: ['f', 'i', 's', 'c', 'a', 'i', 's'] :: _ => true
+      | _ => false
+    if hit then true
+    else match toks with
+      | _ :: rest => contemViaIChars rest
+      | [] => false
+
+private def ehPalavraExclBeneficio1 : List Char → Bool
+  | ['t', 'a', 'r', 'i', 'f', 'a'] | ['t', 'a', 'r', 'i', 'f', 'a', 's']
+  | ['c', 'a', 'l', 'a', 'm', 'i', 'd', 'a', 'd', 'e']
+  | ['e', 'm', 'e', 'r', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['v', 'e', 'd', 'a', 'd', 'a'] | ['v', 'e', 'd', 'a', 'd', 'o']
+  | ['p', 'r', 'o', 'i', 'b', 'i', 'd', 'a'] | ['p', 'r', 'o', 'i', 'b', 'i', 'd', 'o']
+  | ['r', 'e', 'v', 'o', 'g', 'a'] | ['r', 'e', 'v', 'o', 'g', 'a', 'd', 'o']
+  | ['r', 'e', 'v', 'o', 'g', 'a', 'd', 'a'] => true
+  | _ => false
+
+private def ehVerboFicaSg : List Char → Bool
+  | ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'o'] | ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'a']
+  | ['i', 'n', 's', 't', 'i', 't', 'u', 'i', 'd', 'o'] | ['i', 'n', 's', 't', 'i', 't', 'u', 'i', 'd', 'a']
+  | ['o', 'u', 't', 'o', 'r', 'g', 'a', 'd', 'o'] | ['o', 'u', 't', 'o', 'r', 'g', 'a', 'd', 'a']
+  | ['a', 'u', 't', 'o', 'r', 'i', 'z', 'a', 'd', 'o'] | ['a', 'u', 't', 'o', 'r', 'i', 'z', 'a', 'd', 'a']
+  | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'o'] | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'a']
+  | ['i', 's', 'e', 'n', 't', 'o'] | ['i', 's', 'e', 'n', 't', 'a']
+  | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'o'] | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'a']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'o'] | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'a']
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'o'] | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'a'] => true
+  | _ => false
+
+private def ehVerboFicaPl : List Char → Bool
+  | ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'o', 's'] | ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'a', 's']
+  | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'o', 's'] | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'a', 's']
+  | ['i', 's', 'e', 'n', 't', 'o', 's'] | ['i', 's', 'e', 'n', 't', 'a', 's']
+  | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'o', 's'] | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'a', 's']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'o', 's'] | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'a', 's'] => true
+  | _ => false
+
+private def ehVerboDiretoBeneficio : List Char → Bool
+  | ['c', 'o', 'n', 'c', 'e', 'd', 'e'] | ['c', 'o', 'n', 'c', 'e', 'd', 'e', 'm']
+  | ['i', 'n', 's', 't', 'i', 't', 'u', 'i'] | ['o', 'u', 't', 'o', 'r', 'g', 'a']
+  | ['r', 'e', 'd', 'u', 'z'] | ['i', 's', 'e', 'n', 't', 'a']
+  | ['r', 'e', 'm', 'i', 't', 'e'] | ['a', 'n', 'i', 's', 't', 'i', 'a'] => true
+  | _ => false
+
+private def ehPalavraNaturezaTributaria1 : List Char → Bool
+  | ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o'] | ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'a']
+  | ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o', 's'] | ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'a', 's']
+  | ['t', 'r', 'i', 'b', 'u', 't', 'o'] | ['t', 'r', 'i', 'b', 'u', 't', 'o', 's']
+  | ['f', 'i', 's', 'c', 'a', 'l'] | ['f', 'i', 's', 'c', 'a', 'i', 's']
+  | ['i', 'm', 'p', 'o', 's', 't', 'o'] | ['i', 'm', 'p', 'o', 's', 't', 'o', 's']
+  | ['i', 'p', 't', 'u'] | ['i', 's', 's'] | ['i', 's', 's', 'q', 'n'] | ['i', 't', 'b', 'i']
+  | ['t', 'a', 'x', 'a'] | ['t', 'a', 'x', 'a', 's']
+  | ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a'] | ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a', 's'] => true
+  | _ => false
+
+private def ehPalavraRenunciaDireta1 : List Char → Bool
+  | ['i', 's', 'e', 'n', 'c', 'a', 'o']
+  | ['i', 's', 'e', 'n', 't', 'o'] | ['i', 's', 'e', 'n', 't', 'a']
+  | ['i', 's', 'e', 'n', 't', 'o', 's'] | ['i', 's', 'e', 'n', 't', 'a', 's']
+  | ['r', 'e', 'm', 'i', 's', 's', 'a', 'o']
+  | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'o'] | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'a']
+  | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'o', 's'] | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'a', 's']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'o'] | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'a']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'o', 's'] | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'a', 's']
+  | ['d', 'i', 'f', 'e', 'r', 'i', 'm', 'e', 'n', 't', 'o'] => true
+  | _ => false
+
+private def ehPalavraReducaoVerb1 : List Char → Bool
+  | ['r', 'e', 'd', 'u', 'c', 'a', 'o'] | ['r', 'e', 'd', 'u', 'c', 'o', 'e', 's']
+  | ['d', 'e', 's', 'c', 'o', 'n', 't', 'o'] | ['d', 'e', 's', 'c', 'o', 'n', 't', 'o', 's']
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a'] | ['r', 'e', 'd', 'u', 'z']
+  | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'o'] | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'a']
+  | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'o', 's'] | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'a', 's'] => true
+  | _ => false
+
+private def ehPalavraReducaoObj1 : List Char → Bool
+  | ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a'] | ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a', 's']
+  | ['t', 'r', 'i', 'b', 'u', 't', 'o'] | ['t', 'r', 'i', 'b', 'u', 't', 'o', 's']
+  | ['i', 'm', 'p', 'o', 's', 't', 'o'] | ['i', 'm', 'p', 'o', 's', 't', 'o', 's']
+  | ['i', 'p', 't', 'u'] | ['i', 's', 's'] | ['i', 's', 's', 'q', 'n'] | ['i', 't', 'b', 'i']
+  | ['t', 'a', 'x', 'a'] | ['t', 'a', 'x', 'a', 's']
+  | ['j', 'u', 'r', 'o', 's'] | ['m', 'u', 'l', 't', 'a'] | ['m', 'u', 'l', 't', 'a', 's'] => true
+  | _ => false
+
+private def ehVerboDiretoRenuncia1 : List Char → Bool
+  | ['r', 'e', 'd', 'u', 'z'] | ['i', 's', 'e', 'n', 't', 'a']
+  | ['r', 'e', 'm', 'i', 't', 'e'] | ['a', 'n', 'i', 's', 't', 'i', 'a'] => true
+  | _ => false
+
+private def ehVerboFicaDiretoRenuncia1 : List Char → Bool
+  | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'o'] | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'a']
+  | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'o', 's'] | ['r', 'e', 'd', 'u', 'z', 'i', 'd', 'a', 's']
+  | ['i', 's', 'e', 'n', 't', 'o'] | ['i', 's', 'e', 'n', 't', 'a']
+  | ['i', 's', 'e', 'n', 't', 'o', 's'] | ['i', 's', 'e', 'n', 't', 'a', 's']
+  | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'o'] | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'a']
+  | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'o', 's'] | ['r', 'e', 'm', 'i', 't', 'i', 'd', 'a', 's']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'o'] | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'a']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'o', 's'] | ['a', 'n', 'i', 's', 't', 'i', 'a', 'd', 'a', 's']
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'o'] | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'a'] => true
+  | _ => false
+
+private def ehConectorNegBeneficio : List Char → Bool
+  | ['o', 'u'] | ['n', 'e', 'm'] | ['e'] | ['o'] | ['a'] | ['o', 's'] | ['a', 's'] | ['d', 'e'] => true
+  | _ => false
+
+private def decodificarBeneficioTributarioArt14Chars
+    (cs : List Char) (rawToks clean : List (List Char)) : Option Nat := do
+  if !fraseCompletaChars cs then none else
+    let ['a', 'r', 't', '.'] :: num :: _ := rawToks | none
+    let artigo ← artigoCabecalhoChars num
+    let rec scan
+        (toks : List (List Char))
+        (excl carGeral carNaoGeral tax renDir redVerb redObj : Bool)
+        (negWin grantWin : Nat) : Bool :=
+      if excl then false
+      else match toks with
+      | [] =>
+        let isencaoGeral := carGeral && !carNaoGeral
+        !isencaoGeral && tax && (renDir || (redVerb && redObj))
+      | t :: rest =>
+        let ehNegTok := t == ['s', 'e', 'm'] || t == ['n', 'a', 'o']
+        let ehRenDirTok := ehPalavraRenunciaDireta1 t || match toks with
+          | ['c', 'r', 'e', 'd', 'i', 't', 'o'] :: ['p', 'r', 'e', 's', 'u', 'm', 'i', 'd', 'o'] :: _
+          | ['s', 'u', 'b', 's', 'i', 'd', 'i', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o'] :: _
+          | ['s', 'u', 'b', 's', 'i', 'd', 'i', 'o'] :: ['f', 'i', 's', 'c', 'a', 'l'] :: _
+          | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'o'] :: ['f', 'i', 's', 'c', 'a', 'l'] :: _
+          | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'o', 's'] :: ['f', 'i', 's', 'c', 'a', 'i', 's'] :: _
+          | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o'] :: _
+          | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'o', 's'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o', 's'] :: _
+          | ['i', 'n', 'c', 'e', 'n', 't', 'i', 'v', 'o'] :: ['f', 'i', 's', 'c', 'a', 'l'] :: _
+          | ['i', 'n', 'c', 'e', 'n', 't', 'i', 'v', 'o', 's'] :: ['f', 'i', 's', 'c', 'a', 'i', 's'] :: _
+          | ['i', 'n', 'c', 'e', 'n', 't', 'i', 'v', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o'] :: _
+          | ['i', 'n', 'c', 'e', 'n', 't', 'i', 'v', 'o', 's'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o', 's'] :: _
+          | ['r', 'e', 'n', 'u', 'n', 'c', 'i', 'a'] :: ['d', 'e'] :: ['r', 'e', 'c', 'e', 'i', 't', 'a'] :: _
+          | ['r', 'e', 'n', 'u', 'n', 'c', 'i', 'a'] :: ['f', 'i', 's', 'c', 'a', 'l'] :: _ => true
+          | _ => false
+        let ehRedVerbTok := ehPalavraReducaoVerb1 t
+        let ehVerboGrant := ehVerboDiretoBeneficio t || match toks with
+          | ['f', 'i', 'c', 'a'] :: w :: _ => ehVerboFicaSg w
+          | ['f', 'i', 'c', 'a', 'm'] :: w :: _ => ehVerboFicaPl w
+          | _ => false
+        let ehVerboDiretoRen := ehVerboDiretoRenuncia1 t || match toks with
+          | ['f', 'i', 'c', 'a'] :: w :: _ => ehVerboFicaDiretoRenuncia1 w
+          | ['f', 'i', 'c', 'a', 'm'] :: w :: _ => ehVerboFicaDiretoRenuncia1 w
+          | _ => false
+        let negadoAqui := negWin > 0 && (ehRenDirTok || ehRedVerbTok || ehVerboDiretoRen)
+        let excl' := negadoAqui || ehPalavraExclBeneficio1 t || match toks with
+          | ['n', 'a', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o'] :: _
+          | ['n', 'a', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'o', 's'] :: _
+          | ['n', 'a', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'a'] :: _
+          | ['n', 'a', 'o'] :: ['t', 'r', 'i', 'b', 'u', 't', 'a', 'r', 'i', 'a', 's'] :: _
+          | ['p', 'r', 'e', 'c', 'o'] :: ['p', 'u', 'b', 'l', 'i', 'c', 'o'] :: _
+          | ['p', 'r', 'e', 'c', 'o', 's'] :: ['p', 'u', 'b', 'l', 'i', 'c', 'o', 's'] :: _
+          | ['m', 'u', 'l', 't', 'a'] :: ['a', 'd', 'm', 'i', 'n', 'i', 's', 't', 'r', 'a', 't', 'i', 'v', 'a'] :: _
+          | ['m', 'u', 'l', 't', 'a', 's'] :: ['a', 'd', 'm', 'i', 'n', 'i', 's', 't', 'r', 'a', 't', 'i', 'v', 'a', 's'] :: _
+          | ['c', 'r', 'e', 'd', 'i', 't', 'o'] :: ['p', 'r', 'i', 'v', 'a', 'd', 'o'] :: _
+          | ['c', 'r', 'e', 'd', 'i', 't', 'o', 's'] :: ['p', 'r', 'i', 'v', 'a', 'd', 'o', 's'] :: _
+          | ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: ['d', 'e'] :: ['c', 'r', 'e', 'd', 'i', 't', 'o'] :: _
+          | ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: ['d', 'e'] :: ['c', 'r', 'e', 'd', 'i', 't', 'o', 's'] :: _
+          | ['d', 'e', 'b', 'i', 't', 'o', 's'] :: ['c', 'i', 'v', 'i', 's'] :: _
+          | ['c', 'u', 's', 't', 'o'] :: ['d', 'e'] :: ['c', 'o', 'b', 'r', 'a', 'n', 'c', 'a'] :: _
+          | ['c', 'u', 's', 't', 'o', 's'] :: ['d', 'e'] :: ['c', 'o', 'b', 'r', 'a', 'n', 'c', 'a'] :: _
+          | ['i', 'n', 'f', 'e', 'r', 'i', 'o', 'r'] :: ['a', 'o'] :: ['c', 'u', 's', 't', 'o'] :: _
+          | ['i', 'n', 'f', 'e', 'r', 'i', 'o', 'r', 'e', 's'] :: ['a', 'o', 's'] :: ['c', 'u', 's', 't', 'o', 's'] :: _
+          | ['n', 'a', 'o'] :: ['c', 'o', 'n', 'c', 'e', 'd', 'e'] :: _
+          | ['n', 'a', 'o'] :: ['i', 'm', 'p', 'l', 'i', 'c', 'a'] :: _
+          | ['n', 'a', 'o'] :: ['c', 'o', 'n', 's', 't', 'i', 't', 'u', 'i'] :: _
+          | ['s', 'e', 'm'] :: ['r', 'e', 'n', 'u', 'n', 'c', 'i', 'a'] :: _
+          | ['f', 'o', 'i'] :: ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'a'] :: _
+          | ['f', 'o', 'i'] :: ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'o'] :: _
+          | ['f', 'o', 'r', 'a', 'm'] :: ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'a', 's'] :: _
+          | ['f', 'o', 'r', 'a', 'm'] :: ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'o', 's'] :: _ => true
+          | _ => false
+        let carGeral' := carGeral || match toks with
+          | ['c', 'a', 'r', 'a', 't', 'e', 'r'] :: ['g', 'e', 'r', 'a', 'l'] :: _ => true
+          | _ => false
+        let carNaoGeral' := carNaoGeral || match toks with
+          | ['c', 'a', 'r', 'a', 't', 'e', 'r'] :: ['n', 'a', 'o'] :: ['g', 'e', 'r', 'a', 'l'] :: _ => true
+          | _ => false
+        let ehBaseCalc := match toks with
+          | ['b', 'a', 's', 'e'] :: ['d', 'e'] :: ['c', 'a', 'l', 'c', 'u', 'l', 'o'] :: _ => true
+          | _ => false
+        let tax' := tax || ehPalavraNaturezaTributaria1 t || ehBaseCalc || match toks with
+          | ['c', 'o', 'n', 't', 'r', 'i', 'b', 'u', 'i', 'c', 'a', 'o'] :: ['d', 'e'] ::
+            ['m', 'e', 'l', 'h', 'o', 'r', 'i', 'a'] :: _ => true
+          | _ => false
+        let emPosicaoAfirmativa := negWin == 0 && (grantWin > 0 || ehVerboDiretoRen)
+        let renDir' := renDir || (emPosicaoAfirmativa && ehRenDirTok)
+        let redVerb' := redVerb || (emPosicaoAfirmativa && ehRedVerbTok)
+        let redObj' := redObj || ehPalavraReducaoObj1 t || ehBaseCalc
+        let negWin' :=
+          if ehNegTok then 4
+          else if negWin > 0 && ehConectorNegBeneficio t then 3
+          else if negWin > 0 then negWin - 1
+          else 0
+        let grantWin' :=
+          if ehNegTok then 0
+          else if ehVerboGrant then 6
+          else if t == ['c', 'o', 'm'] then max grantWin 3
+          else if grantWin > 0 then grantWin - 1
+          else 0
+        scan rest excl' carGeral' carNaoGeral' tax' renDir' redVerb' redObj' negWin' grantWin'
+    if scan clean false false false false false false false 0 0 then
+      some artigo
+    else
+      none
+
+/-- Decodifica cláusula operativa completa de concessão de benefício tributário com renúncia de receita,
+    retornando a designação do artigo (`100 * n`). Exclui débitos não tributários, parcelamento puro,
+    compensação de crédito privado, cancelamento abaixo do custo de cobrança e calamidade/emergência. -/
+def decodificarBeneficioTributarioArt14 (s : String) : Option Nat :=
+  let cs := BrLaw.Texto.stringToChars s
+  let raw := tokenizarNormChars cs
+  decodificarBeneficioTributarioArt14Chars cs raw (tokensLimposChars raw)
+
+private def ehPalavraExercicioLrf : List Char → Bool
+  | ['e', 'x', 'e', 'r', 'c', 'i', 'c', 'i', 'o', 's']
+  | ['e', 'x', 'e', 'r', 'c', 'i', 'c', 'i', 'o']
+  | ['a', 'n', 'o', 's']
+  | ['t', 'r', 'i', 'e', 'n', 'i', 'o'] => true
+  | _ => false
+
+private def ehPalavraAbertoCrono1 : List Char → Bool
+  | ['i', 'n', 'c', 'l', 'u', 's', 'i', 'v', 'e']
+  | ['s', 'e', 'g', 'u', 'i', 'n', 't', 'e', 's']
+  | ['p', 'a', 'r', 'c', 'i', 'a', 'l']
+  | ['p', 'r', 'e', 'l', 'i', 'm', 'i', 'n', 'a', 'r']
+  | ['e', 'x', 'e', 'm', 'p', 'l', 'i', 'f', 'i', 'c', 'a', 't', 'i', 'v', 'o']
+  | ['c', 'a', 'l', 'a', 'm', 'i', 'd', 'a', 'd', 'e']
+  | ['e', 'm', 'e', 'r', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['b', 'a', 's', 'e', 'a', 'd', 'a'] | ['b', 'a', 's', 'e', 'a', 'd', 'o']
+  | ['a', 'r', 'r', 'e', 'c', 'a', 'd', 'a', 'c', 'a', 'o']
+  | ['a', 'r', 'r', 'e', 'c', 'a', 'd', 'a', 'd', 'a'] | ['a', 'r', 'r', 'e', 'c', 'a', 'd', 'a', 'd', 'o']
+  | ['h', 'i', 's', 't', 'o', 'r', 'i', 'c', 'o'] | ['h', 'i', 's', 't', 'o', 'r', 'i', 'c', 'a']
+  | ['a', 'n', 't', 'e', 'r', 'i', 'o', 'r', 'e', 's'] => true
+  | _ => false
+
+private def decodificarCronogramaArt14Chars (cs : List Char) : Option (Nat × Nat × Nat) :=
+  if !fraseCompletaChars cs then none
+  else
+    let clean := tokensLimposChars (tokenizarNormChars cs)
+    let rec scan
+        (toks : List (List Char))
+        (temImpacto temExercicio temAberto : Bool)
+        (anosRev : List Nat)
+        (temFechado : Option (Nat × Nat × Nat)) : Option (Nat × Nat × Nat) :=
+      if temAberto then none
+      else match toks with
+      | [] =>
+        if !temImpacto || !temExercicio then none
+        else match anosRev.reverse, temFechado with
+          | [a1, a2, a3], some (f1, f2, f3) =>
+            if a1 == f1 && a2 == f2 && a3 == f3 && a1 != a2 && a1 != a3 && a2 != a3 then
+              some (a1, a2, a3)
+            else none
+          | _, _ => none
+      | t :: rest =>
+        let imp' := temImpacto || match toks with
+          | ['i', 'm', 'p', 'a', 'c', 't', 'o'] :: ['o', 'r', 'c', 'a', 'm', 'e', 'n', 't', 'a', 'r', 'i', 'o'] :: _
+          | ['i', 'm', 'p', 'a', 'c', 't', 'o'] ::
+            ['o', 'r', 'c', 'a', 'm', 'e', 'n', 't', 'a', 'r', 'i', 'o', '-', 'f', 'i', 'n', 'a', 'n', 'c', 'e', 'i', 'r', 'o'] :: _
+          | ['i', 'm', 'p', 'a', 'c', 't', 'o'] :: ['f', 'i', 'n', 'a', 'n', 'c', 'e', 'i', 'r', 'o'] :: _
+          | ['e', 's', 't', 'i', 'm', 'a', 't', 'i', 'v', 'a'] :: ['d', 'e'] :: ['i', 'm', 'p', 'a', 'c', 't', 'o'] :: _
+          | ['e', 's', 't', 'i', 'm', 'a', 't', 'i', 'v', 'a'] :: ['d', 'o'] :: ['i', 'm', 'p', 'a', 'c', 't', 'o'] :: _ => true
+          | _ => false
+        let ex' := temExercicio || ehPalavraExercicioLrf t
+        let aberto' := ehPalavraAbertoCrono1 t || match toks with
+          | ['e', 'n', 't', 'r', 'e'] :: ['o', 'u', 't', 'r', 'o', 's'] :: _
+          | ['d', 'e', 'n', 't', 'r', 'e'] :: ['o', 'u', 't', 'r', 'o', 's'] :: _
+          | ['n', 'a', 'o'] :: ['e', 'x', 'a', 'u', 's', 't', 'i', 'v', 'o'] :: _
+          | ['a'] :: ['p', 'a', 'r', 't', 'i', 'r'] :: _
+          | ['e'] :: ['p', 'o', 's', 't', 'e', 'r', 'i', 'o', 'r', 'e', 's'] :: _
+          | ['e'] :: ['s', 'u', 'b', 's', 'e', 'q', 'u', 'e', 'n', 't', 'e', 's'] :: _
+          | ['c', 'o', 'm'] :: ['b', 'a', 's', 'e'] :: _
+          | ['m', 'e', 'd', 'i', 'a'] :: ['d', 'o', 's'] :: _
+          | ['m', 'e', 'd', 'i', 'a'] :: ['d', 'e'] :: _
+          | ['a', 'p', 'u', 'r', 'a', 'd', 'a'] :: ['n', 'o', 's'] :: _
+          | ['a', 'p', 'u', 'r', 'a', 'd', 'o'] :: ['n', 'o', 's'] :: _
+          | ['r', 'e', 'a', 'l', 'i', 'z', 'a', 'd', 'a'] :: ['n', 'o', 's'] :: _
+          | ['r', 'e', 'a', 'l', 'i', 'z', 'a', 'd', 'o'] :: ['n', 'o', 's'] :: _
+          | ['c', 'u', 's', 't', 'o'] :: ['d', 'e'] :: ['c', 'o', 'b', 'r', 'a', 'n', 'c', 'a'] :: _
+          | ['c', 'u', 's', 't', 'o', 's'] :: ['d', 'e'] :: ['c', 'o', 'b', 'r', 'a', 'n', 'c', 'a'] :: _ => true
+          | _ => false
+        let anosRev' := match decodificarNatDigitosChars t 4 4 with
+          | some y => if 1900 ≤ y && y ≤ 2100 then y :: anosRev else anosRev
+          | none => anosRev
+        let fechado' := match temFechado with
+          | some _ => temFechado
+          | none => match toks with
+            | t1 :: t2 :: ['e'] :: t3 :: _ =>
+              match decodificarNatDigitosChars t1 4 4,
+                    decodificarNatDigitosChars t2 4 4,
+                    decodificarNatDigitosChars t3 4 4 with
+              | some y1, some y2, some y3 =>
+                if 1900 ≤ y1 && y1 ≤ 2100 && 1900 ≤ y2 && y2 ≤ 2100 && 1900 ≤ y3 && y3 ≤ 2100 then
+                  some (y1, y2, y3)
+                else none
+              | _, _, _ => none
+            | _ => none
+        scan rest imp' ex' aberto' anosRev' fechado'
+    scan clean false false false [] none
+
+/-- Decodifica um cronograma completo e fechado de exatamente 3 exercícios distintos na cláusula
+    de estimativa de impacto orçamentário-financeiro. Rejeita listas incompletas ou abertas. -/
+def decodificarCronogramaArt14 (s : String) : Option (Nat × Nat × Nat) :=
+  decodificarCronogramaArt14Chars (BrLaw.Texto.stringToChars s)
+
+private def ehAuxiliarDispensa1 : List Char → Bool
+  | ['f', 'i', 'c', 'a'] | ['f', 'i', 'c', 'a', 'm']
+  | ['e'] | ['s', 'a', 'o'] | ['s', 'e', 'r', 'a'] | ['s', 'e', 'r', 'a', 'o']
+  | ['c', 'o', 'n', 's', 'i', 'd', 'e', 'r', 'a', '-', 's', 'e']
+  | ['d', 'e', 'c', 'l', 'a', 'r', 'a', '-', 's', 'e'] => true
+  | _ => false
+
+private def ehParticipioDispensa1 : List Char → Bool
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'a']
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'o']
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'a', 's']
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'o', 's']
+  | ['i', 'n', 'a', 'p', 'l', 'i', 'c', 'a', 'v', 'e', 'l']
+  | ['a', 'f', 'a', 's', 't', 'a', 'd', 'a'] | ['a', 'f', 'a', 's', 't', 'a', 'd', 'o']
+  | ['e', 'x', 'o', 'n', 'e', 'r', 'a', 'd', 'o'] | ['e', 'x', 'o', 'n', 'e', 'r', 'a', 'd', 'a'] => true
+  | _ => false
+
+private def ehPalavraDispensaAutonoma1 : List Char → Bool
+  | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', '-', 's', 'e']
+  | ['p', 'r', 'e', 's', 'c', 'i', 'n', 'd', 'e']
+  | ['p', 'r', 'e', 's', 'c', 'i', 'n', 'd', 'e', 'm']
+  | ['i', 'n', 'd', 'e', 'p', 'e', 'n', 'd', 'e', 'n', 't', 'e', 'm', 'e', 'n', 't', 'e'] => true
+  | _ => false
+
+private def ehPalavraDispensa1 (t : List Char) : Bool :=
+  ehParticipioDispensa1 t || ehPalavraDispensaAutonoma1 t ||
+    t == ['d', 'i', 's', 'p', 'e', 'n', 's', 'a']
+
+private def ehPalavraObjetoArt14 : List Char → Bool
+  | ['o', 'b', 's', 'e', 'r', 'v', 'a', 'n', 'c', 'i', 'a']
+  | ['c', 'u', 'm', 'p', 'r', 'i', 'm', 'e', 'n', 't', 'o']
+  | ['e', 'x', 'i', 'g', 'e', 'n', 'c', 'i', 'a'] | ['e', 'x', 'i', 'g', 'e', 'n', 'c', 'i', 'a', 's']
+  | ['e', 's', 't', 'i', 'm', 'a', 't', 'i', 'v', 'a'] | ['i', 'm', 'p', 'a', 'c', 't', 'o']
+  | ['r', 'e', 'q', 'u', 'i', 's', 'i', 't', 'o', 's'] | ['r', 'e', 'q', 'u', 'i', 's', 'i', 't', 'o']
+  | ['d', 'i', 's', 'p', 'o', 's', 't', 'o'] | ['a', 'p', 'l', 'i', 'c', 'a', 'c', 'a', 'o'] => true
+  | _ => false
+
+private def decodificarDispensaArt14Chars (cs : List Char) : Bool :=
+  if !fraseCompletaChars cs then false
+  else
+    let clean := tokensLimposChars (tokenizarNormChars cs)
+    if !contemRefLrfArt14Chars clean || contemViaIChars clean then false
+    else
+      let rec scan (toks : List (List Char)) (excl disp obj : Bool) (naoWin : Nat) : Bool :=
+        if excl then false
+        else match toks with
+        | [] => disp && obj
+        | t :: rest =>
+          let ehNaoSeAplica := match toks with
+            | ['n', 'a', 'o'] :: ['s', 'e'] :: ['a', 'p', 'l', 'i', 'c', 'a'] :: _
+            | ['n', 'a', 'o'] :: ['s', 'e'] :: ['a', 'p', 'l', 'i', 'c', 'a', 'm'] :: _ => true
+            | _ => false
+          let negDispAqui := naoWin > 0 && ehPalavraDispensa1 t
+          let excl' :=
+            negDispAqui ||
+            t == ['c', 'a', 'l', 'a', 'm', 'i', 'd', 'a', 'd', 'e'] ||
+            t == ['e', 'm', 'e', 'r', 'g', 'e', 'n', 'c', 'i', 'a'] ||
+            match toks with
+            | ['v', 'e', 'd', 'a', 'd', 'a'] :: ['a'] :: ['d', 'i', 's', 'p', 'e', 'n', 's', 'a'] :: _
+            | ['i', 'n', 'c', 'i', 's', 'o'] :: ['i', 'i'] :: _
+            | ['a', 'r', 't'] :: ['1', '4'] :: ['i', 'i'] :: _
+            | ['a', 'r', 't', 'i', 'g', 'o'] :: ['1', '4'] :: ['i', 'i'] :: _
+            | ['m', 'e', 'd', 'i', 'd', 'a'] :: ['d', 'e'] :: ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: _
+            | ['m', 'e', 'd', 'i', 'd', 'a', 's'] :: ['d', 'e'] :: ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: _
+            | ['o', 'b', 's', 'e', 'r', 'v', 'a', 'd', 'o'] :: ['o'] :: ['d', 'i', 's', 'p', 'o', 's', 't', 'o'] :: _
+            | ['o', 'b', 's', 'e', 'r', 'v', 'a', 'd', 'o'] :: ['o'] :: ['a', 'r', 't'] :: _
+            | ['a', 't', 'e', 'n', 'd', 'i', 'd', 'o'] :: ['o'] :: ['d', 'i', 's', 'p', 'o', 's', 't', 'o'] :: _
+            | ['a', 't', 'e', 'n', 'd', 'i', 'd', 'o'] :: ['o'] :: ['a', 'r', 't'] :: _
+            | ['c', 'u', 'm', 'p', 'r', 'i', 'd', 'o'] :: ['o'] :: ['a', 'r', 't'] :: _
+            | ['c', 'u', 'm', 'p', 'r', 'i', 'd', 'o', 's'] :: ['o', 's'] :: ['r', 'e', 'q', 'u', 'i', 's', 'i', 't', 'o', 's'] :: _
+            | ['c', 'u', 's', 't', 'o'] :: ['d', 'e'] :: ['c', 'o', 'b', 'r', 'a', 'n', 'c', 'a'] :: _
+            | ['c', 'u', 's', 't', 'o', 's'] :: ['d', 'e'] :: ['c', 'o', 'b', 'r', 'a', 'n', 'c', 'a'] :: _
+            | ['§'] :: ['3', 'º'] :: _ | ['§'] :: ['3', '°'] :: _
+            | ['p', 'a', 'r', 'a', 'g', 'r', 'a', 'f', 'o'] :: ['3'] :: _ => true
+            | _ => false
+          let ehAffDisp :=
+            naoWin == 0 && (
+              ehNaoSeAplica ||
+              ehPalavraDispensaAutonoma1 t ||
+              (match toks with
+              | a :: p :: _ => ehAuxiliarDispensa1 a && ehParticipioDispensa1 p
+              | _ => false) ||
+              (match toks with
+              | ['s', 'e', 'm'] :: ['o', 'b', 's', 'e', 'r', 'v', 'a', 'n', 'c', 'i', 'a'] :: _
+              | ['s', 'e', 'm'] :: ['a'] :: ['o', 'b', 's', 'e', 'r', 'v', 'a', 'n', 'c', 'i', 'a'] :: _
+              | ['s', 'e', 'm'] :: ['c', 'u', 'm', 'p', 'r', 'i', 'm', 'e', 'n', 't', 'o'] :: _
+              | ['s', 'e', 'm'] :: ['o'] :: ['c', 'u', 'm', 'p', 'r', 'i', 'm', 'e', 'n', 't', 'o'] :: _ => true
+              | _ => false)
+            )
+          let disp' := disp || ehAffDisp
+          let obj' := obj || ehPalavraObjetoArt14 t
+          let naoWin' :=
+            if t == ['n', 'a', 'o'] && !ehNaoSeAplica then 3
+            else if naoWin > 0 then naoWin - 1
+            else 0
+          scan rest excl' disp' obj' naoWin'
+      scan clean false false false 0
+
+/-- Decodifica dispensa expressa do cumprimento do art. 14 da LRF (LC 101/2000).
+    Rejeita negações, cumprimento regular, exceções legais e dispensa apenas do inciso II via inciso I. -/
+def decodificarDispensaArt14 (s : String) : Bool :=
+  decodificarDispensaArt14Chars (BrLaw.Texto.stringToChars s)
+
+private def decodificarViaArt14Chars (cs : List Char) : BrLaw.Regras.ViaLRFArt14 :=
+  if !fraseCompletaChars cs then .naoEspecificada
+  else
+    let clean := tokensLimposChars (tokenizarNormChars cs)
+    if !contemRefLrfArt14Chars clean then .naoEspecificada
+    else
+      let rec scan (toks : List (List Char)) (neg temII : Bool) : Bool × Bool :=
+        if neg then (true, temII)
+        else match toks with
+        | [] => (false, temII)
+        | t :: rest =>
+          let neg' :=
+            t == ['a', 'l', 't', 'e', 'r', 'n', 'a', 't', 'i', 'v', 'a', 'm', 'e', 'n', 't', 'e'] ||
+            t == ['c', 'a', 'l', 'a', 'm', 'i', 'd', 'a', 'd', 'e'] ||
+            t == ['e', 'm', 'e', 'r', 'g', 'e', 'n', 'c', 'i', 'a'] ||
+            match toks with
+            | ['n', 'a', 'o'] :: ['s', 'e'] :: ['e', 'n', 'q', 'u', 'a', 'd', 'r', 'a'] :: _
+            | ['n', 'a', 'o'] :: ['s', 'e'] :: ['a', 'p', 'l', 'i', 'c', 'a'] :: _
+            | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'a'] :: ['a'] ::
+              ['m', 'e', 'd', 'i', 'd', 'a'] :: ['d', 'e'] :: ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: _
+            | ['d', 'i', 's', 'p', 'e', 'n', 's', 'a', 'd', 'a', 's'] :: ['a', 's'] ::
+              ['m', 'e', 'd', 'i', 'd', 'a', 's'] :: ['d', 'e'] :: ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: _
+            | ['o', 'u'] :: ['i', 'n', 'c', 'i', 's', 'o'] :: ['i'] :: _
+            | ['o', 'u'] :: ['d', 'o'] :: ['i', 'n', 'c', 'i', 's', 'o'] :: ['i'] :: _ => true
+            | _ => false
+          let temII' := temII || match toks with
+            | ['i', 'n', 'c', 'i', 's', 'o'] :: ['i', 'i'] :: _
+            | ['a', 'r', 't'] :: ['1', '4'] :: ['i', 'i'] :: _
+            | ['a', 'r', 't', 'i', 'g', 'o'] :: ['1', '4'] :: ['i', 'i'] :: _
+            | ['m', 'e', 'd', 'i', 'd', 'a'] :: ['d', 'e'] :: ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: _
+            | ['m', 'e', 'd', 'i', 'd', 'a', 's'] :: ['d', 'e'] :: ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o'] :: _ => true
+            | _ => false
+          scan rest neg' temII'
+      let (neg, temII) := scan clean false false
+      if neg then .naoEspecificada
+      else
+        let temI := contemViaIChars clean
+        if temI && temII then .incisosIeII
+        else if temI then .incisoI
+        else if temII then .incisoII
+        else .naoEspecificada
+
+/-- Decodifica a via do art. 14 da LRF (inciso I, inciso II, ambos ou não especificada)
+    em cláusula afirmativa referente ao art. 14 da LC 101/2000. -/
+def decodificarViaArt14 (s : String) : BrLaw.Regras.ViaLRFArt14 :=
+  decodificarViaArt14Chars (BrLaw.Texto.stringToChars s)
+
+private def ehPalavraCompensacao1 : List Char → Bool
+  | ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 'c', 'a', 'o']
+  | ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 't', 'o', 'r', 'i', 'a']
+  | ['c', 'o', 'm', 'p', 'e', 'n', 's', 'a', 't', 'o', 'r', 'i', 'a', 's']
+  | ['m', 'a', 'j', 'o', 'r', 'a', 'c', 'a', 'o'] => true
+  | _ => false
+
+private def decodificarDataInicioBeneficioChars (cs : List Char) : Option Dia :=
+  if !fraseCompletaChars cs then none
+  else
+    let rawToks := tokenizarNormChars cs
+    let clean := tokensLimposChars rawToks
+    let rec scan (toks : List (List Char)) (gatilho comp : Bool) : Bool :=
+      if comp then false
+      else match toks with
+      | [] => gatilho
+      | t :: rest =>
+        let gat' := gatilho ||
+          t == ['v', 'i', 'g', 'e', 'n', 'c', 'i', 'a'] ||
+          t == ['v', 'i', 'g', 'o', 'r', 'a'] ||
+          t == ['v', 'i', 'g', 'o', 'r', 'a', 'r', 'a'] ||
+          t == ['e', 'f', 'i', 'c', 'a', 'c', 'i', 'a'] ||
+          match toks with
+          | ['e', 'n', 't', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] :: _
+          | ['e', 'n', 't', 'r', 'a', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] :: _
+          | ['p', 'r', 'o', 'd', 'u', 'z'] :: ['e', 'f', 'e', 'i', 't', 'o', 's'] :: _
+          | ['p', 'r', 'o', 'd', 'u', 'z', 'i', 'r', 'a'] :: ['e', 'f', 'e', 'i', 't', 'o', 's'] :: _
+          | ['p', 'r', 'o', 'd', 'u', 'z', 'i', 'n', 'd', 'o'] :: ['e', 'f', 'e', 'i', 't', 'o', 's'] :: _
+          | ['e', 'f', 'e', 'i', 't', 'o', 's'] :: ['a'] :: ['p', 'a', 'r', 't', 'i', 'r'] :: _
+          | ['e', 'f', 'e', 'i', 't', 'o', 's'] :: ['f', 'i', 'n', 'a', 'n', 'c', 'e', 'i', 'r', 'o', 's'] :: _
+          | ['i', 'n', 'i', 'c', 'i', 'o'] :: ['d', 'a'] :: ['v', 'i', 'g', 'e', 'n', 'c', 'i', 'a'] :: _ => true
+          | _ => false
+        let comp' := ehPalavraCompensacao1 t || match toks with
+          | ['e', 'l', 'e', 'v', 'a', 'c', 'a', 'o'] :: ['d', 'e'] :: ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a'] :: _
+          | ['e', 'l', 'e', 'v', 'a', 'c', 'a', 'o'] :: ['d', 'a'] :: ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a'] :: _
+          | ['a', 'm', 'p', 'l', 'i', 'a', 'c', 'a', 'o'] :: ['d', 'a'] :: ['b', 'a', 's', 'e'] :: _
+          | ['c', 'r', 'i', 'a', 'c', 'a', 'o'] :: ['d', 'e'] :: ['t', 'r', 'i', 'b', 'u', 't', 'o'] :: _ => true
+          | _ => false
+        scan rest gat' comp'
+    if !scan clean false false then none
+    else extrairDataUnicaChars rawToks true
+
+/-- Decodifica a data fixa explícita de início de vigência/eficácia do benefício,
+    rejeitando cláusulas de compensação e prazos precedidos por `até`. -/
+def decodificarDataInicioBeneficio (s : String) : Option Dia :=
+  decodificarDataInicioBeneficioChars (BrLaw.Texto.stringToChars s)
+
+private def ehClausulaVigenciaPublicacaoChars (cs : List Char) : Bool :=
+  if !fraseCompletaChars cs then false
+  else
+    let rawToks := tokenizarNormChars cs
+    let clean := tokensLimposChars rawToks
+    let rec temPub : List (List Char) → Bool
+      | [] => false
+      | toks =>
+        let hit := match toks with
+          | ['e', 'n', 't', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] ::
+            ['n', 'a'] :: ['d', 'a', 't', 'a'] :: ['d', 'e'] :: ['s', 'u', 'a'] ::
+            ['p', 'u', 'b', 'l', 'i', 'c', 'a', 'c', 'a', 'o'] :: _
+          | ['e', 'n', 't', 'r', 'a', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] ::
+            ['n', 'a'] :: ['d', 'a', 't', 'a'] :: ['d', 'e'] :: ['s', 'u', 'a'] ::
+            ['p', 'u', 'b', 'l', 'i', 'c', 'a', 'c', 'a', 'o'] :: _
+          | ['e', 'n', 't', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] ::
+            ['a'] :: ['p', 'a', 'r', 't', 'i', 'r'] :: ['d', 'a'] :: ['d', 'a', 't', 'a'] ::
+            ['d', 'e'] :: ['s', 'u', 'a'] ::
+            ['p', 'u', 'b', 'l', 'i', 'c', 'a', 'c', 'a', 'o'] :: _ => true
+          | _ => false
+        if hit then true
+        else match toks with
+          | _ :: rest => temPub rest
+          | [] => false
+    temPub clean && (extrairDataUnicaChars rawToks false).isNone
+
+/-- Reconhece cláusula de vigência imediata na data de publicação, sem data fixa postergada. -/
+def ehClausulaVigenciaPublicacao (s : String) : Bool :=
+  ehClausulaVigenciaPublicacaoChars (BrLaw.Texto.stringToChars s)
+
+private def ehPalavraImplComp1 : List Char → Bool
+  | ['i', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'd', 'a']
+  | ['i', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'd', 'a', 's']
+  | ['i', 'm', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'c', 'a', 'o']
+  | ['v', 'i', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['v', 'i', 'g', 'o', 'r', 'a', 'r', 'a'] | ['v', 'i', 'g', 'o', 'r', 'a', 'r', 'a', 'o']
+  | ['e', 'f', 'i', 'c', 'a', 'c', 'i', 'a'] => true
+  | _ => false
+
+private def decodificarDataCompensacaoChars (cs : List Char) : Option Dia :=
+  if !fraseCompletaChars cs then none
+  else
+    let rawToks := tokenizarNormChars cs
+    let clean := tokensLimposChars rawToks
+    let rec scan (toks : List (List Char)) (temComp temImpl : Bool) : Bool :=
+      if temComp && temImpl then true
+      else match toks with
+      | [] => false
+      | t :: rest =>
+        let comp' := temComp || ehPalavraCompensacao1 t || match toks with
+          | ['e', 'l', 'e', 'v', 'a', 'c', 'a', 'o'] :: ['d', 'e'] :: ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a'] :: _
+          | ['e', 'l', 'e', 'v', 'a', 'c', 'a', 'o'] :: ['d', 'a'] :: ['a', 'l', 'i', 'q', 'u', 'o', 't', 'a'] :: _
+          | ['a', 'm', 'p', 'l', 'i', 'a', 'c', 'a', 'o'] :: ['d', 'a'] :: ['b', 'a', 's', 'e'] :: _
+          | ['c', 'r', 'i', 'a', 'c', 'a', 'o'] :: ['d', 'e'] :: ['t', 'r', 'i', 'b', 'u', 't', 'o'] :: _
+          | ['a', 'u', 'm', 'e', 'n', 't', 'o'] :: ['d', 'e'] :: ['r', 'e', 'c', 'e', 'i', 't', 'a'] :: _ => true
+          | _ => false
+        let impl' := temImpl || ehPalavraImplComp1 t || match toks with
+          | ['e', 'n', 't', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] :: _
+          | ['e', 'n', 't', 'r', 'a', 'r', 'a'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] :: _
+          | ['e', 'n', 't', 'r', 'a', 'r', 'a', 'o'] :: ['e', 'm'] :: ['v', 'i', 'g', 'o', 'r'] :: _
+          | ['p', 'r', 'o', 'd', 'u', 'z', 'i', 'r', 'a'] :: ['e', 'f', 'e', 'i', 't', 'o', 's'] :: _
+          | ['p', 'r', 'o', 'd', 'u', 'z', 'i', 'r', 'a', 'o'] :: ['e', 'f', 'e', 'i', 't', 'o', 's'] :: _
+          | ['a'] :: ['p', 'a', 'r', 't', 'i', 'r'] :: ['d', 'e'] :: _
+          | ['a'] :: ['c', 'o', 'n', 't', 'a', 'r'] :: ['d', 'e'] :: _ => true
+          | _ => false
+        scan rest comp' impl'
+    if !scan clean false false then none
+    else extrairDataUnicaChars rawToks true
+
+/-- Decodifica a data fixa explícita de implementação/eficácia da medida de compensação,
+    rejeitando prazos-limite (`até <data>`). -/
+def decodificarDataCompensacao (s : String) : Option Dia :=
+  decodificarDataCompensacaoChars (BrLaw.Texto.stringToChars s)
+
+/-- Verificador booleano para `beneficio_fiscal_lrf_art14`. -/
+def checkBeneficioFiscalLrfArt14
+    (evSancao evData evBeneficio evContradicao : FonteTrecho)
+    (evDataInicio evDataPub evCompensacao : Option FonteTrecho)
+    (dataSancao : Dia) (artigo : Nat)
+    (via : BrLaw.Regras.ViaLRFArt14)
+    (contradicao : BrLaw.Regras.ContradicaoLRFArt14) : Bool :=
+  let metaOk :=
+    evSancao.papel == "formula_sancao" &&
+    evData.papel == "data_norma" &&
+    evBeneficio.papel == "beneficio_tributario" &&
+    evContradicao.papel == "contradicao_art14" &&
+    evData.tipoFonte == .catalogoSapl &&
+    evData.ponteiroJson == "/data" &&
+    recorteCatalogoLrf evData &&
+    mesmoTexto evSancao evBeneficio &&
+    mesmoTexto evSancao evContradicao &&
+    mesmaFonteTextoCatalogo evSancao evData &&
+    recorteTextoLrf evSancao &&
+    evSancao.fim ≤ evBeneficio.inicio &&
+    evSancao.fim ≤ evContradicao.inicio &&
+    ehFormulaSancao evSancao.trechoExato &&
+    decodificarDataSancao evData.trechoExato == some dataSancao &&
+    BrLaw.Regras.violaLrfArt14
+      ⟨dataSancao, .beneficioTributarioComRenuncia, .nenhuma, via, contradicao⟩
+  if !metaOk then false
+  else
+    let csBen := BrLaw.Texto.stringToChars evBeneficio.trechoExato
+    if !recorteTextoLrfComChars evBeneficio csBen then false
+    else
+      let rawBen := tokenizarNormChars csBen
+      if decodificarBeneficioTributarioArt14Chars csBen rawBen (tokensLimposChars rawBen) != some artigo then false
+      else
+        let csContra := BrLaw.Texto.stringToChars evContradicao.trechoExato
+        if !recorteTextoLrfComChars evContradicao csContra then false
+        else
+          match contradicao with
+          | .cronogramaExerciciosIncorreto dataInicio ano1 ano2 ano3 =>
+            via == .naoEspecificada &&
+            evCompensacao.isNone &&
+            decodificarCronogramaArt14Chars csContra == some (ano1, ano2, ano3) &&
+            match evDataInicio, evDataPub with
+            | some evIni, none =>
+              evIni.papel == "data_inicio_beneficio" &&
+              mesmoTexto evSancao evIni &&
+              evSancao.fim ≤ evIni.inicio &&
+              let csIni := BrLaw.Texto.stringToChars evIni.trechoExato
+              recorteTextoLrfComChars evIni csIni &&
+              decodificarDataInicioBeneficioChars csIni == some dataInicio
+            | some evIni, some evPub =>
+              evIni.papel == "data_inicio_beneficio" &&
+              mesmoTexto evSancao evIni &&
+              evSancao.fim ≤ evIni.inicio &&
+              let csIni := BrLaw.Texto.stringToChars evIni.trechoExato
+              recorteTextoLrfComChars evIni csIni &&
+              ehClausulaVigenciaPublicacaoChars csIni &&
+              evPub.papel == "data_publicacao" &&
+              mesmoCatalogo evData evPub &&
+              evPub.ponteiroJson == "/data_publicacao" &&
+              recorteCatalogoLrf evPub &&
+              BrLaw.Texto.decodificarCampoDataCatalogo "data_publicacao" evPub.trechoExato == some dataInicio
+            | _, _ => false
+          | .dispensaExpressaArt14 =>
+            via == .naoEspecificada &&
+            evDataInicio.isNone &&
+            evDataPub.isNone &&
+            evCompensacao.isNone &&
+            decodificarDispensaArt14Chars csContra
+          | .vigenciaAnteriorCompensacaoIncisoII dataInicio dataCompensacao =>
+            evDataPub.isNone &&
+            decodificarViaArt14Chars csContra == via &&
+            match evDataInicio, evCompensacao with
+            | some evIni, some evComp =>
+              evIni.papel == "data_inicio_beneficio" &&
+              evComp.papel == "data_compensacao" &&
+              mesmoTexto evSancao evIni &&
+              mesmoTexto evSancao evComp &&
+              evSancao.fim ≤ evIni.inicio &&
+              evSancao.fim ≤ evComp.inicio &&
+              let csIni := BrLaw.Texto.stringToChars evIni.trechoExato
+              let csComp := BrLaw.Texto.stringToChars evComp.trechoExato
+              recorteTextoLrfComChars evIni csIni &&
+              recorteTextoLrfComChars evComp csComp &&
+              decodificarDataInicioBeneficioChars csIni == some dataInicio &&
+              decodificarDataCompensacaoChars csComp == some dataCompensacao
+            | _, _ => false
+
+def BeneficioFiscalLrfArt14Confere
+    (evSancao evData evBeneficio evContradicao : FonteTrecho)
+    (evDataInicio evDataPub evCompensacao : Option FonteTrecho)
+    (dataSancao : Dia) (artigo : Nat)
+    (via : BrLaw.Regras.ViaLRFArt14)
+    (contradicao : BrLaw.Regras.ContradicaoLRFArt14) : Prop :=
+  checkBeneficioFiscalLrfArt14 evSancao evData evBeneficio evContradicao
+    evDataInicio evDataPub evCompensacao dataSancao artigo via contradicao = true
+
+instance
+    (evSancao evData evBeneficio evContradicao : FonteTrecho)
+    (evDataInicio evDataPub evCompensacao : Option FonteTrecho)
+    (dataSancao : Dia) (artigo : Nat)
+    (via : BrLaw.Regras.ViaLRFArt14)
+    (contradicao : BrLaw.Regras.ContradicaoLRFArt14) :
+    Decidable (BeneficioFiscalLrfArt14Confere evSancao evData evBeneficio evContradicao
+      evDataInicio evDataPub evCompensacao dataSancao artigo via contradicao) :=
+  inferInstanceAs (Decidable (_ = true))
+
+private def ehPalavraPj1 : List Char → Bool
+  | ['e', 'm', 'p', 'r', 'e', 's', 'a'] | ['e', 'm', 'p', 'r', 'e', 's', 'a', 's']
+  | ['m', 'i', 'c', 'r', 'o', 'e', 'm', 'p', 'r', 'e', 's', 'a']
+  | ['m', 'i', 'c', 'r', 'o', 'e', 'm', 'p', 'r', 'e', 's', 'a', 's']
+  | ['c', 'n', 'p', 'j'] => true
+  | _ => false
+
+private def ehPalavraPf1 : List Char → Bool
+  | ['a', 'p', 'o', 's', 'e', 'n', 't', 'a', 'd', 'o'] | ['a', 'p', 'o', 's', 'e', 'n', 't', 'a', 'd', 'o', 's']
+  | ['i', 'd', 'o', 's', 'o'] | ['i', 'd', 'o', 's', 'o', 's']
+  | ['c', 'i', 'd', 'a', 'd', 'a', 'o'] | ['c', 'i', 'd', 'a', 'd', 'a', 'o', 's'] => true
+  | _ => false
+
+private def ehIntrodutorBeneficiarioPj1 : List Char → Bool
+  | ['a'] | ['a', 's'] | ['a', 'o'] | ['a', 'o', 's'] | ['p', 'a', 'r', 'a']
+  | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'a', 'r', 'i', 'o']
+  | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'a', 'r', 'i', 'o', 's']
+  | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'a', 'r', 'i', 'a']
+  | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'a', 'r', 'i', 'a', 's']
+  | ['f', 'a', 'v', 'o', 'r']
+  | ['d', 'e', 's', 't', 'i', 'n', 'a', 'd', 'o'] | ['d', 'e', 's', 't', 'i', 'n', 'a', 'd', 'a']
+  | ['d', 'e', 's', 't', 'i', 'n', 'a', 'd', 'o', 's'] | ['d', 'e', 's', 't', 'i', 'n', 'a', 'd', 'a', 's']
+  | ['a', 'p', 'l', 'i', 'c', 'a', 'v', 'e', 'l'] | ['a', 'p', 'l', 'i', 'c', 'a', 'v', 'e', 'i', 's']
+  | ['a', 'p', 'l', 'i', 'c', 'a', '-', 's', 'e'] | ['a', 'p', 'l', 'i', 'c', 'a', 'm', '-', 's', 'e']
+  | ['s', 'u', 'j', 'e', 'i', 't', 'o'] | ['s', 'u', 'j', 'e', 'i', 't', 'o', 's'] => true
+  | _ => false
+
+private def ehArtigoBeneficiarioPj1 : List Char → Bool
+  | ['o'] | ['a'] | ['o', 's'] | ['a', 's']
+  | ['d', 'e'] | ['d', 'a'] | ['d', 'o'] | ['d', 'a', 's'] | ['d', 'o', 's']
+  | ['c', 'o', 'n', 't', 'r', 'i', 'b', 'u', 'i', 'n', 't', 'e']
+  | ['c', 'o', 'n', 't', 'r', 'i', 'b', 'u', 'i', 'n', 't', 'e', 's'] => true
+  | _ => false
+
+private def decodificarBeneficiarioArt14AChars
+    (cs : List Char) (clean : List (List Char)) : BrLaw.Regras.BeneficiarioLRFArt14A :=
+  if !fraseCompletaChars cs then .naoEspecificado
+  else
+    let rec scan (toks : List (List Char)) (excl temPj temPf temConjunto : Bool) (recWin : Nat) :
+        BrLaw.Regras.BeneficiarioLRFArt14A :=
+      if excl then .pessoaFisica
+      else match toks with
+      | [] =>
+        if temConjunto then .pessoaJuridica
+        else if temPf then .pessoaFisica
+        else if temPj then .pessoaJuridica
+        else .naoEspecificado
+      | t :: rest =>
+        let excl' := match toks with
+          | ['e', 'x', 'c', 'e', 't', 'o'] :: ['p', 'e', 's', 's', 'o', 'a'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a'] :: _
+          | ['e', 'x', 'c', 'e', 't', 'o'] :: ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a', 's'] :: _
+          | ['v', 'e', 'd', 'a', 'd', 'o'] :: ['a'] :: ['p', 'e', 's', 's', 'o', 'a'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a'] :: _
+          | ['v', 'e', 'd', 'a', 'd', 'a'] :: ['a'] :: ['p', 'e', 's', 's', 'o', 'a'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a'] :: _
+          | ['v', 'e', 'd', 'a', 'd', 'o'] :: ['a', 's'] :: ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a', 's'] :: _
+          | ['v', 'e', 'd', 'a', 'd', 'a'] :: ['a', 's'] :: ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a', 's'] :: _
+          | ['e', 'x', 'c', 'l', 'u', 's', 'i', 'v', 'a', 'm', 'e', 'n', 't', 'e'] :: ['p', 'e', 's', 's', 'o', 'a'] :: ['f', 'i', 's', 'i', 'c', 'a'] :: _
+          | ['e', 'x', 'c', 'l', 'u', 's', 'i', 'v', 'a', 'm', 'e', 'n', 't', 'e'] :: ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['f', 'i', 's', 'i', 'c', 'a', 's'] :: _
+          | ['s', 'o', 'm', 'e', 'n', 't', 'e'] :: ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['f', 'i', 's', 'i', 'c', 'a', 's'] :: _
+          | ['a', 'p', 'e', 'n', 'a', 's'] :: ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['f', 'i', 's', 'i', 'c', 'a', 's'] :: _
+          | ['e', 'm', 'p', 'r', 'e', 's', 'a'] :: ['p', 'u', 'b', 'l', 'i', 'c', 'a'] :: _
+          | ['e', 'm', 'p', 'r', 'e', 's', 'a', 's'] :: ['p', 'u', 'b', 'l', 'i', 'c', 'a', 's'] :: _ => true
+          | _ => false
+        let ehPjAqui := ehPalavraPj1 t || match toks with
+          | ['p', 'e', 's', 's', 'o', 'a'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a'] :: _
+          | ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a', 's'] :: _
+          | ['s', 'o', 'c', 'i', 'e', 'd', 'a', 'd', 'e'] :: ['e', 'm', 'p', 'r', 'e', 's', 'a', 'r', 'i', 'a'] :: _
+          | ['s', 'o', 'c', 'i', 'e', 'd', 'a', 'd', 'e', 's'] :: ['e', 'm', 'p', 'r', 'e', 's', 'a', 'r', 'i', 'a', 's'] :: _
+          | ['s', 'o', 'c', 'i', 'e', 'd', 'a', 'd', 'e'] :: ['e', 'm', 'p', 'r', 'e', 's', 'a', 'r', 'i', 'a', 'l'] :: _
+          | ['s', 'o', 'c', 'i', 'e', 'd', 'a', 'd', 'e', 's'] :: ['e', 'm', 'p', 'r', 'e', 's', 'a', 'r', 'i', 'a', 'i', 's'] :: _
+          | ['e', 's', 't', 'a', 'b', 'e', 'l', 'e', 'c', 'i', 'm', 'e', 'n', 't', 'o'] :: ['e', 'm', 'p', 'r', 'e', 's', 'a', 'r', 'i', 'a', 'l'] :: _
+          | ['e', 's', 't', 'a', 'b', 'e', 'l', 'e', 'c', 'i', 'm', 'e', 'n', 't', 'o', 's'] :: ['e', 'm', 'p', 'r', 'e', 's', 'a', 'r', 'i', 'a', 'i', 's'] :: _ => true
+          | _ => false
+        let ehConjAqui := recWin > 0 && match toks with
+          | ['p', 'e', 's', 's', 'o', 'a'] :: ['f', 'i', 's', 'i', 'c', 'a'] :: ['e'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a'] :: _
+          | ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['f', 'i', 's', 'i', 'c', 'a', 's'] :: ['e'] :: ['j', 'u', 'r', 'i', 'd', 'i', 'c', 'a', 's'] :: _ => true
+          | _ => false
+        let pj' := temPj || (recWin > 0 && ehPjAqui)
+        let conj' := temConjunto || ehConjAqui
+        let pf' := temPf || ehPalavraPf1 t || match toks with
+          | ['p', 'e', 's', 's', 'o', 'a'] :: ['f', 'i', 's', 'i', 'c', 'a'] :: _
+          | ['p', 'e', 's', 's', 'o', 'a', 's'] :: ['f', 'i', 's', 'i', 'c', 'a', 's'] :: _ => true
+          | _ => false
+        let recWin' :=
+          if ehIntrodutorBeneficiarioPj1 t then 3
+          else if recWin > 0 && ehArtigoBeneficiarioPj1 t then recWin - 1
+          else 0
+        scan rest excl' pj' pf' conj' recWin'
+    scan clean false false false false 0
+
+/-- Decodifica escopo subjetivo de beneficiário para fins do art. 14-A da LRF. -/
+def decodificarBeneficiarioArt14A (s : String) : BrLaw.Regras.BeneficiarioLRFArt14A :=
+  let cs := BrLaw.Texto.stringToChars s
+  decodificarBeneficiarioArt14AChars cs (tokensLimposChars (tokenizarNormChars cs))
+
+private def cardinalUnidadeChars : List Char → Option Nat
+  | ['u', 'm'] | ['u', 'm', 'a'] => some 1
+  | ['d', 'o', 'i', 's'] | ['d', 'u', 'a', 's'] => some 2
+  | ['t', 'r', 'e', 's'] => some 3
+  | ['q', 'u', 'a', 't', 'r', 'o'] => some 4
+  | ['c', 'i', 'n', 'c', 'o'] => some 5
+  | ['s', 'e', 'i', 's'] => some 6
+  | ['s', 'e', 't', 'e'] => some 7
+  | ['o', 'i', 't', 'o'] => some 8
+  | ['n', 'o', 'v', 'e'] => some 9
+  | ['d', 'e', 'z'] => some 10
+  | ['o', 'n', 'z', 'e'] => some 11
+  | ['d', 'o', 'z', 'e'] => some 12
+  | ['t', 'r', 'e', 'z', 'e'] => some 13
+  | ['q', 'u', 'a', 't', 'o', 'r', 'z', 'e'] | ['c', 'a', 't', 'o', 'r', 'z', 'e'] => some 14
+  | ['q', 'u', 'i', 'n', 'z', 'e'] => some 15
+  | ['d', 'e', 'z', 'e', 's', 's', 'e', 'i', 's'] => some 16
+  | ['d', 'e', 'z', 'e', 's', 's', 'e', 't', 'e'] => some 17
+  | ['d', 'e', 'z', 'o', 'i', 't', 'o'] => some 18
+  | ['d', 'e', 'z', 'e', 'n', 'o', 'v', 'e'] => some 19
+  | _ => none
+
+private def cardinalDezenaChars : List Char → Option Nat
+  | ['v', 'i', 'n', 't', 'e'] => some 20
+  | ['t', 'r', 'i', 'n', 't', 'a'] => some 30
+  | ['q', 'u', 'a', 'r', 'e', 'n', 't', 'a'] => some 40
+  | ['c', 'i', 'n', 'q', 'u', 'e', 'n', 't', 'a'] => some 50
+  | ['s', 'e', 's', 's', 'e', 'n', 't', 'a'] => some 60
+  | ['s', 'e', 't', 'e', 'n', 't', 'a'] => some 70
+  | ['o', 'i', 't', 'e', 'n', 't', 'a'] => some 80
+  | ['n', 'o', 'v', 'e', 'n', 't', 'a'] => some 90
+  | _ => none
+
+private def cardinalCentenaChars : List Char → Option Nat
+  | ['c', 'e', 'm'] | ['c', 'e', 'n', 't', 'o'] => some 100
+  | ['d', 'u', 'z', 'e', 'n', 't', 'o', 's'] => some 200
+  | _ => none
+
+private def decodificarCardinalPequenoChars (toks : List (List Char)) : Option Nat :=
+  match toks with
+  | [w] =>
+    match cardinalUnidadeChars w with
+    | some v => some v
+    | none =>
+      match cardinalDezenaChars w with
+      | some v => some v
+      | none => cardinalCentenaChars w
+  | [d, ['e'], u] =>
+    match cardinalDezenaChars d, cardinalUnidadeChars u with
+    | some dv, some uv => if uv ≤ 9 then some (dv + uv) else none
+    | _, _ =>
+      match cardinalCentenaChars d, cardinalUnidadeChars u with
+      | some cv, some uv => if d == ['c', 'e', 'n', 't', 'o'] then some (cv + uv) else none
+      | _, _ =>
+        match cardinalCentenaChars d, cardinalDezenaChars u with
+        | some cv, some dv => if d == ['c', 'e', 'n', 't', 'o'] then some (cv + dv) else none
+        | _, _ => none
+  | [c, ['e'], d, ['e'], u] =>
+    match cardinalCentenaChars c, cardinalDezenaChars d, cardinalUnidadeChars u with
+    | some cv, some dv, some uv =>
+      if c == ['c', 'e', 'n', 't', 'o'] && uv ≤ 9 then some (cv + dv + uv) else none
+    | _, _, _ => none
+  | _ => none
+
+/-- Consome um parentético opcional `(seis)` / `(setenta e dois)` após um numeral e valida
+    concordância numérica quando reconhecido como cardinal. -/
+private def consumirParenteticoNumeralChars
+    (esperado : Nat) (rest : List (List Char)) : Option (List (List Char)) :=
+  match rest with
+  | tok :: tail =>
+    if tok.head? == some '(' then
+      let rec coletar (xs : List (List Char)) (acc : List (List Char)) :
+          Option (List (List Char) × List (List Char)) :=
+        match xs with
+        | [] => none
+        | w :: ws =>
+          let cleanW := limparTokenChars w
+          let acc' := if cleanW.isEmpty then acc else cleanW :: acc
+          if w.reverse.head? == some ')' then
+            some (acc'.reverse, ws)
+          else
+            coletar ws acc'
+      match coletar (tok :: tail) [] with
+      | none => none
+      | some (palavras, after) =>
+        match decodificarCardinalPequenoChars palavras with
+        | some v => if v == esperado then some after else none
+        | none => none
+    else
+      some rest
+  | [] => some []
+
+private def ehIntrodutorPrazoChars : List Char → Bool
+  | ['d', 'e'] | ['p', 'o', 'r'] | ['d', 'u', 'r', 'a', 'n', 't', 'e']
+  | ['e', 'm'] | ['a', 't', 'e'] | ['p', 'e', 'l', 'o']
+  | ['p', 'r', 'a', 'z', 'o'] | ['v', 'i', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['d', 'u', 'r', 'a', 'c', 'a', 'o'] => true
+  | _ => false
+
+private def ehPalavraParcelamento1 : List Char → Bool
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'm', 'e', 'n', 't', 'o']
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'd', 'o'] | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'd', 'a']
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'd', 'o', 's'] | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'd', 'a', 's']
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a'] | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 's']
+  | ['p', 'r', 'e', 's', 't', 'a', 'c', 'a', 'o'] | ['p', 'r', 'e', 's', 't', 'a', 'c', 'o', 'e', 's'] => true
+  | _ => false
+
+private def ehPalavraDiferimento1 : List Char → Bool
+  | ['d', 'i', 'f', 'e', 'r', 'i', 'm', 'e', 'n', 't', 'o']
+  | ['d', 'i', 'f', 'e', 'r', 'i', 'd', 'o'] | ['d', 'i', 'f', 'e', 'r', 'i', 'd', 'a']
+  | ['d', 'i', 'f', 'e', 'r', 'i', 'd', 'o', 's'] | ['d', 'i', 'f', 'e', 'r', 'i', 'd', 'a', 's'] => true
+  | _ => false
+
+private def ehPalavraGatilhoVigencia1 : List Char → Bool
+  | ['p', 'r', 'a', 'z', 'o'] | ['v', 'i', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['v', 'i', 'g', 'o', 'r', 'a', 'r', 'a'] | ['v', 'i', 'g', 'o', 'r', 'a', 'r']
+  | ['v', 'a', 'l', 'i', 'd', 'a', 'd', 'e'] | ['d', 'u', 'r', 'a', 'c', 'a', 'o']
+  | ['i', 's', 'e', 'n', 'c', 'a', 'o']
+  | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'o'] | ['b', 'e', 'n', 'e', 'f', 'i', 'c', 'i', 'o', 's']
+  | ['i', 'n', 'c', 'e', 'n', 't', 'i', 'v', 'o'] | ['i', 'n', 'c', 'e', 'n', 't', 'i', 'v', 'o', 's']
+  | ['r', 'e', 'd', 'u', 'c', 'a', 'o'] | ['r', 'e', 'm', 'i', 's', 's', 'a', 'o']
+  | ['a', 'n', 'i', 's', 't', 'i', 'a']
+  | ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'a'] | ['c', 'o', 'n', 'c', 'e', 'd', 'i', 'd', 'o'] => true
+  | _ => false
+
+private def ehUnidadeAnoChars : List Char → Bool
+  | ['a', 'n', 'o'] | ['a', 'n', 'o', 's'] => true
+  | _ => false
+
+private def ehUnidadeMesChars : List Char → Bool
+  | ['m', 'e', 's'] | ['m', 'e', 's', 'e', 's'] => true
+  | _ => false
+
+private def ehUnidadeParcelaChars : List Char → Bool
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a'] | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 's']
+  | ['p', 'r', 'e', 's', 't', 'a', 'c', 'a', 'o'] | ['p', 'r', 'e', 's', 't', 'a', 'c', 'o', 'e', 's'] => true
+  | _ => false
+
+private def ehNucleoDuracaoArt14A1 : List Char → Bool
+  | ['p', 'r', 'a', 'z', 'o'] | ['p', 'e', 'r', 'i', 'o', 'd', 'o']
+  | ['d', 'u', 'r', 'a', 'c', 'a', 'o'] | ['v', 'i', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['v', 'a', 'l', 'i', 'd', 'a', 'd', 'e']
+  | ['v', 'i', 'g', 'o', 'r', 'a', 'r', 'a'] | ['v', 'i', 'g', 'o', 'r', 'a', 'r', 'a', 'o']
+  | ['v', 'i', 'g', 'o', 'r', 'a', 'r'] | ['v', 'i', 'g', 'o', 'r', 'a']
+  | ['d', 'i', 'f', 'e', 'r', 'i', 'm', 'e', 'n', 't', 'o']
+  | ['d', 'i', 'f', 'e', 'r', 'i', 'd', 'o'] | ['d', 'i', 'f', 'e', 'r', 'i', 'd', 'a']
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'm', 'e', 'n', 't', 'o']
+  | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'd', 'o'] | ['p', 'a', 'r', 'c', 'e', 'l', 'a', 'd', 'a'] => true
+  | _ => false
+
+private def ehConectorDuracaoArt14A1 : List Char → Bool
+  | ['d', 'e'] | ['p', 'o', 'r'] | ['e', 'm'] | ['a', 't', 'e']
+  | ['m', 'a', 'x', 'i', 'm', 'o'] | ['m', 'i', 'n', 'i', 'm', 'o']
+  | ['p', 'e', 'l', 'o'] | ['p', 'e', 'l', 'a']
+  | ['d', 'o'] | ['d', 'a'] | ['o'] | ['a'] => true
+  | _ => false
+
+private def ehExclusaoHistoricoDuracao1 : List Char → Bool
+  | ['c', 'a', 'l', 'a', 'm', 'i', 'd', 'a', 'd', 'e']
+  | ['e', 'm', 'e', 'r', 'g', 'e', 'n', 'c', 'i', 'a']
+  | ['t', 'r', 'a', 'b', 'a', 'l', 'h', 'a', 'd', 'o']
+  | ['t', 'r', 'a', 'b', 'a', 'l', 'h', 'o', 'u']
+  | ['t', 'r', 'a', 'b', 'a', 'l', 'h', 'e']
+  | ['e', 'm', 'p', 'r', 'e', 'g', 'a', 'd', 'o']
+  | ['r', 'e', 's', 'i', 'd', 'i', 'd', 'o']
+  | ['r', 'e', 's', 'i', 'd', 'e'] => true
+  | _ => false
+
+private def ehMarcadorRelativaDuracao1 : List Char → Bool
+  | ['q', 'u', 'e'] | ['q', 'u', 'e', 'm']
+  | ['c', 'u', 'j', 'o'] | ['c', 'u', 'j', 'a'] | ['c', 'u', 'j', 'o', 's'] | ['c', 'u', 'j', 'a', 's']
+  | ['d', 'e', 's', 'd', 'e'] | ['h', 'a']
+  | ['c', 'o', 'm', 'p', 'r', 'o', 'v', 'e', 'm'] | ['c', 'o', 'm', 'p', 'r', 'o', 'v', 'a', 'r']
+  | ['p', 'o', 's', 's', 'u', 'a', 'm'] | ['p', 'o', 's', 's', 'u', 'i', 'r']
+  | ['t', 'e', 'n', 'h', 'a', 'm'] | ['t', 'e', 'n', 'h', 'a']
+  | ['e', 's', 't', 'a', 'b', 'e', 'l', 'e', 'c', 'i', 'd', 'a']
+  | ['e', 's', 't', 'a', 'b', 'e', 'l', 'e', 'c', 'i', 'd', 'a', 's']
+  | ['c', 'o', 'n', 's', 't', 'i', 't', 'u', 'i', 'd', 'a']
+  | ['c', 'o', 'n', 's', 't', 'i', 't', 'u', 'i', 'd', 'a', 's']
+  | ['i', 'n', 's', 'c', 'r', 'i', 't', 'a']
+  | ['i', 'n', 's', 'c', 'r', 'i', 't', 'a', 's'] => true
+  | _ => false
+
+private def decodificarPrazoBeneficioArt14AChars
+    (cs : List Char) (rawToks clean : List (List Char)) :
+    Option (BrLaw.Regras.TipoPrazoLRFArt14A × Nat) :=
+  if !fraseCompletaChars cs then none
+  else
+    let rec scanFlags
+        (toks : List (List Char))
+        (ressalva temInv temLp temParc temDif temVig : Bool) :
+        Option (Bool × Bool × Bool) :=
+      if ressalva then none
+      else match toks with
+      | [] =>
+        if temInv && temLp then none
+        else some (temParc, temDif, temVig)
+      | t :: rest =>
+        let res' :=
+          ehExclusaoHistoricoDuracao1 t ||
+          match toks with
+          | ['i', 'n', 'v', 'e', 's', 't', 'i', 'm', 'e', 'n', 't', 'o'] :: ['d', 'e'] ::
+            ['l', 'o', 'n', 'g', 'o'] :: ['p', 'r', 'a', 'z', 'o'] :: _
+          | ['i', 'n', 'v', 'e', 's', 't', 'i', 'm', 'e', 'n', 't', 'o', 's'] :: ['d', 'e'] ::
+            ['l', 'o', 'n', 'g', 'o'] :: ['p', 'r', 'a', 'z', 'o'] :: _
+          | ['n', 'a', 'o'] :: ['p', 'o', 'd', 'e', 'r', 'a'] :: ['s', 'e', 'r'] ::
+            ['s', 'u', 'p', 'e', 'r', 'i', 'o', 'r'] :: _
+          | ['n', 'a', 'o'] :: ['e', 'x', 'c', 'e', 'd', 'e', 'r', 'a'] :: _
+          | ['l', 'i', 'm', 'i', 't', 'e'] :: ['m', 'a', 'x', 'i', 'm', 'o'] :: ['d', 'e'] :: ['5'] :: _
+          | ['a', 't', 'e'] :: ['o'] :: ['l', 'i', 'm', 'i', 't', 'e'] :: ['d', 'e'] :: ['5'] :: _
+          | ['a', 'n', 'o', 's'] :: ['d', 'e'] :: ['a', 't', 'i', 'v', 'i', 'd', 'a', 'd', 'e'] :: _
+          | ['a', 'n', 'o', 's'] :: ['d', 'e'] :: ['e', 'x', 'i', 's', 't', 'e', 'n', 'c', 'i', 'a'] :: _
+          | ['a', 'n', 'o', 's'] :: ['d', 'e'] :: ['f', 'u', 'n', 'c', 'i', 'o', 'n', 'a', 'm', 'e', 'n', 't', 'o'] :: _
+          | ['a', 'n', 'o', 's'] :: ['d', 'e'] :: ['c', 'o', 'n', 's', 't', 'i', 't', 'u', 'i', 'c', 'a', 'o'] :: _
+          | ['a', 'n', 'o', 's'] :: ['d', 'e'] :: ['r', 'e', 's', 'i', 'd', 'e', 'n', 'c', 'i', 'a'] :: _
+          | ['a', 'n', 'o', 's'] :: ['d', 'e'] :: ['i', 'd', 'a', 'd', 'e'] :: _
+          | ['m', 'e', 's', 'e', 's'] :: ['d', 'e'] :: ['a', 't', 'i', 'v', 'i', 'd', 'a', 'd', 'e'] :: _
+          | ['m', 'e', 's', 'e', 's'] :: ['d', 'e'] :: ['f', 'u', 'n', 'c', 'i', 'o', 'n', 'a', 'm', 'e', 'n', 't', 'o'] :: _ => true
+          | _ => false
+        let inv' := temInv ||
+          t == ['i', 'n', 'v', 'e', 's', 't', 'i', 'm', 'e', 'n', 't', 'o'] ||
+          t == ['i', 'n', 'v', 'e', 's', 't', 'i', 'm', 'e', 'n', 't', 'o', 's']
+        let lp' := temLp || match toks with
+          | ['l', 'o', 'n', 'g', 'o'] :: ['p', 'r', 'a', 'z', 'o'] :: _ => true
+          | _ => false
+        let parc' := temParc || ehPalavraParcelamento1 t
+        let dif' := temDif || ehPalavraDiferimento1 t
+        let vig' := temVig || ehPalavraGatilhoVigencia1 t
+        scanFlags rest res' inv' lp' parc' dif' vig'
+    match scanFlags clean false false false false false false with
+    | none => none
+    | some (temParcBase, temDif, temVig) =>
+      let rec extrairDuracoes : Nat → List (List Char) → List Char → Nat → Bool →
+          List (Bool × Nat) → List (Bool × Nat)
+        | _, [], _, _, _, acc => acc.reverse
+        | 0, _, _, _, _, acc => acc.reverse
+        | fuel + 1, t :: tail, prevClean, durWin, emRel, acc =>
+          let curClean := limparTokenChars t
+          let nextDurWin :=
+            if ehNucleoDuracaoArt14A1 curClean then 4
+            else if durWin > 0 && ehConectorDuracaoArt14A1 curClean then durWin - 1
+            else 0
+          let nextEmRel :=
+            if ehNucleoDuracaoArt14A1 curClean then false
+            else emRel || ehMarcadorRelativaDuracao1 curClean
+          match decodificarNatDigitosChars curClean 1 3 with
+          | some n =>
+            if n == 0 || !ehIntrodutorPrazoChars prevClean then
+              extrairDuracoes fuel tail curClean nextDurWin nextEmRel acc
+            else
+              match consumirParenteticoNumeralChars n tail with
+              | none => extrairDuracoes fuel tail curClean nextDurWin nextEmRel acc
+              | some (uTok :: afterU) =>
+                let u := limparTokenChars uTok
+                if ehUnidadeParcelaChars u then
+                  extrairDuracoes fuel afterU u 0 nextEmRel ((true, n) :: acc)
+                else if emRel && durWin == 0 then
+                  extrairDuracoes fuel tail curClean nextDurWin nextEmRel acc
+                else if ehUnidadeAnoChars u then
+                  let (mesesExtra, afterAll) :=
+                    match afterU with
+                    | eTok :: mNumTok :: afterMNum =>
+                      if limparTokenChars eTok == ['e'] then
+                        match decodificarNatDigitosChars (limparTokenChars mNumTok) 1 2 with
+                        | some m =>
+                          match consumirParenteticoNumeralChars m afterMNum with
+                          | some (mUnitTok :: afterMUnit) =>
+                            let mu := limparTokenChars mUnitTok
+                            if m > 0 && m < 12 && ehUnidadeMesChars mu then
+                              (m, afterMUnit)
+                            else (0, afterU)
+                          | _ => (0, afterU)
+                        | none => (0, afterU)
+                      else (0, afterU)
+                    | _ => (0, afterU)
+                  extrairDuracoes fuel afterAll u 0 nextEmRel ((false, n * 12 + mesesExtra) :: acc)
+                else if ehUnidadeMesChars u then
+                  extrairDuracoes fuel afterU u 0 nextEmRel ((false, n) :: acc)
+                else
+                  extrairDuracoes fuel tail curClean nextDurWin nextEmRel acc
+              | some [] => extrairDuracoes fuel tail curClean nextDurWin nextEmRel acc
+          | none => extrairDuracoes fuel tail curClean nextDurWin nextEmRel acc
+      match extrairDuracoes rawToks.length rawToks [] 0 false [] with
+      | [(ehParcelaUnit, meses)] =>
+        if ehParcelaUnit || temParcBase then
+          some (.parcelamentoPagamento, meses)
+        else if temDif then
+          some (.diferimentoTributario, meses)
+        else if temVig then
+          some (.vigenciaBeneficio, meses)
+        else
+          none
+      | _ => none
+
+/-- Decodifica expressão de duração em meses para fins do art. 14-A da LRF, distinguindo
+    vigência do benefício, diferimento tributário e prazo de parcelamento. -/
+def decodificarPrazoBeneficioArt14A (s : String) :
+    Option (BrLaw.Regras.TipoPrazoLRFArt14A × Nat) :=
+  let cs := BrLaw.Texto.stringToChars s
+  let raw := tokenizarNormChars cs
+  decodificarPrazoBeneficioArt14AChars cs raw (tokensLimposChars raw)
+
+private def mesmoRecorteLrf (a b : FonteTrecho) : Bool :=
+  a.inicio == b.inicio &&
+  a.fim == b.fim &&
+  a.linhaInicio == b.linhaInicio &&
+  a.linhaFim == b.linhaFim &&
+  a.trechoExato == b.trechoExato
+
+/-- Verifica vínculo explícito de uma cláusula posterior ao mesmo artigo de concessão:
+    ou é o mesmo recorte do caput, ou parágrafo imediatamente adjacente ao caput
+    (sem bytes intermediários onde outro artigo pudesse começar), ou cita explicitamente
+    o número do mesmo artigo (`art. N` / `artigo N`). -/
+private def vinculaAoArtigoChars
+    (artigo : Nat) (evBeneficio ev : FonteTrecho)
+    (csEv : List Char) (rawEv cleanEv : List (List Char)) : Bool :=
+  let rec refArtNum : List (List Char) → Bool
+    | ['a', 'r', 't', '.'] :: num :: rest =>
+      if artigoCabecalhoChars (limparTokenChars num) == some artigo then true
+      else refArtNum (num :: rest)
+    | ['a', 'r', 't', 'i', 'g', 'o'] :: num :: rest =>
+      if artigoCabecalhoChars (limparTokenChars num) == some artigo then true
+      else refArtNum (num :: rest)
+    | _ :: rest => refArtNum rest
+    | [] => false
+  let rec temRefCaput : List (List Char) → Bool
+    | [] => false
+    | toks =>
+      let hit := match toks with
+        | ['e', 's', 't', 'e'] :: ['a', 'r', 't', 'i', 'g', 'o'] :: _
+        | ['d', 'e', 's', 't', 'e'] :: ['a', 'r', 't', 'i', 'g', 'o'] :: _
+        | ['n', 'e', 's', 't', 'e'] :: ['a', 'r', 't', 'i', 'g', 'o'] :: _
+        | ['n', 'o'] :: ['c', 'a', 'p', 'u', 't'] :: _
+        | ['d', 'o'] :: ['c', 'a', 'p', 'u', 't'] :: _ => true
+        | _ => false
+      if hit then true
+      else match toks with
+        | _ :: rest => temRefCaput rest
+        | [] => false
+  let ehParagrafoInicio := match cleanEv with
+    | ['p', 'a', 'r', 'a', 'g', 'r', 'a', 'f', 'o'] :: ['u', 'n', 'i', 'c', 'o'] :: _ => true
+    | ('§' :: _) :: _ => true
+    | _ => false
+  let adjacenteParagrafo :=
+    evBeneficio.fim == ev.inicio &&
+    csEv.head?.any ehEspaco &&
+    ehParagrafoInicio &&
+    temRefCaput cleanEv
+  (evBeneficio.fim ≤ ev.inicio && refArtNum rawEv) || adjacenteParagrafo
+
+/-- Verificador booleano para `beneficio_pj_longo_prazo_lrf_art14a`. -/
+def checkBeneficioPjLongoPrazoLrfArt14A
+    (evSancao evData evBeneficio evBeneficiario evPrazo : FonteTrecho)
+    (dataSancao : Dia) (artigo : Nat)
+    (tipoPrazo : BrLaw.Regras.TipoPrazoLRFArt14A)
+    (prazoMeses : Nat) : Bool :=
+  let metaOk :=
+    evSancao.papel == "formula_sancao" &&
+    evData.papel == "data_norma" &&
+    evBeneficio.papel == "beneficio_tributario" &&
+    evBeneficiario.papel == "beneficiario_pj" &&
+    evPrazo.papel == "prazo_beneficio" &&
+    evData.tipoFonte == .catalogoSapl &&
+    evData.ponteiroJson == "/data" &&
+    recorteCatalogoLrf evData &&
+    mesmoTexto evSancao evBeneficio &&
+    mesmoTexto evSancao evBeneficiario &&
+    mesmoTexto evSancao evPrazo &&
+    mesmaFonteTextoCatalogo evSancao evData &&
+    recorteTextoLrf evSancao &&
+    evSancao.fim ≤ evBeneficio.inicio &&
+    evSancao.fim ≤ evBeneficiario.inicio &&
+    evSancao.fim ≤ evPrazo.inicio &&
+    ehFormulaSancao evSancao.trechoExato &&
+    decodificarDataSancao evData.trechoExato == some dataSancao &&
+    BrLaw.Regras.violaLrfArt14A
+      ⟨dataSancao, .beneficioTributarioComRenuncia, .nenhuma,
+        .pessoaJuridica, tipoPrazo, prazoMeses, .nenhuma⟩
+  if !metaOk then false
+  else
+    let csBen := BrLaw.Texto.stringToChars evBeneficio.trechoExato
+    if !recorteTextoLrfComChars evBeneficio csBen then false
+    else
+      let rawBen := tokenizarNormChars csBen
+      let cleanBen := tokensLimposChars rawBen
+      if decodificarBeneficioTributarioArt14Chars csBen rawBen cleanBen != some artigo then false
+      else
+        let benefOk :=
+          if mesmoRecorteLrf evBeneficio evBeneficiario then
+            evBeneficiario.ponteiroJson == "" && evBeneficiario.trechoPartes.isEmpty &&
+            decodificarBeneficiarioArt14AChars csBen cleanBen == .pessoaJuridica
+          else
+            let csB := BrLaw.Texto.stringToChars evBeneficiario.trechoExato
+            let rawB := tokenizarNormChars csB
+            let cleanB := tokensLimposChars rawB
+            recorteTextoLrfComChars evBeneficiario csB &&
+            vinculaAoArtigoChars artigo evBeneficio evBeneficiario csB rawB cleanB &&
+            decodificarBeneficiarioArt14AChars csB cleanB == .pessoaJuridica
+        if !benefOk then false
+        else
+          if mesmoRecorteLrf evBeneficio evPrazo then
+            evPrazo.ponteiroJson == "" && evPrazo.trechoPartes.isEmpty &&
+            decodificarPrazoBeneficioArt14AChars csBen rawBen cleanBen == some (tipoPrazo, prazoMeses)
+          else
+            let csP := BrLaw.Texto.stringToChars evPrazo.trechoExato
+            let rawP := tokenizarNormChars csP
+            let cleanP := tokensLimposChars rawP
+            recorteTextoLrfComChars evPrazo csP &&
+            vinculaAoArtigoChars artigo evBeneficio evPrazo csP rawP cleanP &&
+            decodificarPrazoBeneficioArt14AChars csP rawP cleanP == some (tipoPrazo, prazoMeses)
+
+def BeneficioPjLongoPrazoLrfArt14AConfere
+    (evSancao evData evBeneficio evBeneficiario evPrazo : FonteTrecho)
+    (dataSancao : Dia) (artigo : Nat)
+    (tipoPrazo : BrLaw.Regras.TipoPrazoLRFArt14A)
+    (prazoMeses : Nat) : Prop :=
+  checkBeneficioPjLongoPrazoLrfArt14A evSancao evData evBeneficio evBeneficiario evPrazo
+    dataSancao artigo tipoPrazo prazoMeses = true
+
+instance
+    (evSancao evData evBeneficio evBeneficiario evPrazo : FonteTrecho)
+    (dataSancao : Dia) (artigo : Nat)
+    (tipoPrazo : BrLaw.Regras.TipoPrazoLRFArt14A)
+    (prazoMeses : Nat) :
+    Decidable (BeneficioPjLongoPrazoLrfArt14AConfere evSancao evData evBeneficio
+      evBeneficiario evPrazo dataSancao artigo tipoPrazo prazoMeses) :=
   inferInstanceAs (Decidable (_ = true))
 
 end BrLaw.Evidencia

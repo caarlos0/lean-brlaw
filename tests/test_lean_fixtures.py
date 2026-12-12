@@ -1340,6 +1340,227 @@ class TestLeanKernelFixtures(unittest.TestCase):
                         self.assertNotEqual(result.returncode, 0, output)
                         self.assertIn("decide", output)
 
+    def test_lrf_art14_and_art14a_tampering_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify Lean kernel proofs and tampering for LRF art. 14 and art. 14-A",
+        )
+        header = "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+        fixtures = [
+            # Art. 14 branch 1: explicit waiver
+            (
+                _make_meta(
+                    9550, "LO", "9550", "2024-06-01", data_publicacao="2024-06-02"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às empresas de base tecnológica.\n"
+                + "Art. 2º A concessão fica dispensada da observância do art. 14 da LC 101/2000.\n"
+                + "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+            ),
+            # Art. 14 branch 2a: wrong schedule with fixed start date
+            (
+                _make_meta(
+                    9551, "LO", "9551", "2025-11-10", data_publicacao="2025-11-12"
+                ),
+                header
+                + "Art. 1º Fica concedida redução de alíquota de IPTU às empresas industriais.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro compreende os exercícios de 2024, 2025 e 2026.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2026.\n",
+            ),
+            # Art. 14 branch 2b: wrong schedule with publication-date effective clause
+            (
+                _make_meta(
+                    9552, "LO", "9552", "2025-02-20", data_publicacao="2025-03-01"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção de ITBI às cooperativas habitacionais.\n"
+                + "Art. 2º A estimativa de impacto orçamentário-financeiro abrange os exercícios de 2024, 2025 e 2026.\n"
+                + "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+            ),
+            # Art. 14 branch 3: exclusive route II start < compensation
+            (
+                _make_meta(
+                    9553, "LC", "9553", "2024-12-01", data_publicacao="2024-12-02"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção de ISS às oficinas cadastradas.\n"
+                + "Art. 2º A renúncia observará o art. 14, inciso II, da LRF mediante medida de compensação.\n"
+                + "Art. 3º Esta Lei entra em vigor em 1º de janeiro de 2025.\n"
+                + "Art. 4º A medida de compensação entrará em vigor em 1º de julho de 2025.\n",
+            ),
+            # Art. 14-A: near-limit accented Portuguese excerpt (>280 chars)
+            (
+                _make_meta(
+                    9554, "LO", "9554", "2026-01-01", data_publicacao="2026-01-02"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção tributária de ISSQN às pessoas jurídicas prestadoras de serviços de inovação tecnológica, educação profissionalizante e manutenção industrial estabelecidas no perímetro urbano municipal, com comprovação regular de inscrição cadastral, pelo prazo de 8 (oito) anos.\n"
+                + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+            ),
+            # Art. 14-A: adjacent Parágrafo único linkage
+            (
+                _make_meta(
+                    9555, "LC", "9555", "2026-04-15", data_publicacao="2026-04-16"
+                ),
+                header
+                + "Art. 1º Fica concedida isenção de IPTU às pessoas jurídicas industriais.\n"
+                + "Parágrafo único. O benefício previsto neste artigo vigorará pelo prazo de 6 (seis) anos.\n",
+            ),
+        ]
+        achados, _ = _run_fixture(fixtures)
+        claims = [
+            asdict(a)
+            for a in achados
+            if a.categoria
+            in ("beneficio_fiscal_lrf_art14", "beneficio_pj_longo_prazo_lrf_art14a")
+        ]
+        self.assertEqual(len(claims), 6)
+        content, count = _render_module("LrfArt14KernelCheck", claims)
+        self.assertEqual(count, 6)
+
+        ev0_data = next(
+            e for e in claims[0]["evidencias"] if e["papel"] == "data_norma"
+        )
+        ev0_ben = next(
+            e for e in claims[0]["evidencias"] if e["papel"] == "beneficio_tributario"
+        )
+        ev2_pub = next(
+            e for e in claims[2]["evidencias"] if e["papel"] == "data_publicacao"
+        )
+        ev5_prazo = next(
+            e for e in claims[5]["evidencias"] if e["papel"] == "prazo_beneficio"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "LrfArt14.lean"
+            for mut_name, repls in (
+                ("valid_all_6", []),
+                (
+                    "art14_pre_lrf_date",
+                    [
+                        ('\\"data\\":\\"2024-06-01\\"', '\\"data\\":\\"2000-05-04\\"'),
+                        (
+                            "20240601 100 .naoEspecificada .dispensaExpressaArt14",
+                            "20000504 100 .naoEspecificada .dispensaExpressaArt14",
+                        ),
+                    ],
+                ),
+                (
+                    "art14_negated_waiver",
+                    [
+                        (
+                            "fica dispensada da observância",
+                            "não fica dispensada da observância",
+                        )
+                    ],
+                ),
+                (
+                    "art14_compatible_schedule",
+                    [
+                        ("2024, 2025 e 2026.", "2026, 2027 e 2028."),
+                        ("20260101 2024 2025 2026)", "20260101 2026 2027 2028)"),
+                    ],
+                ),
+                (
+                    "art14_route_i_instead_of_ii",
+                    [("inciso II", "inciso I")],
+                ),
+                (
+                    "art14_start_after_comp",
+                    [
+                        ("1º de julho de 2025.", "1º de janeiro de 2025."),
+                        ("20250101 20250701)", "20250101 20250101)"),
+                    ],
+                ),
+                (
+                    "art14a_pre_lc224_date",
+                    [
+                        ('\\"data\\":\\"2026-01-01\\"', '\\"data\\":\\"2025-12-31\\"'),
+                        (
+                            "20260101 100 .vigenciaBeneficio 96",
+                            "20251231 100 .vigenciaBeneficio 96",
+                        ),
+                    ],
+                ),
+                (
+                    "art14a_5_years_boundary",
+                    [
+                        ("8 (oito) anos.", "5 (cinco) anos."),
+                        (".vigenciaBeneficio 96", ".vigenciaBeneficio 60"),
+                    ],
+                ),
+                (
+                    "art14a_natural_person_only",
+                    [("pessoas jurídicas prestadoras", "pessoas físicas prestadoras")],
+                ),
+                (
+                    "art14a_payment_plan",
+                    [("6 (seis) anos.", "72 parcelas.")],
+                ),
+                (
+                    "art14a_broken_adjacency",
+                    [
+                        (
+                            f"inicio := {ev5_prazo['inicio']}, fim := {ev5_prazo['fim']}",
+                            f"inicio := {ev5_prazo['inicio'] + 1}, fim := {ev5_prazo['fim'] + 1}",
+                        )
+                    ],
+                ),
+                (
+                    "art14_corrupted_linha_fim",
+                    [
+                        (
+                            f"inicio := {ev0_ben['inicio']}, fim := {ev0_ben['fim']}, linhaInicio := {ev0_ben['linha_inicio']}, linhaFim := {ev0_ben['linha_fim']}",
+                            f"inicio := {ev0_ben['inicio']}, fim := {ev0_ben['fim']}, linhaInicio := {ev0_ben['linha_inicio']}, linhaFim := 999",
+                        )
+                    ],
+                ),
+                (
+                    "art14_corrupted_catalog_span",
+                    [
+                        (
+                            f"inicio := {ev0_data['inicio']}, fim := {ev0_data['fim']}, linhaInicio := {ev0_data['linha_inicio']}, linhaFim := {ev0_data['linha_fim']}",
+                            f"inicio := {ev0_data['inicio']}, fim := {ev0_data['fim'] + 5}, linhaInicio := {ev0_data['linha_inicio']}, linhaFim := {ev0_data['linha_fim']}",
+                        )
+                    ],
+                ),
+                (
+                    "art14_corrupted_pub_catalog_span",
+                    [
+                        (
+                            f"inicio := {ev2_pub['inicio']}, fim := {ev2_pub['fim']}, linhaInicio := {ev2_pub['linha_inicio']}, linhaFim := {ev2_pub['linha_fim']}",
+                            f"inicio := {ev2_pub['inicio']}, fim := {ev2_pub['fim']}, linhaInicio := {ev2_pub['linha_inicio']}, linhaFim := 2",
+                        )
+                    ],
+                ),
+                (
+                    "mismatched_source_id",
+                    [("sourceId := 9550", "sourceId := 9999")],
+                ),
+                (
+                    "corrupted_sha256",
+                    [(claims[0]["evidencias"][0]["sha256"], "0" * 64)],
+                ),
+            ):
+                with self.subTest(mutation=mut_name):
+                    lean = content
+                    for old_tok, new_tok in repls:
+                        self.assertIn(old_tok, lean, f"Token {old_tok!r} not found")
+                        lean = lean.replace(old_tok, new_tok, 1)
+                    fixture.write_text(lean, encoding="utf-8")
+                    result = subprocess.run(
+                        [lake, "env", "lean", str(fixture)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                    )
+                    output = result.stdout + result.stderr
+                    if not repls:
+                        self.assertEqual(result.returncode, 0, output)
+                    else:
+                        self.assertNotEqual(result.returncode, 0, output)
+                        self.assertIn("decide", output)
+
     def test_delegacao_decreto_reserva_legal_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self,

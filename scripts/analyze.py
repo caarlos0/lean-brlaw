@@ -57,6 +57,7 @@ from scripts.text_utils import valid_iso_date_int as _valid_iso_date_int
 LC95_EFFECTIVE_DATE = 19980528
 LRF_EFFECTIVE_DATE = 20000505
 LC173_EFFECTIVE_DATE = 20200528
+LC224_EFFECTIVE_DATE = 20260101
 CF88_EFFECTIVE_DATE = 19881005
 
 Evidencia = Literal["source_extracted", "structurally_checked", "kernel_verified"]
@@ -3382,6 +3383,8 @@ def analyze_corpus(
         analyze_paragrafo_unico_com_numerado,
     )
     from scripts.analyzers.lrf import (
+        analyze_beneficio_fiscal_lrf_art14,
+        analyze_beneficio_pj_longo_prazo_lrf_art14a,
         analyze_despesa_pessoal_periodo_eleitoral_lrf,
         analyze_receita_alienacao_despesa_corrente_lrf,
     )
@@ -3446,6 +3449,8 @@ def analyze_corpus(
     achados.extend(
         analyze_receita_alienacao_despesa_corrente_lrf(catalog, parsed_by_urn)
     )
+    achados.extend(analyze_beneficio_fiscal_lrf_art14(catalog, parsed_by_urn))
+    achados.extend(analyze_beneficio_pj_longo_prazo_lrf_art14a(catalog, parsed_by_urn))
 
     by_cat: dict[str, int] = {}
     by_extracao: dict[str, int] = {}
