@@ -1331,7 +1331,7 @@ def _render_pipeline_mobile_svg() -> str:
         '    <text class="pl-headline" x="16" y="48">Do SAPL ao painel em Lean 4</text>',
     ]
     for i, (num, key, title, artifact, tag) in enumerate(PIPELINE_STAGES):
-        y = 1110 if key == "painel" else 74 + 94 * i
+        y = 1020 if key == "painel" else 74 + 94 * i
         card_class = "pl-card pl-card-kernel" if key == "lean" else "pl-card"
         tag_class = "pl-tag-kernel" if key == "lean" else "pl-tag"
         node_lines = [
@@ -1356,7 +1356,6 @@ def _render_pipeline_mobile_svg() -> str:
     )
     labels.append(
         '    <g data-node="metadados">\n'
-        '      <text class="pl-tag" x="22" y="305">VIA DIRETA</text>\n'
         '      <text class="pl-meta-title" x="22" y="325">Metadados</text>\n'
         '      <text class="pl-meta-detail" x="22" y="343">JSON / catálogo</text>\n'
         "    </g>"
@@ -1365,7 +1364,6 @@ def _render_pipeline_mobile_svg() -> str:
         ("materia", "PDF da matéria", "SAPL / materialegislativa"),
         ("justificativa", "Justificativa", "Extração + ocultação de dados"),
         ("typesafe", "TypeSafe", "Escores heurísticos"),
-        ("catalogo", "Catálogo do painel", "Exibição opcional"),
     )
     triage_edges = []
     for i, (key, title, detail) in enumerate(triage):
@@ -1390,14 +1388,14 @@ def _render_pipeline_mobile_svg() -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg"\n'
         '     class="home-pipeline-svg home-pipeline-svg-mobile"\n'
-        '     viewBox="0 0 360 1198"\n'
+        '     viewBox="0 0 360 1110"\n'
         '     width="360"\n'
-        '     height="1198"\n'
+        '     height="1110"\n'
         '     role="img"\n'
         '     aria-labelledby="pipeline-mobile-title pipeline-mobile-desc"\n'
         '     data-figure="pipeline-infographic-mobile">\n'
         '  <title id="pipeline-mobile-title">Auditoria formal em sete etapas e análise de redação por IA</title>\n'
-        '  <desc id="pipeline-mobile-desc">Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Os metadados do SAPL seguem por um caminho tracejado até Regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. Um ramo opcional sai do SAPL e volta ao fluxo na publicação do painel. A justificativa extraída do PDF da matéria legislativa passa por ocultação de datas e números de normas e projetos. O TypeSafe gera escores heurísticos não verificados que podem aparecer no catálogo do painel. Os escores não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
+        '  <desc id="pipeline-mobile-desc">Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Um atalho leva os metadados do SAPL diretamente a Regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O ramo de análise de redação sai do SAPL e se junta ao fluxo na publicação do painel, diretamente de TypeSafe. A justificativa extraída do PDF da matéria legislativa passa por ocultação de datas e números de normas e projetos. O TypeSafe gera escores heurísticos não verificados que podem aparecer no catálogo do painel. Os escores não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>\n'
         "  <defs>\n"
         '    <marker id="pl-mobile-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">\n'
         '      <path class="pl-arrow" d="M0 0 L8 4 L0 8 Z" />\n'
@@ -1408,7 +1406,7 @@ def _render_pipeline_mobile_svg() -> str:
         "  </defs>\n"
         '  <g data-layer="background">\n'
         '    <line class="pl-divider" x1="16" y1="60" x2="344" y2="60" />\n'
-        '    <rect class="pl-triage-band" x="12" y="640" width="336" height="442" rx="14" />\n'
+        '    <rect class="pl-triage-band" x="12" y="640" width="336" height="346" rx="14" />\n'
         "  </g>\n"
         '  <g data-layer="connectors">\n'
         '    <path class="pl-edge" data-from="sapl" data-to="pdf" d="M244 146 V164" marker-end="url(#pl-mobile-arrow)" />\n'
@@ -1416,12 +1414,12 @@ def _render_pipeline_mobile_svg() -> str:
         '    <path class="pl-edge" data-from="texto" data-to="parser" d="M244 334 V352" marker-end="url(#pl-mobile-arrow)" />\n'
         '    <path class="pl-edge" data-from="parser" data-to="regras" d="M244 428 V446" marker-end="url(#pl-mobile-arrow)" />\n'
         '    <path class="pl-edge" data-from="regras" data-to="lean" d="M244 522 V540" marker-end="url(#pl-mobile-arrow)" />\n'
-        '    <path class="pl-edge" data-from="lean" data-to="painel" d="M344 576 H354 V1146 H348" marker-end="url(#pl-mobile-arrow)" />\n'
+        '    <path class="pl-edge" data-from="lean" data-to="painel" d="M344 576 H354 V1076 H348" marker-end="url(#pl-mobile-arrow)" />\n'
         '    <path class="pl-edge pl-edge-bypass" data-from="sapl" data-to="metadados" d="M144 110 H70 V282" marker-end="url(#pl-mobile-arrow)" />\n'
         '    <path class="pl-edge pl-edge-bypass" data-from="metadados" data-to="regras" d="M70 354 V486 H140" marker-end="url(#pl-mobile-arrow)" />\n'
         '    <path class="pl-edge pl-edge-triage" data-from="sapl" data-to="materia" d="M144 94 H6 V733 H24" marker-end="url(#pl-mobile-triage-arrow)" />\n'
         f"{triage_edges_svg}\n"
-        '    <path class="pl-edge pl-edge-triage" data-from="catalogo" data-to="painel" d="M332 991 H338 V1092 H244 V1106" marker-end="url(#pl-mobile-triage-arrow)" />\n'
+        '    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="painel" d="M180 936 V1016" marker-end="url(#pl-mobile-triage-arrow)" />\n'
         "  </g>\n"
         '  <g data-layer="nodes">\n'
         f"{nodes_svg}\n"
@@ -1430,8 +1428,8 @@ def _render_pipeline_mobile_svg() -> str:
         f"{labels_svg}\n"
         '    <text class="pl-kicker pl-triage-ink" x="28" y="666">ANÁLISE DE REDAÇÃO</text>\n'
         '    <text class="pl-headline" x="28" y="687">Indícios de redação por IA</text>\n'
-        '    <text class="pl-legend-text" x="28" y="1044">Escores não verificados. Não entram nas provas</text>\n'
-        '    <text class="pl-legend-text" x="28" y="1062">do Lean 4 nem comprovam autoria por IA.</text>\n'
+        '    <text class="pl-legend-text" x="28" y="954">Escores não verificados. Não entram nas provas</text>\n'
+        '    <text class="pl-legend-text" x="28" y="972">do Lean 4 nem comprovam autoria por IA.</text>\n'
         "  </g>\n"
         "</svg>"
     )

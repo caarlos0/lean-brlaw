@@ -3041,7 +3041,7 @@ III - terceiro.
             pipeline_html_norm = _normalize_html_ws(pipeline_html)
             self.assertIn("Como o pipeline funciona", pipeline_html_norm)
             self.assertIn(
-                "Na auditoria formal, o desvio tracejado leva os metadados do SAPL direto às regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias: decodifica o trecho citado quando aplicável e checa a regra sobre valores extraídos pelo analisador nos demais casos.",
+                "Na auditoria formal, o atalho leva os metadados do SAPL direto às regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias: decodifica o trecho citado quando aplicável e checa a regra sobre valores extraídos pelo analisador nos demais casos.",
                 pipeline_html_norm,
             )
             self.assertIn(
@@ -5371,9 +5371,10 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 for expected_var in expected_vars:
                     self.assertIn(expected_var, pl_match.group(1))
                 self.assertNotRegex(pl_match.group(1), r"#[0-9a-fA-F]{3,8}")
-            bypass_match = re.search(r"\.pl-edge-bypass\s*\{([^}]*)\}", css)
-            self.assertIsNotNone(bypass_match)
-            self.assertIn("stroke-dasharray", bypass_match.group(1))
+            self.assertNotRegex(
+                css,
+                r"\.pl-(?:card-meta|edge-bypass|edge-triage)\s*\{[^}]*stroke-dasharray",
+            )
 
     def _assert_pipeline_svg_graph(
         self, root_el: ET.Element, *, layout: str
@@ -5401,13 +5402,13 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 ("regras", "lean", "M730 264 H704"),
                 ("lean", "painel", "M598 310 V340 H954 V604 H938"),
             ]
-            expected_dashed = [
+            expected_metadata = [
                 ("sapl", "metadados", "M130 178 V214"),
                 ("metadados", "regras", "M190 218 V198 H776 V214"),
             ]
         elif layout == "mobile":
             expected_figure = "pipeline-infographic-mobile"
-            expected_dims = ("360", "1198", "0 0 360 1198")
+            expected_dims = ("360", "1110", "0 0 360 1110")
             expected_aria = ["pipeline-mobile-title", "pipeline-mobile-desc"]
             expected_marker = "pl-mobile-arrow"
             expected_solid = [
@@ -5416,9 +5417,9 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 ("texto", "parser", "M244 334 V352"),
                 ("parser", "regras", "M244 428 V446"),
                 ("regras", "lean", "M244 522 V540"),
-                ("lean", "painel", "M344 576 H354 V1146 H348"),
+                ("lean", "painel", "M344 576 H354 V1076 H348"),
             ]
-            expected_dashed = [
+            expected_metadata = [
                 ("sapl", "metadados", "M144 110 H70 V282"),
                 ("metadados", "regras", "M70 354 V486 H140"),
             ]
@@ -5455,7 +5456,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         desc_text = (desc_el.text or "").strip()
         self.assertTrue(
             desc_text.startswith(
-                "Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Os metadados do SAPL seguem por um caminho tracejado até Regras, sem passar pelo PDF."
+                "Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Um atalho leva os metadados do SAPL diretamente a Regras, sem passar pelo PDF."
             )
         )
         self.assertIn(
@@ -5468,7 +5469,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
             desc_text,
         )
         self.assertNotIn("26 categorias", desc_text)
-        self.assertIn("sai do SAPL e volta ao fluxo na publicação", desc_text)
+        self.assertIn("diretamente de TypeSafe", desc_text)
         self.assertIn("escores heurísticos não verificados", desc_text)
         self.assertIn("podem aparecer no catálogo do painel", desc_text)
         self.assertIn(
@@ -5501,11 +5502,14 @@ const plain = v => JSON.parse(JSON.stringify(v));
         )
         kickers = [
             "".join(el.itertext()).strip()
-            for el in root_el.findall(".//svg:text[@class='pl-kicker']", svg_ns)
+            for el in root_el.findall(".//svg:text", svg_ns)
+            if "pl-kicker" in (el.attrib.get("class") or "").split()
         ]
-        self.assertEqual(kickers, ["FLUXO DE AUDITORIA"])
+        self.assertEqual(kickers, ["FLUXO DE AUDITORIA", "ANÁLISE DE REDAÇÃO"])
         svg_labels = {el.text for el in root_el.findall(".//svg:text", svg_ns)}
-        self.assertTrue(svg_labels.isdisjoint({"Via PDF", "Via metadados"}))
+        self.assertTrue(
+            svg_labels.isdisjoint({"Via PDF", "Via metadados", "VIA DIRETA"})
+        )
 
         stage_rects = root_el.findall(
             ".//svg:g[@data-layer='nodes']/svg:rect[@data-stage]", svg_ns
@@ -5513,6 +5517,10 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertEqual(
             [r.attrib["data-stage"] for r in stage_rects],
             [key for _, key, _, _ in expected_stages],
+        )
+        self.assertLessEqual(
+            max(int(r.attrib["y"]) + int(r.attrib["height"]) for r in stage_rects),
+            int(root_el.attrib["height"]),
         )
         kernel_rects = [
             r.attrib["data-stage"]
@@ -5567,18 +5575,17 @@ const plain = v => JSON.parse(JSON.stringify(v));
             for p in connector_paths
             if p.attrib.get("class") == "pl-edge"
         ]
-        dashed_edges = [
+        metadata_edges = [
             (p.attrib.get("data-from"), p.attrib.get("data-to"), p.attrib.get("d"))
             for p in connector_paths
             if p.attrib.get("class") == "pl-edge pl-edge-bypass"
         ]
         self.assertEqual(solid_edges, expected_solid)
-        self.assertEqual(dashed_edges, expected_dashed)
+        self.assertEqual(metadata_edges, expected_metadata)
         triage_nodes = {
             "materia": ("PDF da matéria", "SAPL / materialegislativa"),
             "justificativa": ("Justificativa", "Extração + ocultação de dados"),
             "typesafe": ("TypeSafe", "Escores heurísticos"),
-            "catalogo": ("Catálogo do painel", "Exibição opcional"),
         }
         triage_cards = root_el.findall(
             ".//svg:g[@data-layer='nodes']/svg:rect[@class='pl-card pl-triage-card']",
@@ -5587,6 +5594,8 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertEqual(
             [card.attrib["data-node"] for card in triage_cards], list(triage_nodes)
         )
+        self.assertEqual(len(triage_cards), 3)
+        self.assertIsNone(root_el.find(".//svg:rect[@data-node='catalogo']", svg_ns))
         self.assertGreater(
             int(triage_cards[0].attrib["y"]),
             int(stage_rects[-2].attrib["y"]) + int(stage_rects[-2].attrib["height"]),
@@ -5616,7 +5625,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
             if "data-from" in p.attrib or "data-to" in p.attrib
         ]
         self.assertEqual(
-            len(graph_edges), len(solid_edges) + len(dashed_edges) + len(triage_edges)
+            len(graph_edges), len(solid_edges) + len(metadata_edges) + len(triage_edges)
         )
         for edge in graph_edges:
             marker = (
@@ -5641,6 +5650,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         svg_ns = {"svg": "http://www.w3.org/2000/svg"}
         svg_text = svg_path.read_text(encoding="utf-8")
         self.assertNotIn("sem lean", svg_text.lower())
+        self.assertNotIn("stroke-dasharray", svg_text)
         svg_root = ET.fromstring(svg_text)
         style_el = svg_root.find("svg:style", svg_ns)
         self.assertIsNotNone(style_el)
@@ -5707,7 +5717,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
         )
         self.assertIsNotNone(pipeline_section_match)
         self.assertIn(
-            "the dashed shortcut takes SAPL catalog metadata directly to the rules without PDF text extraction.",
+            "a direct shortcut takes SAPL catalog metadata to the rules without PDF text extraction.",
             pipeline_section_match.group(1),
         )
         self.assertIn(

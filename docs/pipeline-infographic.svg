@@ -6,7 +6,7 @@
      aria-labelledby="pipeline-desktop-title pipeline-desktop-desc"
      data-figure="pipeline-infographic">
   <title id="pipeline-desktop-title">Auditoria formal em sete etapas e análise de redação por IA</title>
-  <desc id="pipeline-desktop-desc">Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Os metadados do SAPL seguem por um caminho tracejado até Regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. Um ramo opcional sai do SAPL e volta ao fluxo na publicação do painel. A justificativa extraída do PDF da matéria legislativa passa por ocultação de datas e números de normas e projetos. O TypeSafe gera escores heurísticos não verificados que podem aparecer no catálogo do painel. Os escores não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>
+  <desc id="pipeline-desktop-desc">Fluxo em sete etapas: SAPL, PDF, Texto, Parser, Regras, Lean 4 e Painel. Um atalho leva os metadados do SAPL diretamente a Regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (decide +kernel) checa proposições em todas as categorias, decodificando o trecho citado quando aplicável e checando a regra sobre valores extraídos pelo analisador nos demais casos, sem certificar a fidelidade do PDF, do OCR ou dos metadados do SAPL. O ramo de análise de redação sai do SAPL e se junta ao fluxo na publicação do painel, diretamente de TypeSafe. A justificativa extraída do PDF da matéria legislativa passa por ocultação de datas e números de normas e projetos. O TypeSafe gera escores heurísticos não verificados que podem aparecer no catálogo do painel. Os escores não entram nas provas do Lean 4 nem comprovam autoria por IA.</desc>
   <style>
     svg {
       background-color: #FCF9F3;
@@ -47,7 +47,6 @@
     }
     .pl-card-meta {
       fill: #F1E8DA;
-      stroke-dasharray: 5 3;
     }
     .pl-chip {
       fill: #F1D9CE;
@@ -107,9 +106,6 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .pl-edge-bypass {
-      stroke-dasharray: 6 4;
-    }
     .pl-arrow {
       fill: #853F2E;
     }
@@ -124,7 +120,6 @@
     }
     .pl-edge-triage {
       stroke: #31543C;
-      stroke-dasharray: 3 4;
     }
     @media (prefers-color-scheme: dark) {
       svg {
@@ -224,8 +219,7 @@
     <path class="pl-edge pl-edge-triage" data-from="sapl" data-to="materia" d="M28 132 H6 V445 H24" marker-end="url(#pl-desktop-triage-arrow)" />
     <path class="pl-edge pl-edge-triage" data-from="materia" data-to="justificativa" d="M232 445 H258" marker-end="url(#pl-desktop-triage-arrow)" />
     <path class="pl-edge pl-edge-triage" data-from="justificativa" data-to="typesafe" d="M466 445 H492" marker-end="url(#pl-desktop-triage-arrow)" />
-    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="catalogo" d="M700 445 H726" marker-end="url(#pl-desktop-triage-arrow)" />
-    <path class="pl-edge pl-edge-triage" data-from="catalogo" data-to="painel" d="M832 480 V554" marker-end="url(#pl-desktop-triage-arrow)" />
+    <path class="pl-edge pl-edge-triage" data-from="typesafe" data-to="painel" d="M700 445 H832 V554" marker-end="url(#pl-desktop-triage-arrow)" />
   </g>
 
   <g data-layer="nodes">
@@ -255,7 +249,6 @@
     <rect class="pl-card pl-triage-card" data-node="materia" x="28" y="410" width="204" height="70" rx="10" />
     <rect class="pl-card pl-triage-card" data-node="justificativa" x="262" y="410" width="204" height="70" rx="10" />
     <rect class="pl-card pl-triage-card" data-node="typesafe" x="496" y="410" width="204" height="70" rx="10" />
-    <rect class="pl-card pl-triage-card" data-node="catalogo" x="730" y="410" width="204" height="70" rx="10" />
   </g>
 
   <g data-layer="labels">
@@ -312,7 +305,6 @@
     </g>
 
     <g data-node="metadados">
-      <text class="pl-tag" x="42" y="244">VIA DIRETA</text>
       <text class="pl-meta-title" x="42" y="274">Metadados</text>
       <text class="pl-meta-detail" x="42" y="296">JSON / catálogo</text>
     </g>
@@ -329,10 +321,6 @@
     <g data-node="typesafe">
       <text class="pl-meta-title" x="510" y="437">TypeSafe</text>
       <text class="pl-meta-detail" x="510" y="459">Escores heurísticos</text>
-    </g>
-    <g data-node="catalogo">
-      <text class="pl-meta-title" x="744" y="437">Catálogo do painel</text>
-      <text class="pl-meta-detail" x="744" y="459">Exibição opcional</text>
     </g>
     <text class="pl-legend-text" x="28" y="508">Escores não verificados. Não entram nas provas do Lean 4 nem comprovam autoria por IA.</text>
   </g>

@@ -2040,7 +2040,6 @@ dialog.law-modal::backdrop {
 }
 .pl-card-meta {
   fill: var(--surface-subtle);
-  stroke-dasharray: 5 3;
 }
 .pl-chip {
   fill: var(--accent-soft);
@@ -2100,9 +2099,6 @@ dialog.law-modal::backdrop {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pl-edge-bypass {
-  stroke-dasharray: 6 4;
-}
 .pl-arrow {
   fill: var(--accent);
 }
@@ -2115,9 +2111,6 @@ dialog.law-modal::backdrop {
 }
 .pl-triage-ink {
   fill: var(--pos);
-}
-.pl-edge-triage {
-  stroke-dasharray: 3 4;
 }
 .home-pipeline-svg [data-layer="labels"] {
   pointer-events: none;
@@ -2133,7 +2126,6 @@ dialog.law-modal::backdrop {
   stroke: var(--accent);
   stroke-width: 4;
   stroke-linecap: round;
-  stroke-dasharray: 22 100;
   opacity: 0;
   pointer-events: none;
 }
@@ -2158,39 +2150,29 @@ dialog.law-modal::backdrop {
   }
   .pl-signal-triage {
     stroke: var(--pos);
-    stroke-dasharray: 9 6 9 100;
     animation-duration: 1400ms;
     --signal-delay: 1400ms;
   }
   [data-to="typesafe"] + .pl-signal {
     --signal-delay: 1850ms;
   }
-  [data-to="catalogo"] + .pl-signal {
-    --signal-delay: 2300ms;
-  }
-  [data-from="catalogo"] + .pl-signal {
-    --signal-delay: 2750ms;
-  }
-  [data-from="lean"] + .pl-signal {
-    stroke-dasharray: 6 100;
-  }
   [data-to="materia"] + .pl-signal {
-    stroke-dasharray: 2 1 2 100;
     --signal-delay: 700ms;
+  }
+  [data-to="painel"] + .pl-signal-triage {
+    --signal-delay: 2300ms;
   }
   .pl-card-kernel {
     animation: pl-kernel-glow 950ms ease-out 1700ms;
   }
 }
 @keyframes pl-signal-flow {
-  from {
-    stroke-dashoffset: 24;
+  from,
+  to {
+    opacity: 0;
   }
   35% {
     opacity: 1;
-  }
-  to {
-    stroke-dashoffset: -100;
   }
 }
 @keyframes pl-kernel-glow {
