@@ -344,6 +344,18 @@ body::before {
   justify-content: center;
   gap: 4px;
 }
+.nav-city-flag {
+  width: 28px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 1px;
+  margin: 0 2px 0 6px;
+}
 .nav-links {
   display: flex;
   flex-wrap: wrap;
@@ -2318,6 +2330,9 @@ dialog.law-modal::backdrop {
     width: 100%;
     border-radius: var(--radius-panel);
     padding: 5px;
+  }
+  .nav-city-flag {
+    margin: 2px 0;
   }
   .nav-links {
     width: 100%;
