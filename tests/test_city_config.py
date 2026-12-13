@@ -32,7 +32,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.slug, "mcr")
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
-        self.assertEqual([c.slug for c in load_active_cities()], ["mcr"])
+        self.assertEqual([c.slug for c in load_active_cities()], ["mcr", "cac"])
         self.assertEqual(city.ibge, 4114609)
         self.assertEqual(city.source_label, "SAPL")
         self.assertEqual(
@@ -43,11 +43,28 @@ class TestCityConfig(unittest.TestCase):
         )
         self.assertEqual(city.sapl.municipio, "Marechal Cândido Rondon")
         self.assertEqual(city.sapl.delay_seconds, 0.2)
+        self.assertEqual(city.organic_law_source_id, 8885)
         self.assertEqual(len(city.legislaturas), 16)
         self.assertEqual(len(city.prefeitos), 15)
         self.assertEqual(city.date_overrides[11292].data_efetiva, "2024-12-18")
         self.assertEqual(city.quality_exempt_mixed_case, {"PreviMCR"})
-        for slug in ("mer", "nsr", "tol", "cac"):
+
+        cac = load_city("cac")
+        self.assertEqual(cac.slug, "cac")
+        self.assertEqual(cac.lean_module_prefix, "Cac")
+        self.assertEqual(cac.ibge, 4104808)
+        self.assertEqual(cac.source_label, "SAPL")
+        self.assertEqual(cac.source_url, "https://sapl.cascavel.pr.leg.br/")
+        self.assertEqual(cac.sapl.base_url, "https://sapl.cascavel.pr.leg.br")
+        self.assertEqual(cac.sapl.municipio, "Cascavel")
+        self.assertEqual(cac.act_type_ids, (3, 6, 7, 8, 9))
+        self.assertEqual(cac.default_act_type_id, 8)
+        self.assertIsNone(cac.organic_law_source_id)
+        self.assertEqual(cac.organic_law_amendment_ids, (469, 407, 385, 350))
+        self.assertEqual(len(cac.legislaturas), 7)
+        self.assertEqual(len(cac.prefeitos), 5)
+
+        for slug in ("mer", "nsr", "tol"):
             with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "planned"):
                 load_city(slug)
         with self.assertRaisesRegex(ValueError, "Unknown city"):
@@ -114,6 +131,16 @@ class TestCityConfig(unittest.TestCase):
             ("ibge = 4104808", 'ibge = "4104808"', "seven-digit integer"),
             ('uf = "PR"', 'state = "PR"', "Missing fields.*uf.*unknown fields.*state"),
             ("default_act_type_id = 2", "default_act_type_id = true", "expected int"),
+            (
+                "organic_law_source_id = 8885",
+                "organic_law_source_id = 0",
+                "Invalid or duplicate organic_law_source_id",
+            ),
+            (
+                "organic_law_source_id = 8885",
+                "organic_law_source_id = 10732",
+                "Invalid or duplicate organic_law_source_id",
+            ),
             ("[1, 2, 3, 11]", "[1, 2, 2, 11]", "Duplicate act_type_ids"),
             (
                 'base_url = "https://sapl.marechalcandidorondon.pr.leg.br"',

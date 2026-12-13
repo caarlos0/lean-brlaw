@@ -132,9 +132,64 @@ source_label = "SAPL (legado)"
 source_url = "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"
 
 [cities.cac]
-status = "planned"
+status = "active"
 name = "Cascavel"
 uf = "PR"
 ibge = 4104808
-source_label = "SAPL / Dados Abertos"
-source_url = "https://www.camaracascavel.pr.gov.br/dados-abertos/leis-municipais/"
+source_label = "SAPL"
+source_url = "https://sapl.cascavel.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [3, 6, 7, 8, 9]
+default_act_type_id = 8
+organic_law_amendment_ids = [469, 407, 385, 350]
+hostname = "cac.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Cascavel"
+site_description = "Pesquise as normas públicas da Câmara Municipal de Cascavel (PR) no SAPL e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "cascavel"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "Cobertura parcial do SAPL: o SAPL v3 de Cascavel publica atualmente Leis Ordinárias e Complementares a partir de 2026, Emendas à Lei Orgânica de 2022–2023, Resoluções desde 2002 (incluindo o Regimento Interno, Resolução 13/2018) e Decretos Legislativos desde 2008. A Lei Orgânica 001/1990 e o acervo histórico de leis anteriores a 2026 ainda não constam no SAPL.",
+    "As legislaturas 15ª a 18ª (2013–2028) constam diretamente na API do SAPL de Cascavel; as legislaturas 12ª a 14ª (2001–2012) acompanham o registro histórico oficial da Câmara Municipal de Cascavel para enquadrar as normas de 2002–2012.",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 12, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 13, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 14, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 15, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 16, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 17, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 18, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Edgar Bueno", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Lísias de Araújo Tomé", data_inicio = "2005-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Edgar Bueno", data_inicio = "2009-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Leonaldo Paranhos", data_inicio = "2017-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura", "transicao_2025"] },
+    { nome = "Renato Silva", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeito_atual", "transicao_2025"] },
+]
+
+[cities.cac.sapl]
+base_url = "https://sapl.cascavel.pr.leg.br"
+estado = "Paraná"
+municipio = "Cascavel"
+esfera = "M"
+delay_seconds = 0.2
+
+[cities.cac.legislature_source]
+name = "SAPL Câmara Municipal de Cascavel"
+url = "https://sapl.cascavel.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
+captured_at = "2026-12-12"
+
+[cities.cac.mayor_source]
+name = "Prefeitura de Cascavel (Galeria de Ex-Prefeitos)"
+url = "https://cascavel.atende.net/cidadao/pagina/ex-prefeitos"
+captured_at = "2026-12-12"
+
+[cities.cac.prefeito_sources]
+prefeitura = "https://cascavel.atende.net/cidadao/pagina/ex-prefeitos"
+prefeito_atual = "https://cascavel.atende.net/cidadao/pagina/secretarios-e-responsaveis"
+transicao_2025 = "https://cascavel.atende.net/cidadao/noticia/gestao-20252028-com-prefeito-renato-silva-a-frente-novo-secretariado-e-formado-por-profissionais-de-excelencia-em-cascavel"

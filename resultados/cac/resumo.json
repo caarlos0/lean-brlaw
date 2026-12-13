@@ -1,0 +1,290 @@
+{
+  "normas_no_catalogo": 687,
+  "normas_com_texto": 584,
+  "normas_revogadas_detectadas": 0,
+  "total_achados": 182,
+  "por_categoria": {
+    "formatacao_artigo_lc95": 8,
+    "inciso_duplicado": 37,
+    "salto_numeracao_inciso": 23,
+    "publicacao_anterior_sancao": 2,
+    "numeracao_duplicada": 3,
+    "paragrafo_unico_com_numerado": 9,
+    "salto_numeracao_alinea": 1,
+    "salto_numeracao_paragrafo": 1,
+    "paragrafo_duplicado": 24,
+    "alinea_duplicada": 4,
+    "clausula_revogacao_generica": 64,
+    "paragrafo_unico_numerado": 4,
+    "salto_numeracao_artigo": 1,
+    "credito_adicional_sem_fonte_ou_ilimitado": 1
+  },
+  "por_extracao": {
+    "verificada_no_kernel": 125,
+    "nao_verificada": 57
+  },
+  "data_corte": 20261202,
+  "revogadas": {},
+  "faixas_multa": {
+    "total_ranges": 0,
+    "ordered_ranges": 0,
+    "inverted_ranges": 0,
+    "checked_pairs": 0,
+    "compatible_pairs": 0,
+    "incompatible_pairs": 0
+  },
+  "achados_por_legislatura": {
+    "versao": 1,
+    "fonte": {
+      "nome": "SAPL Câmara Municipal de Cascavel",
+      "url": "https://sapl.cascavel.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30",
+      "capturado_em": "2026-12-12"
+    },
+    "fonte_prefeitos": {
+      "nome": "Prefeitura de Cascavel (Galeria de Ex-Prefeitos)",
+      "url": "https://cascavel.atende.net/cidadao/pagina/ex-prefeitos",
+      "capturado_em": "2026-12-12"
+    },
+    "dados_ate": "2026-12-01",
+    "overrides_aplicados": [],
+    "legislaturas": [
+      {
+        "numero": 18,
+        "rotulo": "18ª Legislatura",
+        "data_inicio": "2025-01-01",
+        "data_fim": "2028-12-31",
+        "prefeitos": [
+          "Renato Silva"
+        ],
+        "em_andamento": true,
+        "normas_catalogo": 224,
+        "normas_com_texto": 140,
+        "normas_afetadas": 6,
+        "achados": 18,
+        "achados_por_100_normas": 8.0,
+        "por_categoria": {
+          "formatacao_artigo_lc95": 1,
+          "inciso_duplicado": 6,
+          "paragrafo_unico_com_numerado": 1,
+          "salto_numeracao_alinea": 1,
+          "salto_numeracao_inciso": 9
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 17
+        }
+      },
+      {
+        "numero": 17,
+        "rotulo": "17ª Legislatura",
+        "data_inicio": "2021-01-01",
+        "data_fim": "2024-12-31",
+        "prefeitos": [
+          "Leonaldo Paranhos"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 162,
+        "normas_com_texto": 147,
+        "normas_afetadas": 13,
+        "achados": 26,
+        "achados_por_100_normas": 16.0,
+        "por_categoria": {
+          "formatacao_artigo_lc95": 5,
+          "inciso_duplicado": 9,
+          "paragrafo_duplicado": 3,
+          "publicacao_anterior_sancao": 1,
+          "salto_numeracao_inciso": 7,
+          "salto_numeracao_paragrafo": 1
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 25
+        }
+      },
+      {
+        "numero": 16,
+        "rotulo": "16ª Legislatura",
+        "data_inicio": "2017-01-01",
+        "data_fim": "2020-12-31",
+        "prefeitos": [
+          "Leonaldo Paranhos"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 95,
+        "normas_com_texto": 92,
+        "normas_afetadas": 3,
+        "achados": 52,
+        "achados_por_100_normas": 54.7,
+        "por_categoria": {
+          "alinea_duplicada": 4,
+          "formatacao_artigo_lc95": 2,
+          "inciso_duplicado": 17,
+          "paragrafo_duplicado": 21,
+          "paragrafo_unico_com_numerado": 7,
+          "publicacao_anterior_sancao": 1
+        },
+        "por_grau": {
+          "certo": 8,
+          "provavel": 44
+        }
+      },
+      {
+        "numero": 15,
+        "rotulo": "15ª Legislatura",
+        "data_inicio": "2013-01-01",
+        "data_fim": "2016-12-31",
+        "prefeitos": [
+          "Edgar Bueno"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 70,
+        "normas_com_texto": 70,
+        "normas_afetadas": 6,
+        "achados": 8,
+        "achados_por_100_normas": 11.4,
+        "por_categoria": {
+          "clausula_revogacao_generica": 1,
+          "numeracao_duplicada": 1,
+          "salto_numeracao_inciso": 6
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 7
+        }
+      },
+      {
+        "numero": 14,
+        "rotulo": "14ª Legislatura",
+        "data_inicio": "2009-01-01",
+        "data_fim": "2012-12-31",
+        "prefeitos": [
+          "Edgar Bueno"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 57,
+        "normas_com_texto": 57,
+        "normas_afetadas": 17,
+        "achados": 20,
+        "achados_por_100_normas": 35.1,
+        "por_categoria": {
+          "clausula_revogacao_generica": 13,
+          "inciso_duplicado": 2,
+          "paragrafo_unico_com_numerado": 1,
+          "paragrafo_unico_numerado": 4
+        },
+        "por_grau": {
+          "certo": 14,
+          "provavel": 6
+        }
+      },
+      {
+        "numero": 13,
+        "rotulo": "13ª Legislatura",
+        "data_inicio": "2005-01-01",
+        "data_fim": "2008-12-31",
+        "prefeitos": [
+          "Lísias de Araújo Tomé"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 78,
+        "normas_com_texto": 77,
+        "normas_afetadas": 52,
+        "achados": 57,
+        "achados_por_100_normas": 73.1,
+        "por_categoria": {
+          "clausula_revogacao_generica": 50,
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "inciso_duplicado": 3,
+          "numeracao_duplicada": 1,
+          "salto_numeracao_artigo": 1,
+          "salto_numeracao_inciso": 1
+        },
+        "por_grau": {
+          "certo": 51,
+          "provavel": 6
+        }
+      },
+      {
+        "numero": 12,
+        "rotulo": "12ª Legislatura",
+        "data_inicio": "2001-01-01",
+        "data_fim": "2004-12-31",
+        "prefeitos": [
+          "Edgar Bueno"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 1,
+        "normas_com_texto": 1,
+        "normas_afetadas": 1,
+        "achados": 1,
+        "achados_por_100_normas": 100.0,
+        "por_categoria": {
+          "numeracao_duplicada": 1
+        },
+        "por_grau": {
+          "provavel": 1
+        }
+      }
+    ],
+    "periodo_nao_identificado": {
+      "rotulo": "Período não identificado",
+      "normas_catalogo": 0,
+      "normas_com_texto": 0,
+      "normas_afetadas": 0,
+      "achados": 0,
+      "achados_por_100_normas": null,
+      "por_categoria": {},
+      "por_grau": {}
+    },
+    "reconciliacao": {
+      "normas_catalogo_total": 687,
+      "normas_com_texto_total": 584,
+      "normas_afetadas_total": 98,
+      "achados_total": 182,
+      "achados_nao_vinculados": 0
+    }
+  },
+  "extracao": {
+    "cached": 584,
+    "pdftotext": 0,
+    "pypdf": 0,
+    "ocr": 0,
+    "reocr": 0,
+    "reocr_rejected": 0,
+    "ocr_error": 0,
+    "dry_run_accept": 0,
+    "dry_run_reject": 0,
+    "placeholder": 0,
+    "none": 0,
+    "no_pdf": 6,
+    "no_pdf_sem_url": 6,
+    "cached_none": 97,
+    "skip_download": true,
+    "sem_url_pdf": 6
+  },
+  "normas_por_ano": {
+    "2002": 1,
+    "2005": 5,
+    "2006": 18,
+    "2007": 34,
+    "2008": 21,
+    "2009": 20,
+    "2010": 13,
+    "2011": 14,
+    "2012": 10,
+    "2013": 19,
+    "2014": 17,
+    "2015": 17,
+    "2016": 17,
+    "2017": 19,
+    "2018": 28,
+    "2019": 28,
+    "2020": 20,
+    "2021": 25,
+    "2022": 32,
+    "2023": 51,
+    "2024": 54,
+    "2025": 30,
+    "2026": 194
+  }
+}

@@ -39,6 +39,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
             # Planned city and stale directory with complete files must be ignored.
@@ -78,6 +79,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "cac"),
+                        "--project-name=cac-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "alt"),
                         "--project-name=alt-law-lean",
                     ],
@@ -97,6 +106,7 @@ class TestDeploySites(unittest.TestCase):
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             completed = subprocess.CompletedProcess(args=[], returncode=0)
@@ -249,6 +259,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -271,7 +282,7 @@ class TestDeploySites(unittest.TestCase):
             self.assertEqual(mock_run.call_count, 2)
             self.assertEqual(
                 [call.args[0][-1] for call in mock_run.call_args_list],
-                ["--project-name=mcr-law-lean", "--project-name=alt-law-lean"],
+                ["--project-name=mcr-law-lean", "--project-name=cac-law-lean"],
             )
             self.assertIn("Wrangler deploy failed with exit code 2", stderr.getvalue())
 
@@ -282,6 +293,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -335,6 +347,10 @@ class TestTaskfileColonNamingAndDryRun(unittest.TestCase):
             (
                 ["build:mcr"],
                 ("scripts.gen_site --city mcr --out-dir build/sites/mcr",),
+            ),
+            (
+                ["build:cac"],
+                ("scripts.gen_site --city cac --out-dir build/sites/cac",),
             ),
             (
                 ["deploy:mcr"],

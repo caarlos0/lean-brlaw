@@ -182,18 +182,19 @@ class TestSiteSocialMetaTags(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            res_dir = root / "resultados" / "mcr"
-            res_dir.mkdir(parents=True)
-            (res_dir / "resumo.json").write_text(
-                json.dumps(
-                    {
-                        "normas_no_catalogo": 10,
-                        "normas_com_texto": 10,
-                        "total_achados": 0,
-                    }
-                ),
-                encoding="utf-8",
-            )
+            for slug in ("mcr", "cac"):
+                res_dir = root / "resultados" / slug
+                res_dir.mkdir(parents=True)
+                (res_dir / "resumo.json").write_text(
+                    json.dumps(
+                        {
+                            "normas_no_catalogo": 10,
+                            "normas_com_texto": 10,
+                            "total_achados": 0,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
             out_dir = root / "hub"
             gen_hub.generate_hub(out_dir, repo_root=root)
 

@@ -92,7 +92,7 @@ class CityConfig:
     sapl: SaplConfig
     act_type_ids: tuple[int, ...]
     default_act_type_id: int
-    organic_law_source_id: int
+    organic_law_source_id: int | None
     organic_law_amendment_ids: tuple[int, ...]
     hostname: str
     site_title: str
@@ -241,7 +241,6 @@ _ACTIVE = {
     "sapl": dict,
     "act_type_ids": list,
     "default_act_type_id": int,
-    "organic_law_source_id": int,
     "organic_law_amendment_ids": list,
     "hostname": str,
     "site_title": str,
@@ -268,7 +267,11 @@ def _planned_city(slug: str, raw: dict) -> PlannedCity:
 
 
 def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
-    row = _fields(raw, _ACTIVE, {"quorum_config": str, "repo_url": str}).copy()
+    row = _fields(
+        raw,
+        _ACTIVE,
+        {"organic_law_source_id": int, "quorum_config": str, "repo_url": str},
+    ).copy()
     if not re.fullmatch(r"[A-Z]{2}", row["uf"]):
         raise ValueError(f"Invalid UF: {row['uf']!r}")
     _url(row["source_url"], "source_url")
@@ -303,7 +306,8 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     amendments = _unique_values(
         row["organic_law_amendment_ids"], int, "organic_law_amendment_ids"
     )
-    if row["organic_law_source_id"] <= 0 or row["organic_law_source_id"] in amendments:
+    organic_id = row.setdefault("organic_law_source_id", None)
+    if organic_id is not None and (organic_id <= 0 or organic_id in amendments):
         raise ValueError("Invalid or duplicate organic_law_source_id")
     row["organic_law_amendment_ids"] = amendments
 

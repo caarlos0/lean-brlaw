@@ -273,7 +273,25 @@ const TIPO_LABELS = {
   LC: "Lei Complementar",
   LOM: "Lei Orgânica",
   ELO: "Emenda à Lei Orgânica",
+  RES: "Resolução",
+  DL: "Decreto Legislativo",
 };
+function populateTipoSelect(selectEl, tipoCounts, selectedValue = "") {
+  if (!selectEl) return;
+  const tipoEntries = Object.entries(tipoCounts).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"),
+  );
+  selectEl.innerHTML =
+    `<option value="">Todos os tipos</option>` +
+    tipoEntries
+      .map(([t, n]) => {
+        const label = TIPO_LABELS[t] ? `${TIPO_LABELS[t]} (${t})` : t;
+        return `<option value="${esc(t)}">${esc(label)} (${fmt(n)})</option>`;
+      })
+      .join("");
+  if (selectedValue) selectEl.value = selectedValue;
+}
+
 const SEVERITIES = DATA.severities || {
   high: "Crítico",
   med: "Médio",
@@ -1288,20 +1306,7 @@ function initAuditFilters() {
         .join("");
   }
 
-  const tipoSel = document.getElementById("audit-tipo");
-  if (tipoSel) {
-    const tipoEntries = Object.entries(tipoCounts).sort(
-      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"),
-    );
-    tipoSel.innerHTML =
-      `<option value="">Todos os tipos</option>` +
-      tipoEntries
-        .map(([t, n]) => {
-          const label = TIPO_LABELS[t] ? `${TIPO_LABELS[t]} (${t})` : t;
-          return `<option value="${esc(t)}">${esc(label)} (${fmt(n)})</option>`;
-        })
-        .join("");
-  }
+  populateTipoSelect(document.getElementById("audit-tipo"), tipoCounts);
 
   const anoSel = document.getElementById("audit-ano");
   if (anoSel) {
@@ -3409,6 +3414,15 @@ function loadCatalog() {
       catState.laws = laws;
       catalogLawsById.clear();
       for (const l of laws) catalogLawsById.set(l.id, l);
+      const tipoCounts = {};
+      for (const l of laws) {
+        if (l.t) tipoCounts[l.t] = (tipoCounts[l.t] || 0) + 1;
+      }
+      populateTipoSelect(
+        document.getElementById("law-tipo"),
+        tipoCounts,
+        catState.tipo,
+      );
       const years = [...new Set(laws.map((l) => l.y).filter(Boolean))].sort(
         (a, b) => b - a,
       );
