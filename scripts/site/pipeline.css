@@ -76,26 +76,6 @@
   font-size: 13px;
 }
 
-.hp-legend-text,
-.hp-branch-note {
-  fill: var(--text-secondary);
-  font-family: var(--sans);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
-.hp-legend-line {
-  stroke-width: 2;
-}
-
-.hp-zone-label {
-  fill: var(--warn);
-  font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-}
-
 .hp-card {
   fill: var(--bg);
   stroke: var(--border-strong);
@@ -208,8 +188,7 @@
   fill: var(--accent);
 }
 
-.hp-arrow-triage,
-.hp-triage-ink {
+.hp-arrow-triage {
   fill: var(--warn);
 }
 
