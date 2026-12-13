@@ -3309,7 +3309,7 @@ III - terceiro.
             pipeline_html_norm = _normalize_html_ws(pipeline_html)
             self.assertIn("Como o pipeline funciona", pipeline_html_norm)
             self.assertIn(
-                "Na auditoria formal, o atalho leva os metadados do SAPL direto às regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias: decodifica o trecho citado quando aplicável e checa a regra sobre valores extraídos pelo analisador nos demais casos.",
+                "Na auditoria formal, os metadados do SAPL seguem direto às regras, sem passar pelo PDF. Nas execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias: decodifica o trecho citado quando aplicável e checa a regra sobre valores extraídos pelo analisador nos demais casos.",
                 pipeline_html_norm,
             )
             self.assertIn(
@@ -5817,9 +5817,10 @@ const plain = v => JSON.parse(JSON.stringify(v));
         )
         self.assertIsNotNone(pipeline_section_match)
         self.assertIn(
-            "a direct shortcut takes SAPL catalog metadata to the rules without PDF text extraction.",
+            "SAPL catalog metadata goes straight to the rules without PDF text extraction.",
             pipeline_section_match.group(1),
         )
+        self.assertNotIn("shortcut", pipeline_section_match.group(1).lower())
         self.assertIn(
             "The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.",
             pipeline_section_match.group(1),

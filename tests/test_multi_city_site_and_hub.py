@@ -77,6 +77,15 @@ def assert_shared_pipeline_diagram(
     test_case.assertIn('<div class="pipeline-diagram">', section_html)
     test_case.assertIn('<figure class="pipeline-figure">', section_html)
     test_case.assertIn('<figcaption class="pipeline-caption">', section_html)
+    test_case.assertNotIn("atalho direto", section_html.lower())
+    caption_match = re.search(
+        r'<figcaption class="pipeline-caption">(.*?)</figcaption>',
+        section_html,
+        flags=re.S,
+    )
+    test_case.assertIsNotNone(caption_match)
+    assert caption_match is not None
+    test_case.assertNotIn("atalho", caption_match.group(1).lower())
     for removed_control in (
         'id="pipeline-pause"',
         "pipeline-pause-input",
@@ -99,6 +108,7 @@ def assert_shared_pipeline_diagram(
         test_case.assertNotRegex(raw_svg, r"(?:fill|stroke)\s*=\s*['\"]#")
         test_case.assertNotIn("<style", raw_svg)
         test_case.assertNotRegex(raw_svg, r'class="[^"]*\bpl-')
+        test_case.assertNotIn("atalho", raw_svg.lower())
 
         root_el = ET.fromstring(raw_svg)
         test_case.assertEqual(root_el.attrib.get("role"), "img")
@@ -132,6 +142,7 @@ def assert_shared_pipeline_diagram(
             " ".join("".join(title_el.itertext()).split()),
         )
         desc_text = " ".join("".join(desc_el.itertext()).split())
+        test_case.assertIn("metadados que seguem direto para as regras", desc_text)
         test_case.assertIn("TypeSafe JEV", desc_text)
         test_case.assertIn("decide +kernel", desc_text)
         test_case.assertIn("sem certificar a fidelidade", desc_text)

@@ -14,7 +14,7 @@ Adapts the approach of [`dg996/dvns-law`](https://github.com/dg996/dvns-law) and
 
 [Editable SVG](docs/pipeline-infographic.svg)
 
-In the formal audit, a direct shortcut takes SAPL catalog metadata to the rules without PDF text extraction. On verified runs (`task analyze` or `python3 -m scripts.run_mcr --verify-lean`), the Lean 4 kernel (`decide +kernel`) checks propositions across all categories (decoding the quoted excerpt when applicable, and checking the rule over analyzer-extracted values in the remaining cases) and promotes rows to `kernel_verified` after `lake build` succeeds on the exact generated modules.
+In the formal audit, SAPL catalog metadata goes straight to the rules without PDF text extraction. On verified runs (`task analyze` or `python3 -m scripts.run_mcr --verify-lean`), the Lean 4 kernel (`decide +kernel`) checks propositions across all categories (decoding the quoted excerpt when applicable, and checking the rule over analyzer-extracted values in the remaining cases) and promotes rows to `kernel_verified` after `lake build` succeeds on the exact generated modules.
 
 [TypeSafe Jev](#opt-in-ai-drafting-triage-non-lean) scores the extracted text of enacted norms published in the catalog. The public catalog can display these unverified scores. They do not feed Lean 4 proofs or establish AI authorship.
 
