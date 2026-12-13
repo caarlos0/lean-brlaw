@@ -94,6 +94,31 @@ def _normalize_html_ws(fragment: str) -> str:
     return re.sub(r"\s+(/?>)", r"\1", re.sub(r"\s+", " ", fragment)).strip()
 
 
+def _strip_noscript(html: str) -> str:
+    return re.sub(r"<noscript\b[^>]*>[\s\S]*?</noscript>", "", html, flags=re.I)
+
+
+def _extract_element_by_id(html: str, element_id: str, tag: str = "div") -> str | None:
+    open_re = re.compile(
+        rf"<{tag}\b[^>]*\bid=\"{re.escape(element_id)}\"[^>]*>",
+        re.I,
+    )
+    m = open_re.search(html)
+    if not m:
+        return None
+    token_re = re.compile(rf"<(/?){tag}\b([^>]*)>", re.I)
+    depth = 1
+    for tok in token_re.finditer(html, m.end()):
+        is_close = bool(tok.group(1))
+        attrs = tok.group(2)
+        if not is_close and attrs.rstrip().endswith("/"):
+            continue
+        depth += -1 if is_close else 1
+        if depth == 0:
+            return html[m.end() : tok.start()]
+    return None
+
+
 def _extract_css_block(css: str, header_pattern: str) -> str | None:
     m = re.search(rf"{header_pattern}\s*\{{", css)
     if not m:

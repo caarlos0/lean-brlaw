@@ -26,8 +26,7 @@ from scripts.gen_site import (
     _extract_theme_bg_colors,
     _resolve_out_dir,
     _write_versioned_bytes,
-    append_pipeline_styles,
-    compose_site_styles,
+    bundle_site_styles,
     render_city_switcher,
     render_pipeline_diagram,
     resolve_flag_asset,
@@ -35,10 +34,14 @@ from scripts.gen_site import (
 )
 from scripts.legislaturas import parse_strict_iso_date
 from scripts.site_footer import (
-    append_footer_css,
     feedback_mailto_url,
     render_hub_methodology_slot,
     render_site_footer,
+)
+from scripts.site_shell import (
+    PageSocialMeta,
+    render_not_found_content,
+    render_site_shell,
 )
 
 HUB_TITLE = "Auditoria formal de legislação municipal em Lean 4"
@@ -284,41 +287,48 @@ def _render_planned_card(city: PlannedCity, flag_url: str) -> str:
     )
 
 
-def _render_hub_404(styles_css_url: str, *, repo_url: str, feedback_mailto: str) -> str:
-    footer_html = render_site_footer(
-        repo_url=repo_url,
-        feedback_mailto=feedback_mailto,
-        compact=True,
+def _render_hub_nav_links(*, section_prefix: str, repo_url: str) -> str:
+    escaped_prefix = html_escape(section_prefix, quote=True)
+    escaped_repo = html_escape(repo_url, quote=True)
+    return "\n".join(
+        [
+            f'<a class="nav-link" href="{escaped_prefix}#como-funciona">Como funciona</a>',
+            f'<a class="nav-link" href="{escaped_prefix}#municipios">Municípios</a>',
+            (
+                f'<a class="nav-link" href="{escaped_repo}" '
+                'target="_blank" rel="noopener noreferrer">Código-fonte</a>'
+            ),
+        ]
     )
-    indented_footer = "\n".join(f"      {line}" for line in footer_html.splitlines())
-    return (
-        "<!doctype html>\n"
-        '<html lang="pt-BR">\n'
-        "  <head>\n"
-        '    <meta charset="utf-8" />\n'
-        '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
-        f"    <title>Página não encontrada · {html_escape(HUB_TITLE, quote=True)}</title>\n"
-        '    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n'
-        '    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />\n'
-        '    <link rel="manifest" href="/site.webmanifest" />\n'
-        f'    <link rel="stylesheet" href="{html_escape(styles_css_url, quote=True)}" />\n'
-        "  </head>\n"
-        "  <body>\n"
-        '    <div class="page-shell">\n'
-        '      <main class="hub-main">\n'
-        '        <section class="hub-hero">\n'
-        '          <p class="hub-eyebrow">Erro 404</p>\n'
-        "          <h1>Página não encontrada</h1>\n"
-        '          <p class="hub-lead">O endereço solicitado não existe neste portal.</p>\n'
-        '          <div class="hub-actions">\n'
-        '            <a class="btn-primary" href="/">Voltar para o início</a>\n'
-        "          </div>\n"
-        "        </section>\n"
-        "      </main>\n"
-        f"{indented_footer}\n"
-        "    </div>\n"
-        "  </body>\n"
-        "</html>\n"
+
+
+def _render_hub_404(
+    *,
+    theme_color_light: str,
+    theme_color_dark: str,
+    styles_css_url: str,
+    city_switcher_html: str,
+    city_switcher_js_url: str,
+    repo_url: str,
+    site_footer_html: str,
+) -> str:
+    escaped_switcher_js = html_escape(city_switcher_js_url, quote=True)
+    return render_site_shell(
+        title=f"Página não encontrada · {HUB_TITLE}",
+        theme_color_light=theme_color_light,
+        theme_color_dark=theme_color_dark,
+        favicon_url="/favicon.svg",
+        apple_touch_icon_url="/apple-touch-icon.png",
+        manifest_url="/site.webmanifest",
+        styles_css_url=styles_css_url,
+        city_switcher_html=city_switcher_html,
+        nav_links_html=_render_hub_nav_links(section_prefix="/", repo_url=repo_url),
+        main_html=render_not_found_content(
+            lead="O endereço solicitado não existe neste portal.",
+            home_href="/",
+        ),
+        site_footer_html=site_footer_html,
+        after_shell_html=f'<script src="{escaped_switcher_js}"></script>',
     )
 
 
@@ -351,8 +361,7 @@ def generate_hub(
             raise FileNotFoundError(f"Missing required hub asset: {src}")
         static_root_bytes[filename] = src.read_bytes()
 
-    styles_css = compose_site_styles(HUB_STYLES_PATH)
-    styles_bytes = append_pipeline_styles(append_footer_css(styles_css))
+    styles_css, styles_bytes = bundle_site_styles(HUB_STYLES_PATH)
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
     switcher_js_bytes = SITE_SWITCHER_JS_PATH.read_bytes()
 
@@ -368,12 +377,14 @@ def generate_hub(
         (out_dir / filename).write_bytes(payload)
 
     flag_urls: dict[str, str] = {}
+    root_flag_urls: dict[str, str] = {}
     for slug, src_flag in flag_paths.items():
         flag_hash = _write_versioned_bytes(
             out_dir / "assets" / "flags" / src_flag.name,
             src_flag.read_bytes(),
         )
         flag_urls[slug] = f"./assets/flags/{src_flag.name}?v={flag_hash}"
+        root_flag_urls[slug] = f"/assets/flags/{src_flag.name}?v={flag_hash}"
 
     switcher_entries = (*registry.active_cities(), *planned_cities)
     city_switcher_html = render_city_switcher(
@@ -384,6 +395,15 @@ def generate_hub(
         entries=switcher_entries,
         current_slug=None,
         flag_urls=flag_urls,
+    )
+    fallback_switcher_html = render_city_switcher(
+        trigger_label=HUB_SWITCHER_LABEL,
+        trigger_flag_url=None,
+        hub_url="/",
+        hub_is_current=False,
+        entries=switcher_entries,
+        current_slug=None,
+        flag_urls=root_flag_urls,
     )
 
     total_norms = sum(item.normas_no_catalogo for item in active_summaries)
@@ -406,25 +426,9 @@ def generate_hub(
         feedback_mailto=feedback_mailto,
         context_item_html=render_hub_methodology_slot(LEAN_URL),
     )
-    template = Template(HUB_TEMPLATE_PATH.read_text(encoding="utf-8"))
-    html = template.substitute(
-        site_title=html_escape(HUB_TITLE, quote=True),
-        site_name=html_escape(HUB_TITLE, quote=True),
-        site_description=html_escape(HUB_DESCRIPTION, quote=True),
-        site_url=html_escape(registry.hub_url, quote=True),
-        social_image_url=html_escape(f"{registry.hub_url}social-card.png", quote=True),
-        social_image_width=str(SITE_SOCIAL_IMAGE_WIDTH),
-        social_image_height=str(SITE_SOCIAL_IMAGE_HEIGHT),
-        social_image_alt=html_escape(HUB_SOCIAL_IMAGE_ALT, quote=True),
-        theme_color_light=html_escape(theme_color_light, quote=True),
-        theme_color_dark=html_escape(theme_color_dark, quote=True),
-        styles_css_url=html_escape(f"./assets/styles.css?v={styles_hash}", quote=True),
-        city_switcher_html=city_switcher_html,
-        city_switcher_js_url=html_escape(
-            f"./assets/city-switcher.js?v={switcher_hash}", quote=True
-        ),
+    content_template = Template(HUB_TEMPLATE_PATH.read_text(encoding="utf-8"))
+    main_html = content_template.substitute(
         repo_url=html_escape(DEFAULT_REPO_URL, quote=True),
-        site_footer_html=site_footer_html,
         pipeline_diagram_html=render_pipeline_diagram(HUB_PIPELINE_CAPTION_HTML),
         active_count=html_escape(_fmt_int(len(active_summaries)), quote=True),
         planned_count=html_escape(_fmt_int(len(planned_cities)), quote=True),
@@ -433,12 +437,46 @@ def generate_hub(
         active_cards_html=active_cards_html,
         planned_cards_html=planned_cards_html,
     )
+    social_meta = PageSocialMeta(
+        description=HUB_DESCRIPTION,
+        canonical_url=registry.hub_url,
+        site_name=HUB_TITLE,
+        title=HUB_TITLE,
+        image_url=f"{registry.hub_url}social-card.png",
+        image_width=SITE_SOCIAL_IMAGE_WIDTH,
+        image_height=SITE_SOCIAL_IMAGE_HEIGHT,
+        image_alt=HUB_SOCIAL_IMAGE_ALT,
+    )
+    switcher_js_url = html_escape(
+        f"./assets/city-switcher.js?v={switcher_hash}", quote=True
+    )
+    html = render_site_shell(
+        title=HUB_TITLE,
+        theme_color_light=theme_color_light,
+        theme_color_dark=theme_color_dark,
+        favicon_url="./favicon.svg",
+        apple_touch_icon_url="./apple-touch-icon.png",
+        manifest_url="./site.webmanifest",
+        styles_css_url=f"./assets/styles.css?v={styles_hash}",
+        social_meta=social_meta,
+        city_switcher_html=city_switcher_html,
+        nav_links_html=_render_hub_nav_links(
+            section_prefix="", repo_url=DEFAULT_REPO_URL
+        ),
+        main_html=main_html,
+        site_footer_html=site_footer_html,
+        after_shell_html=f'<script src="{switcher_js_url}"></script>',
+    )
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / "404.html").write_text(
         _render_hub_404(
-            f"/assets/styles.css?v={styles_hash}",
+            theme_color_light=theme_color_light,
+            theme_color_dark=theme_color_dark,
+            styles_css_url=f"/assets/styles.css?v={styles_hash}",
+            city_switcher_html=fallback_switcher_html,
+            city_switcher_js_url=f"/assets/city-switcher.js?v={switcher_hash}",
             repo_url=DEFAULT_REPO_URL,
-            feedback_mailto=feedback_mailto,
+            site_footer_html=site_footer_html,
         ),
         encoding="utf-8",
     )

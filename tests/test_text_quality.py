@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +16,7 @@ from scripts.gen_site import (
 )
 from scripts.text_quality import SCORE_VERSION, score_text_quality
 from tests._fixtures import (
+    _extract_element_by_id,
     _load_generated_site,
 )
 
@@ -821,16 +821,11 @@ assert.match(modalQualityEmpty.innerHTML, /Sem texto/);
                 "cat:desc",
             ):
                 self.assertIn(f'<option value="{opt_val}">', html)
-            findings_section_match = re.search(
-                r'<main class="content" id="view-findings"[\s\S]*?</main>', html
-            )
-            self.assertIsNotNone(findings_section_match)
-            self.assertIn(
-                'id="audit-th-norma" aria-sort="none"', findings_section_match.group(0)
-            )
-            self.assertIn(
-                'id="audit-th-cat" aria-sort="none"', findings_section_match.group(0)
-            )
+            findings_section_html = _extract_element_by_id(html, "view-findings")
+            self.assertIsNotNone(findings_section_html)
+            assert findings_section_html is not None
+            self.assertIn('id="audit-th-norma" aria-sort="none"', findings_section_html)
+            self.assertIn('id="audit-th-cat" aria-sort="none"', findings_section_html)
             self.assertNotIn("↗", html)
             self.assertNotIn("→", html)
 

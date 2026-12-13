@@ -57,6 +57,7 @@ from tests._fixtures import (
     _lrf_art44_text,
     _make_meta,
     _run_fixture,
+    _strip_noscript,
 )
 
 
@@ -223,8 +224,10 @@ class TestCrossRefAndQuorumKernelWitnesses(unittest.TestCase):
                 fallback_404_path.exists(), f"missing fallback {fallback_404_path}"
             )
             fallback_404_html = fallback_404_path.read_text(encoding="utf-8")
+            fallback_404_without_noscript = _strip_noscript(fallback_404_html)
             self.assertNotIn("<script src=", fallback_404_html)
-            self.assertNotIn("<link ", fallback_404_html)
+            self.assertNotIn("<link ", fallback_404_without_noscript)
+            self.assertNotIn("<img ", fallback_404_without_noscript)
             fallback_script_match = re.search(
                 r"<script>([\s\S]*?)</script>",
                 fallback_404_html,
