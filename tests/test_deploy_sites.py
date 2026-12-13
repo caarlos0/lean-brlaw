@@ -42,6 +42,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
             # Planned city and stale directory with complete files must be ignored.
@@ -105,6 +106,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "cac"),
+                        "--project-name=cac-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "alt"),
                         "--project-name=alt-law-lean",
                     ],
@@ -127,6 +136,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             completed = subprocess.CompletedProcess(args=[], returncode=0)
@@ -297,12 +307,14 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             results = [
                 subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=2),
+                subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=0),
@@ -335,6 +347,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -388,6 +401,10 @@ class TestTaskfileColonNamingAndDryRun(unittest.TestCase):
             (
                 ["build:mcr"],
                 ("scripts.gen_site --city mcr --out-dir build/sites/mcr",),
+            ),
+            (
+                ["build:cac"],
+                ("scripts.gen_site --city cac --out-dir build/sites/cac",),
             ),
             (
                 ["deploy:mcr"],
