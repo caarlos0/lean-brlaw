@@ -534,7 +534,7 @@ def _build_negative_control_cases() -> list[dict]:
         {
             "name": "hierarquia_normativa_revogacao",
             "categoria": "hierarquia_normativa",
-            "lean_token": "BrLaw.Regras.podeAlterar",
+            "lean_token": "BrLaw.Evidencia.HierarquiaNormativaConfere",
             "bad": [
                 (lc_target, "Art. 1º Norma complementar.\n"),
                 (
@@ -559,13 +559,17 @@ def _build_negative_control_cases() -> list[dict]:
                 "norma_origem": "LO 200/2018",
                 "norma_alvo": "LC 10/2010",
                 "detalhe_contains": "revogar",
-                "payload": {"origem": "leiOrdinaria", "alvo": "leiComplementar"},
+                "payload": {
+                    "origem": "leiOrdinaria",
+                    "alvo": "leiComplementar",
+                    "operacao": "revoga",
+                },
             },
         },
         {
             "name": "hierarquia_normativa_alteracao",
             "categoria": "hierarquia_normativa",
-            "lean_token": "BrLaw.Regras.podeAlterar",
+            "lean_token": "BrLaw.Evidencia.HierarquiaNormativaConfere",
             "bad": [
                 (lc_target, "Art. 1º Norma complementar.\n"),
                 (
@@ -590,7 +594,11 @@ def _build_negative_control_cases() -> list[dict]:
                 "norma_origem": "LO 201/2018",
                 "norma_alvo": "LC 10/2010",
                 "detalhe_contains": "alterar",
-                "payload": {"origem": "leiOrdinaria", "alvo": "leiComplementar"},
+                "payload": {
+                    "origem": "leiOrdinaria",
+                    "alvo": "leiComplementar",
+                    "operacao": "altera",
+                },
             },
         },
         {

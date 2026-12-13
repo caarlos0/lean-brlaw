@@ -6,6 +6,7 @@ from scripts.analyze import (
     decode_article_header_strict,
     decode_citation_strict,
     decode_device_citation_strict,
+    decode_hierarchy_clause_strict,
     decode_repeal_clause_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
 )
@@ -23,6 +24,7 @@ from scripts.lean_handlers.common import (
     _require_catalog_group,
     _require_role,
     _resultado_temporal_lean,
+    _validate_text_source_locator,
 )
 
 
@@ -432,6 +434,91 @@ def _render_verified_remissao_dispositivo_duplicado(
     )
 
 
+_HIERARQUIA_NIVEIS: dict[str, int] = {
+    "leiOrdinaria": 1,
+    "leiComplementar": 2,
+    "leiOrganica": 3,
+}
+
+_HIERARQUIA_OP_ROLE: dict[str, str] = {
+    "revoga": "clausula_revogacao",
+    "altera": "clausula_alteracao",
+}
+
+
+def _validate_hierarquia_normativa(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    by_papel = _index_verified_evidences(evidencias, item_id)
+    operacao = str(payload.get("operacao") or "")
+    role = _HIERARQUIA_OP_ROLE.get(operacao)
+    if role is None:
+        raise ValueError(f"Verified claim {item_id} has invalid operacao: {operacao!r}")
+    cl_ev = _require_role(by_papel, role, item_id)
+    _check_ev_kind(cl_ev, "texto_extraido", "", item_id)
+    _validate_text_source_locator(cl_ev, item, item_id, role)
+    _require_catalog_group(by_papel, "cat_origem", item_id)
+    _require_catalog_group(by_papel, "cat_alvo", item_id)
+    if by_papel["cat_origem_urn"].get("urn") == by_papel["cat_alvo_urn"].get(
+        "urn"
+    ) or by_papel["cat_origem_source_id"].get("source_id") == by_papel[
+        "cat_alvo_source_id"
+    ].get("source_id"):
+        raise ValueError(
+            f"Verified claim {item_id} source and target catalog records must be distinct"
+        )
+    origem = str(payload.get("origem") or "")
+    alvo = str(payload.get("alvo") or "")
+    if origem not in _HIERARQUIA_NIVEIS or alvo not in _HIERARQUIA_NIVEIS:
+        raise ValueError(
+            f"Verified claim {item_id} has invalid hierarchy types: {origem!r} -> {alvo!r}"
+        )
+    if _HIERARQUIA_NIVEIS[origem] >= _HIERARQUIA_NIVEIS[alvo]:
+        raise ValueError(
+            f"Verified claim {item_id} does not cross hierarchy levels ({origem} -> {alvo})"
+        )
+    art_exp = int(payload.get("artigo", item.get("artigo", 0)))
+    par_exp = int(payload.get("paragrafo", item.get("paragrafo", 0)))
+    dec = decode_hierarchy_clause_strict(str(cl_ev["trecho_exato"]))
+    if (
+        dec is None
+        or dec["operacao"] != operacao
+        or dec["artigo"] != art_exp
+        or dec["paragrafo"] != par_exp
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} hierarchy clause does not decode to expected target"
+        )
+
+
+def _render_verified_hierarquia_normativa(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    operacao = str(payload["operacao"])
+    role = _HIERARQUIA_OP_ROLE[operacao]
+    art_val = int(payload.get("artigo", item.get("artigo", 0)))
+    par_val = int(payload.get("paragrafo", item.get("paragrafo", 0)))
+    lines.append(
+        f"def {thm}_clausula : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel[role])}"
+    )
+    lines.append(
+        f"def {thm}_cat_orig : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_origem')}"
+    )
+    lines.append(
+        f"def {thm}_cat_alvo : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_alvo')}"
+    )
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.HierarquiaNormativaConfere "
+        f"{thm}_clausula {thm}_cat_orig {thm}_cat_alvo "
+        f".{operacao} {art_val} {par_val} .{payload['origem']} .{payload['alvo']} := by decide +kernel"
+    )
+
+
 def _render_unverified_hierarquia_normativa(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
@@ -492,6 +579,8 @@ HANDLERS: dict[str, CategoryHandler] = {
         render_verified=_render_verified_remissao_dispositivo_duplicado,
     ),
     "hierarquia_normativa": CategoryHandler(
+        validate_verified=_validate_hierarquia_normativa,
+        render_verified=_render_verified_hierarquia_normativa,
         render_unverified=_render_unverified_hierarquia_normativa,
     ),
     "colisao_normativa_simultanea": CategoryHandler(

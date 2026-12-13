@@ -7,14 +7,17 @@ from scripts.analyze import (
     CF88_EFFECTIVE_DATE,
     Achado,
     EvidenciaFonte,
+    _decoded_key_matches_meta,
     _detect_anterioridade_tributaria,
     _iso_to_int,
     _norm_key,
     catalog_field_evidence,
+    catalog_record_evidence,
     decode_catalog_date_field_strict,
     decode_deadline_strict,
     decode_delegation_clause_strict,
     decode_fixed_vigencia_clause_strict,
+    decode_hierarchy_clause_strict,
     decode_repeated_word_pair_strict,
     decode_sanction_date_strict,
     decode_signature_date_strict,
@@ -446,80 +449,123 @@ def analyze_norma_substantive(
             )
         )
 
-    # 1e. Norm hierarchy violation: Lei Ordinária repealing or amending Lei Complementar / Lei Orgânica
+    # 1e. Norm hierarchy violation: lower-level norm attempting to repeal or amend higher-level norm
+    _hierarquia_nivel = {
+        "leiOrdinaria": 1,
+        "leiComplementar": 2,
+        "leiOrganica": 3,
+    }
     h_orig = _hierarquia_lean(meta.tipo_sigla)
-    if h_orig == "leiOrdinaria":
+    if h_orig is not None:
         seen_hier: set[str] = set()
-        for rev in parsed.revogacoes:
-            target = by_key.get(
-                _norm_key(rev.target_tipo, rev.target_numero, rev.target_ano)
+        hier_candidates = [
+            (
+                "revoga",
+                "clausula_revogacao",
+                "revogar",
+                rev.target_tipo,
+                rev.target_numero,
+                rev.target_ano,
+                rev.artigo,
+                rev.snippet,
+                rev.span,
+                rev.clausula_inicio_provado,
             )
-            if not target or target.urn in seen_hier:
+            for rev in parsed.revogacoes
+        ] + [
+            (
+                "altera",
+                "clausula_alteracao",
+                "alterar",
+                alt.target_tipo,
+                alt.target_numero,
+                alt.target_ano,
+                0,
+                alt.snippet,
+                alt.span,
+                alt.clausula_inicio_provado,
+            )
+            for alt in parsed.alteracoes
+        ]
+        for (
+            operacao,
+            role_clausula,
+            verbo_detalhe,
+            t_tipo,
+            t_num,
+            t_ano,
+            default_artigo,
+            snippet,
+            span,
+            clausula_inicio_provado,
+        ) in hier_candidates:
+            target = by_key.get(_norm_key(t_tipo, t_num, t_ano))
+            if not target or target.urn == meta.urn or target.urn in seen_hier:
                 continue
             h_alvo = _hierarquia_lean(target.tipo_sigla)
-            if h_alvo in ("leiComplementar", "leiOrganica"):
-                seen_hier.add(target.urn)
-                label_alvo = f"{target.tipo_sigla} {target.numero}/{target.ano}"
-                evidencias = [
-                    text_span_evidence(meta, parsed, rev.span, "clausula_revogacao"),
-                    catalog_field_evidence(meta, "tipo_sigla", "tipo_origem"),
-                    catalog_field_evidence(target, "tipo_sigla", "tipo_alvo"),
-                ]
-                achados.append(
-                    Achado(
-                        prefixo="hier",
-                        categoria="hierarquia_normativa",
-                        grau="certo",
-                        urn_origem=meta.urn,
-                        norma_origem=label_origem,
-                        url_origem=meta.url_norma,
-                        urn_alvo=target.urn,
-                        norma_alvo=label_alvo,
-                        url_alvo=target.url_norma,
-                        artigo=rev.artigo,
-                        paragrafo=0,
-                        detalhe=f"{label_origem} tenta revogar norma de hierarquia superior ({label_alvo})",
-                        trecho=rev.snippet,
-                        payload={"origem": h_orig, "alvo": h_alvo},
-                        evidencias=evidencias,
-                        extracao="nao_verificada",
-                    )
-                )
-        for alt in parsed.alteracoes:
-            target = by_key.get(
-                _norm_key(alt.target_tipo, alt.target_numero, alt.target_ano)
-            )
-            if not target or target.urn in seen_hier:
+            if h_alvo is None or _hierarquia_nivel[h_orig] >= _hierarquia_nivel[h_alvo]:
                 continue
-            h_alvo = _hierarquia_lean(target.tipo_sigla)
-            if h_alvo in ("leiComplementar", "leiOrganica"):
-                seen_hier.add(target.urn)
-                label_alvo = f"{target.tipo_sigla} {target.numero}/{target.ano}"
-                evidencias = [
-                    text_span_evidence(meta, parsed, alt.span, "clausula_alteracao"),
-                    catalog_field_evidence(meta, "tipo_sigla", "tipo_origem"),
-                    catalog_field_evidence(target, "tipo_sigla", "tipo_alvo"),
-                ]
-                achados.append(
-                    Achado(
-                        prefixo="hier",
-                        categoria="hierarquia_normativa",
-                        grau="certo",
-                        urn_origem=meta.urn,
-                        norma_origem=label_origem,
-                        url_origem=meta.url_norma,
-                        urn_alvo=target.urn,
-                        norma_alvo=label_alvo,
-                        url_alvo=target.url_norma,
-                        artigo=0,
-                        paragrafo=0,
-                        detalhe=f"{label_origem} tenta alterar norma de hierarquia superior ({label_alvo})",
-                        trecho=alt.snippet,
-                        payload={"origem": h_orig, "alvo": h_alvo},
-                        evidencias=evidencias,
-                        extracao="nao_verificada",
-                    )
+            seen_hier.add(target.urn)
+            label_alvo = f"{target.tipo_sigla} {target.numero}/{target.ano}"
+            evidencias = [
+                text_span_evidence(meta, parsed, span, role_clausula),
+                *catalog_record_evidence(meta, "cat_origem"),
+                *catalog_record_evidence(target, "cat_alvo"),
+            ]
+            dec_hier = (
+                decode_hierarchy_clause_strict(span.trecho_exato)
+                if (span is not None and clausula_inicio_provado)
+                else None
+            )
+            extracao_mode = "nao_verificada"
+            extracao_motivo = ""
+            artigo_out = default_artigo
+            paragrafo_out = 0
+            if not (ctx.is_unique_key(meta) and ctx.is_unique_key(target)):
+                extracao_motivo = "chave_catalogo_ambigua"
+            elif not (
+                ctx.catalog_meta_verifiable(meta)
+                and ctx.catalog_meta_verifiable(target)
+            ):
+                extracao_motivo = "catalogo_incompleto_ou_invalido"
+            elif meta.urn == target.urn or meta.source_id == target.source_id:
+                extracao_motivo = "emissor_invalido"
+            elif (
+                dec_hier is None
+                or dec_hier["operacao"] != operacao
+                or (operacao == "revoga" and dec_hier["artigo"] != default_artigo)
+                or not _decoded_key_matches_meta(dec_hier, target)
+            ):
+                extracao_motivo = "clausula_hierarquia_nao_decodificavel"
+            else:
+                artigo_out = dec_hier["artigo"]
+                paragrafo_out = dec_hier["paragrafo"]
+                extracao_mode = "verificada_no_kernel"
+            achados.append(
+                Achado(
+                    prefixo="hier",
+                    categoria="hierarquia_normativa",
+                    grau="certo",
+                    urn_origem=meta.urn,
+                    norma_origem=label_origem,
+                    url_origem=meta.url_norma,
+                    urn_alvo=target.urn,
+                    norma_alvo=label_alvo,
+                    url_alvo=target.url_norma,
+                    artigo=artigo_out,
+                    paragrafo=paragrafo_out,
+                    detalhe=f"{label_origem} tenta {verbo_detalhe} norma de hierarquia superior ({label_alvo})",
+                    trecho=snippet,
+                    payload={
+                        "origem": h_orig,
+                        "alvo": h_alvo,
+                        "operacao": operacao,
+                    },
+                    evidencias=evidencias,
+                    extracao=extracao_mode,
+                    extracao_motivo=extracao_motivo,
                 )
+            )
 
 
 def analyze_norma_budget_and_numerals(

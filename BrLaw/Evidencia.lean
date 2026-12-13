@@ -49,9 +49,9 @@ Fronteira explícita de verificação:
   (cabeçalho, dotações ordenadas e TOTAL igual ao declarado) e `somaConfere = false`.
 * `FaixaMultaInvertidaExtraidaConfere` verifica faixa de multa ancorada (extremos e unidade)
   e `faixaOrdenada = false`.
-* `RemissaoNormaRevogadaConfere`, `RemissaoFuturaConfere`, `RevogacaoDuplicadaConfere` e
-  `RemissaoArtigoRevogadoConfere` decodificam os trechos-fonte e campos de catálogo
-  diretamente no kernel antes de avaliar a regra.
+* `RemissaoNormaRevogadaConfere`, `RemissaoFuturaConfere`, `RevogacaoDuplicadaConfere`,
+  `RemissaoArtigoRevogadoConfere` e `HierarquiaNormativaConfere` decodificam os trechos-fonte
+  e campos de catálogo diretamente no kernel antes de avaliar a regra.
 * `RegraSobreDadosExtraidos` explicita que o kernel verificou apenas a regra formal
   sobre os dados extraídos, sem prova formal da extração textual.
 -/
@@ -170,5 +170,23 @@ example : decodificarValorBrl "26.535,60" = none := by decide
 example : decodificarDataExtensoDia "1º de janeiro de 2021" = some 20210101 := by decide
 example : decodificarDataExtensoDia "1 ° de janeiro de 2021" = some 20210101 := by decide
 example : decodificarDataExtensoDia "31 de fevereiro de 2021" = none := by decide
+
+example : decodificarClausulaHierarquia "Fica revogada a Lei Complementar nº 10/2010." =
+    some { operacao := .revoga, alvo := { tipo := .lc, numero := 10, ano := 2010 },
+           artigo := 0, paragrafo := 0, dataEscrita := none } := by decide +kernel
+example : decodificarClausulaHierarquia "Altera a Lei Complementar nº 10/2010." =
+    some { operacao := .altera, alvo := { tipo := .lc, numero := 10, ano := 2010 },
+           artigo := 0, paragrafo := 0, dataEscrita := none } := by decide +kernel
+example : decodificarClausulaHierarquia "O art. 5º da Lei Complementar nº 10/2010 passa a vigorar com a seguinte redação:" =
+    some { operacao := .altera, alvo := { tipo := .lc, numero := 10, ano := 2010 },
+           artigo := 500, paragrafo := 0, dataEscrita := none } := by decide +kernel
+example : decodificarClausulaHierarquia "Acrescenta o § 2º ao art. 5º da Lei Orgânica nº 1/1990." =
+    some { operacao := .altera, alvo := { tipo := .lom, numero := 1, ano := 1990 },
+           artigo := 500, paragrafo := 200, dataEscrita := none } := by decide +kernel
+example : decodificarClausulaHierarquia "\"Altera a Lei Complementar nº 10/2010.\"" = none := by decide +kernel
+example : decodificarClausulaHierarquia "Fica alterada pela Lei Complementar nº 10/2010." = none := by decide +kernel
+example : decodificarClausulaHierarquia "Altera a Lei Complementar nº 10/2010" = none := by decide +kernel
+example : decodificarClausulaHierarquia "Não altera a Lei Complementar nº 10/2010." = none := by decide +kernel
+example : decodificarClausulaHierarquia "Altera a Lei Complementar nº 10/2010, salvo disposição em contrário." = none := by decide +kernel
 
 end BrLaw.Evidencia

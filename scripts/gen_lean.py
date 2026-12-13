@@ -57,6 +57,7 @@ _EVIDENCE_FAMILY = {
     "revogacao_duplicada": "Remissoes",
     "remissao_artigo_revogado": "Remissoes",
     "remissao_dispositivo_duplicado": "Remissoes",
+    "hierarquia_normativa": "Remissoes",
     **dict.fromkeys(_DUP_CATEGORY_TIPO, "Estrutura"),
     **dict.fromkeys(_SALTO_CATEGORY_TIPO, "Estrutura"),
 }
@@ -66,7 +67,6 @@ _RULE_ONLY_FAMILY = {
     "credito_adicional_sem_fonte_ou_ilimitado": "Valores",
     "multa_faixas_incompativeis": "Valores",
     "colisao_normativa_simultanea": "Remissoes",
-    "hierarquia_normativa": "Remissoes",
     "remissao_artigo_inexistente": "Remissoes",
 }
 
