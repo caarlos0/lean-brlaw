@@ -45,6 +45,7 @@ from scripts.parse_norma import parse_norma_text
 from scripts.sources.sapl import NormaMeta, save_catalog, save_votacoes_cache
 from tests._fixtures import (
     _extract_css_block,
+    _extract_element_by_id,
     _load_generated_site,
     _make_meta,
     _normalize_html_ws,
@@ -3187,27 +3188,20 @@ III - terceiro.
             self.assertLess(idx_findings, idx_cat)
 
             # Extract Home, Audit, Findings, and shared footer blocks
-            home_match = re.search(
-                r'<main class="content" id="view-home">(.*?)</main>', html, re.S
-            )
-            audit_match = re.search(
-                r'<main class="content" id="view-audit"[^>]*>(.*?)</main>', html, re.S
-            )
-            findings_match = re.search(
-                r'<main class="content" id="view-findings"[^>]*>(.*?)</main>',
-                html,
-                re.S,
-            )
+            self.assertEqual(html.count('<main class="content">'), 1)
+            home_html = _extract_element_by_id(html, "view-home")
+            audit_html = _extract_element_by_id(html, "view-audit")
+            findings_html = _extract_element_by_id(html, "view-findings")
             foot_match = re.search(
                 r'<footer class="site-foot">(.*?)</footer>', html, re.S
             )
-            self.assertIsNotNone(home_match)
-            self.assertIsNotNone(audit_match)
-            self.assertIsNotNone(findings_match)
+            self.assertIsNotNone(home_html)
+            self.assertIsNotNone(audit_html)
+            self.assertIsNotNone(findings_html)
             self.assertIsNotNone(foot_match)
-            home_html = home_match.group(1)
-            audit_html = audit_match.group(1)
-            findings_html = findings_match.group(1)
+            assert home_html is not None
+            assert audit_html is not None
+            assert findings_html is not None
             foot_html = foot_match.group(1)
 
             # Shared footer follows the last <main>
@@ -3386,7 +3380,8 @@ III - terceiro.
             self.assertEqual(html.count('id="glossary-count"'), 1)
             self.assertNotIn('id="home-glossary-disclosure"', html)
             mains = re.findall(r"<main\b[^>]*>(.*?)</main>", html, re.S)
-            self.assertEqual(len(mains), 4)
+            self.assertEqual(len(mains), 1)
+            self.assertEqual(html.count('class="city-view"'), 4)
             for main_html in mains:
                 self.assertNotIn('id="glossary"', main_html)
                 self.assertNotIn('id="glossary-count"', main_html)
@@ -4673,11 +4668,9 @@ for (const badUrl of [
             self.assertNotIn('<section class="grid-2">', html)
             self.assertNotIn('<div class="charts-stack">', html)
 
-            audit_match = re.search(
-                r'<main class="content" id="view-audit"[^>]*>(.*?)</main>', html, re.S
-            )
-            self.assertIsNotNone(audit_match)
-            audit_html = audit_match.group(1)
+            audit_html = _extract_element_by_id(html, "view-audit")
+            self.assertIsNotNone(audit_html)
+            assert audit_html is not None
 
             grid_match = re.search(
                 r'<section class="charts-grid">(.*?)</section>', audit_html, re.S
@@ -4701,12 +4694,16 @@ for (const badUrl of [
             self.assertNotIn("renderLawsByYearChart", html)
             self.assertNotIn("renderBarChart", html)
 
-            # Tooltips must live outside clipping .panel containers (after </main> / .shell)
+            # Tooltips must live outside clipping .panel containers (after </main> / .page-shell)
             tooltip_pos = html.find('id="year-tooltip"')
             donut_tooltip_pos = html.find('id="donut-tooltip"')
             shell_end_pos = html.find('id="law-modal"')
             self.assertTrue(
-                0 < audit_match.end() < tooltip_pos < donut_tooltip_pos < shell_end_pos
+                0
+                < html.index("</main>")
+                < tooltip_pos
+                < donut_tooltip_pos
+                < shell_end_pos
             )
             self.assertRegex(
                 html,

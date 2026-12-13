@@ -290,7 +290,8 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
             "esfera": str,
             "delay_seconds": float,
         },
-    )
+        {"tipo_sigla_aliases": dict},
+    ).copy()
     _url(sapl["base_url"], "SAPL base_url", base=True)
     if (
         sapl["esfera"] != "M"
@@ -298,6 +299,18 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         or sapl["delay_seconds"] < 0
     ):
         raise ValueError("Invalid SAPL esfera or delay_seconds")
+    raw_aliases = sapl.get("tipo_sigla_aliases") or {}
+    aliases: dict[str, str] = {}
+    for src_sigla, dst_sigla in raw_aliases.items():
+        if (
+            not isinstance(src_sigla, str)
+            or not src_sigla.strip()
+            or not isinstance(dst_sigla, str)
+            or not dst_sigla.strip()
+        ):
+            raise ValueError("SAPL tipo_sigla_aliases must map non-empty strings")
+        aliases[src_sigla.strip()] = dst_sigla.strip()
+    sapl["tipo_sigla_aliases"] = MappingProxyType(aliases)
     row["sapl"] = SaplConfig(**sapl)
     act_types = _unique_values(row["act_type_ids"], int, "act_type_ids")
     if row["default_act_type_id"] not in act_types:

@@ -26,10 +26,13 @@ def load_footer_css(path: Path | None = None) -> str:
     return css_path.read_text(encoding="utf-8")
 
 
-def append_footer_css(base_css: str, *, footer_css_path: Path | None = None) -> bytes:
+def append_footer_css(
+    base_css: str | bytes, *, footer_css_path: Path | None = None
+) -> bytes:
     """Append the shared footer stylesheet to a site stylesheet before hashing."""
+    base_text = base_css.decode("utf-8") if isinstance(base_css, bytes) else base_css
     footer_css = load_footer_css(footer_css_path).strip()
-    return f"{base_css.rstrip()}\n\n{footer_css}\n".encode()
+    return f"{base_text.rstrip()}\n\n{footer_css}\n".encode()
 
 
 def render_city_glossary_slot() -> str:
@@ -77,9 +80,8 @@ def render_site_footer(
     feedback_mailto: str,
     lead_slot_html: str = "",
     context_item_html: str = "",
-    compact: bool = False,
 ) -> str:
-    """Render the unified footer frame (full or compact 404 variant)."""
+    """Render the unified footer frame."""
     escaped_repo = html_escape(repo_url, quote=True)
     escaped_mailto = html_escape(feedback_mailto, quote=True)
     escaped_maintainer_url = html_escape(MAINTAINER_URL, quote=True)
@@ -105,8 +107,7 @@ def render_site_footer(
         ]
     )
 
-    footer_cls = "site-foot site-foot-compact" if compact else "site-foot"
-    parts: list[str] = [f'<footer class="{footer_cls}">']
+    parts: list[str] = ['<footer class="site-foot">']
     if lead_slot_html:
         parts.append(lead_slot_html)
     parts.append('<div class="site-foot-meta">')

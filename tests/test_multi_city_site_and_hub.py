@@ -19,7 +19,13 @@ from unittest import mock
 
 from scripts import city_config, gen_hub, gen_site, site_footer
 from scripts.city_config import load_city, load_registry
-from tests._fixtures import _HeadParser, _load_generated_site
+from scripts.sources.sapl import save_catalog
+from tests._fixtures import (
+    _HeadParser,
+    _load_generated_site,
+    _make_meta,
+    _strip_noscript,
+)
 from tests.test_invariants import _BANNED_ARROW_RE
 
 REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
@@ -63,25 +69,18 @@ def assert_shared_pipeline_diagram(
 ) -> None:
     """Validate the shared CSS-only animated pipeline HTML and both inline SVGs."""
     test_case.assertIn('<div class="pipeline-diagram">', section_html)
-    test_case.assertIn("<figure", section_html)
+    test_case.assertIn('<figure class="pipeline-figure">', section_html)
     test_case.assertIn('<figcaption class="pipeline-caption">', section_html)
-    test_case.assertEqual(section_html.count('id="pipeline-pause"'), 1)
-    test_case.assertRegex(
-        section_html,
-        r'<input\b[^>]*type="checkbox"[^>]*id="pipeline-pause"[^>]*class="pipeline-pause-input"[^>]*/?>',
-    )
-    test_case.assertRegex(
-        section_html,
-        re.compile(
-            r'<label\b[^>]*class="pipeline-pause-label"[^>]*for="pipeline-pause"[^>]*>.*?Pausar animação.*?</label>',
-            flags=re.S,
-        ),
-    )
-    idx_input = section_html.index('id="pipeline-pause"')
-    idx_toolbar = section_html.index('class="pipeline-toolbar"')
-    idx_figure = section_html.index('class="pipeline-figure"')
-    test_case.assertLess(idx_input, idx_toolbar)
-    test_case.assertLess(idx_toolbar, idx_figure)
+    for removed_control in (
+        'id="pipeline-pause"',
+        "pipeline-pause-input",
+        "pipeline-toolbar",
+        "pipeline-pause-label",
+        "pipeline-pause-box",
+        "Pausar animação",
+    ):
+        test_case.assertNotIn(removed_control, section_html)
+    test_case.assertNotRegex(section_html, r"<input\b")
     test_case.assertIsNone(_BANNED_ARROW_RE.search(section_html))
 
     svg_blocks = re.findall(r"<svg\b.*?</svg>", section_html, flags=re.S)
@@ -210,6 +209,18 @@ def assert_shared_pipeline_diagram(
                     f"{figure_id} stage {stage!r} missing {label!r}",
                 )
 
+        kicker_texts: list[str] = []
+        for text_el in root_el.iter(f"{svg_ns}text"):
+            text_value = " ".join("".join(text_el.itertext()).split())
+            if "hp-kicker" in text_el.attrib.get("class", "").split():
+                kicker_texts.append(text_value)
+            test_case.assertNotRegex(
+                text_value,
+                r"\b0[1-5]\s*·",
+                f"{figure_id} must not include numbered phase label: {text_value!r}",
+            )
+        test_case.assertEqual(kicker_texts, ["FLUXO DE AUDITORIA"])
+
     test_case.assertEqual(seen_figures, ["pipeline-desktop", "pipeline-mobile"])
 
 
@@ -246,6 +257,10 @@ def assert_shared_pipeline_css(
         ".pl-bg",
         ".pl-frame",
         ".pl-bypass-label",
+        ".pipeline-pause-input",
+        ".pipeline-toolbar",
+        ".pipeline-pause-label",
+        ".pipeline-pause-box",
     ):
         test_case.assertNotIn(stale_token, css)
 
@@ -263,8 +278,10 @@ def assert_shared_pipeline_css(
     ):
         test_case.assertIn(expected_token, pipeline_css)
     test_case.assertNotRegex(pipeline_css, r"#[0-9a-fA-F]{3,8}\b")
+    test_case.assertIn(".hp-kicker", pipeline_css)
+    test_case.assertNotIn("animation-play-state", pipeline_css)
 
-    # Strict prefers-reduced-motion gating and checkbox pause controls.
+    # Strict prefers-reduced-motion gating.
     test_case.assertIn("@media (prefers-reduced-motion: no-preference)", pipeline_css)
     test_case.assertIn("@media (prefers-reduced-motion: reduce)", pipeline_css)
     no_pref_match = re.search(
@@ -281,8 +298,6 @@ def assert_shared_pipeline_css(
         "animation: hp-kernel-card",
         "animation: hp-panel-arrive",
         "animation: hp-dot-beat",
-        ".pipeline-pause-input:checked ~ .pipeline-figure",
-        "animation-play-state: paused",
     ):
         test_case.assertIn(required, no_pref_body)
 
@@ -306,8 +321,6 @@ def assert_shared_pipeline_css(
     assert reduce_match is not None
     reduce_body = reduce_match.group(1)
     for hidden_sel in (
-        ".pipeline-pause-input",
-        ".pipeline-toolbar",
         ".hp-pulse",
         ".hp-kernel-ring",
     ):
@@ -323,7 +336,7 @@ def _alt_city_toml(
     repo_url: str | None = None,
 ) -> str:
     mcr_section = REGISTRY_TEXT[
-        REGISTRY_TEXT.index("[cities.mcr]") : REGISTRY_TEXT.index("[cities.mer]")
+        REGISTRY_TEXT.index("[cities.mcr]") : REGISTRY_TEXT.index("[cities.gua]")
     ]
     section = (
         mcr_section.replace("cities.mcr", f"cities.{slug}")
@@ -523,14 +536,14 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
     def test_load_registry_exposes_active_and_planned_metadata(self) -> None:
         registry = load_registry()
         self.assertEqual(registry.default_city, "mcr")
-        self.assertEqual(tuple(registry.active.keys()), ("mcr", "cac"))
+        self.assertEqual(tuple(registry.active.keys()), ("mcr", "gua", "sth", "cac"))
         self.assertEqual(
             tuple(registry.planned.keys()),
             ("mer", "nsr", "tol"),
         )
         self.assertEqual(
             registry.order,
-            ("mcr", "mer", "nsr", "tol", "cac"),
+            ("mcr", "gua", "sth", "mer", "nsr", "tol", "cac"),
         )
         self.assertEqual(
             [
@@ -545,6 +558,22 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     4114609,
                     "SAPL",
                     "https://sapl.marechalcandidorondon.pr.leg.br/",
+                ),
+                (
+                    "gua",
+                    "Guaíra",
+                    "PR",
+                    4108809,
+                    "SAPL",
+                    "https://sapl.guaira.pr.leg.br/",
+                ),
+                (
+                    "sth",
+                    "Santa Helena",
+                    "PR",
+                    4123501,
+                    "SAPL",
+                    "https://sapl.santahelena.pr.leg.br/",
                 ),
                 (
                     "cac",
@@ -838,7 +867,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             reg_path.write_text(
                 REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
-            for slug in ("mcr", "cac", "alt"):
+            for slug in ("mcr", "gua", "sth", "cac", "alt"):
                 res_dir = root / "resultados" / slug
                 res_dir.mkdir(parents=True)
                 (res_dir / "achados.json").write_text("[]", encoding="utf-8")
@@ -876,6 +905,12 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 gen_site.main(["--all-cities"], repo_root=root)
                 self.assertTrue(
                     (root / "build" / "sites" / "mcr" / "index.html").is_file()
+                )
+                self.assertTrue(
+                    (root / "build" / "sites" / "gua" / "index.html").is_file()
+                )
+                self.assertTrue(
+                    (root / "build" / "sites" / "sth" / "index.html").is_file()
                 )
                 self.assertTrue(
                     (root / "build" / "sites" / "cac" / "index.html").is_file()
@@ -946,7 +981,15 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 res_dir, out_index, city=load_city("mcr"), repo_root=root
             )
 
-            expected_files = ["cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"]
+            expected_files = [
+                "cac.svg",
+                "gua.png",
+                "mcr.png",
+                "mer.png",
+                "nsr.svg",
+                "sth.svg",
+                "tol.png",
+            ]
             emitted_flags = sorted(
                 p.name for p in (out_dir / "assets" / "flags").iterdir()
             )
@@ -983,7 +1026,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         switcher.summary_imgs[0],
                         f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
                     )
-                    self.assertEqual(len(switcher.items), 6)
+                    self.assertEqual(len(switcher.items), 8)
 
                     # 0: hub link
                     hub_item = switcher.items[0]
@@ -1009,8 +1052,38 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
                     )
 
-                    # 2: active peer city (cac)
-                    cac_item = switcher.items[2]
+                    # 2: other active city (gua)
+                    gua_item = switcher.items[2]
+                    self.assertEqual(gua_item["text"], "Guaíra")
+                    self.assertEqual(len(gua_item["links"]), 1)
+                    self.assertEqual(
+                        gua_item["links"][0].get("href"),
+                        "https://gua.lean.caarlos0.dev/",
+                    )
+                    self.assertNotIn("aria-current", gua_item["links"][0])
+                    self.assertEqual(len(gua_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        gua_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/gua.png?v={flag_hashes['gua.png']}",
+                    )
+
+                    # 3: other active city (sth)
+                    sth_item = switcher.items[3]
+                    self.assertEqual(sth_item["text"], "Santa Helena")
+                    self.assertEqual(len(sth_item["links"]), 1)
+                    self.assertEqual(
+                        sth_item["links"][0].get("href"),
+                        "https://sth.lean.caarlos0.dev/",
+                    )
+                    self.assertNotIn("aria-current", sth_item["links"][0])
+                    self.assertEqual(len(sth_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        sth_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/sth.svg?v={flag_hashes['sth.svg']}",
+                    )
+
+                    # 4: other active city (cac)
+                    cac_item = switcher.items[4]
                     self.assertEqual(cac_item["text"], "Cascavel")
                     self.assertEqual(len(cac_item["links"]), 1)
                     self.assertEqual(
@@ -1024,14 +1097,14 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"{asset_prefix}assets/flags/cac.svg?v={flag_hashes['cac.svg']}",
                     )
 
-                    # 3..5: planned cities in registry order
+                    # 5..7: planned cities in registry order
                     expected_planned = (
                         ("Mercedes", "mer.png"),
                         ("Nova Santa Rosa", "nsr.svg"),
                         ("Toledo", "tol.png"),
                     )
                     for item, (name, filename) in zip(
-                        switcher.items[3:], expected_planned, strict=True
+                        switcher.items[5:], expected_planned, strict=True
                     ):
                         self.assertEqual(item["links"], [])
                         self.assertEqual(item["buttons"], [])
@@ -1044,7 +1117,12 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         )
 
             fallback_404 = (out_dir / "404.html").read_text(encoding="utf-8")
-            self.assertNotIn("city-switcher", fallback_404)
+            self.assertIn('<details class="city-switcher">', fallback_404)
+            self.assertIn('data-mount-flag="assets/flags/', fallback_404)
+            fallback_404_eager = _strip_noscript(fallback_404)
+            self.assertNotIn("<img ", fallback_404_eager)
+            self.assertNotIn("<link ", fallback_404_eager)
+            self.assertNotIn("<script src=", fallback_404_eager)
             head = _HeadParser()
             head.feed(site["html"])
             links_by_rel = {lnk.get("rel"): lnk for lnk in head.links}
@@ -1094,7 +1172,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             (flags_dir / "alt.svg").write_bytes(svg_bytes)
             alt_hash = hashlib.sha256(svg_bytes).hexdigest()[:8]
 
-            for slug in ("mcr", "cac", "alt"):
+            for slug in ("mcr", "gua", "sth", "cac", "alt"):
                 self._write_empty_results(root / "resultados" / slug)
 
             # Build both active cities with the shared custom registry.
@@ -1119,7 +1197,16 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
 
             self.assertEqual(
                 sorted(p.name for p in (alt_out / "assets" / "flags").iterdir()),
-                ["alt.svg", "cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"],
+                [
+                    "alt.svg",
+                    "cac.svg",
+                    "gua.png",
+                    "mcr.png",
+                    "mer.png",
+                    "nsr.svg",
+                    "sth.svg",
+                    "tol.png",
+                ],
             )
 
             alt_html = (alt_out / "index.html").read_text(encoding="utf-8")
@@ -1131,24 +1218,28 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 alt_switcher.summary_imgs[0],
                 f"./assets/flags/alt.svg?v={alt_hash}",
             )
-            # Order: hub, active (mcr, cac, alt), planned (mer, nsr, tol).
-            self.assertEqual(len(alt_switcher.items), 7)
+            # Order: hub, active (mcr, gua, sth, cac, alt), planned (mer, nsr, tol).
+            self.assertEqual(len(alt_switcher.items), 9)
             self.assertEqual(alt_switcher.items[0]["links"][0].get("href"), custom_hub)
             self.assertEqual(
-                [item["links"][0].get("href") for item in alt_switcher.items[1:4]],
+                [item["links"][0].get("href") for item in alt_switcher.items[1:6]],
                 [
                     "https://mcr.lean.caarlos0.dev/",
+                    "https://gua.lean.caarlos0.dev/",
+                    "https://sth.lean.caarlos0.dev/",
                     "https://cac.lean.caarlos0.dev/",
                     "https://alt.lean.caarlos0.dev/",
                 ],
             )
             self.assertNotIn("aria-current", alt_switcher.items[1]["links"][0])
             self.assertNotIn("aria-current", alt_switcher.items[2]["links"][0])
+            self.assertNotIn("aria-current", alt_switcher.items[3]["links"][0])
+            self.assertNotIn("aria-current", alt_switcher.items[4]["links"][0])
             self.assertEqual(
-                alt_switcher.items[3]["links"][0].get("aria-current"), "true"
+                alt_switcher.items[5]["links"][0].get("aria-current"), "true"
             )
             self.assertEqual(
-                alt_switcher.items[4]["text"], "Mercedes & <Oeste> Em breve"
+                alt_switcher.items[6]["text"], "Mercedes & <Oeste> Em breve"
             )
 
             # On MCR's site, aria-current="true" moves to MCR only.
@@ -1160,6 +1251,8 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             )
             self.assertNotIn("aria-current", mcr_switcher.items[2]["links"][0])
             self.assertNotIn("aria-current", mcr_switcher.items[3]["links"][0])
+            self.assertNotIn("aria-current", mcr_switcher.items[4]["links"][0])
+            self.assertNotIn("aria-current", mcr_switcher.items[5]["links"][0])
             self.assertEqual(mcr_switcher.items[0]["links"][0].get("href"), custom_hub)
 
             # Subroutes on alt use ../ prefix for alt.svg.
@@ -1187,16 +1280,18 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             hub_switcher = self._parse_city_switcher(hub_html)
             self.assertEqual(hub_switcher.summary_text, gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(hub_switcher.summary_imgs, [])
-            self.assertEqual(len(hub_switcher.items), 7)
+            self.assertEqual(len(hub_switcher.items), 9)
             self.assertEqual(hub_switcher.items[0]["text"], gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(hub_switcher.items[0]["links"][0].get("href"), "./")
             self.assertEqual(
                 hub_switcher.items[0]["links"][0].get("aria-current"), "page"
             )
             self.assertEqual(
-                [item["links"][0].get("href") for item in hub_switcher.items[1:4]],
+                [item["links"][0].get("href") for item in hub_switcher.items[1:6]],
                 [
                     "https://mcr.lean.caarlos0.dev/",
+                    "https://gua.lean.caarlos0.dev/",
+                    "https://sth.lean.caarlos0.dev/",
                     "https://cac.lean.caarlos0.dev/",
                     "https://alt.lean.caarlos0.dev/",
                 ],
@@ -1204,11 +1299,13 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             self.assertNotIn("aria-current", hub_switcher.items[1]["links"][0])
             self.assertNotIn("aria-current", hub_switcher.items[2]["links"][0])
             self.assertNotIn("aria-current", hub_switcher.items[3]["links"][0])
+            self.assertNotIn("aria-current", hub_switcher.items[4]["links"][0])
+            self.assertNotIn("aria-current", hub_switcher.items[5]["links"][0])
             self.assertEqual(
-                hub_switcher.items[3]["text"], "Cidade <Alternativa> & Cia"
+                hub_switcher.items[5]["text"], "Cidade <Alternativa> & Cia"
             )
             self.assertEqual(
-                hub_switcher.items[4]["text"], "Mercedes & <Oeste> Em breve"
+                hub_switcher.items[6]["text"], "Mercedes & <Oeste> Em breve"
             )
 
             # Explicit registry missing city.slug fails fast without emitting output.
@@ -1261,7 +1358,15 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
             self.assertEqual(
                 sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
-                ["cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"],
+                [
+                    "cac.svg",
+                    "gua.png",
+                    "mcr.png",
+                    "mer.png",
+                    "nsr.svg",
+                    "sth.svg",
+                    "tol.png",
+                ],
             )
 
             # 2. Reuse the same output dir with an empty flags_dir -> prunes flags/ cleanly, no <img>.
@@ -1314,14 +1419,24 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             )
             self.assertEqual(len(alt_switcher.summary_imgs), 1)
             self.assertEqual(alt_switcher.items[1]["imgs"], [])  # mcr has no flag here
-            self.assertEqual(alt_switcher.items[2]["imgs"], [])  # cac has no flag here
-            self.assertEqual(len(alt_switcher.items[3]["imgs"]), 1)  # alt has alt.svg
+            self.assertEqual(alt_switcher.items[2]["imgs"], [])  # gua has no flag here
+            self.assertEqual(alt_switcher.items[3]["imgs"], [])  # sth has no flag here
+            self.assertEqual(alt_switcher.items[4]["imgs"], [])  # cac has no flag here
+            self.assertEqual(len(alt_switcher.items[5]["imgs"]), 1)  # alt has alt.svg
 
             # 4. Rebuild MCR into the same dir -> default vendored flags restored with exact bytes.
             gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
             self.assertEqual(
                 sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
-                ["cac.svg", "mcr.png", "mer.png", "nsr.svg", "tol.png"],
+                [
+                    "cac.svg",
+                    "gua.png",
+                    "mcr.png",
+                    "mer.png",
+                    "nsr.svg",
+                    "sth.svg",
+                    "tol.png",
+                ],
             )
             self.assertEqual(
                 (shared_dir / "assets" / "flags" / "mcr.png").read_bytes(),
@@ -1668,6 +1783,26 @@ class TestHubGenerator(unittest.TestCase):
                     {"id": "2", "evidencia": "kernel_verified"},
                 ],
             )
+            # Active city gua: all kernel_verified.
+            self._write_summary(
+                root,
+                "gua",
+                normas=200,
+                com_texto=100,
+                total_achados=1,
+                dados_ate="2026-12-03",
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
+            # Active city sth: all kernel_verified.
+            self._write_summary(
+                root,
+                "sth",
+                normas=200,
+                com_texto=100,
+                total_achados=1,
+                dados_ate="2026-12-09",
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
             # Active city cac: all kernel_verified.
             self._write_summary(
                 root,
@@ -1708,10 +1843,10 @@ class TestHubGenerator(unittest.TestCase):
                 registry_path=reg_path,
                 flags_dir=flags_dir,
             )
-            self.assertEqual(summary.active_count, 3)
+            self.assertEqual(summary.active_count, 5)
             self.assertEqual(summary.planned_count, 3)
-            self.assertEqual(summary.total_norms, 1150)
-            self.assertEqual(summary.total_findings, 5)
+            self.assertEqual(summary.total_norms, 1550)
+            self.assertEqual(summary.total_findings, 7)
 
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             head = _HeadParser()
@@ -1777,7 +1912,7 @@ class TestHubGenerator(unittest.TestCase):
 
             # All city flags are self-hosted local assets under ./assets/flags/.
             flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
-            self.assertEqual(len(flag_srcs), 6)
+            self.assertEqual(len(flag_srcs), 8)
             for src in flag_srcs:
                 self.assertTrue(src.startswith("./assets/flags/"), src)
                 rel_path = src.split("?", 1)[0].removeprefix("./")
@@ -1827,6 +1962,8 @@ class TestHubGenerator(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_summary(root, "mcr", normas=100, com_texto=98, total_achados=1)
+            self._write_summary(root, "gua", normas=50, com_texto=40, total_achados=2)
+            self._write_summary(root, "sth", normas=50, com_texto=40, total_achados=2)
             self._write_summary(root, "cac", normas=50, com_texto=45, total_achados=2)
             out_dir = root / "build" / "sites" / "hub"
             gen_hub.generate_hub(out_dir, repo_root=root)
@@ -1855,8 +1992,8 @@ class TestHubGenerator(unittest.TestCase):
             assert parser.list_attrs is not None
             self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
 
-            # Default registry order: Portal (./, aria-current="page"), active mcr & cac, 3 planned.
-            self.assertEqual(len(parser.items), 6)
+            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/cac, 3 planned.
+            self.assertEqual(len(parser.items), 8)
             hub_row = parser.items[0]
             self.assertEqual(hub_row["text"], gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(len(hub_row["links"]), 1)
@@ -1872,7 +2009,23 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertNotIn("aria-current", mcr_row["links"][0])
 
-            cac_row = parser.items[2]
+            gua_row = parser.items[2]
+            self.assertEqual(gua_row["text"], "Guaíra")
+            self.assertEqual(len(gua_row["links"]), 1)
+            self.assertEqual(
+                gua_row["links"][0].get("href"), "https://gua.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", gua_row["links"][0])
+
+            sth_row = parser.items[3]
+            self.assertEqual(sth_row["text"], "Santa Helena")
+            self.assertEqual(len(sth_row["links"]), 1)
+            self.assertEqual(
+                sth_row["links"][0].get("href"), "https://sth.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", sth_row["links"][0])
+
+            cac_row = parser.items[4]
             self.assertEqual(cac_row["text"], "Cascavel")
             self.assertEqual(len(cac_row["links"]), 1)
             self.assertEqual(
@@ -1880,7 +2033,7 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertNotIn("aria-current", cac_row["links"][0])
 
-            for planned_item in parser.items[3:]:
+            for planned_item in parser.items[5:]:
                 self.assertEqual(planned_item["links"], [])
                 self.assertEqual(planned_item["buttons"], [])
                 self.assertEqual(planned_item["tabindexes"], [])
@@ -1944,13 +2097,30 @@ class TestHubGenerator(unittest.TestCase):
                 re.search(r"<script(?:\s+type=\"text/javascript\")?>", html)
             )
 
-            # Hub 404 remains headerless and scriptless.
+            # Hub 404 shares the canonical header, switcher, root-absolute assets, and footer.
+            expected_css_hash = hashlib.sha256(
+                (out_dir / "assets" / "styles.css").read_bytes()
+            ).hexdigest()[:8]
             hub_404 = (out_dir / "404.html").read_text(encoding="utf-8")
-            self.assertNotIn("<header", hub_404)
-            self.assertNotIn("nav-wrap", hub_404)
-            self.assertNotIn("nav-pill", hub_404)
-            self.assertNotIn("city-switcher", hub_404)
-            self.assertNotIn("<script", hub_404)
+            self.assertIn('<header class="nav-wrap">', hub_404)
+            self.assertIn(
+                '<nav class="nav-pill" aria-label="Navegação principal">', hub_404
+            )
+            self.assertIn('<details class="city-switcher">', hub_404)
+            self.assertIn(f'href="/assets/styles.css?v={expected_css_hash}"', hub_404)
+            self.assertIn('href="/favicon.svg"', hub_404)
+            self.assertIn(
+                f'<script src="/assets/city-switcher.js?v={expected_js_hash}"></script>',
+                hub_404,
+            )
+            self.assertIn('href="/#como-funciona"', hub_404)
+            self.assertIn('href="/#municipios"', hub_404)
+            self.assertIn(
+                'class="city-switcher-link city-switcher-hub" href="/"', hub_404
+            )
+            self.assertNotIn('aria-current="page"', hub_404)
+            self.assertNotIn('aria-current="true"', hub_404)
+            self.assertIn('src="/assets/flags/', hub_404)
 
             # Composed hub CSS carries shared nav/switcher rules and theme tokens.
             for token in (
@@ -2229,7 +2399,9 @@ assert.equal(absent.docListeners.size, 0);
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             # mcr has findings but no achados.json -> unavailable.
             self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=3)
-            # cac and alt have 0 findings -> no findings.
+            # gua, sth, cac, and alt have 0 findings -> no findings.
+            self._write_summary(root, "gua", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "sth", normas=10, com_texto=5, total_achados=0)
             self._write_summary(root, "cac", normas=10, com_texto=10, total_achados=0)
             self._write_summary(root, "alt", normas=10, com_texto=0, total_achados=0)
 
@@ -2266,7 +2438,23 @@ assert.equal(absent.docListeners.size, 0);
                     {"id": "3", "evidencia": "kernel_verified"},
                 ],
             )
-            # cac: consistent 0 findings.
+            # gua, sth, and cac: consistent summaries so only mcr and alt trigger inconsistency.
+            self._write_summary(
+                root,
+                "gua",
+                normas=10,
+                com_texto=10,
+                total_achados=1,
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
+            self._write_summary(
+                root,
+                "sth",
+                normas=10,
+                com_texto=10,
+                total_achados=1,
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
             self._write_summary(
                 root,
                 "cac",
@@ -2539,6 +2727,8 @@ assert.equal(absent.docListeners.size, 0);
             )
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "gua", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "sth", normas=10, com_texto=10, total_achados=0)
             self._write_summary(root, "cac", normas=10, com_texto=10, total_achados=0)
             self._write_summary(root, "alt", normas=5, com_texto=5, total_achados=0)
 
@@ -2664,6 +2854,8 @@ assert.equal(absent.docListeners.size, 0);
             )
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "gua", normas=10, com_texto=10, total_achados=0)
+            self._write_summary(root, "sth", normas=10, com_texto=10, total_achados=0)
             self._write_summary(root, "cac", normas=8, com_texto=8, total_achados=0)
             self._write_summary(root, "alt", normas=5, com_texto=5, total_achados=0)
 
@@ -2694,7 +2886,7 @@ assert.equal(absent.docListeners.size, 0);
                 with self.subTest(styles=css_label):
                     self.assertIn(".site-foot {", css_text)
                     self.assertIn(".site-foot-meta {", css_text)
-                    self.assertIn(".site-foot-compact {", css_text)
+                    self.assertNotIn(".site-foot-compact", css_text)
             self.assertNotIn(".hub-footer", hub_css)
 
             hub_mailto = site_footer.feedback_mailto_url("Hub")
@@ -2717,22 +2909,23 @@ assert.equal(absent.docListeners.size, 0);
             )
             self.assertNotIn("SAPL da Câmara Municipal", hub_index_html)
 
-            # Hub 404: compact shared footer + distinct root home button.
+            # Hub 404: unified full hub footer + shared not-found CTA.
             hub_404_html = (hub_dir / "404.html").read_text(encoding="utf-8")
             hub_404 = _inspect(hub_404_html)
-            self.assertEqual(hub_404.footer_classes, ["site-foot site-foot-compact"])
+            self.assertEqual(hub_404.footer_classes, ["site-foot"])
             self.assertTrue(hub_404.has_meta_div)
             self.assertFalse(hub_404.has_glossary)
             self.assertEqual(
                 hub_404.links,
                 [
+                    (gen_site.LEAN_URL, "Lean 4"),
                     (city_config.DEFAULT_REPO_URL, "GitHub"),
                     (site_footer.MAINTAINER_URL, site_footer.MAINTAINER_NAME),
                     (hub_mailto, site_footer.FEEDBACK_LINK_TEXT),
                 ],
             )
             self.assertIn(
-                '<a class="btn-primary" href="/">Voltar para o início</a>',
+                '<a class="not-found-cta" href="/">Voltar para o início</a>',
                 hub_404_html,
             )
 
@@ -2756,38 +2949,48 @@ assert.equal(absent.docListeners.size, 0);
                     self.assertEqual(insp.links, expected_city_full_links)
                     self.assertNotIn("Metodologia: provas formais", page_html)
 
-            # City 404: compact shared footer + noscript home fallback + no static <link>.
+            # City 404: unified city footer (no glossary) + canonical noscript assets + deferred hydration.
+            city_index_html = (city_dir / "index.html").read_text(encoding="utf-8")
+            css_href_m = re.search(
+                r'href="\./(assets/styles\.css\?v=[0-9a-f]+)"', city_index_html
+            )
+            self.assertIsNotNone(css_href_m)
+            assert css_href_m is not None
+            styles_rel = css_href_m.group(1)
+            switcher_js_m = re.search(
+                r'src="\./(assets/city-switcher\.js\?v=[0-9a-f]+)"', city_index_html
+            )
+            self.assertIsNotNone(switcher_js_m)
+            assert switcher_js_m is not None
+            switcher_js_rel = switcher_js_m.group(1)
+
             city_404_html = (city_dir / "404.html").read_text(encoding="utf-8")
             city_404 = _inspect(city_404_html)
-            self.assertEqual(city_404.footer_classes, ["site-foot site-foot-compact"])
+            self.assertEqual(city_404.footer_classes, ["site-foot"])
             self.assertTrue(city_404.has_meta_div)
             self.assertFalse(city_404.has_glossary)
-            self.assertEqual(
-                city_404.links,
-                [
-                    (alt_repo, "GitHub"),
-                    (site_footer.MAINTAINER_URL, site_footer.MAINTAINER_NAME),
-                    (city_mailto, site_footer.FEEDBACK_LINK_TEXT),
-                ],
-            )
+            self.assertEqual(city_404.links, expected_city_full_links)
             self.assertIn(
-                '<noscript><p><a href="/">Voltar ao início</a></p></noscript>',
+                f'<a class="not-found-cta" href="{city.site_url}" data-mount-href="">Voltar para o início</a>',
                 city_404_html,
             )
-            self.assertNotIn("<link ", city_404_html)
+            self.assertIn(
+                f'<link rel="stylesheet" href="{city.site_url}{styles_rel}" />',
+                city_404_html,
+            )
+            self.assertIn(
+                f'<link rel="icon" href="{city.site_url}favicon.svg" type="image/svg+xml" />',
+                city_404_html,
+            )
+            city_404_eager = _strip_noscript(city_404_html)
+            self.assertNotIn("<link ", city_404_eager)
+            self.assertNotIn("<img ", city_404_eager)
+            self.assertNotIn("<script src=", city_404_eager)
             self.assertNotIn("btn-primary", city_404_html)
 
-            # City 404 resolves its versioned stylesheet under root and GitHub Pages prefix.
+            # City 404 resolves versioned assets, nav links, flags, and switcher script under root and GitHub Pages prefix.
             node = shutil.which("node")
             if node:
-                city_index_html = (city_dir / "index.html").read_text(encoding="utf-8")
-                css_href_m = re.search(
-                    r'href="\./(assets/styles\.css\?v=[0-9a-f]+)"', city_index_html
-                )
-                self.assertIsNotNone(css_href_m)
-                assert css_href_m is not None
-                styles_rel = css_href_m.group(1)
-
                 script_m = re.search(r"<script>([\s\S]*?)</script>", city_404_html)
                 self.assertIsNotNone(script_m)
                 assert script_m is not None
@@ -2801,52 +3004,148 @@ import vm from "node:vm";
 
 const scriptSrc = {json.dumps(script_src)};
 const stylesRel = {json.dumps(styles_rel)};
+const switcherJsRel = {json.dumps(switcher_js_rel)};
 
-function runCase({{ hostname, pathname, hasReplace = true }}) {{
+function makeEl(tag, attrs = {{}}) {{
+  const map = new Map(Object.entries(attrs));
+  return {{
+    tagName: tag.toUpperCase(),
+    attrs: map,
+    parentNode: null,
+    getAttribute(name) {{
+      return map.has(name) ? map.get(name) : null;
+    }},
+    setAttribute(name, val) {{
+      map.set(name, String(val));
+    }},
+  }};
+}}
+
+function runCase({{ hostname, pathname, hasReplace = true, readyState = "complete" }}) {{
   let replaced = null;
-  const appended = [];
+  const headAppended = [];
+  const bodyAppended = [];
+  const domListeners = [];
+  const mountLinks = [
+    makeEl("a", {{ href: "https://alt.lean.caarlos0.dev/", "data-mount-href": "" }}),
+    makeEl("a", {{ href: "https://alt.lean.caarlos0.dev/auditoria", "data-mount-href": "auditoria" }}),
+  ];
+  const flagParent = {{
+    children: [],
+    replaceChild(nextNode, prevNode) {{
+      const idx = this.children.indexOf(prevNode);
+      if (idx !== -1) this.children[idx] = nextNode;
+      nextNode.parentNode = this;
+      prevNode.parentNode = null;
+    }},
+  }};
+  const flagPlaceholder = makeEl("span", {{
+    "data-mount-flag": "assets/flags/alt.png?v=12345678",
+    hidden: "",
+  }});
+  flagPlaceholder.parentNode = flagParent;
+  flagParent.children.push(flagPlaceholder);
+
   const location = {{ hostname, pathname }};
   if (hasReplace) {{
     location.replace = (target) => {{ replaced = target; }};
   }}
-  const ctx = vm.createContext({{
-    location,
-    document: {{
-      createElement(tag) {{ return {{ tagName: tag.toUpperCase() }}; }},
-      head: {{ appendChild(node) {{ appended.push(node); }} }},
+  const document = {{
+    readyState,
+    createElement(tag) {{ return makeEl(tag); }},
+    head: {{ appendChild(node) {{ headAppended.push(node); }} }},
+    body: {{ appendChild(node) {{ bodyAppended.push(node); }} }},
+    querySelectorAll(sel) {{
+      if (sel === "[data-mount-href]") return mountLinks;
+      if (sel === "[data-mount-flag]") return [flagPlaceholder];
+      return [];
     }},
-  }});
+    addEventListener(type, fn) {{
+      if (type === "DOMContentLoaded") domListeners.push(fn);
+    }},
+  }};
+  const ctx = vm.createContext({{ location, document }});
   vm.runInContext(scriptSrc, ctx);
-  return {{ replaced, appended }};
+  return {{
+    replaced,
+    headAppended,
+    bodyAppended,
+    mountLinks,
+    flagParent,
+    domListeners,
+  }};
 }}
 
-const prefixRoot = runCase({{ hostname: "caarlos0.github.io", pathname: "/mcr-law-lean/" }});
-assert.equal(prefixRoot.replaced, null);
-assert.equal(prefixRoot.appended.length, 1);
-assert.equal(prefixRoot.appended[0].rel, "stylesheet");
-assert.equal(prefixRoot.appended[0].href, `/mcr-law-lean/${{stylesRel}}`);
+// Loading state on GitHub Pages prefix: links injected immediately, DOM hydration runs on DOMContentLoaded.
+const prefixLoading = runCase({{
+  hostname: "caarlos0.github.io",
+  pathname: "/mcr-law-lean/",
+  readyState: "loading",
+}});
+assert.equal(prefixLoading.replaced, null);
+assert.equal(prefixLoading.headAppended.length, 2);
+assert.equal(prefixLoading.headAppended[0].rel, "stylesheet");
+assert.equal(prefixLoading.headAppended[0].href, `/mcr-law-lean/${{stylesRel}}`);
+assert.equal(prefixLoading.headAppended[1].rel, "icon");
+assert.equal(prefixLoading.headAppended[1].href, "/mcr-law-lean/favicon.svg");
+assert.equal(prefixLoading.bodyAppended.length, 0);
+assert.equal(prefixLoading.domListeners.length, 1);
+assert.equal(prefixLoading.mountLinks[0].getAttribute("href"), "https://alt.lean.caarlos0.dev/");
+assert.equal(prefixLoading.flagParent.children[0].tagName, "SPAN");
 
+prefixLoading.domListeners[0]();
+assert.equal(prefixLoading.mountLinks[0].getAttribute("href"), "/mcr-law-lean/");
+assert.equal(prefixLoading.mountLinks[1].getAttribute("href"), "/mcr-law-lean/auditoria");
+assert.equal(prefixLoading.flagParent.children[0].tagName, "IMG");
+assert.equal(prefixLoading.flagParent.children[0].className, "city-switcher-flag");
+assert.equal(prefixLoading.flagParent.children[0].src, "/mcr-law-lean/assets/flags/alt.png?v=12345678");
+assert.equal(prefixLoading.flagParent.children[0].getAttribute("aria-hidden"), "true");
+assert.equal(prefixLoading.flagParent.children[0].getAttribute("width"), "24");
+assert.equal(prefixLoading.flagParent.children[0].getAttribute("height"), "16");
+assert.equal(prefixLoading.flagParent.children[0].getAttribute("decoding"), "async");
+assert.equal(prefixLoading.bodyAppended.length, 1);
+assert.equal(prefixLoading.bodyAppended[0].tagName, "SCRIPT");
+assert.equal(prefixLoading.bodyAppended[0].src, `/mcr-law-lean/${{switcherJsRel}}`);
+
+// Deep path without location.replace hydrates under prefix immediately when already parsed.
 const prefixDeepNoReplace = runCase({{
   hostname: "caarlos0.github.io",
   pathname: "/mcr-law-lean/achados/123",
   hasReplace: false,
 }});
 assert.equal(prefixDeepNoReplace.replaced, null);
-assert.equal(prefixDeepNoReplace.appended.length, 1);
-assert.equal(prefixDeepNoReplace.appended[0].href, `/mcr-law-lean/${{stylesRel}}`);
+assert.equal(prefixDeepNoReplace.headAppended.length, 2);
+assert.equal(prefixDeepNoReplace.headAppended[0].href, `/mcr-law-lean/${{stylesRel}}`);
+assert.equal(prefixDeepNoReplace.headAppended[1].href, "/mcr-law-lean/favicon.svg");
+assert.equal(prefixDeepNoReplace.mountLinks[0].getAttribute("href"), "/mcr-law-lean/");
+assert.equal(prefixDeepNoReplace.flagParent.children[0].tagName, "IMG");
+assert.equal(prefixDeepNoReplace.bodyAppended.length, 1);
+assert.equal(prefixDeepNoReplace.bodyAppended[0].src, `/mcr-law-lean/${{switcherJsRel}}`);
 
+// Deep path with location.replace redirects immediately with zero DOM/network side effects.
 const prefixDeepRedirect = runCase({{
   hostname: "caarlos0.github.io",
   pathname: "/mcr-law-lean/achados/123",
   hasReplace: true,
 }});
 assert.equal(prefixDeepRedirect.replaced, "/mcr-law-lean/");
-assert.equal(prefixDeepRedirect.appended.length, 0);
+assert.equal(prefixDeepRedirect.headAppended.length, 0);
+assert.equal(prefixDeepRedirect.bodyAppended.length, 0);
+assert.equal(prefixDeepRedirect.domListeners.length, 0);
+assert.equal(prefixDeepRedirect.mountLinks[0].getAttribute("href"), "https://alt.lean.caarlos0.dev/");
+assert.equal(prefixDeepRedirect.flagParent.children[0].tagName, "SPAN");
 
+// Custom domain root hydrates with basePath "/".
 const customRoot = runCase({{ hostname: "alt.lean.caarlos0.dev", pathname: "/" }});
 assert.equal(customRoot.replaced, null);
-assert.equal(customRoot.appended.length, 1);
-assert.equal(customRoot.appended[0].href, `/${{stylesRel}}`);
+assert.equal(customRoot.headAppended.length, 2);
+assert.equal(customRoot.headAppended[0].href, `/${{stylesRel}}`);
+assert.equal(customRoot.headAppended[1].href, "/favicon.svg");
+assert.equal(customRoot.mountLinks[0].getAttribute("href"), "/");
+assert.equal(customRoot.mountLinks[1].getAttribute("href"), "/auditoria");
+assert.equal(customRoot.flagParent.children[0].src, "/assets/flags/alt.png?v=12345678");
+assert.equal(customRoot.bodyAppended.length, 1);
+assert.equal(customRoot.bodyAppended[0].src, `/${{switcherJsRel}}`);
 """,
                     encoding="utf-8",
                 )
@@ -2882,6 +3181,205 @@ assert.equal(customRoot.appended[0].href, `/${{stylesRel}}`);
                 'href="https://sapl.example.org/?q=&quot;x&quot;&amp;y=1"',
                 escaped_footer,
             )
+
+    def test_unified_site_shell_skeleton_parity_across_all_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_path = root / "cities.toml"
+            reg_path.write_text(REGISTRY_TEXT, encoding="utf-8")
+            registry = load_registry(path=reg_path)
+            city = load_city("mcr", path=reg_path)
+
+            for active_city in registry.active_cities():
+                self._write_summary(
+                    root, active_city.slug, normas=1, com_texto=1, total_achados=0
+                )
+            res_dir = root / "resultados" / "mcr"
+            (res_dir / "achados.json").write_text("[]", encoding="utf-8")
+            data_dir = root / "data" / "mcr"
+            data_dir.mkdir(parents=True, exist_ok=True)
+            save_catalog(
+                [_make_meta(1, "LO", "1", "2020-01-10", data_publicacao="2020-01-11")],
+                data_dir / "catalog.json",
+            )
+            hub_dir = root / "build" / "hub"
+            city_dir = root / "build" / "city"
+            gen_hub.generate_hub(
+                hub_dir,
+                repo_root=root,
+                registry_path=reg_path,
+            )
+            gen_site.generate_site(
+                res_dir,
+                city_dir / "index.html",
+                city=city,
+                repo_root=root,
+                registry=registry,
+            )
+
+            pages: list[tuple[str, str]] = [
+                (
+                    "hub/index.html",
+                    (hub_dir / "index.html").read_text(encoding="utf-8"),
+                ),
+                ("hub/404.html", (hub_dir / "404.html").read_text(encoding="utf-8")),
+                (
+                    "city/index.html",
+                    (city_dir / "index.html").read_text(encoding="utf-8"),
+                ),
+                ("city/404.html", (city_dir / "404.html").read_text(encoding="utf-8")),
+                *(
+                    (
+                        f"city/{route}/index.html",
+                        (city_dir / route / "index.html").read_text(encoding="utf-8"),
+                    )
+                    for route in gen_site.SITE_ROUTE_ENTRYPOINTS
+                ),
+            ]
+
+            class _ShellChildParser(HTMLParser):
+                def __init__(self) -> None:
+                    super().__init__()
+                    self._in_shell = False
+                    self._depth = 0
+                    self.direct_children: list[tuple[str, str]] = []
+
+                def handle_startendtag(
+                    self, tag: str, attrs: list[tuple[str, str | None]]
+                ) -> None:
+                    if not self._in_shell:
+                        return
+                    if self._depth == 1:
+                        cls = dict(attrs).get("class") or ""
+                        self.direct_children.append((tag, cls))
+
+                def handle_starttag(
+                    self, tag: str, attrs: list[tuple[str, str | None]]
+                ) -> None:
+                    attr_map = dict(attrs)
+                    cls = attr_map.get("class") or ""
+                    if not self._in_shell:
+                        if tag == "div" and "page-shell" in cls.split():
+                            self._in_shell = True
+                            self._depth = 1
+                        return
+                    if self._depth == 1:
+                        self.direct_children.append((tag, cls))
+                    if tag not in {
+                        "area",
+                        "base",
+                        "br",
+                        "col",
+                        "embed",
+                        "hr",
+                        "img",
+                        "input",
+                        "link",
+                        "meta",
+                        "source",
+                        "track",
+                        "wbr",
+                    }:
+                        self._depth += 1
+
+                def handle_endtag(self, tag: str) -> None:
+                    if not self._in_shell:
+                        return
+                    self._depth -= 1
+                    if self._depth == 0:
+                        self._in_shell = False
+
+            for label, html in pages:
+                with self.subTest(page=label):
+                    self.assertTrue(
+                        html.startswith('<!doctype html>\n<html lang="pt-BR">')
+                    )
+                    self.assertIn(
+                        '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcf9f3" />',
+                        html,
+                    )
+                    self.assertIn(
+                        '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10100f" />',
+                        html,
+                    )
+                    shell_parser = _ShellChildParser()
+                    shell_parser.feed(html)
+                    self.assertEqual(
+                        shell_parser.direct_children,
+                        [
+                            ("header", "nav-wrap"),
+                            ("main", "content"),
+                            ("footer", "site-foot"),
+                        ],
+                    )
+                    self.assertIn(
+                        '<nav class="nav-pill" aria-label="Navegação principal">',
+                        html,
+                    )
+                    self.assertIn('<details class="city-switcher">', html)
+                    self.assertIn('<div class="nav-links">', html)
+                    self.assertEqual(html.count('<main class="content">'), 1)
+                    self.assertEqual(html.count("</main>"), 1)
+                    self.assertEqual(html.count('<footer class="site-foot">'), 1)
+                    self.assertNotIn("site-foot-compact", html)
+                    self.assertNotIn("hub-main", html)
+
+            # Both CSS bundles share 1240px .page-shell, .not-found, bundling order, and drop hub alias tokens.
+            hub_css = (hub_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+            city_css = (city_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+            for css_label, css_text, local_marker in (
+                ("hub", hub_css, ".hub-hero"),
+                ("city", city_css, ".city-view"),
+            ):
+                with self.subTest(bundle=css_label):
+                    self.assertIn("max-width: 1240px;", css_text)
+                    self.assertIn(".not-found {", css_text)
+                    self.assertIn(".not-found-cta {", css_text)
+                    self.assertLess(
+                        css_text.index("--paper-noise-opacity"),
+                        css_text.index(local_marker),
+                    )
+                    self.assertLess(
+                        css_text.index(local_marker),
+                        css_text.index(".pipeline-diagram"),
+                    )
+                    self.assertLess(
+                        css_text.index(".pipeline-diagram"),
+                        css_text.index(".site-foot {"),
+                    )
+            for alias_decl in (
+                "--surface-2:",
+                "--ink:",
+                "--ink-2:",
+                "--muted:",
+                "--ok:",
+                "--ok-soft:",
+                "--warn-soft:",
+            ):
+                self.assertNotIn(alias_decl, hub_css)
+
+            # City 404 omits Catálogo nav link when catalog_count == 0 and includes it when > 0.
+            city_404_with_cat = (city_dir / "404.html").read_text(encoding="utf-8")
+            self.assertIn('data-mount-href="catalogo"', city_404_with_cat)
+
+            no_cat_root = root / "no_cat_repo"
+            self._write_summary(
+                no_cat_root, "mcr", normas=0, com_texto=0, total_achados=0
+            )
+            res_no_cat = no_cat_root / "resultados" / "mcr"
+            (res_no_cat / "achados.json").write_text("[]", encoding="utf-8")
+            city_no_cat_dir = root / "build" / "city_nocat"
+            gen_site.generate_site(
+                res_no_cat,
+                city_no_cat_dir / "index.html",
+                city=city,
+                repo_root=no_cat_root,
+                registry=registry,
+            )
+            city_404_no_cat = (city_no_cat_dir / "404.html").read_text(encoding="utf-8")
+            self.assertNotIn('data-mount-href="catalogo"', city_404_no_cat)
+            self.assertIn('data-mount-href="auditoria"', city_404_no_cat)
+            self.assertIn('data-mount-href="achados"', city_404_no_cat)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ from scripts.text_utils import normalize_ascii
 
 TIPO_TO_LEXML = {
     "LO": "lei",
+    "LEI": "lei",
     "LC": "lei.complementar",
     "LOM": "lei.organica",
     "ELO": "emenda.lei.organica",

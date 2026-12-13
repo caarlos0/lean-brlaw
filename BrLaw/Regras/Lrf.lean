@@ -539,4 +539,281 @@ example : violaLrfArt14A
     ⟨20260101, .beneficioTributarioComRenuncia, .calamidadeOuEmergenciaPublica, .pessoaJuridica,
       .vigenciaBeneficio, 72, .nenhuma⟩ = false := by decide +kernel
 
+/-! ### LRF art. 26 (destinação de recursos ao setor privado e subvenções) -/
+
+/-- Natureza jurídica da destinação de recursos sob o art. 26 e § 2º da LRF (LC 101/2000). -/
+inductive NaturezaDestinacaoLRFArt26 where
+  /-- Subvenção social ou econômica, auxílio financeiro ou contribuição a entidade privada (§ 2º). -/
+  | subvencaoOuAuxilioPrivado
+  /-- Cobertura direta ou indireta de necessidades de pessoas físicas ou déficits de pessoas jurídicas (caput). -/
+  | coberturaDeficitOuNecessidade
+  /-- Concessão de empréstimo, financiamento, refinanciamento, prorrogação ou composição de dívida (§ 2º). -/
+  | emprestimoOuFinanciamento
+  /-- Participação em constituição ou aumento de capital (§ 2º). -/
+  | participacaoCapital
+  /-- Contratação pública bilateral (licitação, pregão, compra, prestação de serviços ou obra). -/
+  | contratacaoPublica
+  /-- Transferência intergovernamental ou outra despesa fora do escopo do art. 26. -/
+  | transferenciaForaEscopo
+  | naoComprovado
+deriving Repr, DecidableEq
+
+/-- Destinações de recursos cobertas pelo art. 26, caput e § 2º da LRF. -/
+def destinacaoCobertaLrfArt26 : NaturezaDestinacaoLRFArt26 → Bool
+  | .subvencaoOuAuxilioPrivado
+  | .coberturaDeficitOuNecessidade
+  | .emprestimoOuFinanciamento
+  | .participacaoCapital => true
+  | .contratacaoPublica | .transferenciaForaEscopo | .naoComprovado => false
+
+/-- Natureza jurídica do beneficiário da destinação sob o art. 26 da LRF. -/
+inductive NaturezaBeneficiarioLRFArt26 where
+  | entidadePrivada
+  | pessoaFisica
+  | enteOuOrgaoPublico
+  | naoComprovado
+deriving Repr, DecidableEq
+
+/-- Beneficiários alcançados pelo art. 26 da LRF (setor privado: entidades privadas ou pessoas físicas). -/
+def beneficiarioCobertoLrfArt26 : NaturezaBeneficiarioLRFArt26 → Bool
+  | .entidadePrivada | .pessoaFisica => true
+  | .enteOuOrgaoPublico | .naoComprovado => false
+
+/-- Requisito de autorização por lei específica do art. 26, caput da LRF. -/
+inductive AutorizacaoEspecificaLRFArt26 where
+  | leiEspecificaComIdentificacao
+  | genericaOuNaoComprovada
+deriving Repr, DecidableEq
+
+/-- Exceção expressa do art. 26, § 1º da LRF: instituições financeiras e Banco Central do Brasil
+    enquanto entes concedentes no exercício de suas atribuições precípuas. -/
+inductive ExcecaoLRFArt26 where
+  | nenhuma
+  | instituicaoFinanceiraAtribuicaoPrecipua
+  | bancoCentralAtribuicaoPrecipua
+deriving Repr, DecidableEq
+
+/-- Domínios fechados de finalidade material de subvenção ou dotação orçamentária
+    para verificação conservadora de incompatibilidade sob o art. 26 da LRF. -/
+inductive FinalidadeSubvencaoLRFArt26 where
+  | saude
+  | educacao
+  | assistenciaSocial
+  | esporte
+  | cultura
+  | agricultura
+  | habitacao
+  | saneamento
+  | eventosFestivos
+  | infraestruturaViaria
+deriving Repr, DecidableEq
+
+/-- Alvo expresso de vedação na LDO do mesmo exercício (condição subjetiva do beneficiário
+    ou finalidade material vedada). -/
+inductive AlvoVedacaoLdoLRFArt26 where
+  | entidadeComFinsLucrativos
+  | finalidadeVedada (finalidade : FinalidadeSubvencaoLRFArt26)
+deriving Repr, DecidableEq
+
+/-- Verifica se uma cadeia representa uma raiz CNPJ válida de 8 dígitos ASCII não nula. -/
+def raizCnpjValidaLrfArt26 (s : String) : Bool :=
+  let cs := BrLaw.Texto.stringToChars s
+  cs.length == 8 && cs.all BrLaw.Texto.ehDigitoAscii && cs.any (fun c => c != '0')
+
+/-- Verifica se uma cadeia representa chave orçamentária programática de 6 segmentos
+    (`OO.UU[U].FF.SSS.PPPP.AAAA`), rejeitando códigos nus de natureza da despesa. -/
+def chaveDotacaoValidaLrfArt26 (s : String) : Bool :=
+  let rec splitDot (cs cur : List Char) (acc : List (List Char)) : List (List Char) :=
+    match cs with
+    | [] => (cur.reverse :: acc).reverse
+    | c :: rest =>
+      if c == '.' then splitDot rest [] (cur.reverse :: acc)
+      else splitDot rest (c :: cur) acc
+  match splitDot (BrLaw.Texto.stringToChars s) [] [] with
+  | [s1, s2, s3, s4, s5, s6] =>
+    s1.length == 2 && (s2.length == 2 || s2.length == 3) &&
+    s3.length == 2 && s4.length == 3 && s5.length == 4 && s6.length == 4 &&
+    [s1, s2, s3, s4, s5, s6].all (fun seg => seg.all BrLaw.Texto.ehDigitoAscii)
+  | _ => false
+
+/-- Contradição textual positiva sob o art. 26 da LRF (LC 101/2000).
+    Não modela ausência de texto nem anomalias meramente contábeis de código de natureza. -/
+inductive ContradicaoLRFArt26 where
+  /-- LDO do mesmo exercício fixa teto financeiro expresso superado pelo valor concedido. -/
+  | tetoValorLdoExcedido
+      (exercicioLdo tetoLdoCentavos : Nat)
+  /-- LDO do mesmo exercício veda expressamente condição subjetiva do beneficiário ou
+      finalidade adotada expressamente pelo ato concessivo. -/
+  | vedacaoExpressaLdo
+      (exercicioLdo : Nat)
+      (alvoAto alvoVedadoLdo : AlvoVedacaoLdoLRFArt26)
+  /-- Dotação orçamentária (LOA ou crédito adicional) citada pelo ato vincula exclusivamente
+      a mesma chave orçamentária, no mesmo exercício, a beneficiário de raiz CNPJ distinta. -/
+  | dotacaoBeneficiarioDivergente
+      (exercicioOrcamento : Nat)
+      (chaveDotacaoAto chaveDotacaoOrcamento raizCnpjAto raizCnpjOrcamento : String)
+      (vinculacaoExclusiva : Bool)
+  /-- Dotação orçamentária (LOA ou crédito adicional) citada pelo ato restringe exclusivamente
+      a mesma chave orçamentária, no mesmo exercício, a finalidade material distinta. -/
+  | dotacaoFinalidadeDivergente
+      (exercicioOrcamento : Nat)
+      (chaveDotacaoAto chaveDotacaoOrcamento : String)
+      (finalidadeAto finalidadeOrcamento : FinalidadeSubvencaoLRFArt26)
+      (vinculacaoExclusiva : Bool)
+deriving Repr, DecidableEq
+
+/-- Fatos estruturados de destinação de recursos ao setor privado avaliada sob o art. 26 da LRF. -/
+structure AtoSubvencaoLRFArt26 where
+  dataSancao : Dia
+  dataReferencia : Dia
+  exercicio : Nat
+  natureza : NaturezaDestinacaoLRFArt26
+  beneficiario : NaturezaBeneficiarioLRFArt26
+  autorizacao : AutorizacaoEspecificaLRFArt26
+  excecao : ExcecaoLRFArt26
+  valorCentavos : Nat
+  contradicao : ContradicaoLRFArt26
+deriving Repr, DecidableEq
+
+/-- LRF (LC 101/2000), art. 26, caput, §§ 1º e 2º: destinação de recursos ao setor privado
+    (incluindo subvenções) que contradiz expressamente condição da LDO do mesmo exercício
+    ou dotação orçamentária/crédito adicional expressamente citada no ato. -/
+def violaLrfArt26 (ato : AtoSubvencaoLRFArt26) : Bool :=
+  dataValidaDia ato.dataSancao &&
+  dataValidaDia ato.dataReferencia &&
+  ato.dataReferencia ≤ ato.dataSancao &&
+  ato.dataSancao ≥ inicioVigenciaLRF &&
+  ato.exercicio ≥ 2000 &&
+  destinacaoCobertaLrfArt26 ato.natureza &&
+  beneficiarioCobertoLrfArt26 ato.beneficiario &&
+  ato.autorizacao == .leiEspecificaComIdentificacao &&
+  ato.excecao == .nenhuma &&
+  ato.valorCentavos > 0 &&
+  match ato.contradicao with
+  | .tetoValorLdoExcedido exercLdo tetoLdo =>
+    ato.exercicio == exercLdo &&
+    tetoLdo > 0 &&
+    ato.valorCentavos > tetoLdo
+  | .vedacaoExpressaLdo exercLdo alvoAto alvoVedado =>
+    ato.exercicio == exercLdo &&
+    alvoAto == alvoVedado
+  | .dotacaoBeneficiarioDivergente exercOrc chaveAto chaveOrc raizAto raizOrc exclusiva =>
+    ato.exercicio == exercOrc &&
+    exclusiva &&
+    chaveDotacaoValidaLrfArt26 chaveAto &&
+    chaveAto == chaveOrc &&
+    raizCnpjValidaLrfArt26 raizAto &&
+    raizCnpjValidaLrfArt26 raizOrc &&
+    raizAto != raizOrc
+  | .dotacaoFinalidadeDivergente exercOrc chaveAto chaveOrc finAto finOrc exclusiva =>
+    ato.exercicio == exercOrc &&
+    exclusiva &&
+    chaveDotacaoValidaLrfArt26 chaveAto &&
+    chaveAto == chaveOrc &&
+    finAto != finOrc
+
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 10000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2026 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250310, 20251210, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20000504, 19990615, 2000, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2000 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20000505, 19990615, 2000, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2000 10000000⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 5000000,
+      .vedacaoExpressaLdo 2025 .entidadeComFinsLucrativos .entidadeComFinsLucrativos⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 5000000,
+      .vedacaoExpressaLdo 2025 (.finalidadeVedada .eventosFestivos) (.finalidadeVedada .eventosFestivos)⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 5000000,
+      .vedacaoExpressaLdo 2025 (.finalidadeVedada .saude) (.finalidadeVedada .eventosFestivos)⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20241210, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoBeneficiarioDivergente 2025 "02.008.12.367.0020.2045" "02.008.12.367.0020.2045"
+        "11111111" "22222222" true⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20241210, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoBeneficiarioDivergente 2025 "3.1.50.43.0000" "3.1.50.43.0000"
+        "11111111" "22222222" true⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20241210, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoBeneficiarioDivergente 2025 "02.008.12.367.0020.2045" "02.008.12.367.0020.2045"
+        "11111111" "11111111" true⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20241210, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoBeneficiarioDivergente 2025 "02.008.12.367.0020.2045" "02.008.12.367.0020.2045"
+        "11111111" "22222222" false⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20250215, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoFinalidadeDivergente 2025 "02.008.12.367.0020.2045" "02.008.12.367.0020.2045"
+        .esporte .saude true⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20250215, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoFinalidadeDivergente 2025 "3.1.50.43.0000" "3.1.50.43.0000"
+        .esporte .saude true⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20250215, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 12000000,
+      .dotacaoFinalidadeDivergente 2025 "02.008.12.367.0020.2045" "02.008.12.367.0020.2045"
+        .saude .saude true⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .contratacaoPublica, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .transferenciaForaEscopo, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .enteOuOrgaoPublico,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .genericaOuNaoComprovada, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .instituicaoFinanceiraAtribuicaoPrecipua, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .subvencaoOuAuxilioPrivado, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .bancoCentralAtribuicaoPrecipua, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = false := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .emprestimoOuFinanciamento, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = true := by decide +kernel
+example : violaLrfArt26
+    ⟨20250510, 20240615, 2025, .participacaoCapital, .entidadePrivada,
+      .leiEspecificaComIdentificacao, .nenhuma, 15000000,
+      .tetoValorLdoExcedido 2025 10000000⟩ = true := by decide +kernel
+
 end BrLaw.Regras
