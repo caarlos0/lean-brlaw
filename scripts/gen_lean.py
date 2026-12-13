@@ -9,82 +9,24 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from scripts.analyze import (  # noqa: F401
-    CF88_EFFECTIVE_DATE,
-    LC95_EFFECTIVE_DATE,
-    VALID_TAX_SPECIES,
-    decode_article_header_strict,
-    decode_brl_value_strict,
     decode_catalog_date_field_strict,
     decode_citation_strict,
-    decode_deadline_strict,
     decode_delegation_clause_strict,
     decode_device_citation_strict,
-    decode_fixed_vigencia_clause_strict,
-    decode_lc95_article_heading_strict,
     decode_repeal_clause_strict,
-    decode_repeated_word_pair_strict,
-    decode_sanction_date_strict,
-    decode_signature_date_strict,
     decode_sm_multiplier_bps_strict,
-    decode_vigencia_tributaria_strict,
-    decode_written_date_dia_strict,
-    decode_written_date_strict,
-    is_complete_closing_strict,
-    is_generic_repeal_clause_strict,
-    is_sanction_formula_strict,
-    is_self_annex_reference_strict,
-    is_sm_indexation_clause_strict,
-    is_supported_credit_block_strict,
-    is_supported_fine_range_strict,
-    is_supported_numeral_quote_strict,
-    tax_clause_indicates_burden_strict,
-    tax_clause_matches_species_strict,
-    tax_violation_kinds,
-    trace_recorte_partes_strict,
-    verify_coexistencia_paragrafo_unico_strict,
-    verify_comando_alterador_divergente_strict,
     verify_duplicado_recorte_strict,
-    verify_paragrafo_unico_numerado_strict,
-    verify_remissao_dispositivo_duplicado_alvo_strict,
     verify_salto_recorte_strict,
     violates_lrf_art21,
 )
 from scripts.city_config import add_city_argument, is_city_lean_module, select_city
-from scripts.lean_handlers import CATEGORY_HANDLERS, CategoryHandler  # noqa: F401
+from scripts.lean_handlers import CATEGORY_HANDLERS
 from scripts.lean_handlers.common import (  # noqa: F401
-    _CAT_REQUIRED_FIELDS,
-    _CHUNKABLE_EVIDENCE_ROLES,
     _DUP_CATEGORY_TIPO,
     _MAX_LEAN_STR_CHUNK_BYTES,
-    _MOEDA_LEAN,
     _SALTO_CATEGORY_TIPO,
-    _UNIDADE_MULTA_LEAN,
-    _VALID_UNIDADES_NUMERAL,
-    _artigo_lit,
-    _atree,
-    _base_data_lean,
-    _check_ev_kind,
-    _check_same_source,
     _chunk_lean_text,
-    _dtree,
-    _emit_recorte_theorem,
-    _escape_lean_str,
-    _evidencia_catalogo_lit,
-    _find_recorte_evidence,
-    _find_unique_ev,
     _fonte_trecho_lit,
-    _index_verified_evidences,
-    _lean_bool,
-    _lean_char_list_lit,
-    _lean_cursor_scan_lit,
-    _lean_linha_escaneada_lit,
-    _lean_linha_rev_pair_lit,
-    _require_catalog_group,
-    _require_complete_ev,
-    _require_role,
-    _resultado_temporal_lean,
-    _tipo_fonte_lean,
-    _validate_text_source_locator,
 )
 
 _EVIDENCE_FAMILY = {
@@ -136,10 +78,8 @@ def _validate_item_evidence(item: dict) -> tuple[str, list[dict]]:
     if extracao not in ("verificada_no_kernel", "nao_verificada"):
         raise ValueError(f"Unsupported extracao mode for {item_id}: {extracao!r}")
     if extracao != "verificada_no_kernel":
-        if item.get("categoria") in (
-            "remissao_dispositivo_duplicado",
-            "subvencao_lrf_art26",
-        ):
+        handler = CATEGORY_HANDLERS.get(str(item.get("categoria") or ""))
+        if handler is not None and handler.render_unverified is None:
             raise ValueError(
                 f"Category {item.get('categoria')!r} requires extracao='verificada_no_kernel' ({item_id})"
             )
