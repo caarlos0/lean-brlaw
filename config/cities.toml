@@ -340,12 +340,134 @@ captured_at = "2026-12-12"
 prefeitura = "https://www.mercedes.pr.gov.br/prefeitos.php"
 
 [cities.nsr]
-status = "planned"
+status = "active"
 name = "Nova Santa Rosa"
 uf = "PR"
 ibge = 4117222
-source_label = "IPM Atende"
-source_url = "https://camaranovasantarosa.atende.net/transparencia/item/legislacao-municipal"
+source_label = "Prefeitura de Nova Santa Rosa"
+source_url = "https://novasantarosa.pr.gov.br/legislacao/leis/"
+adapter = "prefeitura_html"
+act_type_ids = [1, 2, 3]
+default_act_type_id = 1
+organic_law_source_id = 452429049
+organic_law_amendment_ids = []
+hostname = "nsr.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Nova Santa Rosa"
+site_description = "Pesquise as leis públicas do Município de Nova Santa Rosa (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "nova", "santa", "rosa"]
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "Emancipado em 1976-04-29 e instalado em 1977-02-01 com a posse do primeiro prefeito eleito Armindo Fischer e da 1ª Legislatura (mandato 1977-1982 estendido até 1983-01-31 pela EC nº 14/1980).",
+    "A Câmara Municipal mantém SAPL com registros legislativos a partir da 11ª Legislatura (2021-2024), mas sem normas jurídicas cadastradas; o acervo normativo provém do portal público de legislação da Prefeitura Municipal de Nova Santa Rosa.",
+    "Substituições breves em licenças médicas ou afastamentos temporários (ex.: vice-prefeito em exercício) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1977-02-01", data_fim = "1983-01-31" },
+    { numero = 2, data_inicio = "1983-02-01", data_fim = "1988-12-31" },
+    { numero = 3, data_inicio = "1989-01-01", data_fim = "1992-12-31" },
+    { numero = 4, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 5, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 6, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 7, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 8, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 9, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 10, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 11, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 12, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Armindo Fischer", data_inicio = "1977-02-01", data_fim = "1983-01-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Elio Migliorança", data_inicio = "1983-02-01", data_fim = "1988-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "João Emílio Modes", data_inicio = "1989-01-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Jandir Dal'Moro", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Daniel Wutzke", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Antônio Caldeira de Moura", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Norberto Pinz", data_inicio = "2005-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Rodrigo Fernandes da Silva", data_inicio = "2013-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Norberto Pinz", data_inicio = "2017-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura", "gestao_2021_2024"] },
+    { nome = "Lari Hitz", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeito_atual"] },
+]
+
+[cities.nsr.prefeitura_html]
+base_url = "https://novasantarosa.pr.gov.br"
+estado = "Paraná"
+municipio = "Nova Santa Rosa"
+esfera = "M"
+delay_seconds = 0.2
+user_agent = "mcr-law-lean/0.1"
+
+[[cities.nsr.prefeitura_html.sections]]
+path = "/legislacao/leis/"
+tipo_id = 1
+tipo_sigla = "LO"
+tipo_descricao = "Lei Ordinária"
+
+[[cities.nsr.prefeitura_html.sections]]
+path = "/legislacao/lei-organica/"
+tipo_id = 3
+tipo_sigla = "LOM"
+tipo_descricao = "Lei Orgânica do Município"
+include_numbers = ["1"]
+
+[[cities.nsr.prefeitura_html.sections]]
+path = "/legislacao/lei-organica/"
+tipo_id = 2
+tipo_sigla = "LC"
+tipo_descricao = "Lei Complementar"
+exclude_numbers = ["1"]
+
+[[cities.nsr.prefeitura_html.sections]]
+path = "/codigo-tributario/"
+tipo_id = 2
+tipo_sigla = "LC"
+tipo_descricao = "Lei Complementar"
+
+[[cities.nsr.prefeitura_html.sections]]
+path = "/legislacao/plano-diretor/"
+tipo_id = 2
+tipo_sigla = "LC"
+tipo_descricao = "Lei Complementar"
+exclude_numbers = ["0", "2147"]
+
+[[cities.nsr.prefeitura_html.sections]]
+path = "/legislacao/regime-juridico/"
+tipo_id = 2
+tipo_sigla = "LC"
+tipo_descricao = "Lei Complementar"
+
+[cities.nsr.legislature_source]
+name = "Prefeitura de Nova Santa Rosa (Ex-Prefeitos e Vereadores) e SAPL da Câmara Municipal"
+url = "https://novasantarosa.pr.gov.br/a-cidade/ex-prefeitos-vereadores/"
+captured_at = "2026-12-12"
+
+[cities.nsr.mayor_source]
+name = "Prefeitura de Nova Santa Rosa (Ex-Prefeitos e Vereadores / Governo)"
+url = "https://novasantarosa.pr.gov.br/a-cidade/ex-prefeitos-vereadores/"
+captured_at = "2026-12-12"
+
+[cities.nsr.prefeito_sources]
+prefeitura = "https://novasantarosa.pr.gov.br/a-cidade/ex-prefeitos-vereadores/"
+prefeito_atual = "https://novasantarosa.pr.gov.br/governo/"
+gestao_2021_2024 = "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/2236-2024_1723640543.pdf"
+sapl_legislaturas = "https://sapl.novasantarosa.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100"
+
+[[cities.nsr.date_overrides]]
+source_id = 1344522549
+norma = "LO 2004/2018"
+data_catalogo = "0018-12-28"
+data_efetiva = "2018-12-28"
+motivo = "O PDF oficial registra publicação em 28/12/2018 (Edição nº 4918), enquanto a tabela HTML do portal registra erro de digitação 28/12/0018; ajuste aplicado apenas ao agrupamento por legislatura."
+url_norma = "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/2004-2018_1546452473.pdf"
+
+[[cities.nsr.date_overrides]]
+source_id = 510443002
+norma = "LO 1861/2016"
+data_catalogo = "0216-12-29"
+data_efetiva = "2016-12-29"
+motivo = "O PDF oficial registra publicação em 29/12/2016 (Edição nº 4434), enquanto a tabela HTML do portal registra erro de digitação 29/12/0216; ajuste aplicado apenas ao agrupamento por legislatura."
+url_norma = "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/1861-2016_1483181723.pdf"
 
 [cities.tol]
 status = "planned"

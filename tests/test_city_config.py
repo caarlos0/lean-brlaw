@@ -39,7 +39,8 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
-            [c.slug for c in load_active_cities()], ["mcr", "gua", "sth", "mer", "cac"]
+            [c.slug for c in load_active_cities()],
+            ["mcr", "gua", "sth", "mer", "nsr", "cac"],
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -56,6 +57,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(gua.legislaturas), 18)
         self.assertEqual(len(gua.prefeitos), 14)
         self.assertEqual(city.ibge, 4114609)
+        self.assertEqual(city.adapter, "sapl")
         self.assertEqual(city.source_label, "SAPL")
         self.assertEqual(
             city.source_url, "https://sapl.marechalcandidorondon.pr.leg.br/"
@@ -94,6 +96,25 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(mer.organic_law_source_id, 1476)
         self.assertEqual(len(mer.organic_law_amendment_ids), 21)
 
+        nsr = load_city("nsr")
+        self.assertEqual(nsr.slug, "nsr")
+        self.assertEqual(nsr.lean_module_prefix, "Nsr")
+        self.assertEqual(nsr.ibge, 4117222)
+        self.assertEqual(nsr.adapter, "prefeitura_html")
+        self.assertFalse(nsr.is_sapl_only)
+        self.assertIsNone(nsr.sapl)
+        self.assertIsNotNone(nsr.prefeitura_html)
+        assert nsr.prefeitura_html is not None
+        self.assertEqual(
+            nsr.prefeitura_html.base_url, "https://novasantarosa.pr.gov.br"
+        )
+        self.assertEqual(nsr.prefeitura_html.municipio, "Nova Santa Rosa")
+        self.assertEqual(nsr.prefeitura_html.estado, "Paraná")
+        self.assertEqual(nsr.organic_law_source_id, 452429049)
+        self.assertEqual(len(nsr.legislaturas), 12)
+        self.assertEqual(len(nsr.prefeitos), 10)
+        self.assertEqual(len(nsr.prefeitura_html.sections), 6)
+
         cac = load_city("cac")
         self.assertEqual(cac.slug, "cac")
         self.assertEqual(cac.lean_module_prefix, "Cac")
@@ -109,7 +130,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(cac.legislaturas), 7)
         self.assertEqual(len(cac.prefeitos), 5)
 
-        for slug in ("nsr", "tol"):
+        for slug in ("tol",):
             with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "planned"):
                 load_city(slug)
         with self.assertRaisesRegex(ValueError, "Unknown city"):
@@ -167,7 +188,7 @@ class TestCityConfig(unittest.TestCase):
             ),
             (
                 'default_city = "mcr"',
-                'default_city = "nsr"',
+                'default_city = "tol"',
                 "must name an active city",
             ),
             ("[cities.cac]", '[cities."../cac"]', "Invalid city slug"),
@@ -223,12 +244,12 @@ class TestCityConfig(unittest.TestCase):
                 "SAPL tipo_sigla_aliases must map non-empty strings",
             ),
             (
-                'source_url = "https://camaranovasantarosa.atende.net/transparencia/item/legislacao-municipal"',
+                'source_url = "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"',
                 'source_url = "javascript:alert(1)"',
                 "Invalid URL",
             ),
             (
-                'source_label = "IPM Atende"\n',
+                'source_label = "SAPL (legado)"\n',
                 "",
                 "Missing fields: \\['source_label'\\]",
             ),

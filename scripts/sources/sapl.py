@@ -192,13 +192,14 @@ def download_pdf_capped(
     *,
     max_bytes: int = DEFAULT_MAX_PDF_BYTES,
     timeout: int = 30,
+    user_agent: str = USER_AGENT,
     urlopen: Callable[..., Any] = urllib.request.urlopen,
 ) -> tuple[bool, str | None]:
     """Download a PDF atomically, enforcing a strict byte cap and ``%PDF-`` magic check."""
     if _is_valid_cached_pdf(dest, max_bytes):
         return True, None
 
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent})
     try:
         with urlopen(req, timeout=timeout) as resp:
             content_length = None
@@ -259,6 +260,7 @@ def download_pdf(
     timeout: int = 30,
     *,
     max_bytes: int = DEFAULT_MAX_PDF_BYTES,
+    user_agent: str = USER_AGENT,
     urlopen: Callable[..., Any] = urllib.request.urlopen,
 ) -> bool:
     """Download a PDF if not already cached. Returns True if a valid PDF exists after call."""
@@ -266,7 +268,12 @@ def download_pdf(
         return True
     try:
         ok, _ = download_pdf_capped(
-            url, dest, max_bytes=max_bytes, timeout=timeout, urlopen=urlopen
+            url,
+            dest,
+            max_bytes=max_bytes,
+            timeout=timeout,
+            user_agent=user_agent,
+            urlopen=urlopen,
         )
     except OSError:
         return False
