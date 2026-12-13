@@ -24,6 +24,296 @@ from tests.test_invariants import _BANNED_ARROW_RE
 
 REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
 
+_SHARED_PIPELINE_EXPECTED_EDGES = {
+    ("sistema", "pdf"),
+    ("pdf", "texto"),
+    ("texto", "parser"),
+    ("parser", "regras"),
+    ("regras", "lean"),
+    ("lean", "painel"),
+    ("sistema", "metadados"),
+    ("metadados", "regras"),
+    ("texto", "typesafe"),
+    ("typesafe", "painel"),
+}
+
+_SHARED_PIPELINE_EXPECTED_STAGE_LABELS = {
+    "sistema": ("Sistema da Prefeitura",),
+    "pdf": ("PDF",),
+    "metadados": ("Metadados",),
+    "texto": ("Texto extraído",),
+    "parser": ("Python / Parser",),
+    "regras": ("Regras",),
+    "lean": ("Lean 4", "decide +kernel"),
+    "typesafe": ("TypeSafe JEV", "Triagem heurística"),
+    "painel": ("Painel público",),
+}
+
+_SHARED_PIPELINE_STAGE_CARD_CLASS = {
+    "sistema": "hp-card-source",
+    "metadados": "hp-card-meta",
+    "lean": "hp-card-kernel",
+    "typesafe": "hp-card-triage",
+    "painel": "hp-card-panel",
+}
+
+
+def assert_shared_pipeline_diagram(
+    test_case: unittest.TestCase, section_html: str
+) -> None:
+    """Validate the shared CSS-only animated pipeline HTML and both inline SVGs."""
+    test_case.assertIn('<div class="pipeline-diagram">', section_html)
+    test_case.assertIn("<figure", section_html)
+    test_case.assertIn('<figcaption class="pipeline-caption">', section_html)
+    test_case.assertEqual(section_html.count('id="pipeline-pause"'), 1)
+    test_case.assertRegex(
+        section_html,
+        r'<input\b[^>]*type="checkbox"[^>]*id="pipeline-pause"[^>]*class="pipeline-pause-input"[^>]*/?>',
+    )
+    test_case.assertRegex(
+        section_html,
+        re.compile(
+            r'<label\b[^>]*class="pipeline-pause-label"[^>]*for="pipeline-pause"[^>]*>.*?Pausar animação.*?</label>',
+            flags=re.S,
+        ),
+    )
+    idx_input = section_html.index('id="pipeline-pause"')
+    idx_toolbar = section_html.index('class="pipeline-toolbar"')
+    idx_figure = section_html.index('class="pipeline-figure"')
+    test_case.assertLess(idx_input, idx_toolbar)
+    test_case.assertLess(idx_toolbar, idx_figure)
+    test_case.assertIsNone(_BANNED_ARROW_RE.search(section_html))
+
+    svg_blocks = re.findall(r"<svg\b.*?</svg>", section_html, flags=re.S)
+    test_case.assertEqual(len(svg_blocks), 2)
+    svg_ns = "{http://www.w3.org/2000/svg}"
+    seen_figures: list[str] = []
+    global_ids: set[str] = set()
+
+    for raw_svg in svg_blocks:
+        test_case.assertNotRegex(raw_svg, r"(?:fill|stroke)\s*=\s*['\"]#")
+        test_case.assertNotIn("<style", raw_svg)
+        test_case.assertNotRegex(raw_svg, r'class="[^"]*\bpl-')
+
+        root_el = ET.fromstring(raw_svg)
+        test_case.assertEqual(root_el.attrib.get("role"), "img")
+        figure_id = root_el.attrib.get("data-figure", "")
+        seen_figures.append(figure_id)
+        layout = "desktop" if figure_id == "pipeline-desktop" else "mobile"
+        expected_viewbox = "0 0 960 668" if layout == "desktop" else "0 0 360 848"
+        test_case.assertEqual(root_el.attrib.get("viewBox"), expected_viewbox)
+
+        local_ids = [el.attrib["id"] for el in root_el.iter() if el.attrib.get("id")]
+        test_case.assertEqual(len(local_ids), len(set(local_ids)))
+        local_id_set = set(local_ids)
+        test_case.assertTrue(
+            global_ids.isdisjoint(local_id_set),
+            f"Duplicate SVG IDs across layouts: {global_ids & local_id_set}",
+        )
+        global_ids.update(local_id_set)
+
+        title_el = root_el.find(f"{svg_ns}title")
+        desc_el = root_el.find(f"{svg_ns}desc")
+        test_case.assertIsNotNone(title_el)
+        test_case.assertIsNotNone(desc_el)
+        assert title_el is not None and desc_el is not None
+        labelled_by = root_el.attrib.get("aria-labelledby", "").split()
+        test_case.assertIn(title_el.attrib.get("id"), labelled_by)
+        test_case.assertIn(desc_el.attrib.get("id"), labelled_by)
+        for ref_id in labelled_by:
+            test_case.assertIn(ref_id, local_id_set)
+        test_case.assertIn(
+            "Sistema da Prefeitura",
+            " ".join("".join(title_el.itertext()).split()),
+        )
+        desc_text = " ".join("".join(desc_el.itertext()).split())
+        test_case.assertIn("TypeSafe JEV", desc_text)
+        test_case.assertIn("decide +kernel", desc_text)
+        test_case.assertIn("sem certificar a fidelidade", desc_text)
+        test_case.assertIn("não constitui prova formal", desc_text)
+        test_case.assertNotIn("sapl", desc_text.lower())
+
+        marker_ids = {
+            el.attrib["id"]
+            for el in root_el.iter(f"{svg_ns}marker")
+            if el.attrib.get("id")
+        }
+        expected_arrow = f"hp-{layout}-arrow"
+        expected_triage_arrow = f"hp-{layout}-triage-arrow"
+        test_case.assertIn(expected_arrow, marker_ids)
+        test_case.assertIn(expected_triage_arrow, marker_ids)
+
+        edge_elements = [
+            el
+            for el in root_el.iter(f"{svg_ns}path")
+            if "data-from" in el.attrib and "data-to" in el.attrib
+        ]
+        edges = {(el.attrib["data-from"], el.attrib["data-to"]) for el in edge_elements}
+        test_case.assertEqual(edges, _SHARED_PIPELINE_EXPECTED_EDGES)
+        for edge_el in edge_elements:
+            marker_ref = edge_el.attrib.get("marker-end", "")
+            ref_match = re.fullmatch(r"url\(#([^)]+)\)", marker_ref)
+            test_case.assertIsNotNone(ref_match, f"Invalid marker-end: {marker_ref!r}")
+            assert ref_match is not None
+            test_case.assertIn(ref_match.group(1), marker_ids)
+            edge_classes = set(edge_el.attrib.get("class", "").split())
+            if "hp-edge-triage" in edge_classes:
+                test_case.assertEqual(ref_match.group(1), expected_triage_arrow)
+            else:
+                test_case.assertEqual(ref_match.group(1), expected_arrow)
+
+        edge_paths = sorted(el.attrib["d"] for el in edge_elements)
+        pulse_elements = [
+            el
+            for el in root_el.iter(f"{svg_ns}path")
+            if "hp-pulse" in el.attrib.get("class", "").split()
+        ]
+        test_case.assertEqual(
+            sorted(el.attrib["d"] for el in pulse_elements), edge_paths
+        )
+        for pulse_el in pulse_elements:
+            test_case.assertEqual(pulse_el.attrib.get("aria-hidden"), "true")
+            test_case.assertEqual(pulse_el.attrib.get("pathLength"), "100")
+
+        ring_elements = [
+            el
+            for el in root_el.iter(f"{svg_ns}rect")
+            if "hp-kernel-ring" in el.attrib.get("class", "").split()
+        ]
+        test_case.assertEqual(len(ring_elements), 1)
+        test_case.assertEqual(ring_elements[0].attrib.get("aria-hidden"), "true")
+
+        stage_rects = {
+            el.attrib["data-stage"]: set(el.attrib.get("class", "").split())
+            for el in root_el.iter(f"{svg_ns}rect")
+            if el.attrib.get("data-stage")
+        }
+        test_case.assertEqual(
+            set(stage_rects), set(_SHARED_PIPELINE_EXPECTED_STAGE_LABELS)
+        )
+        for stage, expected_cls in _SHARED_PIPELINE_STAGE_CARD_CLASS.items():
+            test_case.assertIn(expected_cls, stage_rects[stage])
+
+        stage_texts: dict[str, str] = {}
+        for group in root_el.iter(f"{svg_ns}g"):
+            stage = group.attrib.get("data-stage")
+            if stage:
+                stage_texts[stage] = " ".join("".join(group.itertext()).split())
+        test_case.assertEqual(
+            set(stage_texts), set(_SHARED_PIPELINE_EXPECTED_STAGE_LABELS)
+        )
+        for stage, labels in _SHARED_PIPELINE_EXPECTED_STAGE_LABELS.items():
+            for label in labels:
+                test_case.assertIn(
+                    label,
+                    stage_texts[stage],
+                    f"{figure_id} stage {stage!r} missing {label!r}",
+                )
+
+    test_case.assertEqual(seen_figures, ["pipeline-desktop", "pipeline-mobile"])
+
+
+def assert_shared_pipeline_css(
+    test_case: unittest.TestCase, css: str, *, allow_other_animations: bool
+) -> None:
+    """Validate shared pipeline layout, token mapping, and strict motion gating."""
+    container_match = re.search(
+        r"@container\s+pipeline-diagram\s*\(min-width:\s*680px\)\s*\{((?:[^{}]|\{[^}]*\})*)\}",
+        css,
+        flags=re.S,
+    )
+    test_case.assertIsNotNone(container_match)
+    assert container_match is not None
+    container_body = container_match.group(1)
+    test_case.assertRegex(
+        container_body, r"\.pipeline-svg-desktop\s*\{[^}]*display:\s*block"
+    )
+    test_case.assertRegex(
+        container_body, r"\.pipeline-svg-mobile\s*\{[^}]*display:\s*none"
+    )
+
+    # No stale/orphan pipeline selectors from either old implementation.
+    for stale_token in (
+        "@container home-pipeline",
+        "@container hub-pipeline",
+        ".home-pipeline-svg",
+        ".home-pipeline-caption",
+        ".pl-divider",
+        ".pl-card",
+        ".pl-edge",
+        ".pl-signal",
+        ".pl-kernel-glow",
+        ".pl-bg",
+        ".pl-frame",
+        ".pl-bypass-label",
+    ):
+        test_case.assertNotIn(stale_token, css)
+
+    # Shared pipeline rules use canonical shared.css tokens rather than hardcoded hex colors.
+    pipeline_css_start = css.index(".pipeline-diagram {")
+    pipeline_css = css[pipeline_css_start:]
+    for expected_token in (
+        "var(--surface-subtle)",
+        "var(--text)",
+        "var(--text-secondary)",
+        "var(--accent)",
+        "var(--pos)",
+        "var(--warn)",
+        "var(--warn-bg)",
+    ):
+        test_case.assertIn(expected_token, pipeline_css)
+    test_case.assertNotRegex(pipeline_css, r"#[0-9a-fA-F]{3,8}\b")
+
+    # Strict prefers-reduced-motion gating and checkbox pause controls.
+    test_case.assertIn("@media (prefers-reduced-motion: no-preference)", pipeline_css)
+    test_case.assertIn("@media (prefers-reduced-motion: reduce)", pipeline_css)
+    no_pref_match = re.search(
+        r"@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(.*?)\n\}",
+        pipeline_css,
+        flags=re.S,
+    )
+    test_case.assertIsNotNone(no_pref_match)
+    assert no_pref_match is not None
+    no_pref_body = no_pref_match.group(1)
+    for required in (
+        "animation: hp-flow",
+        "animation: hp-kernel-halo",
+        "animation: hp-kernel-card",
+        "animation: hp-panel-arrive",
+        "animation: hp-dot-beat",
+        ".pipeline-pause-input:checked ~ .pipeline-figure",
+        "animation-play-state: paused",
+    ):
+        test_case.assertIn(required, no_pref_body)
+
+    outside_no_pref_pipeline = (
+        pipeline_css[: no_pref_match.start()] + pipeline_css[no_pref_match.end() :]
+    )
+    test_case.assertNotIn("animation:", outside_no_pref_pipeline)
+    if not allow_other_animations:
+        full_outside = (
+            css[: pipeline_css_start + no_pref_match.start()]
+            + css[pipeline_css_start + no_pref_match.end() :]
+        )
+        test_case.assertNotIn("animation:", full_outside)
+
+    reduce_match = re.search(
+        r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{((?:[^{}]|\{[^}]*\})*)\}",
+        pipeline_css,
+        flags=re.S,
+    )
+    test_case.assertIsNotNone(reduce_match)
+    assert reduce_match is not None
+    reduce_body = reduce_match.group(1)
+    for hidden_sel in (
+        ".pipeline-pause-input",
+        ".pipeline-toolbar",
+        ".hp-pulse",
+        ".hp-kernel-ring",
+    ):
+        test_case.assertIn(hidden_sel, reduce_body)
+    test_case.assertIn("display: none", reduce_body)
+
 
 def _alt_city_toml(
     *,
@@ -1962,8 +2252,18 @@ assert.equal(absent.docListeners.size, 0);
             # Generalized source label with zero SAPL wording in the hub diagram section.
             self.assertIn("Sistema da Prefeitura", como_funciona)
             self.assertNotIn("sapl", como_funciona.lower())
-            self.assertIn("<figure", como_funciona)
-            self.assertIn("<figcaption", como_funciona)
+            assert_shared_pipeline_diagram(self, como_funciona)
+            caption_match = re.search(
+                r'<figcaption class="pipeline-caption">(.*?)</figcaption>',
+                como_funciona,
+                flags=re.S,
+            )
+            self.assertIsNotNone(caption_match)
+            assert caption_match is not None
+            self.assertIn(
+                "o kernel do Lean 4 (<code>decide +kernel</code>) checa proposições em todas as categorias",
+                " ".join(caption_match.group(1).split()),
+            )
 
             # Explicit scope limits for both TypeSafe JEV and the Lean 4 kernel.
             como_funciona_norm = " ".join(como_funciona.split())
@@ -1974,112 +2274,8 @@ assert.equal(absent.docListeners.size, 0);
             )
             self.assertIn("o Lean verifica a proposição codificada", como_funciona_norm)
             self.assertIn("não certifica a fidelidade", como_funciona_norm)
-            self.assertIn('id="hub-pipeline-pause"', como_funciona)
-            self.assertIn("Pausar animação", como_funciona_norm)
 
-            # Parse both responsive inline SVGs and verify accessibility + graph topology.
-            svg_blocks = re.findall(r"<svg\b.*?</svg>", como_funciona, flags=re.S)
-            self.assertEqual(len(svg_blocks), 2)
-            svg_ns = "{http://www.w3.org/2000/svg}"
-            expected_edges = {
-                ("sistema", "pdf"),
-                ("pdf", "texto"),
-                ("texto", "parser"),
-                ("parser", "regras"),
-                ("regras", "lean"),
-                ("lean", "painel"),
-                ("sistema", "metadados"),
-                ("metadados", "regras"),
-                ("texto", "typesafe"),
-                ("typesafe", "painel"),
-            }
-            expected_stage_labels = {
-                "sistema": ("Sistema da Prefeitura",),
-                "pdf": ("PDF",),
-                "metadados": ("Metadados",),
-                "texto": ("Texto extraído",),
-                "parser": ("Python / Parser",),
-                "regras": ("Regras",),
-                "lean": ("Lean 4", "decide +kernel"),
-                "typesafe": ("TypeSafe JEV", "Triagem heurística"),
-                "painel": ("Painel público",),
-            }
-            seen_figures: set[str] = set()
-            for raw_svg in svg_blocks:
-                root_el = ET.fromstring(raw_svg)
-                self.assertEqual(root_el.attrib.get("role"), "img")
-                figure_id = root_el.attrib.get("data-figure", "")
-                seen_figures.add(figure_id)
-
-                title_el = root_el.find(f"{svg_ns}title")
-                desc_el = root_el.find(f"{svg_ns}desc")
-                self.assertIsNotNone(title_el)
-                self.assertIsNotNone(desc_el)
-                assert title_el is not None and desc_el is not None
-                labelled_by = root_el.attrib.get("aria-labelledby", "").split()
-                self.assertIn(title_el.attrib.get("id"), labelled_by)
-                self.assertIn(desc_el.attrib.get("id"), labelled_by)
-                self.assertIn(
-                    "Sistema da Prefeitura",
-                    " ".join("".join(title_el.itertext()).split()),
-                )
-                desc_text = " ".join("".join(desc_el.itertext()).split())
-                self.assertIn("TypeSafe JEV", desc_text)
-                self.assertIn("decide +kernel", desc_text)
-                self.assertNotIn("sapl", desc_text.lower())
-
-                edge_elements = [
-                    el
-                    for el in root_el.iter(f"{svg_ns}path")
-                    if "data-from" in el.attrib and "data-to" in el.attrib
-                ]
-                edges = {
-                    (el.attrib["data-from"], el.attrib["data-to"])
-                    for el in edge_elements
-                }
-                self.assertEqual(edges, expected_edges)
-
-                edge_paths = sorted(el.attrib["d"] for el in edge_elements)
-                pulse_paths = sorted(
-                    el.attrib["d"]
-                    for el in root_el.iter(f"{svg_ns}path")
-                    if "hp-pulse" in el.attrib.get("class", "").split()
-                )
-                self.assertEqual(pulse_paths, edge_paths)
-
-                stage_texts: dict[str, str] = {}
-                for group in root_el.iter(f"{svg_ns}g"):
-                    stage = group.attrib.get("data-stage")
-                    if stage:
-                        stage_texts[stage] = " ".join("".join(group.itertext()).split())
-                self.assertEqual(set(stage_texts), set(expected_stage_labels))
-                for stage, labels in expected_stage_labels.items():
-                    for label in labels:
-                        self.assertIn(
-                            label,
-                            stage_texts[stage],
-                            f"{figure_id} stage {stage!r} missing {label!r}",
-                        )
-
-            self.assertEqual(
-                seen_figures, {"hub-pipeline-desktop", "hub-pipeline-mobile"}
-            )
-
-            # CSS animations must be strictly gated under prefers-reduced-motion: no-preference.
-            self.assertIn("@container hub-pipeline", css)
-            self.assertIn("@media (prefers-reduced-motion: no-preference)", css)
-            self.assertIn("@media (prefers-reduced-motion: reduce)", css)
-            self.assertIn("animation-play-state: paused", css)
-            no_pref_block = re.search(
-                r"@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(.*?)\n\}",
-                css,
-                flags=re.S,
-            )
-            self.assertIsNotNone(no_pref_block)
-            assert no_pref_block is not None
-            self.assertIn("animation: hp-flow", no_pref_block.group(1))
-            outside_no_pref = css[: no_pref_block.start()] + css[no_pref_block.end() :]
-            self.assertNotIn("animation:", outside_no_pref)
+            assert_shared_pipeline_css(self, css, allow_other_animations=False)
 
     def test_site_clears_stale_catalog_assets_and_renders_city_pipeline_example(
         self,
@@ -2154,11 +2350,54 @@ assert.equal(absent.docListeners.size, 0);
 
             # Pipeline example uses the city's own finding, not MCR's LO 2157/1989.
             html = (out_dir / "index.html").read_text(encoding="utf-8")
+            inicio_html = (out_dir / "inicio" / "index.html").read_text(
+                encoding="utf-8"
+            )
+            css = (out_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+            assert_shared_pipeline_css(self, css, allow_other_animations=True)
+
+            for route_rel, route_html, expected_prefix in (
+                ("index.html", html, "./assets/styles.css?v="),
+                ("inicio/index.html", inicio_html, "../assets/styles.css?v="),
+            ):
+                section_match = re.search(
+                    r'<section\s+class="home-pipeline"\s+id="home-pipeline"[^>]*>(.*?)</section>',
+                    route_html,
+                    flags=re.S,
+                )
+                self.assertIsNotNone(section_match, f"Missing pipeline in {route_rel}")
+                assert section_match is not None
+                assert_shared_pipeline_diagram(self, section_match.group(1))
+                self.assertIn(expected_prefix, route_html)
+                href_match = re.search(
+                    r'<link[^>]+href="([^"]*assets/styles\.css\?v=[^"]+)"',
+                    route_html,
+                )
+                self.assertIsNotNone(href_match, f"Missing styles link in {route_rel}")
+                assert href_match is not None
+                rel_asset = href_match.group(1).split("?", 1)[0]
+                resolved_css = ((out_dir / route_rel).parent / rel_asset).resolve()
+                self.assertEqual(
+                    resolved_css, (out_dir / "assets" / "styles.css").resolve()
+                )
+                self.assertTrue(resolved_css.is_file())
+
             self.assertIn("LO 42/2020", html)
             self.assertIn("linha 17 do texto extraído", html)
             self.assertIn("30 de fevereiro de 2020", html)
             self.assertIn("fevereiro não tem dia 30.", html)
             self.assertIn('href="https://sapl.alt.example/norma/777"', html)
+            self.assertIn('href="https://sapl.alt.example/"', html)
+            html_norm = " ".join(html.split())
+            inicio_html_norm = " ".join(inicio_html.split())
+            self.assertIn(
+                'id="home-pipeline-audit-link" href="./achados?categoria=data_impossivel&amp;tipo=LO&amp;ano=2020"',
+                html_norm,
+            )
+            self.assertIn(
+                'id="home-pipeline-audit-link" href="../achados?categoria=data_impossivel&amp;tipo=LO&amp;ano=2020"',
+                inicio_html_norm,
+            )
             self.assertNotIn("sapl.alt.pr.leg.br", html)
             self.assertNotIn("LO 2157/1989", html)
             self.assertNotIn("linha 145", html)

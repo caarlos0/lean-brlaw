@@ -203,17 +203,7 @@
             Como o pipeline funciona
           </h2>
           <div class="home-pipeline-panel">
-            <figure class="home-pipeline-figure">
-              ${pipeline_desktop_svg} ${pipeline_mobile_svg}
-              <figcaption class="home-pipeline-caption">
-                Na auditoria formal, o atalho leva os metadados do SAPL direto
-                às regras, sem passar pelo PDF. Nas execuções verificadas, o
-                kernel do Lean 4 (<code>decide +kernel</code>) checa proposições
-                em todas as categorias: decodifica o trecho citado quando
-                aplicável e checa a regra sobre valores extraídos pelo
-                analisador nos demais casos.
-              </figcaption>
-            </figure>
+            ${pipeline_diagram_html}
             <p class="home-pipeline-caveat">
               O TypeSafe Jev recebe o texto extraído das normas publicadas. Os
               escores heurísticos podem aparecer no catálogo do painel. Eles não

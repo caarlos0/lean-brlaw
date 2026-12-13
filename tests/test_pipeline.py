@@ -50,6 +50,10 @@ from tests._fixtures import (
     _normalize_html_ws,
     _run_fixture,
 )
+from tests.test_multi_city_site_and_hub import (
+    assert_shared_pipeline_css,
+    assert_shared_pipeline_diagram,
+)
 
 
 class TestParseAnalyzeAndGenLean(unittest.TestCase):
@@ -3360,24 +3364,7 @@ III - terceiro.
             self.assertNotIn("\u2192", decoded_pipeline)
             self.assertNotIn("\u2197", decoded_pipeline)
 
-            pipeline_svgs = re.findall(r"<svg\b[^>]*>.*?</svg>", pipeline_html, re.S)
-            self.assertEqual(len(pipeline_svgs), 2)
-            seen_ids: set[str] = set()
-            seen_layouts: list[str] = []
-            for svg_raw in pipeline_svgs:
-                self.assertNotRegex(svg_raw, r"(?:fill|stroke)\s*=\s*['\"]#")
-                self.assertNotIn("<style", svg_raw)
-                root_el = ET.fromstring(svg_raw)
-                layout = (
-                    "desktop"
-                    if root_el.attrib.get("data-figure") == "pipeline-infographic"
-                    else "mobile"
-                )
-                seen_layouts.append(layout)
-                local_ids = self._assert_pipeline_svg_graph(root_el, layout=layout)
-                self.assertTrue(seen_ids.isdisjoint(local_ids))
-                seen_ids.update(local_ids)
-            self.assertEqual(seen_layouts, ["desktop", "mobile"])
+            assert_shared_pipeline_diagram(self, pipeline_html)
             self.assertRegex(
                 home_html_norm,
                 r'<h2 class="panel-title" id="home-legislature-title">\s*Achados por legislatura\s*</h2>',
@@ -5564,7 +5551,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 r"\.(?:content|stats|panel-head|panel-body|evidence-note|legislature-[a-zA-Z0-9_-]*)\b)"
             )
             excluded_selector_re = re.compile(
-                r"(?:\.page-shell\b|\.legislature-bar-fill\b|\.cat-bar-fill\b|\.bar-fill\b|\.home-pipeline-svg-mobile\b)"
+                r"(?:\.page-shell\b|\.legislature-bar-fill\b|\.cat-bar-fill\b|\.bar-fill\b|\.pipeline-svg-mobile\b)"
             )
             ch_ex_re = re.compile(r"(?:^|[^a-zA-Z_-])\d+(?:\.\d+)?(?:ch|ex)\b", re.I)
 
@@ -5620,48 +5607,8 @@ const plain = v => JSON.parse(JSON.stringify(v));
             self.assertIn('id="laws-hatch"', site["app_js"])
             self.assertIn("var(--chart-secondary)", site["app_js"])
 
-            # Pipeline SVG classes use existing theme tokens and container-query responsive switching
-            container_match = re.search(
-                r"@container\s+home-pipeline\s*\(min-width:\s*700px\)\s*\{((?:[^{}]|\{[^}]*\})*)\}",
-                css,
-                re.S,
-            )
-            self.assertIsNotNone(container_match)
-            container_body = container_match.group(1)
-            self.assertRegex(
-                container_body,
-                r"\.home-pipeline-svg-desktop\s*\{[^}]*display:\s*block",
-            )
-            self.assertRegex(
-                container_body,
-                r"\.home-pipeline-svg-mobile\s*\{[^}]*display:\s*none",
-            )
-            self.assertNotIn(".pl-bypass-label", css)
-            self.assertNotIn(".pl-bg", css)
-            self.assertNotIn(".pl-frame", css)
-            for pl_selector, expected_vars in (
-                (r"\.pl-divider", ("var(--border)",)),
-                (r"\.pl-kicker", ("var(--text-muted)",)),
-                (r"\.pl-headline", ("var(--text)",)),
-                (r"\.pl-legend-text", ("var(--text-secondary)",)),
-                (r"\.pl-card", ("var(--surface)", "var(--border-strong)")),
-                (r"\.pl-card-kernel", ("var(--accent-soft)", "var(--accent)")),
-                (r"\.pl-card-meta", ("var(--surface-subtle)",)),
-                (r"\.pl-title", ("var(--text)",)),
-                (r"\.pl-detail", ("var(--text-secondary)",)),
-                (r"\.pl-triage-card", ("var(--pos-bg)",)),
-                (r"\.pl-edge", ("var(--accent)",)),
-                (r"\.pl-arrow", ("var(--accent)",)),
-            ):
-                pl_match = re.search(rf"{pl_selector}\s*\{{([^}}]*)\}}", css)
-                self.assertIsNotNone(pl_match, f"Missing CSS rule for {pl_selector}")
-                for expected_var in expected_vars:
-                    self.assertIn(expected_var, pl_match.group(1))
-                self.assertNotRegex(pl_match.group(1), r"#[0-9a-fA-F]{3,8}")
-            self.assertNotRegex(
-                css,
-                r"\.pl-(?:card-meta|edge-bypass|edge-triage)\s*\{[^}]*stroke-dasharray",
-            )
+            # Shared animated pipeline uses mapped theme tokens, container query, and motion gating.
+            assert_shared_pipeline_css(self, css, allow_other_animations=True)
 
     def _assert_pipeline_svg_graph(
         self, root_el: ET.Element, *, layout: str
@@ -5827,23 +5774,6 @@ const plain = v => JSON.parse(JSON.stringify(v));
         self.assertIn("#191815", style_text)
         self.assertIn("#F0AF95", style_text)
         self._assert_pipeline_svg_graph(svg_root, layout="desktop")
-
-        from scripts.gen_site import (
-            _load_pipeline_desktop_svg,
-            _render_pipeline_mobile_svg,
-        )
-
-        desktop_svg_raw = _load_pipeline_desktop_svg()
-        mobile_svg_raw = _render_pipeline_mobile_svg()
-        self.assertNotIn("sem lean", desktop_svg_raw.lower())
-        self.assertNotIn("sem lean", mobile_svg_raw.lower())
-        self.assertNotIn("<style", desktop_svg_raw)
-        self.assertNotIn("<style", mobile_svg_raw)
-        desktop_svg = ET.fromstring(desktop_svg_raw)
-        mobile_svg = ET.fromstring(mobile_svg_raw)
-        desktop_ids = self._assert_pipeline_svg_graph(desktop_svg, layout="desktop")
-        mobile_ids = self._assert_pipeline_svg_graph(mobile_svg, layout="mobile")
-        self.assertTrue(desktop_ids.isdisjoint(mobile_ids))
 
         for asset_path in (png_path, dark_png_path):
             png_bytes = asset_path.read_bytes()

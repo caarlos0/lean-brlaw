@@ -26,8 +26,10 @@ from scripts.gen_site import (
     _extract_theme_bg_colors,
     _resolve_out_dir,
     _write_versioned_bytes,
+    append_pipeline_styles,
     compose_site_styles,
     render_city_switcher,
+    render_pipeline_diagram,
     resolve_flag_asset,
     write_site_static_assets,
 )
@@ -48,6 +50,14 @@ HUB_FAVICON_LABEL = "Auditoria formal de legislação municipal"
 HUB_SOCIAL_IMAGE_ALT = (
     f"{HUB_TITLE}: catálogo de municípios auditados e verificação formal "
     "das legislações municipais."
+)
+HUB_PIPELINE_CAPTION_HTML = (
+    "Na auditoria formal, o <strong>Sistema da Prefeitura</strong> fornece "
+    "PDFs para extração de texto (passando pelo parser em Python e pelas "
+    "regras) e metadados que seguem pelo atalho direto até as regras. Nas "
+    "execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) "
+    "checa proposições em todas as categorias antes da publicação no painel "
+    "público."
 )
 
 HUB_ASSETS_DIR = Path(__file__).resolve().parent / "site" / "hub"
@@ -342,7 +352,7 @@ def generate_hub(
         static_root_bytes[filename] = src.read_bytes()
 
     styles_css = compose_site_styles(HUB_STYLES_PATH)
-    styles_bytes = append_footer_css(styles_css)
+    styles_bytes = append_pipeline_styles(append_footer_css(styles_css))
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
     switcher_js_bytes = SITE_SWITCHER_JS_PATH.read_bytes()
 
@@ -415,6 +425,7 @@ def generate_hub(
         ),
         repo_url=html_escape(DEFAULT_REPO_URL, quote=True),
         site_footer_html=site_footer_html,
+        pipeline_diagram_html=render_pipeline_diagram(HUB_PIPELINE_CAPTION_HTML),
         active_count=html_escape(_fmt_int(len(active_summaries)), quote=True),
         planned_count=html_escape(_fmt_int(len(planned_cities)), quote=True),
         total_norms=html_escape(_fmt_int(total_norms), quote=True),
