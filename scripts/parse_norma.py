@@ -559,14 +559,18 @@ RE_CREDITO_CURRENCY_VAL = re.compile(
     r"((?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?)(?![\d,]|\.\d)"
 )
 RE_CREDITO_OCR_TETO_VAL = re.compile(
-    r"(?:at[ée]|valor\s+de|limite\s+de|import[âa]ncia\s+de)\s+(?:[^\d\n]{1,8})\s*(\d{1,3}(?:\.\d{3})*,\d{2})",
+    r"(?:at[ée]|valor\s+de|limite\s+de|import[âa]ncia\s+de)\s+(?:[^\d\n]{1,8})\s*"
+    r"(?<![\dA-Za-z.,])(\d{1,3}(?:\.\d{3})*,\d{2})(?![\d,]|\.\d)",
     re.IGNORECASE,
 )
 RE_CREDITO_VALUE_REF = re.compile(
-    r"\b(?:(?:no\s+|equivalente\s+ao\s+)?valor\s+(?:acima|mencionado|referido|constante|previsto|do\s+art|estipulado|equivalente|correspondente|de\s+que\s+trata|de\s+que\s+se\s+refere)"
+    r"\b(?:(?:no\s+|equivalent[ea]\s+ao\s+)?valor\s+(?:acima|mencionado|referido|constante|previsto|do\s+art|estipulado|equivalent[ea]|correspondente|de\s+que\s+trata|de\s+que\s+se\s+refere)"
+    r"|(?:valor|limite|import[âa]ncia|quantia|montante)[^.;\n]{0,25}?\bestabelecid[oa]\s+no\s+arti[cg]o"
     r"|na\s+import[âa]ncia\s+(?:acima|mencionada|referida)"
     r"|de\s+igual\s+valor"
     r"|conforme\s+anexo|constante\s+do\s+anexo"
+    r"|(?:valor|limite|import[âa]ncia)\s+de\s+Cr[b8$]"
+    r"|(?:milh[õo]es|milh[ãa]o|bilh[õo]es|bilh[ãa]o)\s+de\s+(?:cru[zg]eiros?[a-z]?|cruzados?|reais)"
     r"|cruzeiros?(?:\s+novos?)?|cruzados?(?:\s+novos?)?|reais|centavos)\b"
     r"|\b\d{1,3}(?:[.,]\d{3})*,\s*[0-9OCo]{2}\b"
     r"|(?:R\$|Cr\$|Cz\$|NCz\$|NCr\$|CR\$)\s*\d",
@@ -584,6 +588,7 @@ RE_CREDITO_ART43_MODALIDADE = re.compile(
     r"\bart(?:igo)?\.?\s*43\b"
     r"|\bsuper[áa]vit\s+financeiro\b"
     r"|\bexcesso\s+de\s+arrecada[çc][ãa]o\b"
+    r"|\barrecada[çc][ãa]o\s+a\s+maio[rs]\b"
     r"|\bopera[çc][õo]es?\s+de\s+cr[ée]dito\b"
     r"|\banula[çc][ãa]o\s+(?:parcial\s+ou\s+total|total\s+ou\s+parcial|parcial|total)\s+de\s+dota[çc][õo]es?\b"
     r"|\bredu[çc][ãa]o\s+(?:parcial\s+)?da(?:s)?\s+(?:seguinte(?:s)?\s+)?dota[çc][õo]es?\b"
@@ -597,7 +602,7 @@ RE_CREDITO_DOTACAO_GENERICA = re.compile(
     re.IGNORECASE,
 )
 RE_CREDITO_ANY_SOURCE_WORD = re.compile(
-    r"\b(?:cobertura|recurso|recursos|super[áa]vit|excesso|anula[çc][ãa]o|redu[çc][ãa]o"
+    r"\b(?:cobertura|recurso|recursos|super[áa]vit|excesso|arrecada[çc][ãa]o\s+a\s+maio[rs]|anula[çc][ãa]o|redu[çc][ãa]o"
     r"|dota[çc][ãa]o|dota[çc][õo]es|4\.320"
     r"|fazer\s+frente|para\s+cobrir\s+as\s+despesas|para\s+ocorrer\s+[àa]s\s+despesas"
     r"|correr[áaã]o?\s+[àa]\s+conta|verba(?:s)?\s+or[çc]ament)\b",

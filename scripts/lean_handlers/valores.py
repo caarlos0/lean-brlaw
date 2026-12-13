@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 from scripts.analyze import (
+    AuthAusenciaResumo,
+    CursorAusencia,
     decode_catalog_date_field_strict,
+    decode_credito_ausencia_strict,
     decode_credito_positivo_strict,
     decode_deadline_strict,
     decode_fine_incompat_clause_strict,
@@ -16,6 +20,7 @@ from scripts.analyze import (
     is_supported_credit_block_strict,
     is_supported_fine_range_strict,
     is_supported_numeral_quote_strict,
+    trace_credito_ausencia_partes_strict,
 )
 from scripts.lean_handlers.common import (
     _MOEDA_LEAN,
@@ -25,12 +30,14 @@ from scripts.lean_handlers.common import (
     CategoryHandler,
     _check_ev_kind,
     _check_same_source,
+    _chunk_lean_text,
     _escape_lean_str,
     _evidencia_catalogo_lit,
     _find_unique_ev,
     _fonte_trecho_lit,
     _index_verified_evidences,
     _lean_bool,
+    _lean_char_list_lit,
     _require_catalog_group,
     _require_role,
     _validate_text_source_locator,
@@ -544,11 +551,249 @@ def _decode_verified_credito_positivo(
     return decoded
 
 
+def _lean_secao_ausencia(secao: str) -> str:
+    if secao == "preambulo":
+        return ".preambulo"
+    if secao == "operativo":
+        return ".operativo"
+    if secao == "posVigencia":
+        return ".posVigencia"
+    raise ValueError(f"Unknown SecaoNormaAusencia: {secao!r}")
+
+
+def _lean_auth_ausencia_lit(auth: AuthAusenciaResumo) -> str:
+    tipo_lean = ".especial" if auth.tipo == "especial" else ".suplementar"
+    if auth.teto_kind == "monetario":
+        if auth.moeda is None or auth.teto_centavos is None:
+            raise ValueError("Monetary AuthAusenciaResumo missing moeda/teto_centavos")
+        teto_lean = f".monetario {_MOEDA_LEAN[auth.moeda]} {auth.teto_centavos}"
+    elif auth.teto_kind == "indefinidoFormula":
+        teto_lean = ".indefinidoFormula"
+    elif auth.teto_kind == "ausenteConfirmado":
+        teto_lean = ".ausenteConfirmado"
+    else:
+        raise ValueError(f"Unknown TetoCreditoAusencia kind: {auth.teto_kind!r}")
+    return f"{{ tipo := {tipo_lean}, teto := {teto_lean} }}"
+
+
+def _lean_cursor_ausencia_lit(st: CursorAusencia) -> str:
+    auths_lit = "[" + ", ".join(_lean_auth_ausencia_lit(a) for a in st.auths_rev) + "]"
+    return (
+        f"{{ charCount := {st.char_count}, newlineCount := {st.newline_count}, "
+        f"lastCharWasNewline := {_lean_bool(st.last_char_was_newline)}, "
+        f"curLineRev := {_lean_char_list_lit(st.cur_line_rev)}, "
+        f"pendingClauseRev := {_lean_char_list_lit(st.pending_clause_rev)}, "
+        f"secao := {_lean_secao_ausencia(st.secao)}, "
+        f"enactingFound := {_lean_bool(st.enacting_found)}, "
+        f"vigenciaFound := {_lean_bool(st.vigencia_found)}, "
+        f"assinaturaFound := {_lean_bool(st.assinatura_found)}, "
+        f"temTruncamento := {_lean_bool(st.tem_truncamento)}, "
+        f"temLoaNoTexto := {_lean_bool(st.tem_loa_no_texto)}, "
+        f"temExtraordinario := {_lean_bool(st.tem_extraordinario)}, "
+        f"temAnexoNoOperativo := {_lean_bool(st.tem_anexo_no_operativo)}, "
+        f"temFonteNoOperativo := {_lean_bool(st.tem_fonte_no_operativo)}, "
+        f"temInativoOuAspasNoOperativo := {_lean_bool(st.tem_inativo_ou_aspas_no_operativo)}, "
+        f"temClausulaPosVigencia := {_lean_bool(st.tem_clausula_pos_vigencia)}, "
+        f"authInvalida := {_lean_bool(st.auth_invalida)}, "
+        f"authsRev := {auths_lit} }}"
+    )
+
+
+def _decode_verified_credito_ausencia(
+    item: dict, by_papel: dict[str, dict], payload: dict, item_id: str
+) -> dict[str, object]:
+    _require_catalog_group(by_papel, "cat_norma", item_id)
+    ev_ementa = _require_role(by_papel, "cat_norma_ementa", item_id)
+    ev_norma = _require_role(by_papel, "credito_norma_completa", item_id)
+
+    allowed_roles = {
+        "cat_norma_ementa",
+        "credito_norma_completa",
+        *(
+            f"cat_norma_{field}"
+            for field in ("source_id", "urn", "tipo_sigla", "numero", "ano", "data")
+        ),
+    }
+    extra_roles = sorted(set(by_papel) - allowed_roles)
+    if extra_roles:
+        raise ValueError(
+            f"Verified claim {item_id} has unexpected evidence roles: {extra_roles}"
+        )
+
+    _check_ev_kind(ev_ementa, "catalogo_sapl", "/ementa", item_id)
+    _check_same_source(by_papel["cat_norma_source_id"], ev_ementa, True, item_id)
+    _check_ev_kind(ev_norma, "texto_extraido", "", item_id)
+    _validate_text_source_locator(ev_norma, item, item_id, "credito_norma_completa")
+    norma_quote = str(ev_norma["trecho_exato"])
+    if hashlib.sha256(norma_quote.encode("utf-8")).hexdigest() != str(
+        ev_norma.get("sha256") or ""
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} credito_norma_completa sha256 does not match full text"
+        )
+
+    if bool(payload.get("eh_loa")) or bool(payload.get("eh_extraordinario")):
+        raise ValueError(
+            f"Verified claim {item_id} must not be LOA or extraordinary credit"
+        )
+    if str(payload.get("fonte") or "") != "ausente":
+        raise ValueError(
+            f"Verified claim {item_id} with credito_norma_completa must have fonte='ausente'"
+        )
+    if payload.get("cobertura_centavos") is not None:
+        raise ValueError(
+            f"Verified claim {item_id} with credito_norma_completa must have cobertura_centavos=None"
+        )
+
+    try:
+        tipo_obj = json.loads(
+            "{" + str(by_papel["cat_norma_tipo_sigla"]["trecho_exato"]) + "}"
+        )
+        ementa_obj = json.loads("{" + str(ev_ementa["trecho_exato"]) + "}")
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Verified claim {item_id} has malformed catalog JSON: {exc}"
+        ) from exc
+    if not isinstance(tipo_obj, dict) or not isinstance(
+        tipo_obj.get("tipo_sigla"), str
+    ):
+        raise ValueError(f"Verified claim {item_id} missing catalog tipo_sigla")
+    if not isinstance(ementa_obj, dict) or not isinstance(
+        ementa_obj.get("ementa"), str
+    ):
+        raise ValueError(f"Verified claim {item_id} missing catalog ementa")
+
+    data_sancao = decode_catalog_date_field_strict(
+        "data", str(by_papel["cat_norma_data"]["trecho_exato"])
+    )
+    teto_raw = payload.get("teto_centavos")
+    if teto_raw is not None and (
+        not isinstance(teto_raw, int) or isinstance(teto_raw, bool)
+    ):
+        raise ValueError(f"Verified claim {item_id} has non-integer teto_centavos")
+    for bound_key in ("inicio", "fim", "linha_inicio", "linha_fim"):
+        bval = ev_norma.get(bound_key)
+        if not isinstance(bval, int) or isinstance(bval, bool):
+            raise ValueError(
+                f"Verified claim {item_id} has non-integer credito_norma_completa.{bound_key}"
+            )
+
+    decoded = decode_credito_ausencia_strict(
+        tipo_sigla=tipo_obj["tipo_sigla"],
+        ementa=ementa_obj["ementa"],
+        data_sancao_yyyymmdd=data_sancao,
+        full_text=str(ev_norma["trecho_exato"]),
+        norma_snapshot=str(ev_norma.get("snapshot") or ""),
+        norma_sha256=str(ev_norma.get("sha256") or ""),
+        norma_inicio=ev_norma["inicio"],
+        norma_fim=ev_norma["fim"],
+        norma_linha_inicio=ev_norma["linha_inicio"],
+        norma_linha_fim=ev_norma["linha_fim"],
+        expected_fonte="ausente",
+        expected_teto_centavos=teto_raw,
+    )
+    if decoded is None:
+        raise ValueError(
+            f"Verified claim {item_id} failed strict bounded-absence credit decoder"
+        )
+    if decoded["teto_centavos"] != teto_raw:
+        raise ValueError(
+            f"Verified claim {item_id} teto_centavos mismatch: "
+            f"payload={teto_raw!r}, decoded={decoded['teto_centavos']!r}"
+        )
+    return decoded
+
+
 def _validate_credito_adicional_sem_fonte_ou_ilimitado(
     item: dict, payload: dict, evidencias: list[dict], item_id: str
 ) -> None:
     by_papel = _index_verified_evidences(evidencias, item_id)
-    _decode_verified_credito_positivo(item, by_papel, payload, item_id)
+    if "credito_norma_completa" in by_papel:
+        _decode_verified_credito_ausencia(item, by_papel, payload, item_id)
+    else:
+        _decode_verified_credito_positivo(item, by_papel, payload, item_id)
+
+
+def _render_verified_credito_ausencia(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    by_papel: dict[str, dict],
+) -> None:
+    item_id = str(item.get("id") or thm)
+    decoded = _decode_verified_credito_ausencia(item, by_papel, payload, item_id)
+    obs_kind = str(decoded["obs_kind"])
+    moeda = decoded["moeda"]
+    teto = decoded["teto_centavos"]
+    data_sancao = int(decoded["data_sancao"])
+
+    if obs_kind == "fonteAusenteComTeto":
+        obs_lean = f"(.fonteAusenteComTeto {_MOEDA_LEAN[moeda]} {teto})"
+    elif obs_kind == "fonteAusenteTetoIndefinido":
+        obs_lean = ".fonteAusenteTetoIndefinido"
+    elif obs_kind == "fonteETetoAusentes":
+        obs_lean = ".fonteETetoAusentes"
+    else:
+        raise ValueError(f"Unsupported absence obs_kind {obs_kind!r} for {item_id}")
+
+    ev_norma = by_papel["credito_norma_completa"]
+    trecho = str(ev_norma["trecho_exato"])
+    partes = _chunk_lean_text(trecho)
+    steps = trace_credito_ausencia_partes_strict(data_sancao, partes)
+    if steps is None:
+        raise ValueError(
+            f"Verified claim {item_id} failed chunked absence trace for credito_norma_completa"
+        )
+
+    lines.append(
+        f"def {thm}_cat : BrLaw.Evidencia.EvidenciaCatalogo := "
+        f"{_evidencia_catalogo_lit(by_papel, 'cat_norma')}"
+    )
+    lines.append(
+        f"def {thm}_ementa : BrLaw.Evidencia.FonteTrecho := "
+        f"{_fonte_trecho_lit(by_papel['cat_norma_ementa'])}"
+    )
+
+    chunk_refs: list[str] = []
+    for idx, chunk in enumerate(partes):
+        ref = f"{thm}_c{idx}"
+        chunk_refs.append(ref)
+        lines.append(f'private def {ref} : String := "{_escape_lean_str(chunk)}"')
+
+    lines.append(
+        f"def {thm}_norma : BrLaw.Evidencia.FonteTrecho := "
+        f"{_fonte_trecho_lit(ev_norma, partes_refs=chunk_refs)}"
+    )
+
+    prev_state_expr = "BrLaw.Evidencia.cursorAusenciaInicial"
+    for idx, st in enumerate(steps):
+        state_ref = f"{thm}_s{idx}"
+        lines.append(
+            f"private def {state_ref} : BrLaw.Evidencia.CursorAusencia := "
+            f"{_lean_cursor_ausencia_lit(st)}"
+        )
+        lines.append(
+            f"private theorem {thm}_p{idx} : "
+            f"BrLaw.Evidencia.escanearParteAusencia (some {data_sancao}) "
+            f"{prev_state_expr} {chunk_refs[idx]} = {state_ref} := by decide +kernel"
+        )
+        prev_state_expr = state_ref
+
+    scan_chain = f"(BrLaw.Evidencia.escanearPartesAusencia_nil (some {data_sancao}) {prev_state_expr})"
+    for idx in range(len(steps) - 1, -1, -1):
+        scan_chain = (
+            f"(BrLaw.Evidencia.escanearPartesAusencia_cons {thm}_p{idx} "
+            f"(by decide +kernel) {scan_chain})"
+        )
+
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.CreditoAdicionalAusenciaExtraidoConfere "
+        f"{thm}_cat {thm}_ementa {thm}_norma {obs_lean} := by\n"
+        f"  have hScan := {scan_chain}\n"
+        f"  exact BrLaw.Evidencia.creditoAdicionalAusencia_of_partes "
+        f"(by decide +kernel) rfl rfl rfl hScan (by decide +kernel)"
+    )
 
 
 def _render_verified_credito_adicional_sem_fonte_ou_ilimitado(
@@ -559,6 +804,9 @@ def _render_verified_credito_adicional_sem_fonte_ou_ilimitado(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
+    if "credito_norma_completa" in by_papel:
+        _render_verified_credito_ausencia(lines, item, thm, payload, by_papel)
+        return
     item_id = str(item.get("id") or thm)
     decoded = _decode_verified_credito_positivo(item, by_papel, payload, item_id)
     obs_kind = str(decoded["obs_kind"])

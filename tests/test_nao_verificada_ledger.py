@@ -145,7 +145,21 @@ class TestMcrDispositionLedgerLive(unittest.TestCase):
             sorted(wave3_issue6_dispositions),
             ["proved_as_stated"] + ["proved_narrower_claim"] * 5,
         )
-        self.assertEqual(wave3_issue7_dispositions, ["pending_upgrade"] * 10)
+        self.assertEqual(
+            sorted(wave3_issue7_dispositions),
+            [
+                "blocked_on_source",
+                "corrected_false_positive",
+                "corrected_false_positive",
+                "corrected_false_positive",
+                "corrected_false_positive",
+                "corrected_false_positive",
+                "proved_as_stated",
+                "proved_narrower_claim",
+                "proved_narrower_claim",
+                "proved_narrower_claim",
+            ],
+        )
 
     def test_live_mcr_json_lean_theorem_parity(self) -> None:
         errors = check_lean_theorem_parity(

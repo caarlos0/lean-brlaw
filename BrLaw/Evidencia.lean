@@ -52,6 +52,12 @@ Fronteira explícita de verificação:
   de fechamento, delegação explícita a Decreto com teto monetário decodificado, ou cláusula
   vinculada de dotação genérica), ligadas ao catálogo SAPL (excluindo LOM/LOA) e ao par
   contíguo `(credito_autorizacao, credito_fonte)`.
+* `CreditoAdicionalAusenciaExtraidoConfere` verifica no kernel a ausência fechada de modalidade de
+  fonte de recursos do art. 43 / dotação orçamentária / custeio / transferência (e opcionalmente de
+  teto) sobre o snapshot integral (`credito_norma_completa`) de Leis Ordinárias (`LO`) pós-CF/88
+  (≥ 1988-10-05), exigindo fecho completo sem truncamento, sem anexo operativo, sem outra cláusula
+  operativa mencionando `crédito` nem cobertura tardia, diferenciando teto monetário, teto por
+  fórmula/remissão e teto ausente.
 * `FaixaMultaInvertidaExtraidaConfere` verifica faixa de multa ancorada (extremos e unidade)
   e `faixaOrdenada = false`.
 * `FaixasMultaIncompativeisExtraidasConfere` verifica no kernel duas cláusulas distintas

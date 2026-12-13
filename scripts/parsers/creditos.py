@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -1516,6 +1517,1202 @@ def decode_credito_positivo_strict(
     return None
 
 
+_DATA_MINIMA_CF88 = 19881005
+
+_AUS_KW_MAP: dict[str, str] = {
+    "a": "a",
+    "aberto": "aberto",
+    "abertos": "aberto",
+    "abrir": "abrir",
+    "acima": "refTetoAdj",
+    "adicional": "adicional",
+    "adicionais": "adicional",
+    "anexo": "anexo",
+    "anexos": "anexo",
+    "anexa": "anexo",
+    "anexas": "anexo",
+    "anterior": "anterior",
+    "anulacao": "fonteDireta",
+    "arrecadacao": "arrecadacao",
+    "art": "art",
+    "arte": "art",
+    "artigo": "art",
+    "artico": "art",
+    "auto": "auto",
+    "autorizado": "autorizado",
+    "autorizada": "autorizado",
+    "autorizacao": "autorizacao",
+    "btn": "moedaOuIndice",
+    "calamidade": "calamidade",
+    "cento": "cento",
+    "cobertura": "fonteDireta",
+    "cobrir": "frente",
+    "comocao": "comocao",
+    "conforme": "conforme",
+    "constante": "refTetoAdj",
+    "correspondente": "refTetoAdj",
+    "conta": "conta",
+    "convenio": "fonteDireta",
+    "convenios": "fonteDireta",
+    "correm": "correm",
+    "correra": "correm",
+    "correrao": "correm",
+    "credito": "credito",
+    "creditos": "credito",
+    "cruzado": "moedaOuIndice",
+    "cruzados": "moedaOuIndice",
+    "cruzeiro": "moedaOuIndice",
+    "cruzeiros": "moedaOuIndice",
+    "custeado": "fonteDireta",
+    "custeada": "fonteDireta",
+    "custeados": "fonteDireta",
+    "custeadas": "fonteDireta",
+    "custear": "fonteDireta",
+    "custeando": "fonteDireta",
+    "custeio": "fonteDireta",
+    "custo": "custo",
+    "custos": "custo",
+    "da": "de",
+    "das": "de",
+    "de": "de",
+    "do": "de",
+    "dos": "de",
+    "dada": "dada",
+    "decreta": "promulgaVerb",
+    "decreto": "decreto",
+    "depende": "proibido",
+    "despesa": "despesa",
+    "diretrizes": "diretrizes",
+    "dotacao": "fonteDireta",
+    "dotacoes": "fonteDireta",
+    "download": "download",
+    "e": "e",
+    "em": "em",
+    "encerrada": "encerrada",
+    "entra": "entra",
+    "entrara": "entra",
+    "equivalente": "refTetoAdj",
+    "equivalenta": "refTetoAdj",
+    "estabelecido": "refTetoAdj",
+    "estabelecida": "refTetoAdj",
+    "estipulado": "refTetoAdj",
+    "erario": "fonteDireta",
+    "eredito": "credito",
+    "especial": "especial",
+    "especiais": "especial",
+    "esta": "esta",
+    "estado": "origemRecurso",
+    "estima": "estima",
+    "excesso": "excesso",
+    "exercicio": "exercicio",
+    "extraordinario": "extraDireto",
+    "extraordinaria": "extraDireto",
+    "extraordinarios": "extraDireto",
+    "extraordinarias": "extraDireto",
+    "fazer": "fazer",
+    "fica": "fica",
+    "ficam": "fica",
+    "financiado": "fonteDireta",
+    "financiada": "fonteDireta",
+    "financiados": "fonteDireta",
+    "financiadas": "fonteDireta",
+    "financiamento": "fonteDireta",
+    "financiamentos": "fonteDireta",
+    "fis": "fls",
+    "fl": "fls",
+    "fls": "fls",
+    "fixa": "fixa",
+    "fixada": "fixa",
+    "fixado": "fixa",
+    "fonte": "fonte",
+    "fontes": "fonte",
+    "frente": "frente",
+    "fundo": "origemRecurso",
+    "gabinete": "gabinete",
+    "guerra": "extraDireto",
+    "igual": "mesmo",
+    "importancia": "valor",
+    "indicara": "fonteDireta",
+    "indique": "fonteDireta",
+    "interna": "interna",
+    "ldo": "loaDireto",
+    "loa": "loaDireto",
+    "lei": "lei",
+    "limite": "limite",
+    "maior": "maior",
+    "maios": "maior",
+    "mencionado": "refTetoAdj",
+    "mencionados": "refTetoAdj",
+    "mencionadas": "refTetoAdj",
+    "mesmo": "mesmo",
+    "minimo": "minimo",
+    "minimos": "minimo",
+    "ministerio": "origemRecurso",
+    "multa": "origemRecurso",
+    "multas": "origemRecurso",
+    "municipal": "municipal",
+    "na": "no",
+    "no": "no",
+    "nos": "no",
+    "nao": "nao",
+    "nova": "nova",
+    "ocorrer": "frente",
+    "operacao": "operacao",
+    "operacoes": "operacao",
+    "orcamentaria": "orcamentaria",
+    "orcamentarias": "orcamentaria",
+    "orcamento": "orcamento",
+    "oredito": "credito",
+    "oriundo": "oriundo",
+    "oriundos": "oriundo",
+    "ortn": "moedaOuIndice",
+    "otn": "moedaOuIndice",
+    "paco": "paco",
+    "para": "para",
+    "paragrafo": "paragrafo",
+    "partir": "partir",
+    "passa": "passa",
+    "passam": "passa",
+    "plano": "plano",
+    "plurianual": "plurianual",
+    "podera": "podera",
+    "poderao": "podera",
+    "por": "por",
+    "ppa": "loaDireto",
+    "prefeito": "prefeito",
+    "prefeita": "prefeito",
+    "presidente": "presidente",
+    "previa": "previa",
+    "previsto": "refTetoAdj",
+    "prevista": "refTetoAdj",
+    "previstos": "refTetoAdj",
+    "previstas": "refTetoAdj",
+    "produto": "produto",
+    "proibido": "proibido",
+    "proibida": "proibido",
+    "proibidos": "proibido",
+    "proibidas": "proibido",
+    "promulga": "promulgaVerb",
+    "promulgo": "promulgaVerb",
+    "proveniente": "oriundo",
+    "provenientes": "oriundo",
+    "publica": "publica",
+    "reais": "moedaOuIndice",
+    "real": "moedaOuIndice",
+    "receita": "origemRecurso",
+    "receitas": "origemRecurso",
+    "recurso": "fonteDireta",
+    "recursos": "fonteDireta",
+    "reducao": "fonteDireta",
+    "redacao": "redacao",
+    "referencia": "referencia",
+    "referido": "refTetoAdj",
+    "repasse": "fonteDireta",
+    "repasses": "fonteDireta",
+    "revogado": "inativoParen",
+    "revogada": "inativoParen",
+    "rizado": "rizado",
+    "sala": "sala",
+    "salario": "salario",
+    "salarios": "salario",
+    "sanciona": "promulgaVerb",
+    "sanciono": "promulgaVerb",
+    "segue": "segue",
+    "seguinte": "seguinte",
+    "sem": "sem",
+    "servira": "servira",
+    "servirao": "servira",
+    "sessoes": "sessoes",
+    "sm": "moedaOuIndice",
+    "so": "somente",
+    "somente": "somente",
+    "subvencao": "fonteDireta",
+    "subvencoes": "fonteDireta",
+    "superavit": "fonteDireta",
+    "suplementar": "suplementar",
+    "suplementares": "suplementar",
+    "suprimido": "inativoParen",
+    "suprimida": "inativoParen",
+    "tabela": "tabela",
+    "tesouro": "fonteDireta",
+    "texto": "texto",
+    "total": "total",
+    "transferencia": "fonteDireta",
+    "transferencias": "fonteDireta",
+    "ufir": "moedaOuIndice",
+    "ufm": "moedaOuIndice",
+    "upf": "moedaOuIndice",
+    "urm": "moedaOuIndice",
+    "uniao": "origemRecurso",
+    "unidade": "unidade",
+    "unidades": "unidade",
+    "valor": "valor",
+    "vedado": "proibido",
+    "vedada": "proibido",
+    "vedados": "proibido",
+    "vedadas": "proibido",
+    "verba": "fonteDireta",
+    "verbas": "fonteDireta",
+    "vetado": "inativoParen",
+    "vetada": "inativoParen",
+    "vigencia": "vigencia",
+    "vigor": "vigor",
+    "vigora": "vigora",
+    "vigorar": "vigorar",
+    "vr": "moedaOuIndice",
+}
+
+_AUS_ABBREVS = frozenset(
+    {
+        "art",
+        "arte",
+        "nr",
+        "no",
+        "fl",
+        "fls",
+        "fis",
+        "inc",
+        "par",
+        "sr",
+        "dr",
+        "prof",
+        "av",
+        "tel",
+        "obs",
+    }
+)
+
+
+@dataclass(frozen=True)
+class AuthAusenciaResumo:
+    tipo: str  # "especial" | "suplementar"
+    teto_kind: str  # "monetario" | "indefinidoFormula" | "ausenteConfirmado"
+    moeda: str | None = None
+    teto_centavos: int | None = None
+
+
+@dataclass(frozen=True)
+class CursorAusencia:
+    char_count: int = 0
+    newline_count: int = 0
+    last_char_was_newline: bool = False
+    cur_line_rev: tuple[str, ...] = ()
+    pending_clause_rev: tuple[str, ...] = ()
+    secao: str = "preambulo"  # "preambulo" | "operativo" | "posVigencia"
+    enacting_found: bool = False
+    vigencia_found: bool = False
+    assinatura_found: bool = False
+    tem_truncamento: bool = False
+    tem_loa_no_texto: bool = False
+    tem_extraordinario: bool = False
+    tem_anexo_no_operativo: bool = False
+    tem_fonte_no_operativo: bool = False
+    tem_inativo_ou_aspas_no_operativo: bool = False
+    tem_clausula_pos_vigencia: bool = False
+    auth_invalida: bool = False
+    auths_rev: tuple[AuthAusenciaResumo, ...] = ()
+
+
+def _tokenize_aus_chars(s: str) -> list[tuple[str, str]]:
+    """Tokenize identically to `BrLaw.Evidencia.tokenizarCharsAus`."""
+    toks: list[tuple[str, str]] = []
+    mode = "idle"
+    buf: list[str] = []
+
+    def _flush() -> None:
+        nonlocal mode, buf
+        if mode == "word":
+            w = "".join(buf)
+            kw = _AUS_KW_MAP.get(w)
+            toks.append(("kw", kw) if kw is not None else ("other", ""))
+        elif mode == "num":
+            toks.append(("num", "".join(buf)))
+        elif mode == "num_dot":
+            toks.append(("num", "".join(buf)))
+            toks.append(("sym", "."))
+        mode = "idle"
+        buf = []
+
+    for raw_c in s:
+        c = "2" if raw_c == "\u00b2" else raw_c
+        folded = _fold_char_cred(c)
+        is_space = c in (" ", "\t", "\n", "\r", "\u00a0")
+        is_digit = "0" <= c <= "9"
+        is_letter = "a" <= folded <= "z"
+        if mode == "num_dot":
+            if is_digit:
+                buf.append(".")
+                buf.append(c)
+                mode = "num"
+                continue
+            _flush()
+        elif mode == "num":
+            if is_digit:
+                buf.append(c)
+                continue
+            if c == ".":
+                mode = "num_dot"
+                continue
+            _flush()
+        elif mode == "word":
+            if is_letter:
+                buf.append(folded)
+                continue
+            _flush()
+
+        if is_space:
+            continue
+        if is_digit:
+            mode = "num"
+            buf = [c]
+        elif is_letter:
+            mode = "word"
+            buf = [folded]
+        else:
+            toks.append(("sym", c))
+    _flush()
+    return toks
+
+
+def _casar_tipo_credito_aus(ts: list[tuple[str, str]], i: int) -> str | None:
+    if i >= len(ts) or ts[i] != ("kw", "credito"):
+        return None
+    if i + 2 < len(ts) and ts[i + 1] == ("kw", "adicional"):
+        if ts[i + 2] == ("kw", "especial"):
+            return "especial"
+        if ts[i + 2] == ("kw", "suplementar"):
+            return "suplementar"
+    if i + 1 < len(ts):
+        if ts[i + 1] == ("kw", "especial"):
+            return "especial"
+        if ts[i + 1] == ("kw", "suplementar"):
+            return "suplementar"
+    return None
+
+
+def _encontrar_autorizacoes_aus(ts: list[tuple[str, str]]) -> list[str]:
+    n = len(ts)
+    out: list[str] = []
+
+    def _procurar_credito(start: int, fuel: int) -> str | None:
+        end = min(n, start + fuel)
+        for j in range(start, end):
+            tipo = _casar_tipo_credito_aus(ts, j)
+            if tipo is not None:
+                return tipo
+        return None
+
+    def _procurar_a_abrir(start: int, fuel: int) -> int | None:
+        end = min(n, start + fuel)
+        for j in range(start, end):
+            if j + 1 < n and ts[j] == ("kw", "a") and ts[j + 1] == ("kw", "abrir"):
+                return j + 2
+        return None
+
+    i = 0
+    while i < n:
+        if ts[i] == ("kw", "autorizado"):
+            after = _procurar_a_abrir(i + 1, 8)
+            if after is not None:
+                tipo = _procurar_credito(after, 18)
+                if tipo is not None:
+                    out.append(tipo)
+            i += 1
+        elif i + 1 < n and ts[i] == ("kw", "auto") and ts[i + 1] == ("kw", "rizado"):
+            after = _procurar_a_abrir(i + 2, 8)
+            if after is not None:
+                tipo = _procurar_credito(after, 18)
+                if tipo is not None:
+                    out.append(tipo)
+            i += 2
+        elif i + 1 < n and ts[i] == ("kw", "fica") and ts[i + 1] == ("kw", "aberto"):
+            tipo = _procurar_credito(i + 2, 10)
+            if tipo is not None:
+                out.append(tipo)
+            i += 2
+        else:
+            i += 1
+    return out
+
+
+def _tem_citacao_entre_aspas_operativo(s: str) -> bool:
+    in_straight = False
+    straight_len = 0
+    saw_open_curly = False
+    saw_close_curly = False
+    for c in s:
+        if c == '"':
+            if in_straight:
+                if straight_len != 1:
+                    return True
+                in_straight = False
+                straight_len = 0
+            else:
+                in_straight = True
+                straight_len = 0
+        elif in_straight:
+            if _is_letter_cred(c) and straight_len == 0:
+                straight_len = 1
+            else:
+                return True
+        elif c == "“":
+            saw_open_curly = True
+        elif c == "”":
+            saw_close_curly = True
+    return in_straight or (saw_open_curly and saw_close_curly)
+
+
+def _inspecionar_tokens_ausencia(ts: list[tuple[str, str]]) -> dict[str, bool]:
+    trunc = loa = extra = promulga = vig = assin = anex = fnt = inat = auth_trig = False
+    n = len(ts)
+    for i, (kind, val) in enumerate(ts):
+        if kind == "other":
+            continue
+        if kind == "sym":
+            if val == "(" and i + 1 < n:
+                t1 = ts[i + 1]
+                t2 = ts[i + 2] if i + 2 < n else ("", "")
+                if (
+                    t1 == ("kw", "inativoParen")
+                    or (t1 == ("kw", "redacao") and t2 == ("kw", "anterior"))
+                    or (t1 == ("kw", "texto") and t2 == ("kw", "anterior"))
+                    or (t1 == ("kw", "vigencia") and t2 == ("kw", "encerrada"))
+                ):
+                    inat = True
+            continue
+        if kind == "num":
+            if (
+                val in ("4.320", "4320")
+                or _classificar_codigo_dotacao_economica(val) != "sem"
+            ):
+                fnt = True
+            continue
+        # kind == "kw"
+        t1 = ts[i + 1] if i + 1 < n else ("", "")
+        t2 = ts[i + 2] if i + 2 < n else ("", "")
+        t3 = ts[i + 3] if i + 3 < n else ("", "")
+        t4 = ts[i + 4] if i + 4 < n else ("", "")
+        t5 = ts[i + 5] if i + 5 < n else ("", "")
+        if val == "anexo":
+            anex = True
+        elif val == "credito":
+            auth_trig = True
+        elif val == "fonteDireta":
+            fnt = True
+        elif val == "loaDireto":
+            loa = True
+        elif val == "extraDireto":
+            extra = True
+        elif val == "presidente":
+            assin = True
+        elif val == "segue":
+            if t1 == ("kw", "fls"):
+                trunc = True
+        elif val == "download":
+            if t1 == ("kw", "anexo"):
+                trunc = True
+        elif val in ("lei", "diretrizes"):
+            if t1 == ("kw", "orcamentaria"):
+                loa = True
+        elif val == "plano":
+            if t1 == ("kw", "plurianual"):
+                loa = True
+        elif val == "estima":
+            if t1 == ("kw", "a") and t2 == ("kw", "origemRecurso"):
+                loa = True
+        elif val == "fixa":
+            if t1 == ("kw", "a") and t2 == ("kw", "despesa"):
+                loa = True
+        elif val == "orcamento":
+            if not loa:
+                win = ts[i + 1 : i + 9]
+                for j in range(len(win) - 2):
+                    if win[j] == ("kw", "para") and win[j + 2] == ("kw", "exercicio"):
+                        loa = True
+                        break
+        elif val == "calamidade":
+            if t1 == ("kw", "publica"):
+                extra = True
+        elif val == "comocao":
+            if t1 == ("kw", "interna"):
+                extra = True
+        elif val == "art":
+            if (t1 == ("sym", ".") and t2 == ("num", "43")) or t1 == ("num", "43"):
+                fnt = True
+            elif (t1 == ("sym", ".") and t2 == ("num", "167")) or t1 == ("num", "167"):
+                r_start = i + 3 if t1 == ("sym", ".") else i + 2
+                win = ts[r_start : r_start + 6]
+                for j in range(len(win) - 1):
+                    if win[j] in (("sym", "§"), ("kw", "paragrafo")) and win[j + 1] == (
+                        "num",
+                        "3",
+                    ):
+                        extra = True
+                        break
+        elif val == "promulgaVerb":
+            if (
+                t1 == ("kw", "a") and t2 == ("kw", "seguinte") and t3 == ("kw", "lei")
+            ) or (
+                t1 == ("kw", "e")
+                and t2 == ("kw", "promulgaVerb")
+                and t3 == ("kw", "a")
+                and t4 == ("kw", "seguinte")
+                and t5 == ("kw", "lei")
+            ):
+                promulga = True
+        elif val == "decreto":
+            if t1 == ("kw", "a") and t2 == ("kw", "seguinte") and t3 == ("kw", "lei"):
+                promulga = True
+        elif val == "esta":
+            if (
+                t1 == ("kw", "lei")
+                and t2 == ("kw", "entra")
+                and t3 == ("kw", "em")
+                and t4 == ("kw", "vigor")
+            ) or (
+                t1 == ("kw", "lei")
+                and t2 == ("kw", "vigora")
+                and t3 == ("kw", "a")
+                and t4 == ("kw", "partir")
+            ):
+                vig = True
+        elif val == "gabinete":
+            if t1 == ("kw", "de") and t2 in (("kw", "prefeito"), ("kw", "presidente")):
+                assin = True
+        elif val == "paco":
+            if t1 == ("kw", "municipal"):
+                assin = True
+        elif val == "sala":
+            if t1 == ("kw", "de") and t2 == ("kw", "sessoes"):
+                assin = True
+        elif val == "prefeito":
+            if t1 == ("kw", "municipal"):
+                assin = True
+        elif val == "excesso":
+            if t1 == ("kw", "de") and t2 == ("kw", "arrecadacao"):
+                fnt = True
+        elif val == "arrecadacao":
+            if t1 == ("kw", "a") and t2 == ("kw", "maior"):
+                fnt = True
+        elif val == "operacao":
+            if t1 == ("kw", "de") and t2 == ("kw", "credito"):
+                fnt = True
+        elif val in ("fonte", "servira"):
+            if t1 == ("kw", "de"):
+                fnt = True
+        elif val in ("fazer", "para"):
+            if t1 == ("kw", "frente"):
+                fnt = True
+        elif val == "correm":
+            if t1 == ("kw", "a") and t2 == ("kw", "conta"):
+                fnt = True
+        elif val == "produto":
+            if not fnt:
+                for tok in ts[i + 1 : i + 5]:
+                    if tok in (
+                        ("kw", "origemRecurso"),
+                        ("kw", "arrecadacao"),
+                        ("kw", "operacao"),
+                    ):
+                        fnt = True
+                        break
+        elif val == "oriundo":
+            if not fnt:
+                for tok in ts[i + 1 : i + 6]:
+                    if tok in (("kw", "origemRecurso"), ("kw", "arrecadacao")):
+                        fnt = True
+                        break
+        elif val == "redacao":
+            if t1 == ("kw", "dada"):
+                inat = True
+        elif val == "nova":
+            if t1 == ("kw", "redacao"):
+                inat = True
+        elif val == "passa":
+            if t1 == ("kw", "a") and t2 == ("kw", "vigorar"):
+                inat = True
+
+    return {
+        "trunc": trunc,
+        "loa": loa,
+        "extra": extra,
+        "promulga": promulga,
+        "vigencia": vig,
+        "assinatura": assin,
+        "anexo": anex,
+        "fonte": fnt,
+        "inativo": inat,
+        "tem_auth_trigger": auth_trig,
+    }
+
+
+def _tem_proibicao_ou_negacao_aus(ts: list[tuple[str, str]]) -> bool:
+    for tok in ts:
+        if tok == ("kw", "nao"):
+            return True
+        if tok == ("kw", "credito"):
+            break
+    n = len(ts)
+    for i, tok in enumerate(ts):
+        t1 = ts[i + 1] if i + 1 < n else ("", "")
+        t2 = ts[i + 2] if i + 2 < n else ("", "")
+        if tok == ("kw", "proibido"):
+            return True
+        if tok == ("kw", "nao") and t1 in (
+            ("kw", "podera"),
+            ("kw", "fica"),
+            ("kw", "autorizado"),
+            ("kw", "abrir"),
+        ):
+            return True
+        if tok == ("kw", "somente") and t1 == ("kw", "podera"):
+            return True
+        if (
+            tok == ("kw", "sem")
+            and t1 == ("kw", "previa")
+            and t2 == ("kw", "autorizacao")
+        ):
+            return True
+    return False
+
+
+def _tem_limite_loa_na_autorizacao_aus(ts: list[tuple[str, str]]) -> bool:
+    n = len(ts)
+    for i, tok in enumerate(ts):
+        t1 = ts[i + 1] if i + 1 < n else ("", "")
+        t2 = ts[i + 2] if i + 2 < n else ("", "")
+        if (
+            (tok == ("kw", "lei") and t1 == ("kw", "orcamentaria"))
+            or (tok == ("kw", "de") and t1 == ("kw", "loaDireto"))
+            or (tok == ("kw", "despesa") and t1 == ("kw", "fixa"))
+            or (tok == ("kw", "por") and t1 == ("kw", "cento"))
+            or tok == ("sym", "%")
+        ):
+            return True
+        if tok == ("kw", "limite"):
+            for wtok in ts[i + 1 : i + 7]:
+                if wtok in (
+                    ("kw", "orcamento"),
+                    ("kw", "orcamentaria"),
+                    ("kw", "loaDireto"),
+                ):
+                    return True
+        if (
+            tok in (("kw", "refTetoAdj"), ("kw", "fixa"), ("kw", "autorizado"))
+            and t1 == ("kw", "no")
+            and t2 == ("kw", "orcamento")
+        ):
+            return True
+    return False
+
+
+def _tem_indice_ou_moeda_aus(ts: list[tuple[str, str]]) -> bool:
+    n = len(ts)
+    for i, tok in enumerate(ts):
+        t1 = ts[i + 1] if i + 1 < n else ("", "")
+        t2 = ts[i + 2] if i + 2 < n else ("", "")
+        if (
+            tok[0] == "num"
+            and t1 == ("sym", ",")
+            and t2[0] == "num"
+            and len(t2[1]) == 2
+            and _is_digit_ascii(t2[1][0])
+            and _is_digit_ascii(t2[1][1])
+        ):
+            return True
+        if tok == ("kw", "moedaOuIndice"):
+            return True
+        if tok == ("kw", "salario") and t1 == ("kw", "minimo"):
+            return True
+        if tok == ("kw", "valor") and t1 == ("kw", "de") and t2 == ("kw", "referencia"):
+            return True
+        if tok == ("kw", "unidade") and t1 == ("kw", "de") and t2 == ("kw", "valor"):
+            return True
+    return False
+
+
+def _tem_formula_ou_remissao_teto_aus(ts: list[tuple[str, str]]) -> bool:
+    n = len(ts)
+    for i, tok in enumerate(ts):
+        t1 = ts[i + 1] if i + 1 < n else ("", "")
+        t2 = ts[i + 2] if i + 2 < n else ("", "")
+        t3 = ts[i + 3] if i + 3 < n else ("", "")
+        if (
+            (tok == ("kw", "valor") and t1 == ("kw", "refTetoAdj"))
+            or (
+                tok == ("kw", "valor")
+                and t1 == ("kw", "de")
+                and t2 in (("kw", "art"), ("kw", "custo"))
+            )
+            or (
+                tok == ("kw", "valor")
+                and t1 == ("kw", "total")
+                and t2 == ("kw", "de")
+                and t3 == ("kw", "custo")
+            )
+            or (tok == ("kw", "mesmo") and t1 == ("kw", "valor"))
+            or (tok == ("kw", "conforme") and t1 == ("kw", "tabela"))
+            or (
+                tok == ("kw", "refTetoAdj")
+                and t1 in (("kw", "no"), ("kw", "de"))
+                and t2 == ("kw", "art")
+            )
+            or (
+                tok in (("kw", "no"), ("kw", "de"))
+                and t1 == ("kw", "art")
+                and (
+                    t2 == ("kw", "anterior")
+                    or (t2 == ("sym", ".") and t3 == ("kw", "anterior"))
+                )
+            )
+        ):
+            return True
+    return False
+
+
+def _decodificar_autorizacao_ausencia(
+    clause_s: str, ts: list[tuple[str, str]], data_opt: int | None
+) -> AuthAusenciaResumo | None:
+    if (
+        _tem_proibicao_ou_negacao_aus(ts)
+        or _tem_limite_loa_na_autorizacao_aus(ts)
+        or _tem_aspas_de_citacao([clause_s])
+    ):
+        return None
+    auths = _encontrar_autorizacoes_aus(ts)
+    if len(auths) != 1:
+        return None
+    tipo = auths[0]
+    split_res = _dividir_na_frase_credito(clause_s)
+    if split_res is None:
+        return None
+    _, pos_credito_s = split_res
+    vals_all = _escanear_valores_monetarios_cred(clause_s, data_opt)
+    vals_pos = _escanear_valores_monetarios_cred(pos_credito_s, data_opt)
+    if vals_all is None or vals_pos is None:
+        return None
+    if len(vals_all) == 1 and len(vals_pos) == 1:
+        m_all, v_all = vals_all[0]
+        m_pos, v_pos = vals_pos[0]
+        if m_all == m_pos and v_all == v_pos and v_pos > 0:
+            pos_toks = _tokenize_aus_chars(pos_credito_s)
+            if _tem_formula_ou_remissao_teto_aus(pos_toks):
+                return None
+            return AuthAusenciaResumo(
+                tipo=tipo, teto_kind="monetario", moeda=m_pos, teto_centavos=v_pos
+            )
+        return None
+    if vals_all == [] and vals_pos == []:
+        pos_toks = _tokenize_aus_chars(pos_credito_s)
+        if _tem_indice_ou_moeda_aus(ts):
+            return None
+        if _tem_formula_ou_remissao_teto_aus(pos_toks):
+            return AuthAusenciaResumo(tipo=tipo, teto_kind="indefinidoFormula")
+        return AuthAusenciaResumo(tipo=tipo, teto_kind="ausenteConfirmado")
+    return None
+
+
+def _processar_clausula_ausencia(
+    data_opt: int | None, st: CursorAusencia, clause_s: str
+) -> CursorAusencia:
+    trimmed = _strip_horiz_cred(clause_s)
+    if not trimmed:
+        return st
+    ts = _tokenize_aus_chars(trimmed)
+    info = _inspecionar_tokens_ausencia(ts)
+    t_trunc = st.tem_truncamento or info["trunc"]
+    t_loa = st.tem_loa_no_texto or info["loa"]
+    t_extra = st.tem_extraordinario or info["extra"]
+    if st.secao == "preambulo":
+        if info["promulga"]:
+            return replace(
+                st,
+                secao="operativo",
+                enacting_found=True,
+                tem_truncamento=t_trunc,
+                tem_loa_no_texto=t_loa,
+                tem_extraordinario=t_extra,
+            )
+        return replace(
+            st,
+            tem_truncamento=t_trunc,
+            tem_loa_no_texto=t_loa,
+            tem_extraordinario=t_extra,
+        )
+    if st.secao == "operativo":
+        tem_inat = info["inativo"] or _tem_citacao_entre_aspas_operativo(trimmed)
+        auths = _encontrar_autorizacoes_aus(ts) if info["tem_auth_trigger"] else []
+        t_anex = st.tem_anexo_no_operativo or info["anexo"]
+        t_fonte = st.tem_fonte_no_operativo or info["fonte"]
+        t_inat = st.tem_inativo_ou_aspas_no_operativo or tem_inat
+        if info["vigencia"]:
+            if st.vigencia_found or auths or info["fonte"] or info["anexo"] or tem_inat:
+                return replace(
+                    st,
+                    tem_truncamento=t_trunc,
+                    tem_loa_no_texto=t_loa,
+                    tem_extraordinario=t_extra,
+                    tem_anexo_no_operativo=t_anex,
+                    tem_fonte_no_operativo=t_fonte,
+                    tem_inativo_ou_aspas_no_operativo=t_inat,
+                    tem_clausula_pos_vigencia=True,
+                )
+            return replace(
+                st,
+                secao="posVigencia",
+                vigencia_found=True,
+                tem_truncamento=t_trunc,
+                tem_loa_no_texto=t_loa,
+                tem_extraordinario=t_extra,
+            )
+        if not auths:
+            return replace(
+                st,
+                tem_truncamento=t_trunc,
+                tem_loa_no_texto=t_loa,
+                tem_extraordinario=t_extra,
+                tem_anexo_no_operativo=t_anex,
+                tem_fonte_no_operativo=t_fonte,
+                tem_inativo_ou_aspas_no_operativo=t_inat,
+                auth_invalida=st.auth_invalida or (("kw", "credito") in ts),
+            )
+        res = _decodificar_autorizacao_ausencia(trimmed, ts, data_opt)
+        if res is not None:
+            return replace(
+                st,
+                tem_truncamento=t_trunc,
+                tem_loa_no_texto=t_loa,
+                tem_extraordinario=t_extra,
+                tem_anexo_no_operativo=t_anex,
+                tem_fonte_no_operativo=t_fonte,
+                tem_inativo_ou_aspas_no_operativo=t_inat,
+                auths_rev=(res, *st.auths_rev),
+            )
+        return replace(
+            st,
+            tem_truncamento=t_trunc,
+            tem_loa_no_texto=t_loa,
+            tem_extraordinario=t_extra,
+            tem_anexo_no_operativo=t_anex,
+            tem_fonte_no_operativo=t_fonte,
+            tem_inativo_ou_aspas_no_operativo=t_inat,
+            auth_invalida=True,
+        )
+    # posVigencia
+    tem_op_pos = (
+        _classify_credito_heading_line(trimmed)[0] != "outro"
+        or (info["tem_auth_trigger"] and bool(_encontrar_autorizacoes_aus(ts)))
+        or (("kw", "credito") in ts)
+        or info["fonte"]
+        or info["anexo"]
+        or info["vigencia"]
+    )
+    return replace(
+        st,
+        assinatura_found=st.assinatura_found or info["assinatura"],
+        tem_truncamento=t_trunc,
+        tem_loa_no_texto=t_loa,
+        tem_extraordinario=t_extra,
+        tem_clausula_pos_vigencia=st.tem_clausula_pos_vigencia or tem_op_pos,
+    )
+
+
+def _flush_pending_ausencia(data_opt: int | None, st: CursorAusencia) -> CursorAusencia:
+    if not st.pending_clause_rev:
+        return st
+    clause_s = "".join(reversed(st.pending_clause_rev))
+    return _processar_clausula_ausencia(
+        data_opt, replace(st, pending_clause_rev=()), clause_s
+    )
+
+
+def _eh_abreviatura_antes_de_ponto(rev_chars: list[str]) -> bool:
+    word_chars: list[str] = []
+    for c in rev_chars:
+        if _is_letter_cred(c):
+            word_chars.append(_fold_char_cred(c))
+        else:
+            break
+    word_chars.reverse()
+    w = "".join(word_chars)
+    return len(w) == 1 or w in _AUS_ABBREVS
+
+
+def _linha_inicia_nova_clausula_ausencia(linha: str) -> bool:
+    trimmed = _strip_horiz_cred(linha)
+    if not trimmed:
+        return False
+    if _classify_credito_heading_line(trimmed)[0] != "outro":
+        return True
+    ts = _tokenize_aus_chars(trimmed[:64])
+    if ts and ts[0] == ("sym", "§"):
+        return True
+    win12 = ts[:12]
+    for i in range(len(win12)):
+        if (
+            i + 4 < len(win12)
+            and win12[i] == ("kw", "esta")
+            and win12[i + 1] == ("kw", "lei")
+            and (
+                (
+                    win12[i + 2] == ("kw", "entra")
+                    and win12[i + 3] == ("kw", "em")
+                    and win12[i + 4] == ("kw", "vigor")
+                )
+                or (
+                    win12[i + 2] == ("kw", "vigora")
+                    and win12[i + 3] == ("kw", "a")
+                    and win12[i + 4] == ("kw", "partir")
+                )
+            )
+        ):
+            return True
+    win6 = ts[:6]
+    for i in range(len(win6)):
+        if i + 1 < len(win6) and (
+            (win6[i] == ("kw", "gabinete") and win6[i + 1] == ("kw", "de"))
+            or (win6[i] == ("kw", "paco") and win6[i + 1] == ("kw", "municipal"))
+        ):
+            return True
+        if (
+            i + 2 < len(win6)
+            and win6[i] == ("kw", "sala")
+            and win6[i + 1] == ("kw", "de")
+            and win6[i + 2] == ("kw", "sessoes")
+        ):
+            return True
+    return False
+
+
+def _alimentar_chars_na_linha_ausencia(
+    data_opt: int | None, st: CursorAusencia, line_s: str
+) -> CursorAusencia:
+    pend_rev = list(st.pending_clause_rev)
+    cur = st
+    n = len(line_s)
+    for i, c in enumerate(line_s):
+        if c == ":" and cur.secao == "preambulo":
+            pend_rev.insert(0, c)
+            clause_s = "".join(reversed(pend_rev))
+            cur = _processar_clausula_ausencia(
+                data_opt, replace(cur, pending_clause_rev=()), clause_s
+            )
+            pend_rev = []
+        elif c == ".":
+            fim_palavra = (i + 1 == n) or _is_horiz_space_cred(line_s[i + 1])
+            if fim_palavra and not _eh_abreviatura_antes_de_ponto(pend_rev):
+                pend_rev.insert(0, c)
+                clause_s = "".join(reversed(pend_rev))
+                cur = _processar_clausula_ausencia(
+                    data_opt, replace(cur, pending_clause_rev=()), clause_s
+                )
+                pend_rev = []
+            else:
+                pend_rev.insert(0, c)
+        else:
+            pend_rev.insert(0, c)
+    return replace(cur, pending_clause_rev=tuple(pend_rev))
+
+
+def _processar_linha_ausencia(
+    data_opt: int | None, st: CursorAusencia, raw_line: str
+) -> CursorAusencia:
+    clean_line = raw_line[:-1] if raw_line.endswith("\r") else raw_line
+    trimmed = _strip_horiz_cred(clean_line)
+    if not trimmed:
+        if st.secao == "posVigencia":
+            return _flush_pending_ausencia(data_opt, st)
+        return st
+    st0 = (
+        _flush_pending_ausencia(data_opt, st)
+        if _linha_inicia_nova_clausula_ausencia(trimmed)
+        else st
+    )
+    pend = st0.pending_clause_rev
+    if (
+        len(pend) >= 2
+        and pend[0] == "-"
+        and _is_letter_cred(pend[1])
+        and _is_letter_cred(trimmed[0])
+    ):
+        pend_adj = pend[1:]
+    elif not pend:
+        pend_adj = ()
+    else:
+        pend_adj = (" ", *pend)
+    return _alimentar_chars_na_linha_ausencia(
+        data_opt, replace(st0, pending_clause_rev=pend_adj), trimmed
+    )
+
+
+def escanear_parte_ausencia(
+    data_opt: int | None, st: CursorAusencia, chunk: str
+) -> CursorAusencia:
+    """Scan one UTF-8 chunk identically to `BrLaw.Evidencia.escanearParteAusencia`."""
+    n_chars = st.char_count
+    n_lines = st.newline_count
+    last_nl = st.last_char_was_newline
+    line_rev = list(st.cur_line_rev)
+    cur = st
+    for c in chunk:
+        n_chars += 1
+        if c == "\n":
+            n_lines += 1
+            last_nl = True
+            raw_line = "".join(reversed(line_rev))
+            line_rev = []
+            cur = _processar_linha_ausencia(
+                data_opt,
+                replace(
+                    cur,
+                    char_count=n_chars,
+                    newline_count=n_lines,
+                    last_char_was_newline=True,
+                    cur_line_rev=(),
+                ),
+                raw_line,
+            )
+        else:
+            last_nl = False
+            line_rev.insert(0, c)
+    return replace(
+        cur,
+        char_count=n_chars,
+        newline_count=n_lines,
+        last_char_was_newline=last_nl,
+        cur_line_rev=tuple(line_rev),
+    )
+
+
+def finalizar_cursor_ausencia(
+    data_opt: int | None, st: CursorAusencia
+) -> CursorAusencia:
+    st1 = (
+        st
+        if not st.cur_line_rev
+        else _processar_linha_ausencia(
+            data_opt,
+            replace(st, cur_line_rev=()),
+            "".join(reversed(st.cur_line_rev)),
+        )
+    )
+    return _flush_pending_ausencia(data_opt, st1)
+
+
+def trace_credito_ausencia_partes_strict(
+    data_opt: int | None, partes: list[str]
+) -> list[CursorAusencia] | None:
+    """Return post-chunk `CursorAusencia` states for compositional Lean rendering."""
+    if not partes or any(not p for p in partes):
+        return None
+    states: list[CursorAusencia] = []
+    cur = CursorAusencia()
+    for chunk in partes:
+        cur = escanear_parte_ausencia(data_opt, cur, chunk)
+        states.append(cur)
+    return states
+
+
+def decode_credito_ausencia_strict(
+    *,
+    tipo_sigla: str,
+    ementa: str,
+    data_sancao_yyyymmdd: int | None,
+    full_text: str,
+    norma_snapshot: str,
+    norma_sha256: str,
+    norma_inicio: int,
+    norma_fim: int,
+    norma_linha_inicio: int,
+    norma_linha_fim: int,
+    expected_fonte: str,
+    expected_teto_centavos: int | None,
+) -> dict[str, object] | None:
+    """1:1 Python mirror of `BrLaw.Evidencia.checkCreditoAdicionalAusencia`."""
+    if (
+        expected_fonte != "ausente"
+        or data_sancao_yyyymmdd is None
+        or data_sancao_yyyymmdd < _DATA_MINIMA_CF88
+        or tipo_sigla != "LO"
+        or not norma_snapshot
+        or not norma_sha256
+        or norma_inicio != 0
+        or norma_linha_inicio != 1
+        or not full_text
+    ):
+        return None
+    if _texto_eh_loa_ou_orcamento(ementa):
+        return None
+    if _tem_extraordinario_cred(_tokenize_cred_chars(ementa)):
+        return None
+
+    st_raw = escanear_parte_ausencia(data_sancao_yyyymmdd, CursorAusencia(), full_text)
+    st = finalizar_cursor_ausencia(data_sancao_yyyymmdd, st_raw)
+    expected_linha_fim = (
+        st.newline_count if st.last_char_was_newline else st.newline_count + 1
+    )
+    if (
+        st.char_count == 0
+        or norma_fim != st.char_count
+        or norma_linha_fim != expected_linha_fim
+        or not st.enacting_found
+        or not st.vigencia_found
+        or not st.assinatura_found
+        or st.secao != "posVigencia"
+        or st.tem_truncamento
+        or st.tem_loa_no_texto
+        or st.tem_extraordinario
+        or st.tem_anexo_no_operativo
+        or st.tem_fonte_no_operativo
+        or st.tem_inativo_ou_aspas_no_operativo
+        or st.tem_clausula_pos_vigencia
+        or st.auth_invalida
+        or len(st.auths_rev) != 1
+    ):
+        return None
+
+    auth = st.auths_rev[0]
+    if auth.teto_kind == "monetario":
+        if (
+            auth.moeda is None
+            or auth.teto_centavos is None
+            or auth.teto_centavos <= 0
+            or expected_teto_centavos != auth.teto_centavos
+            or not _moeda_compativel_com_data(
+                auth.moeda, data_sancao_yyyymmdd, auth.teto_centavos
+            )
+        ):
+            return None
+        return {
+            "obs_kind": "fonteAusenteComTeto",
+            "tipo_credito": auth.tipo,
+            "data_sancao": data_sancao_yyyymmdd,
+            "moeda": auth.moeda,
+            "teto_centavos": auth.teto_centavos,
+        }
+    if auth.teto_kind == "indefinidoFormula":
+        if expected_teto_centavos is not None:
+            return None
+        return {
+            "obs_kind": "fonteAusenteTetoIndefinido",
+            "tipo_credito": auth.tipo,
+            "data_sancao": data_sancao_yyyymmdd,
+            "moeda": None,
+            "teto_centavos": None,
+        }
+    if auth.teto_kind == "ausenteConfirmado":
+        if expected_teto_centavos is not None:
+            return None
+        return {
+            "obs_kind": "fonteETetoAusentes",
+            "tipo_credito": auth.tipo,
+            "data_sancao": data_sancao_yyyymmdd,
+            "moeda": None,
+            "teto_centavos": None,
+        }
+    return None
+
+
 def _find_verified_credito_spans(
     text: str,
     body_text: str,
@@ -1823,14 +3020,14 @@ def _extract_creditos_adicionais_legais(
             val = _ptbr_to_scaled_int(cur_m.group(1))
             if val > 0:
                 teto_centavos = val
-        else:
+        if teto_centavos is None:
             ocr_m = RE_CREDITO_OCR_TETO_VAL.search(body_text[m.start() : art_end])
             if ocr_m:
                 val = _ptbr_to_scaled_int(ocr_m.group(1))
                 if val > 0:
                     teto_centavos = val
-            elif RE_CREDITO_VALUE_REF.search(art_clause):
-                has_bound_ref = True
+        if teto_centavos is None and RE_CREDITO_VALUE_REF.search(art_clause):
+            has_bound_ref = True
 
         next_auth_art_start = len(body_text)
         for _, other_art_start, _ in auth_entries[idx + 1 :]:
@@ -1933,12 +3130,13 @@ def _extract_creditos_adicionais_legais(
 
         if fonte is None:
             continue
-        if fonte == "art43Especificada":
-            if teto_centavos is not None and cobertura_centavos is None:
-                continue
-            if teto_centavos is None and has_bound_ref:
-                continue
-
+        if (
+            fonte == "art43Especificada"
+            and teto_centavos is not None
+            and cobertura_centavos is None
+        ):
+            continue
+        # Preserve ee888d2 suppression of cross-referenced / OCR-corrupted caps without parsed centavos
         if teto_centavos is None and has_bound_ref:
             continue
 

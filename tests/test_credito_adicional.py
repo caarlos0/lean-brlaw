@@ -490,6 +490,406 @@ class TestCreditoAdicionalLegalidade(unittest.TestCase):
         with self.assertRaises(ValueError):
             _render_module("FractionalCred", [fractional])
 
+    def test_wave3_false_positive_parser_fixes(self) -> None:
+        # 1. LO 2761/1992: written-out scale + OCR currency `Cr8 250.000.000,00`
+        lo_2761 = (
+            "Art. 4º Fica o Executivo autorizado a abrir no Orçamento Geral do Município um crédito "
+            "adicional especial até o limite de Cr8 250.000.000,00 (duzentos e cinquenta milhões "
+            "de cruzeiros) para atender as despesas.\n"
+            "Art. 5º Servirá de recurso para a cobertura do crédito o excesso de arrecadação.\n"
+            "Art. 6º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        self.assertEqual(
+            self._analyze_one(lo_2761, numero="2761", data="1992-07-02"), []
+        )
+
+        # 2. LO 901/1972: cross-article reference `equivalenta ao estabelecido no artigo anterior`
+        lo_901 = (
+            "Art. 1º Fica o Executivo autorizado a doar Cr$ 5.000,00 à associação.\n"
+            "Art. 2º Fica o Prefeito autorizado a abrir um crédito especial em valor equivalenta ao "
+            "estabelecido no artigo anterior, com recursos de superávit financeiro.\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        self.assertEqual(self._analyze_one(lo_901, numero="901", data="1972-12-01"), [])
+
+        # 3. LO 220/1966: OCR `arrecadação a maios` + OCR `2.000.00` decimal dot
+        lo_220 = (
+            "Art. 3º Fica o Prefeito Municipal autorizado a abrir um Crédito Especial de Cr$ 2.000.00 "
+            "para atender as despesas decorrentes da execução da presente Lei.\n"
+            "Art. 4º Servirá de recurso para a cobertura do crédito aberto no artigo anterior a "
+            "arrecadação a maios prevista para o exercício.\n"
+            "Art. 5º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        self.assertEqual(self._analyze_one(lo_220, numero="220", data="1966-12-20"), [])
+
+        # 4. LO 293/1967: `arrecadação a maior` with OCR currency cap
+        lo_293 = (
+            "Art. 2º Fica o Prefeito Municipal autorizado a abrir um crédito adicional especial até "
+            "o limite de Cr$ 15.000,00.\n"
+            "Art. 3º Servirá de recurso a arrecadação a maior do exercício.\n"
+            "Art. 4º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        self.assertEqual(self._analyze_one(lo_293, numero="293", data="1967-07-04"), [])
+
+        # 5. LO 397/1967: OCR `no artigo 19` (`1º` OCR'd as `19`) + `arrecadação a maior`
+        lo_397 = (
+            "Art. 1º Fica autorizada a despesa de Cr$ 3.000,00.\n"
+            "Art. 2º Fica o Prefeito autorizado a abrir um crédito especial no valor estabelecido "
+            "no artigo 19 desta Lei, coberto pela arrecadação a maior.\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        self.assertEqual(self._analyze_one(lo_397, numero="397", data="1967-12-21"), [])
+
+    def test_wave3_bounded_absence_verified_and_adversarial_negatives(self) -> None:
+        # 1. Positive: fonteAusenteComTeto (post-CF/88, single monetary cap, complete closure)
+        pos_cap = (
+            "LEI Nº 3055, DE 18 DE JULHO DE 1996.\n"
+            "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte Lei:\n"
+            'Art. 1º Os grupos referidos na alínea "a" terão auxílio.\n'
+            "Art. 2º Para atender às despesas decorrentes da execução da presente Lei, fica o "
+            "Executivo Municipal autorizado a abrir no Orçamento Geral do Município um crédito "
+            "adicional especial no valor de até R$ 30.000,00 (trinta mil reais).\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário.\n"
+            "Gabinete do Prefeito Municipal, em 18 de julho de 1996.\n"
+            "Prefeito Municipal\n"
+        )
+        hits_cap = self._analyze_one(pos_cap, numero="3055", data="1996-07-18")
+        self.assertEqual(len(hits_cap), 1)
+        self.assertEqual(hits_cap[0].extracao, "verificada_no_kernel")
+        self.assertEqual(hits_cap[0].payload["teto_centavos"], 3000000)
+        lean_cap, _ = _render_module("AusCapTest", [asdict(hits_cap[0])])
+        self.assertIn(
+            "BrLaw.Evidencia.CreditoAdicionalAusenciaExtraidoConfere", lean_cap
+        )
+        self.assertIn("(.fonteAusenteComTeto .brl 3000000)", lean_cap)
+
+        # 2. Positive: fonteAusenteTetoIndefinido (cost formula / cross-article reference)
+        pos_formula = (
+            "LEI Nº 2021, DE 13 DE JULHO DE 1989.\n"
+            "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+            "Art. 1º Fica o Executivo autorizado a executar serviços de calçamento.\n"
+            "Art. 2º Fica o Executivo Municipal autorizado a abrir no Orçamento Geral do Município um "
+            "credito adicional especial no valor total dos custos para a execução dos serviços "
+            "mencionados no Artigo 1º desta Lei.\n"
+            "Art. 3º Esta Lei entrará em vigor na data de sua publicação, revogadas as disposições em contrário.\n"
+            "Gabinete do Prefeito Municipal, em 13 de julho de 1989.\n"
+            "Prefeito Municipal\n"
+        )
+        hits_formula = self._analyze_one(pos_formula, numero="2021", data="1989-07-13")
+        self.assertEqual(len(hits_formula), 1)
+        self.assertEqual(hits_formula[0].extracao, "verificada_no_kernel")
+        self.assertIsNone(hits_formula[0].payload["teto_centavos"])
+        self.assertIn("fórmula ou remissão", hits_formula[0].detalhe)
+        lean_formula, _ = _render_module("AusFormulaTest", [asdict(hits_formula[0])])
+        self.assertIn(".fonteAusenteTetoIndefinido", lean_formula)
+
+        # 3. Positive: fonteETetoAusentes (neither source nor cap)
+        pos_both = (
+            "LEI Nº 3808, DE 26 DE OUTUBRO DE 2007.\n"
+            "(Revogada pela Lei nº 4830/2016)\n"
+            "O PRESIDENTE DA CÂMARA MUNICIPAL promulga a seguinte Lei:\n"
+            "Art. 1º Fica definido o horário de funcionamento de bares.\n"
+            "Art. 2º Para atender a possíveis despesas decorrentes com a execução desta Lei, fica o "
+            "Poder Público Municipal autorizado a abrir crédito adicional especial no orçamento vigente.\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+            "GABINETE DO PRESIDENTE, em 26 de outubro de 2007.\n"
+            "Presidente\n"
+        )
+        hits_both = self._analyze_one(pos_both, numero="3808", data="2007-10-26")
+        self.assertEqual(len(hits_both), 1)
+        self.assertEqual(hits_both[0].extracao, "verificada_no_kernel")
+        self.assertIsNone(hits_both[0].payload["teto_centavos"])
+        self.assertIn("posteriormente revogada", hits_both[0].detalhe)
+        lean_both, _ = _render_module("AusBothTest", [asdict(hits_both[0])])
+        self.assertIn(".fonteETetoAusentes", lean_both)
+
+        # 4. Adversarial negatives (every single one must stay nao_verificada or produce no finding)
+        negatives = [
+            # Pre-CF/88 act (no retroactive CF/88 claim)
+            ("9201", "1988-10-04", "Autoriza crédito especial", pos_cap),
+            # Linked source in later non-adjacent article
+            (
+                "9202",
+                "1996-07-18",
+                "Autoriza crédito especial",
+                pos_cap.replace(
+                    "Art. 3º Esta Lei",
+                    "Art. 3º Servirá de recurso para cobertura o superávit financeiro.\n"
+                    "Art. 4º Esta Lei",
+                ),
+            ),
+            # Unrelated second authorization in same act
+            (
+                "9203",
+                "1996-07-18",
+                "Autoriza crédito especial",
+                pos_cap.replace(
+                    "Art. 3º Esta Lei",
+                    "Art. 3º Fica autorizado a abrir crédito suplementar de R$ 5.000,00.\n"
+                    "Art. 4º Esta Lei",
+                ),
+            ),
+            # Missing closing signature/vigencia (incomplete closure)
+            (
+                "9204",
+                "1996-07-18",
+                "Autoriza crédito especial",
+                pos_cap.split("Art. 3º")[0],
+            ),
+            # Operative annex reference (LO 4351/2011 pattern)
+            (
+                "9205",
+                "2011-05-10",
+                "Institui plano de cargos",
+                pos_both.replace("de bares.", "de bares conforme Anexo I desta Lei."),
+            ),
+            # LOA / budget law in ementa
+            (
+                "9206",
+                "1996-07-18",
+                "Estima a receita e fixa a despesa para o exercício de 1997",
+                pos_cap,
+            ),
+            # Extraordinary credit / calamidade pública
+            (
+                "9207",
+                "1996-07-18",
+                "Autoriza crédito em calamidade pública",
+                pos_cap.replace("crédito adicional especial", "crédito extraordinário"),
+            ),
+            # Historic currency mismatch (Cr$ in 1996 BRL era)
+            (
+                "9208",
+                "1996-07-18",
+                "Autoriza crédito especial",
+                pos_cap.replace("R$ 30.000,00 (trinta mil reais)", "Cr$ 30.000,00"),
+            ),
+            # Unparsed/index-denominated cap (salários mínimos)
+            (
+                "9209",
+                "1996-07-18",
+                "Autoriza crédito especial",
+                pos_both.replace(
+                    "no orçamento vigente.", "no valor de 50 salários mínimos."
+                ),
+            ),
+            # Truncation marker (`Segue fls.`)
+            (
+                "9210",
+                "1996-07-18",
+                "Autoriza crédito especial",
+                pos_cap + "Segue fls. 02\n",
+            ),
+            # Separate operative clause referencing `crédito` with a ceiling
+            (
+                "9211",
+                "2007-10-26",
+                "Dispõe sobre eventos",
+                "Sanciono a seguinte Lei:\n"
+                "Art. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\n"
+                "Art. 2º O limite do crédito autorizado no artigo anterior é de R$ 1.000,00.\n"
+                "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                "Gabinete do Prefeito.\nPrefeito Municipal\n",
+            ),
+            # Separate operative clause funding via custeado/transferência (with `crédito`)
+            (
+                "9212",
+                "2007-10-26",
+                "Dispõe sobre eventos",
+                "Sanciono a seguinte Lei:\n"
+                "Art. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\n"
+                "Art. 2º O crédito será custeado pela transferência da União.\n"
+                "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                "Gabinete do Prefeito.\nPrefeito Municipal\n",
+            ),
+            # Separate operative clause funding via custeado/transferência (without `crédito`)
+            (
+                "9213",
+                "2007-10-26",
+                "Dispõe sobre eventos",
+                "Sanciono a seguinte Lei:\n"
+                "Art. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\n"
+                "Art. 2º As despesas serão custeadas pela transferência da União.\n"
+                "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                "Gabinete do Prefeito.\nPrefeito Municipal\n",
+            ),
+        ]
+        for num, dt, ementa, txt in negatives:
+            for h in self._analyze_one(txt, numero=num, data=dt, ementa=ementa):
+                self.assertEqual(
+                    h.extracao,
+                    "nao_verificada",
+                    f"adversarial negative {num} unexpectedly verified",
+                )
+
+        # Non-LO (`LC`, `DL`) must stay fail-closed even when full text otherwise matches
+        for non_lo in ("LC", "DL"):
+            non_lo_hits = self._analyze_one(
+                pos_cap,
+                tipo_sigla=non_lo,
+                numero="9214",
+                data="1996-07-18",
+                ementa="Autoriza crédito especial",
+            )
+            self.assertEqual(len(non_lo_hits), 1)
+            self.assertEqual(non_lo_hits[0].extracao, "nao_verificada")
+
+    def test_wave3_has_bound_ref_scoping_and_stale_sha256_rejection(self) -> None:
+        from dataclasses import asdict
+
+        from scripts.lean_handlers.valores import _decode_verified_credito_ausencia
+
+        # Scoped `estabelecido no artigo`: unrelated `prazo estabelecido no artigo anterior`
+        # must NOT suppress an unlimited credit finding.
+        prazo_art43 = (
+            "Sanciono a seguinte Lei:\n"
+            "Art. 1º O prazo de execução será de 30 dias.\n"
+            "Art. 2º Fica o Executivo autorizado a abrir crédito adicional especial "
+            "para execução no prazo estabelecido no artigo anterior.\n"
+            "Art. 3º Servirá como recurso para cobertura o excesso de arrecadação.\n"
+            "Art. 4º Esta Lei entra em vigor na data de sua publicação.\n"
+            "Gabinete do Prefeito.\nPrefeito Municipal\n"
+        )
+        hits_prazo = self._analyze_one(prazo_art43, numero="9222", data="1996-07-18")
+        self.assertEqual(len(hits_prazo), 1)
+        self.assertIn("ilimitad", hits_prazo[0].detalhe.lower())
+
+        # Value-qualified `no valor estabelecido no artigo anterior` with art. 43 source
+        # IS recognized as a bounded cross-reference and suppressed (as in LO 901/1972).
+        valor_art43 = (
+            "Sanciono a seguinte Lei:\n"
+            "Art. 1º Fica fixada a contribuição de 60 salários mínimos.\n"
+            "Art. 2º Fica o Executivo autorizado a abrir crédito adicional especial "
+            "no valor estabelecido no artigo anterior.\n"
+            "Art. 3º Servirá como recurso para cobertura o excesso de arrecadação.\n"
+            "Art. 4º Esta Lei entra em vigor na data de sua publicação.\n"
+            "Gabinete do Prefeito.\nPrefeito Municipal\n"
+        )
+        self.assertEqual(
+            self._analyze_one(valor_art43, numero="9223", data="1996-07-18"), []
+        )
+
+        # Stale SHA-256 on `credito_norma_completa` must be rejected by the Lean handler
+        no_source_formula = (
+            "Sanciono a seguinte Lei:\n"
+            "Art. 1º Fica o Executivo autorizado a executar obras de calçamento.\n"
+            "Art. 2º Fica o Executivo autorizado a abrir crédito adicional especial "
+            "no valor total dos custos das obras previstas no artigo anterior.\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+            "Gabinete do Prefeito.\nPrefeito Municipal\n"
+        )
+        hits_no_source = self._analyze_one(
+            no_source_formula, numero="9221", data="1996-07-18"
+        )
+        self.assertEqual(len(hits_no_source), 1)
+        self.assertEqual(hits_no_source[0].extracao, "verificada_no_kernel")
+        item = asdict(hits_no_source[0])
+        for ev in item["evidencias"]:
+            if ev["papel"] == "credito_norma_completa":
+                ev["sha256"] = "0" * 64
+        by_papel = {ev["papel"]: ev for ev in item["evidencias"]}
+        with self.assertRaisesRegex(ValueError, "sha256"):
+            _decode_verified_credito_ausencia(
+                item, by_papel, item["payload"], item["id"]
+            )
+
+    def test_wave3_actual_mcr_target_files(self) -> None:
+        from pathlib import Path
+
+        from scripts.parse_norma import parse_norma_text
+        from scripts.parsers.creditos import (
+            CursorAusencia,
+            decode_credito_ausencia_strict,
+            escanear_parte_ausencia,
+            finalizar_cursor_ausencia,
+        )
+
+        txt_dir = Path("data/mcr/txt")
+        if not txt_dir.exists():
+            self.skipTest("data/mcr/txt not present")
+
+        expected = [
+            (
+                "14480",
+                "1996-07-18",
+                19960718,
+                "Autoriza instituição do Programa de Produtividade de Leite",
+                3000000,
+                "fonteAusenteComTeto",
+            ),
+            (
+                "13031",
+                "1989-07-13",
+                19890713,
+                "Autoriza estreitamento de calçamento",
+                None,
+                "fonteAusenteTetoIndefinido",
+            ),
+            (
+                "13030",
+                "1989-06-27",
+                19890627,
+                "Concede remissão de IPTU à COHAPAR",
+                None,
+                "fonteAusenteTetoIndefinido",
+            ),
+            (
+                "15850",
+                "2007-10-26",
+                20071026,
+                "Dispõe sobre horário de funcionamento de bares",
+                None,
+                "fonteETetoAusentes",
+            ),
+        ]
+        for sid, dt_iso, dt_int, ementa, teto, want_kind in expected:
+            txt = (txt_dir / f"{sid}.txt").read_text(encoding="utf-8")
+            parsed = parse_norma_text(txt, norma_data=dt_iso)
+            full_span = parsed.slice_span(0, parsed.source_length)
+            assert full_span is not None
+            st = finalizar_cursor_ausencia(
+                dt_int, escanear_parte_ausencia(dt_int, CursorAusencia(), txt)
+            )
+            res = decode_credito_ausencia_strict(
+                tipo_sigla="LO",
+                ementa=ementa,
+                data_sancao_yyyymmdd=dt_int,
+                full_text=txt,
+                norma_snapshot=f"txt/{sid}.txt",
+                norma_sha256="deadbeef",
+                norma_inicio=full_span.inicio,
+                norma_fim=full_span.fim,
+                norma_linha_inicio=full_span.linha_inicio,
+                norma_linha_fim=full_span.linha_fim,
+                expected_fonte="ausente",
+                expected_teto_centavos=teto,
+            )
+            self.assertIsNotNone(res, f"{sid}.txt failed: state={st}")
+            assert res is not None
+            self.assertEqual(res["obs_kind"], want_kind, f"{sid}.txt mismatch: {res}")
+
+        # LO 4351/2011 (1300.txt) MUST fail closed (blocked_on_source: unincluded Annexes I-V)
+        txt_1300 = (txt_dir / "1300.txt").read_text(encoding="utf-8")
+        parsed_1300 = parse_norma_text(txt_1300, norma_data="2011-05-10")
+        span_1300 = parsed_1300.slice_span(0, parsed_1300.source_length)
+        assert span_1300 is not None
+        self.assertIsNone(
+            decode_credito_ausencia_strict(
+                tipo_sigla="LO",
+                ementa="Institui Plano de Cargos",
+                data_sancao_yyyymmdd=20110510,
+                full_text=txt_1300,
+                norma_snapshot="txt/1300.txt",
+                norma_sha256="deadbeef",
+                norma_inicio=span_1300.inicio,
+                norma_fim=span_1300.fim,
+                norma_linha_inicio=span_1300.linha_inicio,
+                norma_linha_fim=span_1300.linha_fim,
+                expected_fonte="ausente",
+                expected_teto_centavos=None,
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

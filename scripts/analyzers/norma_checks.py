@@ -14,6 +14,7 @@ from scripts.analyze import (
     catalog_field_evidence,
     catalog_record_evidence,
     decode_catalog_date_field_strict,
+    decode_credito_ausencia_strict,
     decode_credito_positivo_strict,
     decode_deadline_strict,
     decode_delegation_clause_strict,
@@ -747,6 +748,96 @@ def analyze_norma_budget_and_numerals(
                     )
                 )
                 continue
+
+            # Check bounded-absence closure over complete post-CF/88 act text (Wave 3 / Issue 7).
+            if (
+                cleg.fonte == "ausente"
+                and not cleg.eh_loa
+                and not cleg.eh_extraordinario
+                and meta.ementa
+                and parsed.source_length > 0
+                and data_sancao_int is not None
+                and data_sancao_int >= CF88_EFFECTIVE_DATE
+                and (full_span := parsed.slice_span(0, parsed.source_length))
+                is not None
+            ):
+                full_norma_ev = text_span_evidence(
+                    meta, parsed, full_span, "credito_norma_completa"
+                )
+                decoded_aus = decode_credito_ausencia_strict(
+                    tipo_sigla=meta.tipo_sigla,
+                    ementa=meta.ementa,
+                    data_sancao_yyyymmdd=data_sancao_int,
+                    full_text=full_norma_ev.trecho_exato,
+                    norma_snapshot=full_norma_ev.snapshot,
+                    norma_sha256=full_norma_ev.sha256,
+                    norma_inicio=full_norma_ev.inicio,
+                    norma_fim=full_norma_ev.fim,
+                    norma_linha_inicio=full_norma_ev.linha_inicio,
+                    norma_linha_fim=full_norma_ev.linha_fim,
+                    expected_fonte=cleg.fonte,
+                    expected_teto_centavos=cleg.teto_centavos,
+                )
+                if decoded_aus is not None:
+                    evidencias = [
+                        *catalog_record_evidence(meta, "cat_norma"),
+                        catalog_field_evidence(meta, "ementa", "cat_norma_ementa"),
+                        full_norma_ev,
+                    ]
+                    obs_kind = str(decoded_aus["obs_kind"])
+                    teto_aus = decoded_aus["teto_centavos"]
+                    rev_suffix = (
+                        ", na redação promulgada (norma posteriormente revogada)"
+                        if parsed.self_revogada
+                        else ""
+                    )
+                    if obs_kind == "fonteAusenteComTeto":
+                        detalhe = (
+                            "Autoriza crédito adicional sem indicar modalidade de fonte de recursos do art. 43 "
+                            "da Lei Federal nº 4.320/1964 ou dotação orçamentária no texto integral "
+                            f"(CF/88, art. 167, V){rev_suffix}"
+                        )
+                    elif obs_kind == "fonteAusenteTetoIndefinido":
+                        detalhe = (
+                            "Autoriza crédito adicional sem indicar modalidade de fonte de recursos do art. 43 "
+                            "da Lei Federal nº 4.320/1964 ou dotação orçamentária no texto integral "
+                            "e com teto definido por fórmula ou remissão sem valor monetário explícito "
+                            f"(CF/88, art. 167, V){rev_suffix}"
+                        )
+                    else:
+                        detalhe = (
+                            "Autoriza crédito adicional sem indicar modalidade de fonte de recursos do art. 43 "
+                            "da Lei Federal nº 4.320/1964 ou dotação orçamentária nem teto monetário "
+                            "no texto integral "
+                            f"(CF/88, art. 167, V e VII){rev_suffix}"
+                        )
+                    achados.append(
+                        Achado(
+                            prefixo="cred_legal",
+                            categoria="credito_adicional_sem_fonte_ou_ilimitado",
+                            grau="certo",
+                            urn_origem=meta.urn,
+                            norma_origem=label_origem,
+                            url_origem=meta.url_norma,
+                            urn_alvo=meta.urn,
+                            norma_alvo=label_origem,
+                            url_alvo=meta.url_norma,
+                            artigo=cleg.artigo,
+                            paragrafo=0,
+                            detalhe=detalhe,
+                            trecho=cleg.snippet,
+                            payload={
+                                "eh_loa": cleg.eh_loa,
+                                "eh_extraordinario": cleg.eh_extraordinario,
+                                "teto_centavos": teto_aus,
+                                "fonte": cleg.fonte,
+                                "cobertura_centavos": None,
+                            },
+                            evidencias=evidencias,
+                            extracao="verificada_no_kernel",
+                        )
+                    )
+                    continue
 
             evidencias = []
             if cleg.auth_span is not None:
