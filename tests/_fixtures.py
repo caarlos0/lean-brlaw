@@ -94,6 +94,31 @@ def _normalize_html_ws(fragment: str) -> str:
     return re.sub(r"\s+(/?>)", r"\1", re.sub(r"\s+", " ", fragment)).strip()
 
 
+def _strip_noscript(html: str) -> str:
+    return re.sub(r"<noscript\b[^>]*>[\s\S]*?</noscript>", "", html, flags=re.I)
+
+
+def _extract_element_by_id(html: str, element_id: str, tag: str = "div") -> str | None:
+    open_re = re.compile(
+        rf"<{tag}\b[^>]*\bid=\"{re.escape(element_id)}\"[^>]*>",
+        re.I,
+    )
+    m = open_re.search(html)
+    if not m:
+        return None
+    token_re = re.compile(rf"<(/?){tag}\b([^>]*)>", re.I)
+    depth = 1
+    for tok in token_re.finditer(html, m.end()):
+        is_close = bool(tok.group(1))
+        attrs = tok.group(2)
+        if not is_close and attrs.rstrip().endswith("/"):
+            continue
+        depth += -1 if is_close else 1
+        if depth == 0:
+            return html[m.end() : tok.start()]
+    return None
+
+
 def _extract_css_block(css: str, header_pattern: str) -> str | None:
     m = re.search(rf"{header_pattern}\s*\{{", css)
     if not m:
@@ -147,6 +172,7 @@ EXPECTED_CATEGORIES = {
     "receita_alienacao_despesa_corrente_lrf",
     "beneficio_fiscal_lrf_art14",
     "beneficio_pj_longo_prazo_lrf_art14a",
+    "subvencao_lrf_art26",
     "remissao_dispositivo_duplicado",
     "vinculacao_salario_minimo",
     "anexo_normativo_ausente",
@@ -1772,6 +1798,79 @@ def _build_negative_control_cases() -> list[dict]:
                 "payload_subset": {
                     "tipo_prazo": "vigencia_beneficio",
                     "prazo_meses": 72,
+                },
+            },
+        },
+        {
+            "name": "subvencao_lrf_art26",
+            "categoria": "subvencao_lrf_art26",
+            "lean_token": "BrLaw.Evidencia.SubvencaoLrfArt26Confere",
+            "bad": [
+                (
+                    _make_meta(9450, "LO", "9450", "2024-06-15"),
+                    (
+                        "Dispõe sobre as diretrizes para a elaboração da lei orçamentária de 2025.\n"
+                        "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                        "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        "Art. 2º É vedada a concessão de subvenção social ou auxílio financeiro a entidades privadas com fins lucrativos.\n"
+                    ),
+                ),
+                (
+                    _make_meta(9451, "LO", "9451", "2025-03-10"),
+                    (
+                        "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                        "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 (cinquenta mil reais) à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n"
+                        "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n"
+                    ),
+                ),
+            ],
+            "clean": [
+                # Pre-LRF granting law (2000-05-04) is excluded
+                [
+                    (
+                        _make_meta(9450, "LO", "9450", "1999-06-15"),
+                        (
+                            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                            "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2000.\n"
+                            "Art. 2º É vedada a concessão de subvenção social ou auxílio financeiro a entidades privadas com fins lucrativos.\n"
+                        ),
+                    ),
+                    (
+                        _make_meta(9451, "LO", "9451", "2000-05-04"),
+                        (
+                            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                            "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n"
+                        ),
+                    ),
+                ],
+                # Different fiscal year LDO (LDO 2026 vs 2025 grant, mirroring MCR LDO 5643/2025)
+                [
+                    (
+                        _make_meta(9452, "LO", "9452", "2025-07-02"),
+                        (
+                            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                            "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2026.\n"
+                            "Art. 2º É vedada a concessão de subvenção social ou auxílio financeiro a entidades privadas com fins lucrativos.\n"
+                        ),
+                    ),
+                    (
+                        _make_meta(9453, "LO", "9453", "2025-03-10"),
+                        (
+                            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+                            "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n"
+                        ),
+                    ),
+                ],
+            ],
+            "expect": {
+                "artigo": 100,
+                "payload_subset": {
+                    "contradicao": "vedacao_expressa_ldo",
+                    "exercicio": 2025,
+                    "exercicio_referencia": 2025,
+                    "alvo_ato": "entidade_com_fins_lucrativos",
+                    "alvo_vedado_ldo": "entidade_com_fins_lucrativos",
+                    "valor_centavos": 5000000,
                 },
             },
         },

@@ -178,13 +178,12 @@ class TestSiteSocialMetaTags(unittest.TestCase):
         self.assertTrue(root_el.tag.endswith("}svg") or root_el.tag == "svg")
 
     def test_hub_head_social_icons_and_manifest_assets(self) -> None:
-        from scripts import gen_hub
-        from scripts.city_config import load_registry
+        from scripts import city_config, gen_hub
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for active_city in load_registry().active_cities():
-                res_dir = root / "resultados" / active_city.slug
+            for city in city_config.load_registry().active_cities():
+                res_dir = root / "resultados" / city.slug
                 res_dir.mkdir(parents=True)
                 (res_dir / "resumo.json").write_text(
                     json.dumps(
@@ -331,6 +330,7 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             "receita_alienacao_despesa_corrente_lrf": 38,
             "beneficio_fiscal_lrf_art14": 39,
             "beneficio_pj_longo_prazo_lrf_art14a": 40,
+            "subvencao_lrf_art26": 41,
         }
 
         self.assertEqual(

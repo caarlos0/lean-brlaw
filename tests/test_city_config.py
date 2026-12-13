@@ -18,7 +18,13 @@ from scripts.city_config import (
     load_city,
     load_registry,
 )
-from scripts.sources.sapl import NormaMeta
+from scripts.sources.sapl import (
+    NormaMeta,
+    SaplConfig,
+    extract_texto_articulado_html,
+    fetch_texto_articulado_norma_ids,
+    iter_normas,
+)
 
 REGISTRY = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
 
@@ -32,8 +38,25 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.slug, "mcr")
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
-        self.assertEqual([c.slug for c in load_active_cities()], ["mcr", "ero"])
+        self.assertEqual(
+            [c.slug for c in load_active_cities()], ["mcr", "gua", "sth", "ero"]
+        )
+        gua = load_city("gua")
+        self.assertEqual(gua.slug, "gua")
+        self.assertEqual(gua.lean_module_prefix, "Gua")
+        self.assertEqual(gua.ibge, 4108809)
+        self.assertEqual(gua.source_label, "SAPL")
+        self.assertEqual(gua.source_url, "https://sapl.guaira.pr.leg.br/")
+        self.assertEqual(gua.sapl.base_url, "https://sapl.guaira.pr.leg.br")
+        self.assertEqual(gua.sapl.municipio, "Guaíra")
+        self.assertEqual(gua.act_type_ids, (1, 2, 6, 8))
+        self.assertEqual(gua.default_act_type_id, 2)
+        self.assertEqual(gua.organic_law_source_id, 1704)
+        self.assertEqual(gua.organic_law_amendment_ids, (1401, 1294, 1293, 1292, 1291))
+        self.assertEqual(len(gua.legislaturas), 18)
+        self.assertEqual(len(gua.prefeitos), 14)
         ero = load_city("ero")
+        self.assertEqual(ero.slug, "ero")
         self.assertEqual(ero.lean_module_prefix, "Ero")
         self.assertEqual(ero.ibge, 4107538)
         self.assertEqual(ero.source_label, "SAPL")
@@ -57,6 +80,17 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(city.prefeitos), 15)
         self.assertEqual(city.date_overrides[11292].data_efetiva, "2024-12-18")
         self.assertEqual(city.quality_exempt_mixed_case, {"PreviMCR"})
+
+        sth = load_city("sth")
+        self.assertEqual(sth.slug, "sth")
+        self.assertEqual(sth.lean_module_prefix, "Sth")
+        self.assertEqual(sth.ibge, 4123501)
+        self.assertEqual(sth.sapl.base_url, "https://sapl.santahelena.pr.leg.br")
+        self.assertEqual(dict(sth.sapl.tipo_sigla_aliases), {"LEI": "LO"})
+        self.assertEqual(sth.organic_law_source_id, 707)
+        self.assertEqual(len(sth.legislaturas), 8)
+        self.assertEqual(len(sth.prefeitos), 8)
+
         for slug in ("mer", "nsr", "tol", "cac"):
             with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "planned"):
                 load_city(slug)
@@ -65,7 +99,7 @@ class TestCityConfig(unittest.TestCase):
 
     def test_malformed_registry_is_rejected_before_selection(self) -> None:
         override = REGISTRY.split("[[cities.mcr.date_overrides]]", 1)[1].split(
-            "[cities.ero]", 1
+            "[cities.gua]", 1
         )[0]
         cases = (
             (
@@ -151,9 +185,14 @@ class TestCityConfig(unittest.TestCase):
                 "Invalid override effective date",
             ),
             (
-                "[cities.ero]",
-                "[[cities.mcr.date_overrides]]" + override + "[cities.ero]",
+                "[cities.gua]",
+                "[[cities.mcr.date_overrides]]" + override + "[cities.gua]",
                 "Duplicate override source_id",
+            ),
+            (
+                'tipo_sigla_aliases = { LEI = "LO" }',
+                'tipo_sigla_aliases = { LEI = "" }',
+                "SAPL tipo_sigla_aliases must map non-empty strings",
             ),
             (
                 'source_url = "https://camaramercedes.atende.net/transparencia/item/legislacao-municipal"',
@@ -204,7 +243,7 @@ class TestCityConfig(unittest.TestCase):
 
     def test_city_paths_isolate_overlapping_source_ids(self) -> None:
         mcr_section = REGISTRY[
-            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.ero]")
+            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.gua]")
         ]
         other_section = (
             mcr_section.replace("cities.mcr", "cities.alt")
@@ -326,3 +365,138 @@ class TestCityConfig(unittest.TestCase):
                     "mcr",
                 )
                 self.assertFalse((root / "resultados/achados.json").exists())
+
+    def test_sapl_tipo_sigla_aliases_and_texto_articulado(self) -> None:
+        from scripts.parse_norma import parse_norma_text
+
+        cfg = SaplConfig(
+            base_url="https://sapl.santahelena.pr.leg.br",
+            municipio="Santa Helena",
+            estado="Paraná",
+            tipo_sigla_aliases={"LEI": "LO"},
+        )
+        fake_tipos = {1: ("LEI", "Lei Ordinária")}
+        fake_page = {
+            "results": [
+                {
+                    "id": 2157,
+                    "tipo": 1,
+                    "numero": "2951",
+                    "ano": 2022,
+                    "data": "2022-05-10",
+                    "data_publicacao": "2022-05-11",
+                    "ementa": "Autoriza abertura de crédito.",
+                    "texto_integral": None,
+                }
+            ],
+            "pagination": {"next_page": None},
+        }
+        with (
+            mock.patch("scripts.sources.sapl.fetch_tipos", return_value=fake_tipos),
+            mock.patch("scripts.sources.sapl._get_json", return_value=fake_page),
+        ):
+            normas = list(iter_normas(cfg, tipo_ids=[1]))
+        self.assertEqual(len(normas), 1)
+        self.assertEqual(normas[0].tipo_sigla, "LO")
+        self.assertEqual(
+            normas[0].urn,
+            "urn:lex:br;parana;santa.helena:municipal:lei:2022-05-10;2951",
+        )
+
+        ta_html = """
+        <div class="cp">
+          <div class="cp-linha-vigencias"><a class="vigencia-active">10/05/2022</a></div>
+          <div class="dpt">
+            <div class="dptt">Art. 1º Fica alterado o art. 2º da Lei 100/2020.</div>
+            <div class="bloco_alteracao">
+              <div class="caput">Art. 2º Nova redação do art. 2º.</div>
+              <div class="caput">Art. 2º Duplicado dentro do bloco de alteração.</div>
+            </div>
+            <div class="desativado"><div class="dptt">Art. 1º Redação antiga desativada.</div></div>
+            <div class="dptt">Art. 2º Esta Lei entra em vigor na data de sua publicação.</div>
+            <div class="anexo">
+              <div class="dptt">Anexo I</div>
+              <div class="dptt">I - item do anexo</div>
+              <div class="dptt">I - item duplicado no anexo</div>
+            </div>
+          </div>
+        </div>
+        """
+        extracted = extract_texto_articulado_html(ta_html)
+        assert extracted is not None
+        self.assertNotIn("Redação antiga desativada", extracted)
+        self.assertNotIn("10/05/2022", extracted)
+        self.assertIn('"Art. 2º Nova redação do art. 2º."', extracted)
+        self.assertIn("ANEXO I", extracted)
+
+        parsed = parse_norma_text(extracted)
+        self.assertEqual([a.numero for a in parsed.artigo_ocorrencias], [1, 2])
+        self.assertEqual(parsed.artigo_ocorrencias[1].incisos, [])
+
+        ta_pages = [
+            {
+                "results": [{"id": 2, "sigla": "NJ"}],
+                "pagination": {"links": {"next": None}},
+            },
+            {
+                "results": [
+                    {"object_id": 10, "privacidade": 0},
+                    {"object_id": 99, "privacidade": 1},
+                ],
+                "pagination": {
+                    "links": {
+                        "next": (
+                            "https://sapl.santahelena.pr.leg.br"
+                            "/api/compilacao/textoarticulado/?page=2"
+                        )
+                    }
+                },
+            },
+            {
+                "results": [
+                    {"object_id": 20, "privacidade": 0},
+                ],
+                "pagination": {"links": {"next": None}},
+            },
+        ]
+        with mock.patch("scripts.sources.sapl.http_get_json", side_effect=ta_pages):
+            self.assertEqual(fetch_texto_articulado_norma_ids(cfg), {10, 20})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_dir = root / "pdf"
+            txt_dir = root / "txt"
+            pdf_dir.mkdir()
+            txt_dir.mkdir()
+            meta = NormaMeta(
+                urn="urn:lex:br;parana;santa.helena:municipal:lei:2022-05-10;2951",
+                source_id=2157,
+                tipo_id=1,
+                tipo_sigla="LO",
+                tipo_descricao="Lei Ordinária",
+                numero="2951",
+                ano=2022,
+                data="2022-05-10",
+                data_publicacao="2022-05-11",
+                ementa="Autoriza abertura de crédito.",
+                url_norma="https://sapl.santahelena.pr.leg.br/norma/2157",
+                url_pdf=None,
+            )
+            urn, text, status = run_mcr._process_one(
+                meta,
+                pdf_dir=pdf_dir,
+                txt_dir=txt_dir,
+                skip_download=False,
+                ocr=False,
+                ocr_max_pages=0,
+                ta_fetcher=lambda m: (
+                    f"Art. 1º Texto articulado da norma {m.source_id}.\n"
+                ),
+            )
+            self.assertEqual(urn, meta.urn)
+            self.assertEqual(status, "sapl_ta")
+            assert text is not None
+            self.assertIn("Texto articulado da norma 2157", text)
+            self.assertIn(
+                "Texto articulado da norma 2157", (txt_dir / "2157.txt").read_text()
+            )

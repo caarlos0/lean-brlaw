@@ -36,6 +36,7 @@ from scripts.parse_norma import parse_norma_text
 from scripts.run_mcr import extract_corpus_texts
 from scripts.sources.sapl import NormaMeta, save_catalog
 from tests._fixtures import (
+    _extract_element_by_id,
     _load_generated_site,
     _normalize_html_ws,
 )
@@ -653,13 +654,9 @@ class TestLegislatureRankings(unittest.TestCase):
             self.assertLess(home_stats_idx, home_leg_idx)
             self.assertLess(home_leg_idx, home_about_idx)
 
-            home_section_match = re.search(
-                r'<main class="content" id="view-home">(.*?)</main>',
-                html,
-                re.S,
-            )
-            self.assertIsNotNone(home_section_match)
-            home_section_html = home_section_match.group(1)
+            home_section_html = _extract_element_by_id(html, "view-home")
+            self.assertIsNotNone(home_section_html)
+            assert home_section_html is not None
 
             # Copy, a11y, mobile CSS, flat hairline style (no box-shadow), no arrow glyphs in links
             self.assertIn(

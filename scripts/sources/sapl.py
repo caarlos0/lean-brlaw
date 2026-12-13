@@ -8,14 +8,17 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterable
-from dataclasses import asdict, dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import asdict, dataclass, field
+from html.parser import HTMLParser
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 from scripts.urn import build_urn
@@ -31,6 +34,9 @@ class SaplConfig:
     municipio: str
     esfera: str = "M"
     delay_seconds: float = 0.2
+    tipo_sigla_aliases: Mapping[str, str] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 @dataclass
@@ -119,7 +125,8 @@ def iter_normas(
     tipos = fetch_tipos(cfg)
     out: list[NormaMeta] = []
     for tipo_id in tipo_ids:
-        sigla, desc = tipos.get(tipo_id, (f"T{tipo_id}", f"Tipo {tipo_id}"))
+        raw_sigla, desc = tipos.get(tipo_id, (f"T{tipo_id}", f"Tipo {tipo_id}"))
+        sigla = cfg.tipo_sigla_aliases.get(raw_sigla.strip(), raw_sigla)
         params = urllib.parse.urlencode(
             {"format": "json", "tipo": tipo_id, "page_size": 100}
         )
@@ -423,6 +430,281 @@ def save_votacoes_cache(cache_data: dict | list[dict], path: Path) -> None:
             "errors": list(cache_data.get("errors") or []),
         }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+_HTML_VOID_TAGS = frozenset(
+    {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    }
+)
+_TA_SKIP_CLASSES = frozenset(
+    {
+        "cp-linha-vigencias",
+        "vigencia-active",
+        "tipo-vigencias",
+        "dn",
+        "desativado",
+    }
+)
+_TA_BLOCO_PROVISION_CLASSES = frozenset(
+    {
+        "caput",
+        "paragrafo",
+        "inciso",
+        "alinea",
+        "item",
+        "omissis",
+        "titulo",
+        "capitulo",
+        "secao",
+        "subsecao",
+        "parte",
+        "livro",
+        "anexo",
+        "ementa",
+        "texto_n_estruturado",
+    }
+)
+_TA_LINE_BREAK_TAGS = frozenset({"p", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6"})
+_RE_HORIZONTAL_SPACE = re.compile(r"[ \t]+")
+
+
+class _SaplTextoArticuladoParser(HTMLParser):
+    """Extract active plain text from SAPL's rendered `/norma/<id>/ta` `<div class="cp">`."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.lines: list[str] = []
+        self._depth = 0
+        self._cp_depth: int | None = None
+        self._skip_depth: int | None = None
+        self._bloco_depth: int | None = None
+        self._anexo_depth: int | None = None
+        self._block_depth: int | None = None
+        self._block_in_bloco = False
+        self._block_in_anexo = False
+        self._block_parts: list[str] = []
+        self._seen_para_in_block = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        is_void = tag in _HTML_VOID_TAGS
+        if not is_void:
+            self._depth += 1
+
+        attr_map = dict(attrs)
+        classes = frozenset((attr_map.get("class") or "").split())
+
+        if self._cp_depth is None:
+            if not is_void and tag == "div" and "cp" in classes:
+                self._cp_depth = self._depth
+            return
+
+        if self._skip_depth is not None:
+            return
+
+        if not is_void and (tag in {"script", "style"} or (classes & _TA_SKIP_CLASSES)):
+            self._skip_depth = self._depth
+            return
+
+        if (
+            not is_void
+            and self._bloco_depth is None
+            and tag == "div"
+            and "bloco_alteracao" in classes
+        ):
+            self._bloco_depth = self._depth
+            return
+
+        if (
+            not is_void
+            and self._anexo_depth is None
+            and self._bloco_depth is None
+            and tag == "div"
+            and "anexo" in classes
+        ):
+            self._anexo_depth = self._depth
+            return
+
+        if not is_void and self._block_depth is None and tag == "div":
+            if self._bloco_depth is None and "dptt" in classes:
+                self._block_depth = self._depth
+                self._block_in_bloco = False
+                self._block_in_anexo = self._anexo_depth is not None
+                self._block_parts = []
+                self._seen_para_in_block = False
+                return
+            if self._bloco_depth is not None and (
+                classes & _TA_BLOCO_PROVISION_CLASSES
+            ):
+                self._block_depth = self._depth
+                self._block_in_bloco = True
+                self._block_in_anexo = False
+                self._block_parts = []
+                self._seen_para_in_block = False
+                return
+
+        if self._block_depth is None:
+            return
+
+        if tag == "br":
+            self._block_parts.append("\n")
+        elif tag in _TA_LINE_BREAK_TAGS:
+            if self._seen_para_in_block:
+                self._block_parts.append("\n")
+            self._seen_para_in_block = True
+        elif tag in {"td", "th"}:
+            if self._block_parts and not self._block_parts[-1].endswith(("\n", " ")):
+                self._block_parts.append(" ")
+        elif tag == "a" and "nota-alteracao" in classes:
+            if self._block_parts and not self._block_parts[-1].endswith(("\n", " ")):
+                self._block_parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _HTML_VOID_TAGS:
+            return
+        self._depth = max(0, self._depth - 1)
+        if self._skip_depth is not None and self._depth < self._skip_depth:
+            self._skip_depth = None
+        if self._block_depth is not None and self._depth < self._block_depth:
+            self._flush_block()
+            self._block_depth = None
+        if self._bloco_depth is not None and self._depth < self._bloco_depth:
+            self._bloco_depth = None
+        if self._anexo_depth is not None and self._depth < self._anexo_depth:
+            self._anexo_depth = None
+        if self._cp_depth is not None and self._depth < self._cp_depth:
+            self._cp_depth = None
+
+    def handle_data(self, data: str) -> None:
+        if self._block_depth is None or self._skip_depth is not None:
+            return
+        cleaned = data.replace("\xa0", " ").replace("\r", " ").replace("\n", " ")
+        self._block_parts.append(cleaned)
+
+    def _flush_block(self) -> None:
+        raw = "".join(self._block_parts)
+        cleaned_lines = [
+            _RE_HORIZONTAL_SPACE.sub(" ", line).strip() for line in raw.split("\n")
+        ]
+        non_empty = [line for line in cleaned_lines if line]
+        if not non_empty:
+            return
+        if self._block_in_bloco:
+            quoted = [
+                line if line.startswith(('"', "“")) else f'"{line}'
+                for line in non_empty
+            ]
+            if not quoted[-1].endswith(('"', "”")):
+                quoted[-1] = f'{quoted[-1]}"'
+            self.lines.extend(quoted)
+        else:
+            if self._block_in_anexo and non_empty[0].lower().startswith("anexo"):
+                non_empty[0] = non_empty[0].upper()
+            self.lines.extend(non_empty)
+
+
+def extract_texto_articulado_html(html_text: str) -> str | None:
+    """Extract clean plain text from a SAPL `/norma/<id>/ta` HTML page."""
+    parser = _SaplTextoArticuladoParser()
+    parser.feed(html_text)
+    parser.close()
+    text = "\n".join(parser.lines).strip()
+    return text or None
+
+
+def fetch_texto_articulado_norma_ids(
+    cfg: SaplConfig,
+    *,
+    timeout: int = 30,
+    urlopen: Callable[..., Any] = urllib.request.urlopen,
+) -> set[int]:
+    """Return `source_id`s of public Norma Jurídica records that expose a SAPL TextoArticulado."""
+    base = cfg.base_url.rstrip("/")
+    nj_tipo_id: int | None = None
+    tipos_url: str | None = (
+        f"{base}/api/compilacao/tipotextoarticulado/?format=json&page_size=100"
+    )
+    while tipos_url:
+        try:
+            data = http_get_json(tipos_url, timeout=timeout, urlopen=urlopen)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            return set()
+        for item in data.get("results", []):
+            if str(item.get("sigla") or "").strip().upper() == "NJ":
+                nj_tipo_id = _parse_optional_int_id(item.get("id"))
+                break
+        if nj_tipo_id is not None:
+            break
+        next_url = data.get("pagination", {}).get("links", {}).get("next")
+        tipos_url = _normalize_https(next_url, cfg.base_url)
+
+    if nj_tipo_id is None:
+        return set()
+
+    norma_ids: set[int] = set()
+    params = urllib.parse.urlencode(
+        {"format": "json", "tipo_ta": nj_tipo_id, "page_size": 100}
+    )
+    url: str | None = f"{base}/api/compilacao/textoarticulado/?{params}"
+    seen_urls: set[str] = set()
+    while url and url not in seen_urls:
+        seen_urls.add(url)
+        try:
+            data = http_get_json(url, timeout=timeout, urlopen=urlopen)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            break
+        for item in data.get("results", []):
+            if item.get("privacidade") not in (0, None):
+                continue
+            oid = _parse_optional_int_id(item.get("object_id"))
+            if oid is not None:
+                norma_ids.add(oid)
+        next_url = data.get("pagination", {}).get("links", {}).get("next")
+        url = _normalize_https(next_url, cfg.base_url)
+        if url and cfg.delay_seconds > 0:
+            time.sleep(cfg.delay_seconds)
+    return norma_ids
+
+
+def fetch_texto_articulado_text(
+    base_url: str,
+    source_id: int,
+    *,
+    delay_seconds: float = 0.05,
+    timeout: int = 30,
+    urlopen: Callable[..., Any] = urllib.request.urlopen,
+) -> str | None:
+    """Fetch and extract plain text from a SAPL `/norma/<source_id>/ta` page."""
+    url = f"{base_url.rstrip('/')}/norma/{source_id}/ta"
+    req = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"}
+    )
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except (
+        urllib.error.URLError,
+        http.client.HTTPException,
+        TimeoutError,
+        OSError,
+    ):
+        return None
+    if delay_seconds > 0:
+        time.sleep(delay_seconds)
+    return extract_texto_articulado_html(raw)
 
 
 def load_votacoes_cache_data(path: Path) -> dict:

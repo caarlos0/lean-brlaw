@@ -1773,6 +1773,247 @@ class TestLeanKernelFixtures(unittest.TestCase):
                         self.assertNotEqual(result.returncode, 0, output)
                         self.assertIn("decide", output)
 
+    def test_lrf_art26_tampering_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify Lean kernel proofs and tampering for LRF art. 26",
+        )
+        header = "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+        fixtures = [
+            # LDO for FY 2025 with for-profit prohibition, purpose prohibition, and cap
+            (
+                _make_meta(9800, "LO", "9800", "2024-06-20"),
+                header
+                + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                + "Art. 18. É vedada a concessão de subvenção social ou auxílio financeiro a entidades privadas com fins lucrativos.\n"
+                + "Art. 19. Fica proibida a concessão de subvenção social a entidades privadas para eventos festivos.\n"
+                + "Art. 20. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+            ),
+            # LOA for FY 2025 with exclusive beneficiary earmark
+            (
+                _make_meta(9801, "LO", "9801", "2024-12-10"),
+                header
+                + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                + "Art. 8º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Comunitária Alfa, CNPJ 11.222.333/0001-44.\n",
+            ),
+            # Additional credit for FY 2025 with exclusive purpose earmark
+            (
+                _make_meta(9802, "LO", "9802", "2025-02-15"),
+                header
+                + "Art. 1º Fica o Poder Executivo autorizado a abrir crédito adicional especial no orçamento vigente de 2025.\n"
+                + "Art. 2º A dotação 06.01.28.846.0603.0002 é restrita à aplicação exclusivamente em ações de saúde hospitalar.\n",
+            ),
+            # Grant 1: for-profit entity violating LDO art. 18
+            (
+                _make_meta(9810, "LO", "9810", "2025-03-10"),
+                header
+                + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+            ),
+            # Grant 2: prohibited purpose (eventos festivos) violating LDO art. 19
+            (
+                _make_meta(9811, "LO", "9811", "2025-04-02"),
+                header
+                + "Art. 1º Fica o Prefeito Municipal autorizado a conceder auxílio financeiro no valor de R$ 80.000,00 à Associação Comunitária Beta, CNPJ 22.333.444/0001-10, para realização de rodeio e eventos festivos.\n",
+            ),
+            # Grant 3: exceeds LDO cap (R$\u202f150.000,00 > R$ 100.000,00; also exercises U+202F parity)
+            (
+                _make_meta(9812, "LO", "9812", "2025-05-05"),
+                header
+                + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$\u202f150.000,00 à Associação de Assistência Social Esperança, CNPJ 33.444.555/0001-20.\n",
+            ),
+            # Grant 4: beneficiary mismatch against LOA 9801
+            (
+                _make_meta(9813, "LO", "9813", "2025-06-12"),
+                header
+                + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Comunitária Gama, CNPJ 99.888.777/0001-55.\n"
+                + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+            ),
+            # Grant 5: purpose mismatch against additional credit 9802 (with explicit law citation)
+            (
+                _make_meta(9814, "LO", "9814", "2025-07-01"),
+                header
+                + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 35.000,00 à Associação Cultural Rondon, CNPJ 44.555.666/0001-88, para atividades de teatro e cultura.\n"
+                + "Art. 2º As despesas previstas no art. 1º correrão à conta da dotação 06.01.28.846.0603.0002 da Lei nº 9802/2025.\n",
+            ),
+        ]
+        achados, _ = _run_fixture(fixtures)
+        claims = [asdict(a) for a in achados if a.categoria == "subvencao_lrf_art26"]
+        self.assertEqual(len(claims), 5)
+        content, count = _render_module("LrfArt26KernelCheck", claims)
+        self.assertEqual(count, 5)
+
+        span_re = re.compile(
+            r'trechoExato := "((?:[^"\\]|\\.)*)", inicio := (\d+), fim := (\d+)'
+        )
+
+        def _replace_span_sub(lean_src: str, old_sub: str, new_sub: str) -> str:
+            replaced = False
+
+            def _sub(match: re.Match[str]) -> str:
+                nonlocal replaced
+                raw = match.group(1)
+                if replaced or old_sub not in raw:
+                    return match.group(0)
+                replaced = True
+                new_raw = raw.replace(old_sub, new_sub, 1)
+                ini = int(match.group(2))
+                old_fim = int(match.group(3))
+                delta = len(new_sub) - len(old_sub)
+                return f'trechoExato := "{new_raw}", inicio := {ini}, fim := {old_fim + delta}'
+
+            out = span_re.sub(_sub, lean_src)
+            self.assertTrue(replaced, f"Span substring {old_sub!r} not found")
+            return out
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "LrfArt26.lean"
+            for mut_name, span_repls, raw_repls in (
+                ("valid_all_5", [], []),
+                (
+                    "pre_lrf_date",
+                    [('\\"data\\":\\"2025-03-10\\"', '\\"data\\":\\"2000-05-04\\"')],
+                    [("20250310 20240620", "20000504 20240620")],
+                ),
+                (
+                    "post_grant_reference_date",
+                    [('\\"data\\":\\"2024-06-20\\"', '\\"data\\":\\"2025-06-20\\"')],
+                    [("20250310 20240620", "20250310 20250620")],
+                ),
+                (
+                    "mismatched_ldo_year",
+                    [
+                        (
+                            "diretrizes orçamentárias para o exercício de 2025.",
+                            "diretrizes orçamentárias para o exercício de 2026.",
+                        )
+                    ],
+                    [
+                        (
+                            "(.vedacaoExpressaLdo 2025 .entidadeComFinsLucrativos .entidadeComFinsLucrativos)",
+                            "(.vedacaoExpressaLdo 2026 .entidadeComFinsLucrativos .entidadeComFinsLucrativos)",
+                        )
+                    ],
+                ),
+                (
+                    "ldo_with_exception_proviso",
+                    [
+                        (
+                            "entidades privadas com fins lucrativos.",
+                            "entidades privadas com fins lucrativos, salvo lei específica.",
+                        )
+                    ],
+                    [],
+                ),
+                (
+                    "grant_equal_to_cap",
+                    [("R$\u202f150.000,00", "R$\u202f100.000,00")],
+                    [
+                        (
+                            "15000000 (.tetoValorLdoExcedido 2025 10000000)",
+                            "10000000 (.tetoValorLdoExcedido 2025 10000000)",
+                        )
+                    ],
+                ),
+                (
+                    "periodic_award_vs_cap",
+                    [
+                        (
+                            "R$\u202f150.000,00 à Associação",
+                            "R$\u202f150.000,00 mensais à Associação",
+                        )
+                    ],
+                    [],
+                ),
+                (
+                    "same_cnpj_root",
+                    [("99.888.777/0001-55", "11.222.333/0002-25")],
+                    [('"99888777" "11222333"', '"11222333" "11222333"')],
+                ),
+                (
+                    "non_exclusive_loa_earmark",
+                    [
+                        (
+                            "destina-se exclusivamente à Associação Comunitária Alfa",
+                            "destina-se à Associação Comunitária Alfa",
+                        )
+                    ],
+                    [],
+                ),
+                (
+                    "negated_exclusivity",
+                    [
+                        (
+                            "destina-se exclusivamente à Associação Comunitária Alfa",
+                            "destina-se não exclusivamente à Associação Comunitária Alfa",
+                        )
+                    ],
+                    [],
+                ),
+                (
+                    "bare_nature_of_expense_code",
+                    [
+                        ("02.017.08.241.0065.2091", "3.1.50.43.0000"),
+                        ("02.017.08.241.0065.2091", "3.1.50.43.0000"),
+                    ],
+                    [
+                        (
+                            '"02.017.08.241.0065.2091" "02.017.08.241.0065.2091"',
+                            '"3.1.50.43.0000" "3.1.50.43.0000"',
+                        )
+                    ],
+                ),
+                (
+                    "wrong_cited_municipal_law",
+                    [("da Lei nº 9802/2025.", "da Lei nº 9999/2025.")],
+                    [],
+                ),
+                (
+                    "uncited_additional_credit",
+                    [
+                        (
+                            "06.01.28.846.0603.0002 da Lei nº 9802/2025.",
+                            "06.01.28.846.0603.0002.",
+                        )
+                    ],
+                    [],
+                ),
+                (
+                    "procurement_exclusion",
+                    [
+                        (
+                            "conceder subvenção social no valor de R$ 50.000,00",
+                            "celebrar contrato administrativo por licitação de R$ 50.000,00",
+                        )
+                    ],
+                    [],
+                ),
+                (
+                    "corrupted_sha256",
+                    [],
+                    [(claims[0]["evidencias"][0]["sha256"], "0" * 64)],
+                ),
+            ):
+                with self.subTest(mutation=mut_name):
+                    lean = content
+                    for old_sub, new_sub in span_repls:
+                        lean = _replace_span_sub(lean, old_sub, new_sub)
+                    for old_tok, new_tok in raw_repls:
+                        self.assertIn(old_tok, lean, f"Token {old_tok!r} not found")
+                        lean = lean.replace(old_tok, new_tok, 1)
+                    fixture.write_text(lean, encoding="utf-8")
+                    result = subprocess.run(
+                        [lake, "env", "lean", str(fixture)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                    )
+                    output = result.stdout + result.stderr
+                    if not span_repls and not raw_repls:
+                        self.assertEqual(result.returncode, 0, output)
+                    else:
+                        self.assertNotEqual(result.returncode, 0, output)
+                        self.assertIn("decide", output)
+
     def test_delegacao_decreto_reserva_legal_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self,

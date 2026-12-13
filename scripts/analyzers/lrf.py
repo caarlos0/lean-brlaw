@@ -1,4 +1,4 @@
-"""Detectors for LRF arts. 14, 14-A, 21, and 44."""
+"""Detectors for LRF arts. 14, 14-A, 21, 26, and 44."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from scripts.analyze import (
     text_span_evidence,
     violates_lrf_art21,
 )
+from scripts.analyzers.context import _fmt_brl
 from scripts.parse_norma import ParsedNorma, TextSpan
 from scripts.sources.sapl import NormaMeta
 from scripts.text_utils import fold_latin1_lower, is_valid_ymd, normalize_ascii
@@ -2838,18 +2839,24 @@ def lrf_art14a_clause_links_article(
 
 
 def _extract_operative_clause_spans(
-    parsed: ParsedNorma, sanction_end: int, body_end: int
+    parsed: ParsedNorma,
+    sanction_end: int,
+    body_end: int,
+    *,
+    max_len: int = 384,
+    skip_articles: set[int] | None = None,
 ) -> tuple[list[tuple[int, TextSpan]], list[TextSpan]]:
-    """Extract operative article caputs and complete clause spans (<= 384 chars)."""
+    """Extract operative article caputs and complete clause spans (<= max_len chars)."""
     text = parsed._source_text
     caputs: list[tuple[int, TextSpan]] = []
     all_clauses: list[TextSpan] = []
     seen_ranges: set[tuple[int, int]] = set()
 
     def _add_clause(start: int, end: int) -> TextSpan | None:
-        if not (0 <= start < end <= len(text)) or end - start > 384:
+        if not (0 <= start < end <= len(text)) or end - start > max_len:
             return None
-        if not _is_complete_lrf_clause(text[start:end]):
+        stripped = text[start:end].rstrip(_LRF_WS)
+        if not stripped or stripped[-1] not in ".;":
             return None
         key = (start, end)
         span = parsed.slice_span(start, end)
@@ -2868,6 +2875,7 @@ def _extract_operative_clause_spans(
             or article.revogado
             or article.has_amendment_block
             or article.suspect_ocr
+            or (skip_articles is not None and article.desig in skip_articles)
         ):
             continue
         art_start = article.span.inicio
@@ -2937,7 +2945,11 @@ def _extract_operative_clause_spans(
 
 
 def _prepare_lrf_norm(
-    meta: NormaMeta, parsed: ParsedNorma | None, min_date: int
+    meta: NormaMeta,
+    parsed: ParsedNorma | None,
+    min_date: int,
+    *,
+    skip_calamity: bool = True,
 ) -> tuple[int, object, TextSpan, int, int] | None:
     if (
         parsed is None
@@ -2966,7 +2978,7 @@ def _prepare_lrf_norm(
     heading = _ART44_NONOPERATIVE_HEADING.search(text, sanction.end())
     body_end = heading.start() if heading is not None else len(text)
     operative_body = text[sanction.end() : body_end]
-    if _LRF_NORM_CALAMITY_RE.search(operative_body):
+    if skip_calamity and _LRF_NORM_CALAMITY_RE.search(operative_body):
         return None
     return date, data_ev, sanction_span, sanction.end(), body_end
 
@@ -3318,5 +3330,1894 @@ def analyze_beneficio_pj_longo_prazo_lrf_art14a(
                     extracao="verificada_no_kernel",
                 )
             )
+
+    return findings
+
+
+# ---------------------------------------------------------------------------
+# LRF art. 26 (destinação de recursos ao setor privado e subvenções)
+# ---------------------------------------------------------------------------
+
+_LRF26_WS = " \t\n\r\u00a0\u202f\u2007\u2009"
+_LRF26_WS_RE = re.compile(r"[ \t\n\r\u00a0\u202f\u2007\u2009]+")
+_LRF26_BORDER_CHARS = '.,;:()"“”[]'
+_LRF26_CNPJ_FMT_RE = re.compile(
+    r"^([0-9]{2})\.([0-9]{3})\.([0-9]{3})/([0-9]{4})-([0-9]{2})$"
+)
+_LRF26_CNPJ_MARKERS = frozenset({"cnpj", "cnpj/mf", "cnpj/me"})
+_LRF26_CNPJ_FILLERS = frozenset({"n", "nº", "n°", "no", "sob", "de", "o"})
+_LRF26_FEDERAL_LAWS = frozenset(
+    {(1964, 4320), (2000, 101), (2014, 13019), (1993, 8666), (2021, 14133)}
+)
+_LRF26_LAW_FILLERS = frozenset(
+    {
+        "municipal",
+        "ordinaria",
+        "orcamentaria",
+        "anual",
+        "n",
+        "nº",
+        "n°",
+        "no",
+        "numero",
+    }
+)
+_LRF26_PURPOSE_LABELS: dict[str, str] = {
+    "saude": "saúde",
+    "educacao": "educação",
+    "assistencia_social": "assistência social",
+    "esporte": "esporte",
+    "cultura": "cultura",
+    "agricultura": "agricultura",
+    "habitacao": "habitação",
+    "saneamento": "saneamento",
+    "eventos_festivos": "eventos festivos",
+    "infraestrutura_viaria": "infraestrutura viária",
+}
+
+
+def _lrf26_split_ws(text: str) -> list[str]:
+    return [tok for tok in _LRF26_WS_RE.split(text) if tok]
+
+
+def _lrf26_tokens(text: str) -> list[str]:
+    out: list[str] = []
+    for tok in _lrf26_split_ws(text):
+        norm = normalize_ascii(tok).strip(_CAREER_SEP_CHARS)
+        if norm:
+            out.append(norm)
+    return out
+
+
+@dataclass(frozen=True)
+class LrfArt26GrantClause:
+    artigo: int
+    exercicio_explicito: int | None
+    natureza: str
+    beneficiario: str
+    eh_com_fins_lucrativos: bool
+    valor_centavos: int
+    finalidade: str | None
+    raiz_cnpj: str | None
+    eh_valor_periodico: bool
+
+
+def is_complete_lrf26_clause(text: str) -> bool:
+    if not text or len(text) > 512:
+        return False
+    stripped = text.rstrip(_LRF26_WS)
+    return bool(stripped) and stripped[-1] in ".;"
+
+
+def decode_lrf_art26_budget_earmark(
+    text: str,
+) -> tuple[str, str | None, str | None] | None:
+    """Decode an exclusively earmarked budget line `(chave, raiz_cnpj, finalidade)`."""
+    if not is_complete_lrf26_clause(text):
+        return None
+    chave = decode_lrf_art26_budget_key(text)
+    if chave is None:
+        return None
+    toks = _lrf26_tokens(text)
+    if not _lrf26_has_exclusive_earmark(toks):
+        return None
+    raiz_orc, multi_orc = extract_lrf_art26_unique_cnpj(text)
+    raiz = None if multi_orc else raiz_orc
+    has_benef_earmark = (raiz_orc is not None or multi_orc) or _has_any_seq(
+        (
+            ("exclusivamente", "a", "associacao"),
+            ("exclusivamente", "ao", "clube"),
+            ("exclusivamente", "a", "entidade"),
+            ("exclusivamente", "ao", "instituto"),
+            ("exclusivamente", "a", "fundacao"),
+            ("exclusivamente", "a", "empresa"),
+            ("exclusivamente", "a", "apae"),
+            ("beneficiaria", "exclusiva"),
+            ("beneficiario", "exclusivo"),
+        ),
+        toks,
+    )
+    fin = None if has_benef_earmark else decode_lrf_art26_unique_purpose(toks)
+    if raiz is None and fin is None:
+        return None
+    return (chave, raiz, fin)
+
+
+def _lrf26_valid_cnpj_root(root: str) -> bool:
+    return (
+        len(root) == 8
+        and root.isascii()
+        and root.isdigit()
+        and any(ch != "0" for ch in root)
+    )
+
+
+def _lrf26_extract_unique_brl(text: str) -> int | None:
+    raw_toks = _lrf26_split_ws(text)
+    found: list[int] = []
+    idx = 0
+    while idx < len(raw_toks):
+        limpo = raw_toks[idx].strip(_LRF26_BORDER_CHARS)
+        if limpo in ("R$", "r$"):
+            if idx + 1 >= len(raw_toks):
+                return None
+            num_tok = raw_toks[idx + 1].strip(_LRF26_BORDER_CHARS)
+            val = decode_brl_value_strict(f"R$ {num_tok}")
+            if val is None:
+                return None
+            found.append(val)
+            idx += 2
+            continue
+        if limpo.startswith(("R$", "r$")):
+            num_tok = limpo[2:].strip(_LRF26_BORDER_CHARS)
+            val = decode_brl_value_strict(f"R$ {num_tok}")
+            if val is None:
+                return None
+            found.append(val)
+        idx += 1
+    if len(found) == 1 and found[0] > 0:
+        return found[0]
+    return None
+
+
+def extract_lrf_art26_unique_cnpj(text: str) -> tuple[str | None, bool]:
+    """Mirror BrLaw.Evidencia.extrairCnpjUnicoLrf26."""
+    raw_toks = _lrf26_split_ws(text)
+    acc: list[tuple[str, str]] = []
+    cnpj_win = 0
+    for tok in raw_toks:
+        norm = normalize_ascii(tok).strip(_CAREER_SEP_CHARS)
+        next_win = (
+            4
+            if norm in _LRF26_CNPJ_MARKERS
+            else (cnpj_win - 1 if cnpj_win > 0 and norm in _LRF26_CNPJ_FILLERS else 0)
+        )
+        limpo = tok.strip(_LRF26_BORDER_CHARS)
+        hit: tuple[str, str] | None = None
+        m = _LRF26_CNPJ_FMT_RE.match(limpo)
+        if m:
+            full = "".join(m.groups())
+            raiz = full[:8]
+            if _lrf26_valid_cnpj_root(raiz):
+                hit = (full, raiz)
+        elif cnpj_win > 0 and len(limpo) == 14 and limpo.isascii() and limpo.isdigit():
+            raiz = limpo[:8]
+            if _lrf26_valid_cnpj_root(raiz):
+                hit = (limpo, raiz)
+        if hit is not None:
+            if all(p[0] != hit[0] for p in acc):
+                acc.append(hit)
+            cnpj_win = 0
+        else:
+            cnpj_win = next_win
+    if not acc:
+        return (None, False)
+    if len(acc) == 1:
+        return (acc[0][1], False)
+    return (None, True)
+
+
+def _lrf26_extract_all_budget_keys(text: str) -> list[str]:
+    keys: list[str] = []
+    for tok in _lrf26_split_ws(text):
+        limpo = tok.strip(_LRF26_BORDER_CHARS)
+        segs = limpo.split(".")
+        if len(segs) < 6:
+            continue
+        if not all(s and s.isascii() and s.isdigit() for s in segs):
+            continue
+        s1, s2, s3, s4, s5, s6 = segs[:6]
+        if (
+            len(s1) == 2
+            and len(s2) in (2, 3)
+            and len(s3) == 2
+            and len(s4) == 3
+            and len(s5) == 4
+            and len(s6) == 4
+        ):
+            chave = ".".join((s1, s2, s3, s4, s5, s6))
+            if chave not in keys:
+                keys.append(chave)
+    return keys
+
+
+def decode_lrf_art26_budget_key(text: str) -> str | None:
+    """Mirror BrLaw.Evidencia.decodificarChaveDotacaoLrf26."""
+    keys = _lrf26_extract_all_budget_keys(text)
+    return keys[0] if len(keys) == 1 else None
+
+
+def decode_lrf_art26_unique_purpose(toks: list[str]) -> str | None:
+    """Mirror BrLaw.Evidencia.decodificarFinalidadeUnicaLrf26."""
+    tok_set = set(toks)
+    cands: list[str] = []
+    if tok_set & {
+        "saude",
+        "hospital",
+        "hospitalar",
+        "medico",
+        "medica",
+        "ambulatorial",
+        "clinico",
+        "clinica",
+        "enfermagem",
+        "odontologico",
+        "odontologica",
+    }:
+        cands.append("saude")
+    if tok_set & {
+        "educacao",
+        "educacional",
+        "ensino",
+        "escolar",
+        "escola",
+        "creche",
+        "alfabetizacao",
+        "pedagogico",
+        "pedagogica",
+        "universitario",
+        "universitaria",
+    }:
+        cands.append("educacao")
+    if _has_any_seq(
+        (
+            ("assistencia", "social"),
+            ("vulnerabilidade", "social"),
+            ("crianca", "e", "adolescente"),
+        ),
+        toks,
+    ) or tok_set & {"assistencial", "acolhimento", "idoso", "idosos", "apae", "asilo"}:
+        cands.append("assistencia_social")
+    if tok_set & {
+        "esporte",
+        "esportivo",
+        "esportiva",
+        "esportivos",
+        "esportivas",
+        "desporto",
+        "desportivo",
+        "desportiva",
+        "campeonato",
+        "torneio",
+        "atletismo",
+        "futebol",
+    }:
+        cands.append("esporte")
+    if tok_set & {
+        "cultura",
+        "cultural",
+        "culturais",
+        "artistico",
+        "artistica",
+        "teatro",
+        "musica",
+        "musical",
+        "biblioteca",
+        "museu",
+    }:
+        cands.append("cultura")
+    if tok_set & {
+        "agricultura",
+        "agricola",
+        "agropecuario",
+        "agropecuaria",
+        "rural",
+        "rurais",
+        "pecuaria",
+    }:
+        cands.append("agricultura")
+    if tok_set & {"habitacao", "habitacional", "moradia", "moradias"}:
+        cands.append("habitacao")
+    if tok_set & {"saneamento", "esgoto", "esgotamento", "drenagem"}:
+        cands.append("saneamento")
+    if _has_any_seq(
+        (("eventos", "festivos"), ("evento", "festivo")), toks
+    ) or tok_set & {
+        "carnaval",
+        "rodeio",
+        "festejo",
+        "festejos",
+        "festividade",
+        "festividades",
+        "show",
+        "shows",
+    }:
+        cands.append("eventos_festivos")
+    if _has_any_seq(
+        (("infraestrutura", "viaria"), ("pavimentacao", "asfaltica")), toks
+    ) or tok_set & {"pavimentacao", "recapeamento", "asfalto", "rodovia"}:
+        cands.append("infraestrutura_viaria")
+    return cands[0] if len(cands) == 1 else None
+
+
+def _lrf26_extract_anchored_years(toks: list[str]) -> list[int]:
+    acc: list[int] = []
+    idx = 0
+    n = len(toks)
+    patterns: tuple[tuple[str, ...], ...] = (
+        ("exercicio", "financeiro", "de"),
+        ("exercicio", "de"),
+        ("exercicio", "financeiro"),
+        ("exercicio",),
+        ("orcamento", "anual", "de"),
+        ("orcamento", "de"),
+        ("ano", "de"),
+    )
+    while idx < n:
+        matched = False
+        for pat in patterns:
+            end = idx + len(pat)
+            if end < n and tuple(toks[idx:end]) == pat:
+                y_tok = toks[end]
+                if len(y_tok) == 4 and y_tok.isascii() and y_tok.isdigit():
+                    ano = int(y_tok)
+                    if 2000 <= ano <= 2100 and ano not in acc:
+                        acc.append(ano)
+                idx = end + 1
+                matched = True
+                break
+        if not matched:
+            idx += 1
+    return acc
+
+
+def _lrf26_extract_anchored_year(toks: list[str]) -> int | None:
+    acc = _lrf26_extract_anchored_years(toks)
+    return acc[0] if len(acc) == 1 else None
+
+
+def _lrf26_has_relative_year(toks: list[str]) -> bool:
+    return _has_any_seq(
+        (
+            ("exercicio", "seguinte"),
+            ("proximo", "exercicio"),
+            ("exercicio", "subsequente"),
+            ("exercicios", "subsequentes"),
+            ("exercicios", "seguintes"),
+            ("exercicios", "futuros"),
+            ("ano", "seguinte"),
+            ("proximo", "ano"),
+        ),
+        toks,
+    )
+
+
+def _lrf26_is_amending_text(toks: list[str]) -> bool:
+    if toks and toks[0] in ("altera", "revoga", "modifica", "acrescenta"):
+        return True
+    return _has_any_seq(
+        (("altera", "a", "lei"), ("altera", "dispositivos"), ("passa", "a", "vigorar")),
+        toks,
+    )
+
+
+def _lrf26_has_subordinate_reference(toks: list[str]) -> bool:
+    return _has_any_seq(
+        (
+            ("observadas", "as", "diretrizes"),
+            ("observada", "a", "lei"),
+            ("nos", "termos", "da", "lei"),
+            ("conforme", "a", "lei"),
+            ("de", "acordo", "com", "a", "lei"),
+            ("em", "conformidade", "com"),
+            ("em", "consonancia", "com"),
+            ("atendidas", "as", "diretrizes"),
+            ("na", "forma", "da", "lei"),
+            ("previstas", "na", "lei"),
+            ("prevista", "na", "lei"),
+            ("constante", "da", "lei"),
+        ),
+        toks,
+    )
+
+
+def _lrf26_has_exception_or_proviso(toks: list[str]) -> bool:
+    if set(toks) & {
+        "salvo",
+        "exceto",
+        "ressalvado",
+        "ressalvada",
+        "ressalvados",
+        "ressalvadas",
+        "excetuado",
+        "excetuada",
+        "excetuados",
+        "excetuadas",
+        "excetua-se",
+        "excetuam-se",
+        "excetuando-se",
+    }:
+        return True
+    return _has_any_seq(
+        (
+            ("desde", "que"),
+            ("podendo", "ser", "ultrapassado"),
+            ("mediante", "autorizacao"),
+            ("nao", "se", "aplica"),
+            ("nao", "se", "aplicam"),
+            ("a", "excecao"),
+            ("com", "excecao"),
+        ),
+        toks,
+    )
+
+
+def _lrf26_has_ldo_transfer_cue(toks: list[str]) -> bool:
+    if set(toks) & {
+        "subvencao",
+        "subvencoes",
+        "auxilio",
+        "auxilios",
+        "contribuicao",
+        "contribuicoes",
+        "transferencia",
+        "transferencias",
+        "repasse",
+        "repasses",
+        "emprestimo",
+        "emprestimos",
+        "financiamento",
+        "financiamentos",
+    }:
+        return True
+    return _has_any_seq(
+        (
+            ("cobertura", "de", "deficit"),
+            ("cobertura", "de", "deficits"),
+            ("participacao", "no", "capital"),
+            ("constituicao", "de", "capital"),
+            ("aumento", "de", "capital"),
+            ("destinacao", "de", "recursos"),
+            ("recursos", "publicos"),
+        ),
+        toks,
+    )
+
+
+def lrf_art26_nature_compatible_with_ldo(natureza: str, ldo_text: str) -> bool:
+    """Mirror BrLaw.Evidencia.naturezaCompativelLdoLrf26."""
+    toks = _lrf26_tokens(ldo_text)
+    tok_set = set(toks)
+    tem_generico = bool(
+        tok_set & {"transferencia", "transferencias", "repasse", "repasses"}
+    ) or _has_any_seq(
+        (("destinacao", "de", "recursos"), ("recursos", "publicos")), toks
+    )
+    if natureza == "subvencao_ou_auxilio_privado":
+        return tem_generico or bool(
+            tok_set
+            & {
+                "subvencao",
+                "subvencoes",
+                "auxilio",
+                "auxilios",
+                "contribuicao",
+                "contribuicoes",
+            }
+        )
+    if natureza == "cobertura_deficit_ou_necessidade":
+        return tem_generico or _has_any_seq(
+            (
+                ("cobertura", "de", "deficit"),
+                ("cobertura", "de", "deficits"),
+                ("cobrir", "deficit"),
+            ),
+            toks,
+        )
+    if natureza == "emprestimo_ou_financiamento":
+        return tem_generico or bool(
+            tok_set & {"emprestimo", "emprestimos", "financiamento", "financiamentos"}
+        )
+    if natureza == "participacao_capital":
+        return tem_generico or _has_any_seq(
+            (
+                ("participacao", "no", "capital"),
+                ("constituicao", "de", "capital"),
+                ("aumento", "de", "capital"),
+            ),
+            toks,
+        )
+    return False
+
+
+def _lrf26_has_exclusive_earmark(toks: list[str]) -> bool:
+    if _has_any_seq(
+        (
+            ("nao", "exclusivamente"),
+            ("nao", "unicamente"),
+            ("nao", "e", "exclusiva"),
+            ("nao", "e", "exclusivo"),
+            ("nao", "se", "destina", "exclusivamente"),
+            ("nao", "restrita"),
+            ("nao", "restrito"),
+            ("nao", "somente"),
+            ("nao", "apenas"),
+        ),
+        toks,
+    ):
+        return False
+    if set(toks) & {"exclusivamente", "unicamente"}:
+        return True
+    return _has_any_seq(
+        (
+            ("somente", "para"),
+            ("especificamente", "para"),
+            ("beneficiaria", "exclusiva"),
+            ("beneficiario", "exclusivo"),
+            ("restrita", "a"),
+            ("restrito", "a"),
+            ("vedada", "a", "transferencia", "a", "outra"),
+            ("vedado", "o", "repasse", "a", "outra"),
+            ("vedada", "a", "aplicacao", "em", "outra"),
+            ("vedada", "a", "utilizacao", "em", "outra"),
+        ),
+        toks,
+    )
+
+
+def decode_lrf_art26_grant_clause(text: str) -> LrfArt26GrantClause | None:
+    """Mirror BrLaw.Evidencia.decodificarConcessaoLrfArt26."""
+    if not is_complete_lrf26_clause(text):
+        return None
+    toks = _lrf26_tokens(text)
+    if len(toks) < 2 or toks[0] not in ("art", "artigo"):
+        return None
+    m_art = _CAREER_ARTICLE_HEADER_RE.fullmatch(toks[1])
+    if not m_art:
+        return None
+    art_num = int(m_art.group(1))
+    if art_num <= 0:
+        return None
+    artigo = 100 * art_num
+
+    tok_set = set(toks)
+    if tok_set & {
+        "vedada",
+        "vedado",
+        "vedadas",
+        "vedados",
+        "veda-se",
+        "proibida",
+        "proibido",
+        "proibidas",
+        "proibidos",
+        "indevida",
+        "indevido",
+        "subsidio",
+        "subsidios",
+        "legislatura",
+        "vereador",
+        "vereadores",
+        "licitacao",
+        "pregao",
+        "concorrencia",
+        "fornecimento",
+        "empreitada",
+        "terceirizacao",
+        "rateio",
+        "rateado",
+        "rateada",
+        "rateados",
+        "rateadas",
+        "dividido",
+        "dividida",
+        "divididos",
+        "divididas",
+        "partilhado",
+        "partilhada",
+    } or _has_any_seq(
+        (
+            ("nao", "autoriza"),
+            ("nao", "autorizado"),
+            ("nao", "autorizada"),
+            ("nao", "concede"),
+            ("nao", "concedera"),
+            ("nao", "podera"),
+            ("nao", "poderao"),
+            ("nao", "sera"),
+            ("nao", "serao"),
+            ("nao", "e", "permitida"),
+            ("nao", "e", "permitido"),
+            ("fica", "impedido"),
+            ("fica", "impedida"),
+            ("fica", "proibido"),
+            ("fica", "proibida"),
+            ("agente", "politico"),
+            ("agentes", "politicos"),
+            ("remuneracao", "do", "prefeito"),
+            ("remuneracao", "dos", "secretarios"),
+            ("tomada", "de", "precos"),
+            ("contrato", "administrativo"),
+            ("contratacao", "de", "servicos"),
+            ("prestacao", "de", "servicos"),
+            ("aquisicao", "de"),
+            ("compra", "de"),
+            ("banco", "central"),
+            ("instituicao", "financeira"),
+            ("instituicoes", "financeiras"),
+            ("atuacao", "propria"),
+            ("consorcio", "publico"),
+            ("autarquia", "municipal"),
+            ("fundacao", "publica"),
+            ("ente", "publico"),
+            ("orgao", "publico"),
+            ("orgaos", "publicos"),
+            ("ao", "fundo", "municipal"),
+            ("a", "autarquia"),
+            ("ao", "estado"),
+            ("a", "uniao"),
+            ("para", "a", "secretaria", "municipal"),
+            ("para", "a", "camara", "municipal"),
+            ("entre", "a"),
+            ("entre", "o"),
+            ("entre", "as"),
+            ("entre", "os"),
+            ("as", "entidades"),
+            ("as", "associacoes"),
+            ("entidades", "abaixo"),
+            ("entidades", "relacionadas"),
+            ("seguintes", "entidades"),
+            ("e", "ao", "centro"),
+            ("e", "ao", "clube"),
+            ("e", "o", "clube"),
+            ("e", "a", "associacao"),
+            ("e", "a", "entidade"),
+            ("e", "a", "fundacao"),
+            ("e", "ao", "instituto"),
+            ("e", "a", "empresa"),
+            ("e", "a", "osc"),
+            ("e", "a", "apae"),
+        ),
+        toks,
+    ):
+        return None
+
+    anos_ex = _lrf26_extract_anchored_years(toks)
+    if len(anos_ex) > 1:
+        return None
+    if not anos_ex and _lrf26_has_relative_year(toks):
+        return None
+    exercicio_explicito = anos_ex[0] if len(anos_ex) == 1 else None
+
+    if not (
+        tok_set
+        & {
+            "conceder",
+            "concede",
+            "concedida",
+            "concedido",
+            "repassar",
+            "repasse",
+            "transferir",
+            "transferencia",
+            "destinar",
+            "destinacao",
+            "autorizado",
+            "autorizada",
+            "autoriza",
+        }
+    ):
+        return None
+
+    natureza: str | None = None
+    if _has_any_seq(
+        (
+            ("subvencao", "social"),
+            ("subvencoes", "sociais"),
+            ("subvencao", "economica"),
+            ("subvencoes", "economicas"),
+            ("auxilio", "financeiro"),
+            ("contribuicao", "financeira"),
+            ("contribuicao", "corrente"),
+        ),
+        toks,
+    ) or tok_set & {"subvencao", "auxilio", "contribuicao"}:
+        natureza = "subvencao_ou_auxilio_privado"
+    elif _has_any_seq(
+        (
+            ("cobertura", "de", "deficit"),
+            ("cobertura", "de", "deficits"),
+            ("cobrir", "deficit"),
+            ("cobrir", "necessidades"),
+        ),
+        toks,
+    ):
+        natureza = "cobertura_deficit_ou_necessidade"
+    elif tok_set & {"emprestimo", "financiamento", "refinanciamento"}:
+        natureza = "emprestimo_ou_financiamento"
+    elif _has_any_seq(
+        (
+            ("constituicao", "de", "capital"),
+            ("aumento", "de", "capital"),
+            ("participacao", "no", "capital"),
+        ),
+        toks,
+    ):
+        natureza = "participacao_capital"
+    if natureza is None:
+        return None
+
+    tem_sem_fins = _has_any_seq(
+        (
+            ("sem", "fins", "lucrativos"),
+            ("utilidade", "publica"),
+            ("entidade", "civil"),
+            ("entidade", "assistencial"),
+            ("entidade", "beneficente"),
+            ("entidade", "filantropica"),
+            ("organizacao", "da", "sociedade", "civil"),
+            ("fundacao", "privada"),
+        ),
+        toks,
+    ) or bool(
+        tok_set
+        & {
+            "associacao",
+            "apae",
+            "filantropica",
+            "beneficente",
+            "osc",
+            "instituto",
+            "clube",
+        }
+    )
+    tem_com_fins = _has_any_seq(
+        (
+            ("com", "fins", "lucrativos"),
+            ("empresa", "privada"),
+            ("empresas", "privadas"),
+            ("sociedade", "empresaria"),
+            ("sociedades", "empresarias"),
+        ),
+        toks,
+    ) or bool(tok_set & {"ltda", "eireli", "s/a", "empresarial"})
+    tem_pf = _has_any_seq(
+        (("pessoa", "fisica"), ("produtor", "rural"), ("agricultor", "familiar")),
+        toks,
+    )
+    ben_hits: list[tuple[str, bool]] = []
+    if tem_com_fins:
+        ben_hits.append(("entidade_privada", True))
+    if tem_sem_fins:
+        ben_hits.append(("entidade_privada", False))
+    if tem_pf:
+        ben_hits.append(("pessoa_fisica", False))
+    if len(ben_hits) != 1:
+        return None
+    beneficiario, com_fins = ben_hits[0]
+
+    valor = _lrf26_extract_unique_brl(text)
+    if valor is None:
+        return None
+    raiz_cnpj, multi_cnpj = extract_lrf_art26_unique_cnpj(text)
+    if multi_cnpj:
+        return None
+
+    eh_periodico = bool(
+        tok_set
+        & {
+            "mensal",
+            "mensais",
+            "mensalmente",
+            "anualmente",
+            "parcela",
+            "parcelas",
+            "parcelado",
+            "parcelada",
+            "trimestral",
+            "trimestralmente",
+            "semestral",
+            "semestralmente",
+            "quinzenal",
+            "quinzenais",
+            "quinzenalmente",
+        }
+    ) or _has_any_seq(
+        (("por", "mes"), ("ao", "mes"), ("por", "parcela"), ("cada", "parcela")), toks
+    )
+
+    return LrfArt26GrantClause(
+        artigo=artigo,
+        exercicio_explicito=exercicio_explicito,
+        natureza=natureza,
+        beneficiario=beneficiario,
+        eh_com_fins_lucrativos=com_fins,
+        valor_centavos=valor,
+        finalidade=decode_lrf_art26_unique_purpose(toks),
+        raiz_cnpj=raiz_cnpj,
+        eh_valor_periodico=eh_periodico,
+    )
+
+
+def decode_lrf_art26_ldo_year(text: str) -> int | None:
+    """Mirror BrLaw.Evidencia.decodificarExercicioLdoRefLrf26."""
+    if not text or len(text) > 512:
+        return None
+    toks = _lrf26_tokens(text)
+    if _lrf26_is_amending_text(toks) or _lrf26_has_subordinate_reference(toks):
+        return None
+    if not _has_any_seq(
+        (
+            ("dispoe", "sobre", "as", "diretrizes", "orcamentarias"),
+            ("estabelece", "as", "diretrizes", "orcamentarias"),
+            ("estabelecidas", "as", "diretrizes", "orcamentarias"),
+            ("fixa", "as", "diretrizes", "orcamentarias"),
+            ("aprova", "as", "diretrizes", "orcamentarias"),
+            ("institui", "as", "diretrizes", "orcamentarias"),
+            ("diretrizes", "orcamentarias", "da", "administracao"),
+            ("diretrizes", "orcamentarias", "do", "municipio"),
+            ("diretrizes", "para", "a", "elaboracao", "da", "lei", "orcamentaria"),
+            ("diretrizes", "para", "elaboracao", "da", "lei", "orcamentaria"),
+            ("lei", "de", "diretrizes", "orcamentarias", "para"),
+        ),
+        toks,
+    ):
+        return None
+    return _lrf26_extract_anchored_year(toks)
+
+
+def decode_lrf_art26_budget_year(text: str, data_ref: int) -> tuple[int, bool] | None:
+    """Mirror BrLaw.Evidencia.decodificarExercicioOrcamentoRefLrf26 -> (exercicio, eh_loa)."""
+    if not text or len(text) > 512:
+        return None
+    toks = _lrf26_tokens(text)
+    if _lrf26_is_amending_text(toks) or _lrf26_has_subordinate_reference(toks):
+        return None
+    eh_loa = _has_any_seq(
+        (
+            ("estima", "a", "receita", "e", "fixa", "a", "despesa"),
+            ("estimado", "o", "orcamento", "anual"),
+            ("dispoe", "sobre", "a", "lei", "orcamentaria", "anual"),
+            ("aprova", "o", "orcamento", "anual"),
+            ("orcamento", "anual", "do", "municipio", "para"),
+        ),
+        toks,
+    )
+    eh_credito = _has_any_seq(
+        (
+            ("credito", "adicional"),
+            ("credito", "especial"),
+            ("credito", "suplementar"),
+        ),
+        toks,
+    )
+    if eh_loa:
+        ano = _lrf26_extract_anchored_year(toks)
+        return (ano, True) if ano is not None else None
+    if eh_credito:
+        explicit = _lrf26_extract_anchored_year(toks)
+        if explicit is not None:
+            return (explicit, False)
+        usa_vigente = _has_any_seq(
+            (
+                ("orcamento", "vigente"),
+                ("orcamento", "em", "vigor"),
+                ("corrente", "exercicio"),
+                ("presente", "exercicio"),
+                ("orcamento", "do", "exercicio"),
+            ),
+            toks,
+        )
+        ano_ref = data_ref // 10000
+        if usa_vigente and 2000 <= ano_ref <= 2100:
+            return (ano_ref, False)
+    return None
+
+
+def decode_lrf_art26_ldo_prohibition(text: str) -> str | None:
+    """Mirror BrLaw.Evidencia.decodificarVedacaoLdoLrf26."""
+    if not is_complete_lrf26_clause(text):
+        return None
+    toks = _lrf26_tokens(text)
+    tem_vedacao_negada = _has_any_seq(
+        (
+            ("nao", "e", "vedada"),
+            ("nao", "e", "vedado"),
+            ("nao", "fica", "vedada"),
+            ("nao", "fica", "vedado"),
+            ("nao", "sao", "vedadas"),
+            ("nao", "sao", "vedados"),
+            ("nao", "e", "proibida"),
+            ("nao", "e", "proibido"),
+            ("nao", "fica", "proibida"),
+            ("nao", "fica", "proibido"),
+            ("deixa", "de", "ser", "vedada"),
+            ("deixa", "de", "ser", "vedado"),
+        ),
+        toks,
+    )
+    if (
+        _lrf26_has_exception_or_proviso(toks)
+        or tem_vedacao_negada
+        or not _lrf26_has_ldo_transfer_cue(toks)
+    ):
+        return None
+    tem_vedacao = bool(set(toks) & {"veda-se", "proibida", "proibido"}) or _has_any_seq(
+        (
+            ("fica", "vedada"),
+            ("fica", "vedado"),
+            ("e", "vedada"),
+            ("e", "vedado"),
+            ("sao", "vedadas"),
+            ("sao", "vedados"),
+            ("vedada", "a", "concessao"),
+            ("vedado", "o", "repasse"),
+            ("vedada", "a", "destinacao"),
+            ("vedada", "a", "transferencia"),
+            ("nao", "podera", "conceder"),
+            ("nao", "poderao", "ser", "concedidas"),
+        ),
+        toks,
+    )
+    if not tem_vedacao:
+        return None
+    tem_com_fins = _has_any_seq(
+        (
+            ("com", "fins", "lucrativos"),
+            ("empresas", "privadas"),
+            ("sociedades", "empresarias"),
+        ),
+        toks,
+    )
+    tem_sem_fins = _has_any_seq((("sem", "fins", "lucrativos"),), toks)
+    fin = decode_lrf_art26_unique_purpose(toks)
+    if tem_com_fins and not tem_sem_fins and fin is None:
+        return "entidade_com_fins_lucrativos"
+    if not tem_com_fins and fin is not None:
+        return f"finalidade:{fin}"
+    return None
+
+
+def decode_lrf_art26_ldo_cap(text: str) -> int | None:
+    """Mirror BrLaw.Evidencia.decodificarTetoLdoLrf26."""
+    if not is_complete_lrf26_clause(text):
+        return None
+    toks = _lrf26_tokens(text)
+    tok_set = set(toks)
+    tem_periodico_ou_global = bool(
+        tok_set
+        & {
+            "mensal",
+            "mensais",
+            "mensalmente",
+            "trimestral",
+            "trimestralmente",
+            "semestral",
+            "semestralmente",
+            "global",
+            "minimo",
+            "minima",
+        }
+    ) or _has_any_seq(
+        (
+            ("por", "mes"),
+            ("ao", "mes"),
+            ("total", "global"),
+            ("conjunto", "das", "entidades"),
+            ("totalidade", "das", "entidades"),
+        ),
+        toks,
+    )
+    tem_teto_negado = _has_any_seq(
+        (
+            ("nao", "se", "limita"),
+            ("sem", "limite"),
+            ("nao", "esta", "limitada"),
+            ("nao", "esta", "limitado"),
+        ),
+        toks,
+    )
+    tem_escopo_restrito = (
+        decode_lrf_art26_unique_purpose(toks) is not None
+        or _has_any_seq((("com", "fins", "lucrativos"),), toks)
+        or extract_lrf_art26_unique_cnpj(text) != (None, False)
+    )
+    if (
+        _lrf26_has_exception_or_proviso(toks)
+        or tem_periodico_ou_global
+        or tem_teto_negado
+        or tem_escopo_restrito
+        or not _lrf26_has_ldo_transfer_cue(toks)
+    ):
+        return None
+    tem_teto = _has_any_seq(
+        (
+            ("limite", "maximo"),
+            ("valor", "maximo"),
+            ("teto", "maximo"),
+            ("nao", "podera", "exceder"),
+            ("nao", "podera", "ultrapassar"),
+            ("nao", "poderao", "exceder"),
+            ("nao", "poderao", "ultrapassar"),
+            ("limitada", "a"),
+            ("limitado", "a"),
+            ("limitadas", "a"),
+            ("limitados", "a"),
+            ("limitada", "ao", "valor"),
+            ("limitado", "ao", "valor"),
+            ("ate", "o", "limite"),
+            ("no", "maximo"),
+        ),
+        toks,
+    )
+    tem_individual = "individual" in tok_set or _has_any_seq(
+        (
+            ("por", "entidade"),
+            ("por", "beneficiaria"),
+            ("por", "beneficiario"),
+            ("por", "instituicao"),
+            ("por", "associacao"),
+            ("por", "organizacao"),
+            ("por", "concessao"),
+            ("cada", "entidade"),
+            ("cada", "subvencao"),
+            ("cada", "auxilio"),
+            ("cada", "repasse"),
+        ),
+        toks,
+    )
+    if not tem_teto or not tem_individual:
+        return None
+    return _lrf26_extract_unique_brl(text)
+
+
+def decode_lrf_art26_urn_year_number(urn: str) -> tuple[int, int] | None:
+    """Mirror BrLaw.Evidencia.decodificarAnoNumeroUrnLrf26."""
+    parts = urn.split(":")
+    if not parts:
+        return None
+    last = parts[-1]
+    sub = last.split(";")
+    if len(sub) != 2:
+        return None
+    date_part, num_part = sub
+    ano_str = date_part[:4]
+    if (
+        len(ano_str) == 4
+        and ano_str.isascii()
+        and ano_str.isdigit()
+        and 1 <= len(num_part) <= 8
+        and num_part.isascii()
+        and num_part.isdigit()
+    ):
+        return (int(ano_str), int(num_part))
+    return None
+
+
+def decode_lrf_art26_cited_municipal_law(
+    text: str,
+) -> tuple[str, tuple[int, int] | None]:
+    """Mirror BrLaw.Evidencia.decodificarCitacaoLeiMunicipalLrf26.
+
+    Returns ("none", None), ("single", (ano, num)), or ("ambiguous", None).
+    """
+    acc: list[tuple[int, int]] = []
+    lei_win = 0
+    for tok in _lrf26_split_ws(text):
+        norm = normalize_ascii(tok).strip(_CAREER_SEP_CHARS)
+        next_win = (
+            5
+            if norm == "lei"
+            else (lei_win - 1 if lei_win > 0 and norm in _LRF26_LAW_FILLERS else 0)
+        )
+        if lei_win > 0:
+            limpo = tok.strip(_LRF26_BORDER_CHARS)
+            pair_parts = limpo.split("/")
+            if len(pair_parts) == 2:
+                num_digs = pair_parts[0].replace(".", "")
+                ano_str = pair_parts[1]
+                if (
+                    1 <= len(num_digs) <= 8
+                    and num_digs.isascii()
+                    and num_digs.isdigit()
+                    and len(ano_str) == 4
+                    and ano_str.isascii()
+                    and ano_str.isdigit()
+                ):
+                    ano = int(ano_str)
+                    num = int(num_digs)
+                    if 1900 <= ano <= 2100:
+                        if (ano, num) not in _LRF26_FEDERAL_LAWS and (
+                            ano,
+                            num,
+                        ) not in acc:
+                            acc.append((ano, num))
+                        lei_win = 0
+                        continue
+        lei_win = next_win
+    if not acc:
+        return ("none", None)
+    if len(acc) == 1:
+        return ("single", acc[0])
+    return ("ambiguous", None)
+
+
+def _lrf26_extract_body_cited_articles(toks: list[str]) -> list[int]:
+    body = toks[2:] if len(toks) >= 2 and toks[0] in ("art", "artigo") else toks
+    acc: list[int] = []
+    idx = 0
+    while idx + 1 < len(body):
+        if body[idx] in ("art", "artigo"):
+            m = _CAREER_ARTICLE_HEADER_RE.fullmatch(body[idx + 1])
+            if m:
+                n = 100 * int(m.group(1))
+                if n > 0 and n not in acc:
+                    acc.append(n)
+            idx += 2
+            continue
+        idx += 1
+    return acc
+
+
+def lrf_art26_budget_clause_links_grant(
+    article_desig: int, grant_span: TextSpan | dict, dot_span: TextSpan | dict
+) -> bool:
+    """Mirror BrLaw.Evidencia.vinculaDotacaoAtoLrf26."""
+    g_ini, g_fim, g_urn, g_ptr, g_txt = _span_fields(grant_span)
+    d_ini, d_fim, d_urn, d_ptr, d_txt = _span_fields(dot_span)
+    if (
+        g_ini == d_ini
+        and g_fim == d_fim
+        and g_txt == d_txt
+        and (not g_urn or not d_urn or g_urn == d_urn)
+    ):
+        return d_ptr == ""
+    toks = _lrf26_tokens(d_txt)
+    explicit_arts = _lrf26_extract_body_cited_articles(toks)
+    if explicit_arts:
+        return article_desig in explicit_arts
+    if lrf_art14a_clause_links_article(article_desig, grant_span, dot_span):
+        return True
+    if g_fim > d_ini:
+        return False
+    return _has_any_seq((("desta", "lei"), ("presente", "lei")), toks)
+
+
+def _extract_lrf26_line_clauses(
+    parsed: ParsedNorma,
+    sanction_end: int,
+    body_end: int,
+    skip_articles: set[int],
+    existing: list[TextSpan],
+) -> list[TextSpan]:
+    """Also collect complete newline-delimited inciso/item lines (<= 512 chars) inside articles."""
+    text = parsed._source_text
+    seen = {(s.inicio, s.fim) for s in existing}
+    out = list(existing)
+    for article in parsed.artigo_ocorrencias:
+        if (
+            article.span is None
+            or article.span.inicio < sanction_end
+            or article.span.inicio >= body_end
+            or article.revogado
+            or article.has_amendment_block
+            or article.suspect_ocr
+            or article.desig in skip_articles
+        ):
+            continue
+        art_start = article.span.inicio
+        boundary = article.closing_boundary_span
+        art_end = min(boundary.inicio if boundary is not None else body_end, body_end)
+        pos = art_start
+        while pos < art_end:
+            nl = text.find("\n", pos, art_end)
+            line_end = art_end if nl == -1 else nl
+            s = pos
+            e = line_end
+            while s < e and text[s] in _LRF_WS:
+                s += 1
+            while e > s and text[e - 1] in _LRF_WS:
+                e -= 1
+            if (
+                0 < e - s <= 512
+                and (s, e) not in seen
+                and is_complete_lrf26_clause(text[s:e])
+            ):
+                span = parsed.slice_span(s, e)
+                if span is not None:
+                    seen.add((s, e))
+                    out.append(span)
+            pos = art_end if nl == -1 else nl + 1
+    return out
+
+
+def _find_lrf26_year_span(
+    parsed: ParsedNorma,
+    sanction_start: int,
+    caputs: list[tuple[int, TextSpan]],
+    decoder,
+) -> tuple[int, TextSpan] | None:
+    """Find a unique, unambiguous fiscal-year evidence span (Art. 1º or ementa/header)."""
+    text = parsed._source_text
+    candidates: list[tuple[int, TextSpan]] = []
+    for _desig, span in caputs[:3]:
+        year = decoder(span.trecho_exato)
+        if year is not None:
+            candidates.append((year, span))
+    header = text[:sanction_start]
+    pos = 0
+    while pos < len(header):
+        nl = header.find("\n", pos)
+        line_end = len(header) if nl == -1 else nl
+        s = pos
+        e = line_end
+        while s < e and header[s] in _LRF_WS:
+            s += 1
+        while e > s and header[e - 1] in _LRF_WS:
+            e -= 1
+        if 0 < e - s <= 512:
+            year = decoder(header[s:e])
+            if year is not None:
+                span = parsed.slice_span(s, e)
+                if span is not None:
+                    candidates.append((year, span))
+        pos = len(header) if nl == -1 else nl + 1
+    # Also try the full header block if <= 512 chars and no line matched yet.
+    h_s = 0
+    h_e = len(header)
+    while h_s < h_e and header[h_s] in _LRF_WS:
+        h_s += 1
+    while h_e > h_s and header[h_e - 1] in _LRF_WS:
+        h_e -= 1
+    if not candidates and 0 < h_e - h_s <= 512:
+        year = decoder(header[h_s:h_e])
+        if year is not None:
+            span = parsed.slice_span(h_s, h_e)
+            if span is not None:
+                candidates.append((year, span))
+    if not candidates:
+        return None
+    years = {yr for yr, _ in candidates}
+    if len(years) != 1:
+        return None
+    return candidates[0]
+
+
+@dataclass(frozen=True)
+class _Lrf26RefNorm:
+    meta: NormaMeta
+    parsed: ParsedNorma
+    label: str
+    date: int
+    data_ev: object
+    sanction_span: TextSpan
+    year_span: TextSpan
+    exercicio: int
+    is_loa: bool = False
+
+
+@dataclass(frozen=True)
+class _Lrf26BudgetLine:
+    ref: _Lrf26RefNorm
+    chave: str
+    clause_span: TextSpan
+    raiz_cnpj: str | None
+    finalidade: str | None
+
+
+def _lrf26_proviso_article_ranges(
+    parsed: ParsedNorma, sanction_end: int, body_end: int
+) -> list[tuple[int, int]]:
+    """Return `[start, end)` ranges of articles containing any exception/proviso anywhere."""
+    text = parsed._source_text
+    ranges: list[tuple[int, int]] = []
+    for article in parsed.artigo_ocorrencias:
+        if (
+            article.span is None
+            or article.span.inicio < sanction_end
+            or article.span.inicio >= body_end
+        ):
+            continue
+        art_start = article.span.inicio
+        boundary = article.closing_boundary_span
+        art_end = min(boundary.inicio if boundary is not None else body_end, body_end)
+        if _lrf26_has_exception_or_proviso(_lrf26_tokens(text[art_start:art_end])):
+            ranges.append((art_start, art_end))
+    return ranges
+
+
+def _in_any_range(pos: int, ranges: list[tuple[int, int]]) -> bool:
+    return any(s <= pos < e for s, e in ranges)
+
+
+def analyze_subvencao_lrf_art26(
+    catalog: list[NormaMeta], parsed_by_urn: dict[str, ParsedNorma]
+) -> list[Achado]:
+    """Detect positive textual contradictions with LRF art. 26 (LC 101/2000).
+
+    Flags only specific-law private-sector subsidies/transfers that expressly
+    contradict same-year LDO conditions (prohibition or per-grant cap) or an
+    expressly cited LOA/additional-credit budget line (exclusive beneficiary
+    CNPJ root mismatch or exclusive purpose mismatch). Never flags absence of
+    text or accounting-code anomalies.
+    """
+    from scripts.analyzers.context import build_corpus_context
+
+    ctx = build_corpus_context(catalog, parsed_by_urn)
+
+    # Prepared active norms (skip repealed norms).
+    prepared: list[
+        tuple[NormaMeta, ParsedNorma, int, object, TextSpan, int, int, set[int]]
+    ] = []
+    for meta in catalog:
+        if meta.urn in ctx.revogada_norma:
+            continue
+        parsed = parsed_by_urn.get(meta.urn)
+        prep = _prepare_lrf_norm(meta, parsed, LRF_EFFECTIVE_DATE, skip_calamity=False)
+        if prep is None or parsed is None:
+            continue
+        date, data_ev, sanction_span, sanction_end, body_end = prep
+        skip_arts = {art for (u, art) in ctx.revogado_artigo if u == meta.urn} | {
+            art for (u, art) in ctx.alterado_artigo if u == meta.urn
+        }
+        prepared.append(
+            (
+                meta,
+                parsed,
+                date,
+                data_ev,
+                sanction_span,
+                sanction_end,
+                body_end,
+                skip_arts,
+            )
+        )
+
+    ldo_prohibitions: dict[int, list[tuple[_Lrf26RefNorm, TextSpan, str]]] = {}
+    ldo_caps: dict[int, list[tuple[_Lrf26RefNorm, TextSpan, int]]] = {}
+    budget_lines: dict[tuple[int, str], list[_Lrf26BudgetLine]] = {}
+    budget_key_clause_count: dict[tuple[int, str], int] = {}
+    budget_key_norm_clause_count: dict[tuple[str, str], int] = {}
+    norm_clauses: dict[str, tuple[list[tuple[int, TextSpan]], list[TextSpan]]] = {}
+
+    for (
+        meta,
+        parsed,
+        date,
+        data_ev,
+        sanction_span,
+        sanction_end,
+        body_end,
+        skip_arts,
+    ) in prepared:
+        caputs, clauses = _extract_operative_clause_spans(
+            parsed,
+            sanction_end,
+            body_end,
+            max_len=512,
+            skip_articles=skip_arts,
+        )
+        clauses = _extract_lrf26_line_clauses(
+            parsed, sanction_end, body_end, skip_arts, clauses
+        )
+        norm_clauses[meta.urn] = (caputs, clauses)
+        label = f"{meta.tipo_sigla} {meta.numero}/{meta.ano}"
+
+        ldo_year_match = _find_lrf26_year_span(
+            parsed, sanction_span.inicio, caputs, decode_lrf_art26_ldo_year
+        )
+        if ldo_year_match is not None:
+            ex_ldo, year_span = ldo_year_match
+            proviso_ranges = _lrf26_proviso_article_ranges(
+                parsed, sanction_end, body_end
+            )
+            ref = _Lrf26RefNorm(
+                meta=meta,
+                parsed=parsed,
+                label=label,
+                date=date,
+                data_ev=data_ev,
+                sanction_span=sanction_span,
+                year_span=year_span,
+                exercicio=ex_ldo,
+            )
+            for clause in clauses:
+                if _in_any_range(clause.inicio, proviso_ranges):
+                    continue
+                alvo = decode_lrf_art26_ldo_prohibition(clause.trecho_exato)
+                if alvo is not None:
+                    ldo_prohibitions.setdefault(ex_ldo, []).append((ref, clause, alvo))
+                teto = decode_lrf_art26_ldo_cap(clause.trecho_exato)
+                if teto is not None:
+                    ldo_caps.setdefault(ex_ldo, []).append((ref, clause, teto))
+
+        bud_year_match = _find_lrf26_year_span(
+            parsed,
+            sanction_span.inicio,
+            caputs,
+            lambda s, d=date: decode_lrf_art26_budget_year(s, d),
+        )
+        if bud_year_match is not None:
+            (ex_orc, is_loa), year_span = bud_year_match
+            ref = _Lrf26RefNorm(
+                meta=meta,
+                parsed=parsed,
+                label=label,
+                date=date,
+                data_ev=data_ev,
+                sanction_span=sanction_span,
+                year_span=year_span,
+                exercicio=ex_orc,
+                is_loa=is_loa,
+            )
+            for clause in clauses:
+                all_keys = _lrf26_extract_all_budget_keys(clause.trecho_exato)
+                for k in all_keys:
+                    budget_key_clause_count[(ex_orc, k)] = (
+                        budget_key_clause_count.get((ex_orc, k), 0) + 1
+                    )
+                    budget_key_norm_clause_count[(meta.urn, k)] = (
+                        budget_key_norm_clause_count.get((meta.urn, k), 0) + 1
+                    )
+                if len(all_keys) != 1:
+                    continue
+                earmark = decode_lrf_art26_budget_earmark(clause.trecho_exato)
+                if earmark is not None:
+                    chave_orc, raiz_orc, fin_orc = earmark
+                    budget_lines.setdefault((ex_orc, chave_orc), []).append(
+                        _Lrf26BudgetLine(
+                            ref=ref,
+                            chave=chave_orc,
+                            clause_span=clause,
+                            raiz_cnpj=raiz_orc,
+                            finalidade=fin_orc,
+                        )
+                    )
+
+    findings: list[Achado] = []
+    emitted: set[tuple[str, int, str, str]] = set()
+
+    for (
+        meta,
+        parsed,
+        date,
+        data_ev,
+        sanction_span,
+        sanction_end,
+        body_end,
+        _skip_arts,
+    ) in prepared:
+        if _LRF_NORM_CALAMITY_RE.search(parsed._source_text[sanction_end:body_end]):
+            continue
+        caputs, clauses = norm_clauses[meta.urn]
+        label = f"{meta.tipo_sigla} {meta.numero}/{meta.ano}"
+
+        seen_grant_articles: set[int] = set()
+        for desig, conc_span in caputs:
+            if desig in seen_grant_articles:
+                continue
+            conc = decode_lrf_art26_grant_clause(conc_span.trecho_exato)
+            if conc is None or conc.artigo != desig:
+                continue
+            seen_grant_articles.add(desig)
+            exercicio_ato = conc.exercicio_explicito or (date // 10000)
+
+            # 1. Express LDO prohibition (same fiscal year, enacted on or before grant)
+            for ref, ldo_span, alvo_vedado in ldo_prohibitions.get(exercicio_ato, ()):
+                if ref.meta.urn == meta.urn or ref.date > date:
+                    continue
+                if not lrf_art26_nature_compatible_with_ldo(
+                    conc.natureza, ldo_span.trecho_exato
+                ):
+                    continue
+                alvo_ato: str | None = None
+                if alvo_vedado == "entidade_com_fins_lucrativos":
+                    if conc.eh_com_fins_lucrativos:
+                        alvo_ato = "entidade_com_fins_lucrativos"
+                elif alvo_vedado.startswith("finalidade:"):
+                    if (
+                        conc.finalidade is not None
+                        and f"finalidade:{conc.finalidade}" == alvo_vedado
+                    ):
+                        alvo_ato = alvo_vedado
+                if alvo_ato is None:
+                    continue
+                dedup_key = (meta.urn, desig, ref.meta.urn, "vedacao_expressa_ldo")
+                if dedup_key in emitted:
+                    continue
+                emitted.add(dedup_key)
+                alvo_desc = (
+                    "entidade privada com fins lucrativos"
+                    if alvo_vedado == "entidade_com_fins_lucrativos"
+                    else f"finalidade de {_LRF26_PURPOSE_LABELS.get(alvo_vedado.split(':', 1)[1], alvo_vedado)}"
+                )
+                findings.append(
+                    Achado(
+                        prefixo="lrf26",
+                        categoria="subvencao_lrf_art26",
+                        grau="certo",
+                        urn_origem=meta.urn,
+                        norma_origem=label,
+                        url_origem=meta.url_norma,
+                        urn_alvo=ref.meta.urn,
+                        norma_alvo=ref.label,
+                        url_alvo=ref.meta.url_norma,
+                        artigo=desig,
+                        paragrafo=0,
+                        detalhe=(
+                            f"{label} destina recursos ao setor privado ({alvo_desc}) no exercício "
+                            f"de {exercicio_ato}, contradizendo vedação expressa na LDO {ref.label} "
+                            "para o mesmo exercício, em afronta ao art. 26 da LRF (LC 101/2000)."
+                        ),
+                        trecho=conc_span.trecho_exato,
+                        payload={
+                            "data_sancao": date,
+                            "data_referencia": ref.date,
+                            "exercicio": exercicio_ato,
+                            "natureza_destinacao": conc.natureza,
+                            "natureza_beneficiario": conc.beneficiario,
+                            "valor_centavos": conc.valor_centavos,
+                            "contradicao": "vedacao_expressa_ldo",
+                            "exercicio_referencia": ref.exercicio,
+                            "alvo_ato": alvo_ato,
+                            "alvo_vedado_ldo": alvo_vedado,
+                        },
+                        evidencias=[
+                            text_span_evidence(
+                                meta, parsed, sanction_span, "formula_sancao"
+                            ),
+                            data_ev,
+                            text_span_evidence(
+                                meta, parsed, conc_span, "concessao_subvencao"
+                            ),
+                            text_span_evidence(
+                                ref.meta,
+                                ref.parsed,
+                                ref.sanction_span,
+                                "formula_sancao_referencia",
+                            ),
+                            catalog_field_evidence(
+                                ref.meta, "data", "data_norma_referencia"
+                            ),
+                            text_span_evidence(
+                                ref.meta,
+                                ref.parsed,
+                                ref.year_span,
+                                "exercicio_referencia",
+                            ),
+                            text_span_evidence(
+                                ref.meta, ref.parsed, ldo_span, "clausula_ldo"
+                            ),
+                        ],
+                        extracao="verificada_no_kernel",
+                    )
+                )
+
+            # 2. Express LDO per-grant cap exceeded (same fiscal year, non-periodic grant)
+            if not conc.eh_valor_periodico:
+                for ref, ldo_span, teto_centavos in ldo_caps.get(exercicio_ato, ()):
+                    if (
+                        ref.meta.urn == meta.urn
+                        or ref.date > date
+                        or conc.valor_centavos <= teto_centavos
+                    ):
+                        continue
+                    if not lrf_art26_nature_compatible_with_ldo(
+                        conc.natureza, ldo_span.trecho_exato
+                    ):
+                        continue
+                    dedup_key = (
+                        meta.urn,
+                        desig,
+                        ref.meta.urn,
+                        "teto_valor_ldo_excedido",
+                    )
+                    if dedup_key in emitted:
+                        continue
+                    emitted.add(dedup_key)
+                    findings.append(
+                        Achado(
+                            prefixo="lrf26",
+                            categoria="subvencao_lrf_art26",
+                            grau="certo",
+                            urn_origem=meta.urn,
+                            norma_origem=label,
+                            url_origem=meta.url_norma,
+                            urn_alvo=ref.meta.urn,
+                            norma_alvo=ref.label,
+                            url_alvo=ref.meta.url_norma,
+                            artigo=desig,
+                            paragrafo=0,
+                            detalhe=(
+                                f"{label} concede destinação ao setor privado no valor de "
+                                f"{_fmt_brl(conc.valor_centavos)} no exercício de {exercicio_ato}, "
+                                f"acima do teto individual expresso de {_fmt_brl(teto_centavos)} "
+                                f"fixado pela LDO {ref.label} para o mesmo exercício, em afronta ao "
+                                "art. 26 da LRF (LC 101/2000)."
+                            ),
+                            trecho=conc_span.trecho_exato,
+                            payload={
+                                "data_sancao": date,
+                                "data_referencia": ref.date,
+                                "exercicio": exercicio_ato,
+                                "natureza_destinacao": conc.natureza,
+                                "natureza_beneficiario": conc.beneficiario,
+                                "valor_centavos": conc.valor_centavos,
+                                "contradicao": "teto_valor_ldo_excedido",
+                                "exercicio_referencia": ref.exercicio,
+                                "teto_ldo_centavos": teto_centavos,
+                            },
+                            evidencias=[
+                                text_span_evidence(
+                                    meta, parsed, sanction_span, "formula_sancao"
+                                ),
+                                data_ev,
+                                text_span_evidence(
+                                    meta, parsed, conc_span, "concessao_subvencao"
+                                ),
+                                text_span_evidence(
+                                    ref.meta,
+                                    ref.parsed,
+                                    ref.sanction_span,
+                                    "formula_sancao_referencia",
+                                ),
+                                catalog_field_evidence(
+                                    ref.meta, "data", "data_norma_referencia"
+                                ),
+                                text_span_evidence(
+                                    ref.meta,
+                                    ref.parsed,
+                                    ref.year_span,
+                                    "exercicio_referencia",
+                                ),
+                                text_span_evidence(
+                                    ref.meta, ref.parsed, ldo_span, "clausula_ldo"
+                                ),
+                            ],
+                            extracao="verificada_no_kernel",
+                        )
+                    )
+
+            # 3 & 4. Express LOA / additional-credit budget line mismatch
+            linked_dot_clauses = [conc_span] + [
+                c
+                for c in clauses
+                if c != conc_span
+                and lrf_art26_budget_clause_links_grant(desig, conc_span, c)
+            ]
+            for dot_span in linked_dot_clauses:
+                if not is_complete_lrf26_clause(dot_span.trecho_exato):
+                    continue
+                chave = decode_lrf_art26_budget_key(dot_span.trecho_exato)
+                if chave is None:
+                    continue
+                cit_status, cit_pair = decode_lrf_art26_cited_municipal_law(
+                    dot_span.trecho_exato
+                )
+                if cit_status == "ambiguous":
+                    continue
+                candidates = [
+                    bl
+                    for bl in budget_lines.get((exercicio_ato, chave), ())
+                    if bl.ref.meta.urn != meta.urn and bl.ref.date <= date
+                ]
+                if cit_pair is not None:
+                    candidates = [
+                        bl
+                        for bl in candidates
+                        if decode_lrf_art26_urn_year_number(bl.ref.meta.urn) == cit_pair
+                        and budget_key_norm_clause_count.get(
+                            (bl.ref.meta.urn, chave), 0
+                        )
+                        == 1
+                    ]
+                else:
+                    # Without an explicit law citation, bind only to a LOA when the
+                    # key appears in exactly one clause across all budget norms for
+                    # the same fiscal year.
+                    if budget_key_clause_count.get((exercicio_ato, chave), 0) != 1:
+                        continue
+                    candidates = [bl for bl in candidates if bl.ref.is_loa]
+
+                for bl in candidates:
+                    ref = bl.ref
+                    if (
+                        conc.raiz_cnpj is not None
+                        and bl.raiz_cnpj is not None
+                        and conc.raiz_cnpj != bl.raiz_cnpj
+                    ):
+                        dedup_key = (
+                            meta.urn,
+                            desig,
+                            ref.meta.urn,
+                            f"dotacao_beneficiario_divergente:{chave}",
+                        )
+                        if dedup_key not in emitted:
+                            emitted.add(dedup_key)
+                            findings.append(
+                                Achado(
+                                    prefixo="lrf26",
+                                    categoria="subvencao_lrf_art26",
+                                    grau="certo",
+                                    urn_origem=meta.urn,
+                                    norma_origem=label,
+                                    url_origem=meta.url_norma,
+                                    urn_alvo=ref.meta.urn,
+                                    norma_alvo=ref.label,
+                                    url_alvo=ref.meta.url_norma,
+                                    artigo=desig,
+                                    paragrafo=0,
+                                    detalhe=(
+                                        f"{label} vincula subvenção/auxílio à entidade de raiz CNPJ "
+                                        f"{conc.raiz_cnpj} à dotação {chave}, mas {ref.label} "
+                                        f"(exercício {ref.exercicio}) destina essa mesma dotação "
+                                        f"exclusivamente à entidade de raiz CNPJ {bl.raiz_cnpj}, "
+                                        "em afronta ao art. 26 da LRF (LC 101/2000)."
+                                    ),
+                                    trecho=dot_span.trecho_exato,
+                                    payload={
+                                        "data_sancao": date,
+                                        "data_referencia": ref.date,
+                                        "exercicio": exercicio_ato,
+                                        "natureza_destinacao": conc.natureza,
+                                        "natureza_beneficiario": conc.beneficiario,
+                                        "valor_centavos": conc.valor_centavos,
+                                        "contradicao": "dotacao_beneficiario_divergente",
+                                        "exercicio_referencia": ref.exercicio,
+                                        "chave_dotacao_ato": chave,
+                                        "chave_dotacao_orcamento": bl.chave,
+                                        "raiz_cnpj_ato": conc.raiz_cnpj,
+                                        "raiz_cnpj_orcamento": bl.raiz_cnpj,
+                                        "vinculacao_exclusiva": True,
+                                    },
+                                    evidencias=[
+                                        text_span_evidence(
+                                            meta,
+                                            parsed,
+                                            sanction_span,
+                                            "formula_sancao",
+                                        ),
+                                        data_ev,
+                                        text_span_evidence(
+                                            meta,
+                                            parsed,
+                                            conc_span,
+                                            "concessao_subvencao",
+                                        ),
+                                        text_span_evidence(
+                                            meta, parsed, dot_span, "dotacao_citada_ato"
+                                        ),
+                                        text_span_evidence(
+                                            ref.meta,
+                                            ref.parsed,
+                                            ref.sanction_span,
+                                            "formula_sancao_referencia",
+                                        ),
+                                        catalog_field_evidence(
+                                            ref.meta, "data", "data_norma_referencia"
+                                        ),
+                                        text_span_evidence(
+                                            ref.meta,
+                                            ref.parsed,
+                                            ref.year_span,
+                                            "exercicio_referencia",
+                                        ),
+                                        text_span_evidence(
+                                            ref.meta,
+                                            ref.parsed,
+                                            bl.clause_span,
+                                            "dotacao_orcamento",
+                                        ),
+                                    ],
+                                    extracao="verificada_no_kernel",
+                                )
+                            )
+
+                    if (
+                        conc.finalidade is not None
+                        and bl.finalidade is not None
+                        and conc.finalidade != bl.finalidade
+                    ):
+                        dedup_key = (
+                            meta.urn,
+                            desig,
+                            ref.meta.urn,
+                            f"dotacao_finalidade_divergente:{chave}",
+                        )
+                        if dedup_key not in emitted:
+                            emitted.add(dedup_key)
+                            fin_ato_lbl = _LRF26_PURPOSE_LABELS.get(
+                                conc.finalidade, conc.finalidade
+                            )
+                            fin_orc_lbl = _LRF26_PURPOSE_LABELS.get(
+                                bl.finalidade, bl.finalidade
+                            )
+                            findings.append(
+                                Achado(
+                                    prefixo="lrf26",
+                                    categoria="subvencao_lrf_art26",
+                                    grau="certo",
+                                    urn_origem=meta.urn,
+                                    norma_origem=label,
+                                    url_origem=meta.url_norma,
+                                    urn_alvo=ref.meta.urn,
+                                    norma_alvo=ref.label,
+                                    url_alvo=ref.meta.url_norma,
+                                    artigo=desig,
+                                    paragrafo=0,
+                                    detalhe=(
+                                        f"{label} aplica recursos da dotação {chave} em finalidade "
+                                        f"de {fin_ato_lbl}, mas {ref.label} (exercício {ref.exercicio}) "
+                                        f"restringe essa mesma dotação exclusivamente à finalidade "
+                                        f"de {fin_orc_lbl}, em afronta ao art. 26 da LRF (LC 101/2000)."
+                                    ),
+                                    trecho=dot_span.trecho_exato,
+                                    payload={
+                                        "data_sancao": date,
+                                        "data_referencia": ref.date,
+                                        "exercicio": exercicio_ato,
+                                        "natureza_destinacao": conc.natureza,
+                                        "natureza_beneficiario": conc.beneficiario,
+                                        "valor_centavos": conc.valor_centavos,
+                                        "contradicao": "dotacao_finalidade_divergente",
+                                        "exercicio_referencia": ref.exercicio,
+                                        "chave_dotacao_ato": chave,
+                                        "chave_dotacao_orcamento": bl.chave,
+                                        "finalidade_ato": conc.finalidade,
+                                        "finalidade_orcamento": bl.finalidade,
+                                        "vinculacao_exclusiva": True,
+                                    },
+                                    evidencias=[
+                                        text_span_evidence(
+                                            meta,
+                                            parsed,
+                                            sanction_span,
+                                            "formula_sancao",
+                                        ),
+                                        data_ev,
+                                        text_span_evidence(
+                                            meta,
+                                            parsed,
+                                            conc_span,
+                                            "concessao_subvencao",
+                                        ),
+                                        text_span_evidence(
+                                            meta, parsed, dot_span, "dotacao_citada_ato"
+                                        ),
+                                        text_span_evidence(
+                                            ref.meta,
+                                            ref.parsed,
+                                            ref.sanction_span,
+                                            "formula_sancao_referencia",
+                                        ),
+                                        catalog_field_evidence(
+                                            ref.meta, "data", "data_norma_referencia"
+                                        ),
+                                        text_span_evidence(
+                                            ref.meta,
+                                            ref.parsed,
+                                            ref.year_span,
+                                            "exercicio_referencia",
+                                        ),
+                                        text_span_evidence(
+                                            ref.meta,
+                                            ref.parsed,
+                                            bl.clause_span,
+                                            "dotacao_orcamento",
+                                        ),
+                                    ],
+                                    extracao="verificada_no_kernel",
+                                )
+                            )
 
     return findings

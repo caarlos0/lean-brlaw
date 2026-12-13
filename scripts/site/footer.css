@@ -9,7 +9,7 @@
   gap: 8px 16px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--text-muted, var(--muted));
+  color: var(--text-muted);
 }
 
 .site-foot-meta {
@@ -26,12 +26,8 @@
   overflow-wrap: anywhere;
 }
 
-.site-foot-compact {
-  padding-top: 14px;
-}
-
 .site-foot a {
-  color: var(--text, var(--ink));
+  color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-color: var(--border-strong);

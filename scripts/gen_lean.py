@@ -100,6 +100,7 @@ _EVIDENCE_FAMILY = {
     "receita_alienacao_despesa_corrente_lrf": "Lrf",
     "beneficio_fiscal_lrf_art14": "Lrf",
     "beneficio_pj_longo_prazo_lrf_art14a": "Lrf",
+    "subvencao_lrf_art26": "Lrf",
     "publicacao_anterior_sancao": "Valores",
     "vigencia_anterior_sancao": "Valores",
     "prazo_vencido_na_publicacao": "Valores",
@@ -135,9 +136,12 @@ def _validate_item_evidence(item: dict) -> tuple[str, list[dict]]:
     if extracao not in ("verificada_no_kernel", "nao_verificada"):
         raise ValueError(f"Unsupported extracao mode for {item_id}: {extracao!r}")
     if extracao != "verificada_no_kernel":
-        if item.get("categoria") == "remissao_dispositivo_duplicado":
+        if item.get("categoria") in (
+            "remissao_dispositivo_duplicado",
+            "subvencao_lrf_art26",
+        ):
             raise ValueError(
-                f"Category 'remissao_dispositivo_duplicado' requires extracao='verificada_no_kernel' ({item_id})"
+                f"Category {item.get('categoria')!r} requires extracao='verificada_no_kernel' ({item_id})"
             )
         return extracao, evidencias
 

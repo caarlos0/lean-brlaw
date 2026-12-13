@@ -1,0 +1,70 @@
+<div class="chart-tooltip" id="year-tooltip" role="tooltip" hidden></div>
+<div class="chart-tooltip" id="donut-tooltip" role="tooltip" hidden></div>
+
+<dialog
+  class="law-modal"
+  id="law-modal"
+  aria-labelledby="modal-title"
+  aria-describedby="modal-sub"
+>
+  <div class="modal-head">
+    <div class="modal-head-info">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-sub" id="modal-sub"></div>
+    </div>
+    <div class="modal-actions">
+      <a class="badge-btn" id="modal-achados" style="display: none"></a>
+      <a
+        class="badge-btn"
+        id="modal-sapl"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Abrir norma no SAPL (Sistema de Apoio ao Processo Legislativo)"
+        title="Sistema de Apoio ao Processo Legislativo"
+        >SAPL</a
+      >
+      <a
+        class="badge-btn"
+        id="modal-pdf"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Abrir documento oficial em PDF"
+        title="Documento oficial em PDF"
+        >PDF</a
+      >
+      <button class="btn-ghost" id="modal-close" type="button">Fechar</button>
+    </div>
+  </div>
+  <div class="modal-layout" id="modal-layout">
+    <aside
+      class="modal-sidebar"
+      id="modal-sidebar"
+      aria-label="Qualidade do texto e achados desta norma"
+      hidden
+    >
+      <section class="modal-quality" id="modal-quality" hidden></section>
+      <section class="modal-ai" id="modal-ai" hidden></section>
+      <section class="modal-findings" id="modal-findings" hidden>
+        <div class="modal-findings-head">
+          <h3 class="modal-findings-title" id="modal-findings-title"></h3>
+          <span
+            class="modal-status"
+            id="modal-status"
+            role="status"
+            aria-live="polite"
+          ></span>
+        </div>
+        <ul
+          class="modal-findings-list"
+          id="modal-jump-list"
+          aria-label="Achados e trechos nesta norma"
+        ></ul>
+      </section>
+    </aside>
+    <div class="modal-body" id="modal-body" aria-busy="false">
+      Carregando...
+    </div>
+  </div>
+</dialog>
