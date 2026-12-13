@@ -58,6 +58,11 @@ from scripts.site_footer import (
     render_city_source_slot,
     render_site_footer,
 )
+from scripts.site_shell import (
+    PageSocialMeta,
+    render_not_found_content,
+    render_site_shell,
+)
 from scripts.text_quality import (
     QUALITY_REASON_META,
     compact_quality,
@@ -1350,6 +1355,7 @@ RE_THEOREM_DEF = re.compile(r"^theorem\s+(\S+)\s*:")
 
 SITE_ASSETS_DIR = Path(__file__).resolve().parent / "site"
 SITE_TEMPLATE_PATH = SITE_ASSETS_DIR / "index.html"
+SITE_OVERLAYS_PATH = SITE_ASSETS_DIR / "overlays.html"
 SITE_SHARED_STYLES_PATH = SITE_ASSETS_DIR / "shared.css"
 SITE_STYLES_PATH = SITE_ASSETS_DIR / "styles.css"
 SITE_SWITCHER_TEMPLATE_PATH = SITE_ASSETS_DIR / "city-switcher.html"
@@ -1428,10 +1434,12 @@ def _switcher_entries(
     return (city, *active, *planned)
 
 
-def _render_switcher_flag_img(flag_url: str | None) -> str:
+def _render_switcher_flag_img(flag_url: str | None, *, defer_src: bool = False) -> str:
     if flag_url is None:
         return ""
     src = html_escape(flag_url, quote=True)
+    if defer_src:
+        return f'<span data-mount-flag="{src}" hidden></span>'
     return (
         f'<img class="city-switcher-flag" src="{src}" alt="" aria-hidden="true" '
         'width="24" height="16" decoding="async" />'
@@ -1447,14 +1455,27 @@ def compose_site_styles(local_styles_path: Path) -> str:
     )
 
 
+def bundle_site_styles(local_styles_path: Path) -> tuple[str, bytes]:
+    """Bundle shared, local, pipeline, and footer CSS in canonical cascade order."""
+    composed_css = compose_site_styles(local_styles_path)
+    bundled_bytes = append_footer_css(
+        append_pipeline_styles(composed_css.encode("utf-8"))
+    )
+    return composed_css, bundled_bytes
+
+
 def _render_city_switcher_rows(
     entries: tuple[CityConfig | PlannedCity, ...],
     current_slug: str | None,
     flag_urls: Mapping[str, str],
+    *,
+    defer_flag_src: bool = False,
 ) -> str:
     rows: list[str] = []
     for entry in entries:
-        flag_img = _render_switcher_flag_img(flag_urls.get(entry.slug))
+        flag_img = _render_switcher_flag_img(
+            flag_urls.get(entry.slug), defer_src=defer_flag_src
+        )
         name = html_escape(entry.name, quote=True)
         if isinstance(entry, CityConfig):
             site_url = html_escape(entry.site_url, quote=True)
@@ -1487,6 +1508,7 @@ def render_city_switcher(
     entries: tuple[CityConfig | PlannedCity, ...],
     current_slug: str | None,
     flag_urls: Mapping[str, str],
+    defer_flag_src: bool = False,
 ) -> str:
     """Render the shared <details class="city-switcher"> disclosure fragment."""
     hub_current_attr = ' aria-current="page"' if hub_is_current else ""
@@ -1497,11 +1519,73 @@ def render_city_switcher(
     )
     template = Template(SITE_SWITCHER_TEMPLATE_PATH.read_text(encoding="utf-8"))
     return template.substitute(
-        trigger_flag_html=_render_switcher_flag_img(trigger_flag_url),
+        trigger_flag_html=_render_switcher_flag_img(
+            trigger_flag_url, defer_src=defer_flag_src
+        ),
         trigger_label=html_escape(trigger_label, quote=True),
         hub_link_html=hub_link_html,
-        city_switcher_rows=_render_city_switcher_rows(entries, current_slug, flag_urls),
+        city_switcher_rows=_render_city_switcher_rows(
+            entries,
+            current_slug,
+            flag_urls,
+            defer_flag_src=defer_flag_src,
+        ),
     )
+
+
+def _render_city_nav_links(
+    *,
+    home_href: str,
+    audit_href: str,
+    findings_href: str,
+    catalog_href: str,
+    is_spa_shell: bool = True,
+    include_catalog_tab: bool = True,
+    mount_relative: bool = False,
+) -> str:
+    escaped_home = html_escape(home_href, quote=True)
+    escaped_audit = html_escape(audit_href, quote=True)
+    escaped_findings = html_escape(findings_href, quote=True)
+    escaped_catalog = html_escape(catalog_href, quote=True)
+    if is_spa_shell:
+        return "\n".join(
+            [
+                (
+                    '<a class="nav-link active" id="tab-home" '
+                    f'href="{escaped_home}" aria-current="page">'
+                    "<span>Início</span></a>"
+                ),
+                (
+                    f'<a class="nav-link" id="tab-audit" href="{escaped_audit}">'
+                    "<span>Auditoria</span></a>"
+                ),
+                (
+                    f'<a class="nav-link" id="tab-findings" href="{escaped_findings}">'
+                    '<span>Achados</span><span class="nav-count" id="tab-findings-count"></span></a>'
+                ),
+                (
+                    f'<a class="nav-link" id="tab-catalog" href="{escaped_catalog}" '
+                    'style="display: none">'
+                    "<span>Catálogo de leis</span>"
+                    '<span class="nav-count" id="tab-catalog-count"></span></a>'
+                ),
+            ]
+        )
+
+    def _mount_attr(rel: str) -> str:
+        return f' data-mount-href="{rel}"' if mount_relative else ""
+
+    items = [
+        f'<a class="nav-link" href="{escaped_home}"{_mount_attr("")}><span>Início</span></a>',
+        f'<a class="nav-link" href="{escaped_audit}"{_mount_attr("auditoria")}><span>Auditoria</span></a>',
+        f'<a class="nav-link" href="{escaped_findings}"{_mount_attr("achados")}><span>Achados</span></a>',
+    ]
+    if include_catalog_tab:
+        items.append(
+            f'<a class="nav-link" href="{escaped_catalog}"{_mount_attr("catalogo")}>'
+            "<span>Catálogo de leis</span></a>"
+        )
+    return "\n".join(items)
 
 
 def _sync_city_flag_assets(
@@ -1675,27 +1759,29 @@ SITE_ROUTE_ENTRYPOINTS = ("inicio", "auditoria", "achados", "catalogo")
 
 
 def _render_404_fallback(
-    site_title: str,
+    city: CityConfig,
     *,
+    theme_color_light: str,
+    theme_color_dark: str,
     styles_css_rel: str,
-    repo_url: str,
+    switcher_js_rel: str,
+    city_switcher_html: str,
+    sapl_url: str,
     feedback_mailto: str,
+    include_catalog_tab: bool,
 ) -> str:
-    escaped_title = html_escape(site_title, quote=True)
     styles_rel_js = json.dumps(styles_css_rel).replace("</", "<\\/")
-    footer_html = render_site_footer(
-        repo_url=repo_url,
-        feedback_mailto=feedback_mailto,
-        compact=True,
+    switcher_rel_js = json.dumps(switcher_js_rel).replace("</", "<\\/")
+    canonical_site_url = city.site_url
+    escaped_noscript_icon = html_escape(f"{canonical_site_url}favicon.svg", quote=True)
+    escaped_noscript_css = html_escape(
+        f"{canonical_site_url}{styles_css_rel}", quote=True
     )
-    indented_footer = "\n".join(f"      {line}" for line in footer_html.splitlines())
-    return (
-        "<!doctype html>\n"
-        '<html lang="pt-BR">\n'
-        "  <head>\n"
-        '    <meta charset="utf-8" />\n'
-        '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
-        f"    <title>{escaped_title}</title>\n"
+    head_extra_html = (
+        "<noscript>\n"
+        f'      <link rel="icon" href="{escaped_noscript_icon}" type="image/svg+xml" />\n'
+        f'      <link rel="stylesheet" href="{escaped_noscript_css}" />\n'
+        "    </noscript>\n"
         "    <script>\n"
         "      (function () {\n"
         '        var pathname = (typeof location !== "undefined" && location.pathname) || "/";\n'
@@ -1716,24 +1802,87 @@ def _render_404_fallback(
         "          location.replace(basePath);\n"
         "          return;\n"
         "        }\n"
-        '        if (typeof document !== "undefined" && document.head && typeof document.createElement === "function") {\n'
+        '        if (typeof document === "undefined" || typeof document.createElement !== "function") {\n'
+        "          return;\n"
+        "        }\n"
+        "        if (document.head) {\n"
         '          var link = document.createElement("link");\n'
         '          link.rel = "stylesheet";\n'
         f"          link.href = basePath + {styles_rel_js};\n"
         "          document.head.appendChild(link);\n"
+        '          var icon = document.createElement("link");\n'
+        '          icon.rel = "icon";\n'
+        '          icon.type = "image/svg+xml";\n'
+        '          icon.href = basePath + "favicon.svg";\n'
+        "          document.head.appendChild(icon);\n"
+        "        }\n"
+        "        function hydrate() {\n"
+        '          if (typeof document.querySelectorAll === "function") {\n'
+        '            var links = document.querySelectorAll("[data-mount-href]");\n'
+        "            for (var j = 0; j < links.length; j++) {\n"
+        '              var relHref = links[j].getAttribute("data-mount-href");\n'
+        "              if (relHref !== null) {\n"
+        '                links[j].setAttribute("href", basePath + relHref);\n'
+        "              }\n"
+        "            }\n"
+        '            var flags = document.querySelectorAll("[data-mount-flag]");\n'
+        "            for (var k = 0; k < flags.length; k++) {\n"
+        '              var relFlag = flags[k].getAttribute("data-mount-flag");\n'
+        "              if (relFlag && flags[k].parentNode) {\n"
+        '                var img = document.createElement("img");\n'
+        '                img.className = "city-switcher-flag";\n'
+        "                img.src = basePath + relFlag;\n"
+        '                img.alt = "";\n'
+        '                img.setAttribute("aria-hidden", "true");\n'
+        '                img.setAttribute("width", "24");\n'
+        '                img.setAttribute("height", "16");\n'
+        '                img.setAttribute("decoding", "async");\n'
+        "                flags[k].parentNode.replaceChild(img, flags[k]);\n"
+        "              }\n"
+        "            }\n"
+        "          }\n"
+        "          var scriptHost = document.body || document.head;\n"
+        "          if (scriptHost) {\n"
+        '            var script = document.createElement("script");\n'
+        f"            script.src = basePath + {switcher_rel_js};\n"
+        "            scriptHost.appendChild(script);\n"
+        "          }\n"
+        "        }\n"
+        '        if (document.readyState === "loading" && typeof document.addEventListener === "function") {\n'
+        '          document.addEventListener("DOMContentLoaded", hydrate, { once: true });\n'
+        "        } else {\n"
+        "          hydrate();\n"
         "        }\n"
         "      })();\n"
-        "    </script>\n"
-        "  </head>\n"
-        "  <body>\n"
-        '    <div class="page-shell">\n'
-        '      <main class="content">\n'
-        '        <noscript><p><a href="/">Voltar ao início</a></p></noscript>\n'
-        "      </main>\n"
-        f"{indented_footer}\n"
-        "    </div>\n"
-        "  </body>\n"
-        "</html>\n"
+        "    </script>"
+    )
+    nav_links_html = _render_city_nav_links(
+        home_href=canonical_site_url,
+        audit_href=f"{canonical_site_url}auditoria",
+        findings_href=f"{canonical_site_url}achados",
+        catalog_href=f"{canonical_site_url}catalogo",
+        is_spa_shell=False,
+        include_catalog_tab=include_catalog_tab,
+        mount_relative=True,
+    )
+    footer_html = render_site_footer(
+        repo_url=city.repo_url,
+        feedback_mailto=feedback_mailto,
+        context_item_html=render_city_source_slot(sapl_url),
+    )
+    return render_site_shell(
+        title=f"Página não encontrada · {city.site_title}",
+        theme_color_light=theme_color_light,
+        theme_color_dark=theme_color_dark,
+        head_extra_html=head_extra_html,
+        city_switcher_html=city_switcher_html,
+        nav_links_html=nav_links_html,
+        main_html=render_not_found_content(
+            lead="O endereço solicitado não existe neste painel.",
+            home_href=canonical_site_url,
+            mount_href="",
+        ),
+        site_footer_html=footer_html,
     )
 
 
@@ -2233,8 +2382,8 @@ def generate_site(
     )
 
     template_text = SITE_TEMPLATE_PATH.read_text(encoding="utf-8")
-    styles_css = compose_site_styles(SITE_STYLES_PATH)
-    styles_bytes = append_pipeline_styles(append_footer_css(styles_css))
+    overlays_html = SITE_OVERLAYS_PATH.read_text(encoding="utf-8").strip()
+    styles_css, styles_bytes = bundle_site_styles(SITE_STYLES_PATH)
     switcher_js_bytes = SITE_SWITCHER_JS_PATH.read_bytes()
     app_js_bytes = SITE_APP_JS_PATH.read_bytes()
 
@@ -2257,11 +2406,21 @@ def generate_site(
         separators=(",", ":"),
     ).replace("</", "<\\/")
 
-    template = Template(template_text)
+    content_template = Template(template_text)
     site_url = city.site_url
     social_image_alt = (
         f"{city.site_title}: pesquisa de leis públicas "
         "da Câmara Municipal e verificação automatizada dos textos oficiais."
+    )
+    social_meta = PageSocialMeta(
+        description=city.site_description,
+        canonical_url=site_url,
+        site_name=city.site_title,
+        title=city.site_title,
+        image_url=f"{site_url}social-card.png",
+        image_width=SITE_SOCIAL_IMAGE_WIDTH,
+        image_height=SITE_SOCIAL_IMAGE_HEIGHT,
+        image_alt=social_image_alt,
     )
     example_row = _find_pipeline_example_row(rows)
     pipeline_example = _pipeline_example_meta(example_row, city)
@@ -2273,22 +2432,11 @@ def generate_site(
         lead_slot_html=render_city_glossary_slot(),
         context_item_html=render_city_source_slot(sapl_url),
     )
-    common_ctx = dict(
+    common_content_ctx = dict(
         city_name=html_escape(city.name, quote=True),
-        site_title=html_escape(city.site_title, quote=True),
-        site_name=html_escape(city.site_title, quote=True),
-        site_description=html_escape(city.site_description, quote=True),
-        site_url=html_escape(site_url, quote=True),
-        social_image_url=html_escape(f"{site_url}social-card.png", quote=True),
-        social_image_width=str(SITE_SOCIAL_IMAGE_WIDTH),
-        social_image_height=str(SITE_SOCIAL_IMAGE_HEIGHT),
-        social_image_alt=html_escape(social_image_alt, quote=True),
-        theme_color_light=html_escape(theme_color_light, quote=True),
-        theme_color_dark=html_escape(theme_color_dark, quote=True),
         sapl_url=html_escape(sapl_url, quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
         repo_url=html_escape(city.repo_url, quote=True),
-        site_footer_html=site_footer_html,
         pipeline_diagram_html=pipeline_diagram_html,
         pipeline_example_label=html_escape(pipeline_example["label"], quote=True),
         pipeline_example_citation=html_escape(pipeline_example["citation"], quote=True),
@@ -2302,7 +2450,6 @@ def generate_site(
         pipeline_example_source_label=html_escape(
             pipeline_example["source_label"], quote=True
         ),
-        asset_urls_json=asset_urls_json,
     )
 
     def _render_shell(root_prefix: str) -> str:
@@ -2319,32 +2466,54 @@ def generate_site(
             current_slug=city.slug,
             flag_urls=flag_urls,
         )
-        return template.substitute(
-            **common_ctx,
-            city_switcher_html=city_switcher_html,
-            favicon_url=html_escape(f"{root_prefix}favicon.svg", quote=True),
-            styles_css_url=html_escape(
-                f"{root_prefix}assets/styles.css?v={styles_hash}", quote=True
-            ),
-            home_href=html_escape(root_prefix, quote=True),
-            audit_href=html_escape(f"{root_prefix}auditoria", quote=True),
-            findings_href=html_escape(f"{root_prefix}achados", quote=True),
-            catalog_href=html_escape(f"{root_prefix}catalogo", quote=True),
+        audit_href = f"{root_prefix}auditoria"
+        findings_href = f"{root_prefix}achados"
+        catalog_href = f"{root_prefix}catalogo"
+        nav_links_html = _render_city_nav_links(
+            home_href=root_prefix,
+            audit_href=audit_href,
+            findings_href=findings_href,
+            catalog_href=catalog_href,
+            is_spa_shell=True,
+        )
+        main_html = content_template.substitute(
+            **common_content_ctx,
+            audit_href=html_escape(audit_href, quote=True),
+            findings_href=html_escape(findings_href, quote=True),
+            catalog_href=html_escape(catalog_href, quote=True),
             pipeline_example_audit_href=html_escape(
                 _pipeline_example_audit_href(
                     rows, root_prefix=root_prefix, example_row=example_row
                 ),
                 quote=True,
             ),
-            city_switcher_js_url=html_escape(
-                f"{root_prefix}assets/city-switcher.js?v={switcher_hash}", quote=True
-            ),
-            data_js_url=html_escape(
-                f"{root_prefix}assets/data.js?v={data_hash}", quote=True
-            ),
-            app_js_url=html_escape(
-                f"{root_prefix}assets/app.js?v={app_hash}", quote=True
-            ),
+        )
+        switcher_js_url = html_escape(
+            f"{root_prefix}assets/city-switcher.js?v={switcher_hash}", quote=True
+        )
+        data_js_url = html_escape(
+            f"{root_prefix}assets/data.js?v={data_hash}", quote=True
+        )
+        app_js_url = html_escape(f"{root_prefix}assets/app.js?v={app_hash}", quote=True)
+        after_shell_html = (
+            f"{overlays_html}\n"
+            f'<script id="site-assets" type="application/json">\n{asset_urls_json}\n</script>\n'
+            f'<script src="{switcher_js_url}"></script>\n'
+            f'<script src="{data_js_url}"></script>\n'
+            f'<script src="{app_js_url}"></script>'
+        )
+        return render_site_shell(
+            title=city.site_title,
+            theme_color_light=theme_color_light,
+            theme_color_dark=theme_color_dark,
+            favicon_url=f"{root_prefix}favicon.svg",
+            styles_css_url=f"{root_prefix}assets/styles.css?v={styles_hash}",
+            social_meta=social_meta,
+            city_switcher_html=city_switcher_html,
+            nav_links_html=nav_links_html,
+            main_html=main_html,
+            site_footer_html=site_footer_html,
+            after_shell_html=after_shell_html,
         )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -2359,12 +2528,31 @@ def generate_site(
         route_path = out_path.parent / route_name / "index.html"
         route_path.parent.mkdir(parents=True, exist_ok=True)
         route_path.write_text(route_shell_html, encoding="utf-8")
+    flag_rel_urls = {
+        slug: f"assets/flags/{filename}?v={file_hash}"
+        for slug, (filename, file_hash) in published_flags.items()
+    }
+    fallback_switcher_html = render_city_switcher(
+        trigger_label=city.name,
+        trigger_flag_url=flag_rel_urls.get(city.slug),
+        hub_url=resolved_registry.hub_url,
+        hub_is_current=False,
+        entries=switcher_entries,
+        current_slug=city.slug,
+        flag_urls=flag_rel_urls,
+        defer_flag_src=True,
+    )
     (out_path.parent / "404.html").write_text(
         _render_404_fallback(
-            city.site_title,
+            city,
+            theme_color_light=theme_color_light,
+            theme_color_dark=theme_color_dark,
             styles_css_rel=f"assets/styles.css?v={styles_hash}",
-            repo_url=city.repo_url,
+            switcher_js_rel=f"assets/city-switcher.js?v={switcher_hash}",
+            city_switcher_html=fallback_switcher_html,
+            sapl_url=sapl_url,
             feedback_mailto=feedback_mailto,
+            include_catalog_tab=catalog_count > 0,
         ),
         encoding="utf-8",
     )

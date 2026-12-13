@@ -1,66 +1,14 @@
 :root {
-  --surface-2: var(--surface-subtle);
-  --ink: var(--text);
-  --ink-2: var(--text-secondary);
-  --muted: var(--text-muted);
-  --ok: var(--pos);
-  --ok-soft: var(--pos-bg);
-  --warn-soft: var(--warn-bg);
   --radius: 12px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-}
-
-a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-code {
+.content code {
   font-family: var(--mono);
   font-size: 0.9em;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 0.1em 0.35em;
-}
-
-.page-shell {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 20px 56px;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.hub-main {
-  margin-top: 32px;
-  flex: 1;
-  padding-bottom: 48px;
 }
 
 .hub-hero {
@@ -86,7 +34,7 @@ code {
 .hub-lead {
   margin: 16px 0 0;
   font-size: 16px;
-  color: var(--ink-2);
+  color: var(--text-secondary);
 }
 
 .hub-actions {
@@ -110,28 +58,30 @@ code {
 }
 
 .btn-primary {
-  background: var(--ink);
+  background: var(--text);
   color: var(--bg);
 }
 
 .btn-primary:hover {
   opacity: 0.9;
+  color: var(--bg);
   text-decoration: none;
 }
 
 .btn-secondary {
   background: var(--surface);
-  color: var(--ink);
+  color: var(--text);
   border-color: var(--border-strong);
 }
 
 .btn-secondary:hover {
-  background: var(--surface-2);
+  background: var(--surface-subtle);
+  color: var(--text);
   text-decoration: none;
 }
 
 .hub-stats {
-  margin-top: 36px;
+  margin-top: 12px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
@@ -147,7 +97,7 @@ code {
 .stat-label {
   display: block;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .stat-value {
@@ -159,7 +109,7 @@ code {
 }
 
 .hub-section {
-  margin-top: 48px;
+  margin-top: 24px;
 }
 
 .section-head {
@@ -180,7 +130,7 @@ code {
 .section-note {
   margin: 0;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .hub-pipeline-panel {
@@ -211,11 +161,11 @@ code {
   border-radius: var(--radius-panel);
   font-size: 13px;
   line-height: 1.55;
-  color: var(--ink-2);
+  color: var(--text-secondary);
 }
 
 .hub-pipeline-limit strong {
-  color: var(--ink);
+  color: var(--text);
 }
 
 @media (max-width: 560px) {
@@ -253,7 +203,7 @@ code {
 .pipeline-step p {
   margin: 0;
   font-size: 14px;
-  color: var(--ink-2);
+  color: var(--text-secondary);
 }
 
 .group-title {
@@ -262,7 +212,7 @@ code {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .city-grid {
@@ -325,14 +275,14 @@ code {
 .city-meta {
   margin: 4px 0 0;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-family: var(--mono);
 }
 
 .city-source {
   margin: 0;
   font-size: 13px;
-  color: var(--ink-2);
+  color: var(--text-secondary);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -340,7 +290,7 @@ code {
 }
 
 .city-source-label {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .city-source-link {
@@ -359,28 +309,28 @@ code {
 }
 
 .badge-active {
-  background: var(--ok-soft);
-  color: var(--ok);
+  background: var(--pos-bg);
+  color: var(--pos);
 }
 
 .badge-planned {
-  background: var(--surface-2);
-  color: var(--muted);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
 }
 
 .badge-verified {
-  background: var(--ok-soft);
-  color: var(--ok);
+  background: var(--pos-bg);
+  color: var(--pos);
 }
 
 .badge-partial {
-  background: var(--warn-soft);
+  background: var(--warn-bg);
   color: var(--warn);
 }
 
 .badge-neutral {
-  background: var(--surface-2);
-  color: var(--ink-2);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
 }
 
 .city-metrics {
@@ -395,7 +345,7 @@ code {
 
 .city-metric dt {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .city-metric dd {
@@ -414,12 +364,18 @@ code {
 }
 
 .city-link {
+  color: var(--accent);
   font-weight: 600;
   font-size: 14px;
+  text-decoration: none;
+}
+
+.city-link:hover {
+  text-decoration: underline;
 }
 
 .city-planned-note {
   margin: 0;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
