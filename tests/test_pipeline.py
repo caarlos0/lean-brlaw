@@ -2966,7 +2966,7 @@ III - terceiro.
         mcr_urls = _index_lean_theorems(repo_root, module_prefix="Mcr")
         self.assertEqual(
             mcr_urls.get("data_imp_96df5c871d7ff8a4"),
-            "https://github.com/caarlos0/mcr-law-lean/blob/main/BrLaw/Achados/Mcr_data_impossivel.lean#L16",
+            "https://github.com/caarlos0/lean-brlaw/blob/main/BrLaw/Achados/Mcr_data_impossivel.lean#L16",
         )
 
         mcr_entries = [
