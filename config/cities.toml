@@ -107,6 +107,90 @@ data_efetiva = "2024-12-18"
 motivo = "Cabeçalho e fecho do PDF oficial registram 18/12/2024, enquanto o catálogo SAPL registra 18/01/2025; ajuste aplicado apenas ao agrupamento por legislatura, mantendo o achado MCR-00069 inalterado."
 url_norma = "https://sapl.marechalcandidorondon.pr.leg.br/norma/11292"
 
+[cities.gua]
+status = "active"
+name = "Guaíra"
+uf = "PR"
+ibge = 4108809
+source_label = "SAPL"
+source_url = "https://sapl.guaira.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [1, 2, 6, 8]
+default_act_type_id = 2
+organic_law_source_id = 1704
+organic_law_amendment_ids = [1401, 1294, 1293, 1292, 1291]
+hostname = "gua.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Guaíra"
+site_description = "Pesquise as leis públicas da Câmara Municipal de Guaíra (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "guaira"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "A API do SAPL de Guaíra registra apenas as legislaturas 16ª a 18ª (2017–2028); os intervalos históricos da 1ª à 15ª legislatura acompanham a instalação do município em 1952-12-14 (Lei Estadual 790/1951, IBGE) e o calendário eleitoral municipal do Paraná.",
+    "A Galeria de Prefeitos do Município informa anos de mandato; datas exatas de transição em 1956, 1960, 1964 e 1985 refletem o calendário oficial da instalação municipal e das eleições suplementares de 1985.",
+    "A Lei Orgânica Municipal (norma 1704, de 2001-11-20) consta no catálogo SAPL sem PDF anexado (texto_integral nulo); as 5 Emendas à Lei Orgânica (ELO 1/2011 a 5/2025) possuem PDF integral.",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1952-12-14", data_fim = "1956-12-13" },
+    { numero = 2, data_inicio = "1956-12-14", data_fim = "1960-12-13" },
+    { numero = 3, data_inicio = "1960-12-14", data_fim = "1964-12-13" },
+    { numero = 4, data_inicio = "1964-12-14", data_fim = "1970-01-30" },
+    { numero = 5, data_inicio = "1970-01-31", data_fim = "1973-01-30" },
+    { numero = 6, data_inicio = "1973-01-31", data_fim = "1977-01-30" },
+    { numero = 7, data_inicio = "1977-01-31", data_fim = "1983-01-31" },
+    { numero = 8, data_inicio = "1983-02-01", data_fim = "1988-12-31" },
+    { numero = 9, data_inicio = "1989-01-01", data_fim = "1992-12-31" },
+    { numero = 10, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 11, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 12, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 13, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 14, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 15, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 16, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 17, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 18, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Gabriel Fialho Gurgel", data_inicio = "1952-12-14", data_fim = "1956-12-13", tipo = "eleito", fontes = ["prefeitura", "historia_municipal"] },
+    { nome = "Celino Rocha de Araujo", data_inicio = "1956-12-14", data_fim = "1960-12-13", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Vicente Augusto Brilhante", data_inicio = "1960-12-14", data_fim = "1964-12-13", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Kurt Walter Hasper", data_inicio = "1964-12-14", data_fim = "1985-05-30", tipo = "nomeado", fontes = ["prefeitura"] },
+    { nome = "Mário Barbosa Rodrigues", data_inicio = "1985-05-31", data_fim = "1985-12-31", tipo = "interino", fontes = ["prefeitura"] },
+    { nome = "Osvaldino da Silveira", data_inicio = "1986-01-01", data_fim = "1988-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Mário Barbosa Rodrigues", data_inicio = "1989-01-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Ada Mafalda Benassil da Silveira", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Manoel Kuba", data_inicio = "1997-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Fabian Persi Vendrusculo", data_inicio = "2005-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Manoel Kuba", data_inicio = "2009-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Fabian Persi Vendrusculo", data_inicio = "2013-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Heraldo Trento", data_inicio = "2017-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Gileade Osti", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeitura"] },
+]
+
+[cities.gua.sapl]
+base_url = "https://sapl.guaira.pr.leg.br"
+estado = "Paraná"
+municipio = "Guaíra"
+esfera = "M"
+delay_seconds = 0.2
+
+[cities.gua.legislature_source]
+name = "SAPL Câmara Municipal de Guaíra"
+url = "https://sapl.guaira.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
+captured_at = "2026-12-12"
+
+[cities.gua.mayor_source]
+name = "Prefeitura de Guaíra (Galeria de Prefeitos)"
+url = "https://www.guaira.pr.gov.br/municipio/governomunicipal"
+captured_at = "2026-12-12"
+
+[cities.gua.prefeito_sources]
+prefeitura = "https://www.guaira.pr.gov.br/municipio/governomunicipal"
+historia_municipal = "https://www.guaira.pr.gov.br/municipio/historiamunicipal"
+
 [cities.mer]
 status = "planned"
 name = "Mercedes"
