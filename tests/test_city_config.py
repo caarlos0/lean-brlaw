@@ -39,7 +39,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
-            [c.slug for c in load_active_cities()], ["mcr", "gua", "sth", "cac"]
+            [c.slug for c in load_active_cities()], ["mcr", "gua", "sth", "mer", "cac"]
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -81,6 +81,19 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(sth.legislaturas), 8)
         self.assertEqual(len(sth.prefeitos), 8)
 
+        mer = load_city("mer")
+        self.assertEqual(mer.slug, "mer")
+        self.assertEqual(mer.lean_module_prefix, "Mer")
+        self.assertEqual(mer.adapter, "prefeitura_sapl")
+        self.assertFalse(mer.is_sapl_only)
+        self.assertIsNotNone(mer.prefeitura)
+        self.assertEqual(mer.ibge, 4115853)
+        self.assertEqual(mer.sapl.base_url, "https://sapl.mercedes.pr.leg.br")
+        self.assertEqual(len(mer.legislaturas), 9)
+        self.assertEqual(len(mer.prefeitos), 7)
+        self.assertEqual(mer.organic_law_source_id, 1476)
+        self.assertEqual(len(mer.organic_law_amendment_ids), 21)
+
         cac = load_city("cac")
         self.assertEqual(cac.slug, "cac")
         self.assertEqual(cac.lean_module_prefix, "Cac")
@@ -96,7 +109,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(cac.legislaturas), 7)
         self.assertEqual(len(cac.prefeitos), 5)
 
-        for slug in ("mer", "nsr", "tol"):
+        for slug in ("nsr", "tol"):
             with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "planned"):
                 load_city(slug)
         with self.assertRaisesRegex(ValueError, "Unknown city"):
@@ -154,7 +167,7 @@ class TestCityConfig(unittest.TestCase):
             ),
             (
                 'default_city = "mcr"',
-                'default_city = "mer"',
+                'default_city = "nsr"',
                 "must name an active city",
             ),
             ("[cities.cac]", '[cities."../cac"]', "Invalid city slug"),
@@ -210,7 +223,7 @@ class TestCityConfig(unittest.TestCase):
                 "SAPL tipo_sigla_aliases must map non-empty strings",
             ),
             (
-                'source_url = "https://camaramercedes.atende.net/transparencia/item/legislacao-municipal"',
+                'source_url = "https://camaranovasantarosa.atende.net/transparencia/item/legislacao-municipal"',
                 'source_url = "javascript:alert(1)"',
                 "Invalid URL",
             ),

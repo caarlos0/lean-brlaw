@@ -273,6 +273,7 @@ const TIPO_LABELS = {
   LC: "Lei Complementar",
   LOM: "Lei Orgânica",
   ELO: "Emenda à Lei Orgânica",
+  RI: "Regimento Interno",
   RES: "Resolução",
   DL: "Decreto Legislativo",
 };
@@ -291,7 +292,59 @@ function populateTipoSelect(selectEl, tipoCounts, selectedValue = "") {
       .join("");
   if (selectedValue) selectEl.value = selectedValue;
 }
-
+const SOURCE_META = DATA.source_meta || {};
+const IS_SAPL_ONLY = SOURCE_META.is_sapl_only !== false;
+const SAPL_ORIGIN = (() => {
+  try {
+    return SOURCE_META.sapl_base_url
+      ? new URL(SOURCE_META.sapl_base_url).origin
+      : "";
+  } catch {
+    return "";
+  }
+})();
+function isSaplUrl(url) {
+  if (!url) return false;
+  if (IS_SAPL_ONLY) return true;
+  if (!SAPL_ORIGIN) return false;
+  try {
+    return new URL(url).origin === SAPL_ORIGIN;
+  } catch {
+    return false;
+  }
+}
+function sourceShortLabel(url) {
+  return isSaplUrl(url) ? "SAPL" : "Fonte oficial";
+}
+function sourceConsultLabel(url) {
+  return isSaplUrl(url)
+    ? "Consultar norma no SAPL"
+    : "Consultar norma na fonte oficial";
+}
+function configureSourceLink(el, url) {
+  if (!el) return;
+  if (url) {
+    const sapl = isSaplUrl(url);
+    el.href = url;
+    el.style.display = "";
+    el.textContent = sapl ? "SAPL" : "Fonte oficial";
+    el.setAttribute(
+      "aria-label",
+      sapl
+        ? "Abrir norma no SAPL (Sistema de Apoio ao Processo Legislativo)"
+        : "Abrir norma na fonte oficial",
+    );
+    el.setAttribute(
+      "title",
+      sapl
+        ? "Sistema de Apoio ao Processo Legislativo"
+        : "Documento na fonte oficial",
+    );
+  } else {
+    el.removeAttribute("href");
+    el.style.display = "none";
+  }
+}
 const SEVERITIES = DATA.severities || {
   high: "Crítico",
   med: "Médio",
@@ -551,7 +604,7 @@ function renderModalAi(law) {
   }
   if (normaUrl) {
     linkItems.push(
-      `<a href="${esc(normaUrl)}" target="_blank" rel="noopener noreferrer">Consultar norma no SAPL</a>`,
+      `<a href="${esc(normaUrl)}" target="_blank" rel="noopener noreferrer">${esc(sourceConsultLabel(normaUrl))}</a>`,
     );
   }
   const linksHtml = linkItems.length
@@ -1032,7 +1085,7 @@ const CATALOG_FIELD_LABELS = new Map([
   ["ano", "Ano"],
   ["data", "Data"],
   ["data_publicacao", "Data de publicação"],
-  ["source_id", "ID no SAPL"],
+  ["source_id", IS_SAPL_ONLY ? "ID no SAPL" : "ID na fonte"],
   ["urn", "URN"],
   ["materia_id", "ID da matéria"],
   ["tipo_id", "ID do tipo"],
@@ -1119,7 +1172,7 @@ function buildStatTiles() {
   const highCount = rows.filter((r) => catSev(r.categoria) === "high").length;
 
   return [
-    ["Normas no catálogo", total, "SAPL", "neu", ""],
+    ["Normas no catálogo", total, SOURCE_META.tile_label || "SAPL", "neu", ""],
     ["Textos extraídos", comTexto, `${pct.toFixed(1)}%`, pctClass, ""],
     [
       "Normas revogadas",
@@ -2482,7 +2535,9 @@ function renderExtractionChart() {
   const semUrl = hasNoPdfSemUrl ? Number(ext.no_pdf_sem_url) : 0;
   const absentPdfLabel =
     ext.skip_download === false
-      ? "PDF indisponível no SAPL"
+      ? IS_SAPL_ONLY
+        ? "PDF indisponível no SAPL"
+        : "PDF indisponível na fonte"
       : "PDF ausente localmente";
 
   const hasInvalidTotals =
@@ -4294,7 +4349,7 @@ function buildFindingQualityWarningNode(r, excludeSourceId) {
   const links = [];
   if (info.p) links.push(["PDF oficial", info.p]);
   const saplUrl = info.u || String(r.url_origem || "").trim();
-  if (saplUrl) links.push(["SAPL", saplUrl]);
+  if (saplUrl) links.push([sourceShortLabel(saplUrl), saplUrl]);
   if (links.length) {
     const linksWrap = document.createElement("span");
     linksWrap.className = "finding-quality-links";
@@ -4613,13 +4668,7 @@ function openFindingOnlyModal(row, opts = {}) {
     pdfLink.style.display = "none";
   }
   const saplUrl = String(row.url_origem || (lowInfo && lowInfo.u) || "").trim();
-  if (saplUrl) {
-    saplLink.href = saplUrl;
-    saplLink.style.display = "";
-  } else {
-    saplLink.removeAttribute("href");
-    saplLink.style.display = "none";
-  }
+  configureSourceLink(saplLink, saplUrl);
 
   renderModalFindings([row], [], {
     currentLawId: 0,
@@ -4665,13 +4714,7 @@ async function openLawModal(id, opts = {}) {
     achadosLink.style.display = "none";
     pdfLink.removeAttribute("href");
     pdfLink.style.display = "none";
-    if (saplUrl) {
-      saplLink.href = saplUrl;
-      saplLink.style.display = "";
-    } else {
-      saplLink.removeAttribute("href");
-      saplLink.style.display = "none";
-    }
+    configureSourceLink(saplLink, saplUrl);
   }
 
   if (!catState.laws) {
@@ -4688,7 +4731,7 @@ async function openLawModal(id, opts = {}) {
       body.setAttribute("aria-busy", "false");
       subEl.textContent = "Não foi possível carregar os metadados do catálogo.";
       body.textContent = fallbackUrl
-        ? "Não foi possível carregar laws.json. Use o link SAPL acima para abrir o documento oficial."
+        ? `Não foi possível carregar laws.json. Use o link ${sourceShortLabel(fallbackUrl)} acima para abrir o documento oficial.`
         : "Não foi possível carregar laws.json.";
       const fallbackRows = getRowsForLaw(id, activeFindingId);
       renderModalFindings(fallbackRows, [], {
@@ -4710,7 +4753,7 @@ async function openLawModal(id, opts = {}) {
     resetLinks(fallbackUrl);
     body.setAttribute("aria-busy", "false");
     body.textContent = fallbackUrl
-      ? "Esta norma não foi encontrada em laws.json. Use o link SAPL acima para abrir o documento oficial."
+      ? `Esta norma não foi encontrada em laws.json. Use o link ${sourceShortLabel(fallbackUrl)} acima para abrir o documento oficial.`
       : "Esta norma não foi encontrada em laws.json.";
     const fallbackRows = getRowsForLaw(id, activeFindingId);
     renderModalFindings(fallbackRows, [], {
@@ -4745,8 +4788,9 @@ async function openLawModal(id, opts = {}) {
   if (!modal.open) modal.showModal();
   if (!law.x) {
     body.setAttribute("aria-busy", "false");
-    body.textContent =
-      "Texto não extraído para esta norma. Consulte no SAPL ou no PDF oficial.";
+    body.textContent = isSaplUrl(law.u)
+      ? "Texto não extraído para esta norma. Consulte no SAPL ou no PDF oficial."
+      : "Texto não extraído para esta norma. Consulte na fonte oficial ou no PDF.";
     renderModalFindings(lawRows, [], {
       currentLawId: law.id,
       activeFindingId,

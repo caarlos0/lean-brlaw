@@ -266,12 +266,78 @@ opresente_posse_2018 = "https://www.opresente.com.br/politica/zado-toma-posse-co
 g1_posse_2021 = "https://g1.globo.com/pr/oeste-sudoeste/noticia/2021/01/01/prefeito-e-vereadores-de-santa-helena-tomam-posse-veja-lista-de-eleitos.ghtml"
 
 [cities.mer]
-status = "planned"
+status = "active"
 name = "Mercedes"
 uf = "PR"
 ibge = 4115853
-source_label = "IPM Atende"
-source_url = "https://camaramercedes.atende.net/transparencia/item/legislacao-municipal"
+source_label = "Prefeitura de Mercedes + SAPL da Câmara"
+source_url = "https://www.mercedes.pr.gov.br/legislacao.php"
+adapter = "prefeitura_sapl"
+act_type_ids = [4, 6, 7]
+default_act_type_id = 4
+organic_law_source_id = 1476
+organic_law_amendment_ids = [1316, 1317, 1318, 1319, 1320, 1321, 1322, 1323, 1324, 1325, 1326, 1327, 1328, 1329, 1330, 1331, 1332, 1333, 1334, 1551, 1552]
+hostname = "mer.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Mercedes"
+site_description = "Pesquise as leis públicas do Município de Mercedes (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = ["PreviMercedes", "SIM-POA", "CISPAR", "CISMAE", "CIASOP"]
+quality_place_anchors = ["parana", "mercedes"]
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "Mercedes foi emancipada em 1990 (Lei Estadual nº 9.370/1990) e instalada em 1º de janeiro de 1993, iniciando sua 1ª Legislatura e a numeração de Leis Ordinárias em 1993.",
+    "O acervo combina o catálogo oficial de Leis Ordinárias (1993–2026) e Leis Complementares da Prefeitura Municipal de Mercedes com a Lei Orgânica compilada, Emendas à Lei Orgânica, Regimento Interno e legislaturas oficiais do SAPL da Câmara Municipal de Mercedes.",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 2, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 3, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 4, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 5, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 6, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 7, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 8, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 9, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Lidio José Schneider", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Celso Weiss", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Lidio José Schneider", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Vilson Schwantes", data_inicio = "2005-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Cleci Rambo Loffi", data_inicio = "2013-01-01", data_fim = "2020-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Laerton Weber", data_inicio = "2021-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura"] },
+    { nome = "Laerton Weber", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeitura"] },
+]
+date_overrides = []
+
+[cities.mer.sapl]
+base_url = "https://sapl.mercedes.pr.leg.br"
+estado = "Paraná"
+municipio = "Mercedes"
+esfera = "M"
+delay_seconds = 0.2
+
+[cities.mer.prefeitura]
+base_url = "https://www.mercedes.pr.gov.br"
+catalog_path = "/legislacao.php"
+category = "Leis"
+lc_subcategory_id = 44
+lom_subcategory_id = 30
+delay_seconds = 0.1
+
+[cities.mer.legislature_source]
+name = "SAPL Câmara Municipal de Mercedes"
+url = "https://sapl.mercedes.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
+captured_at = "2026-12-12"
+
+[cities.mer.mayor_source]
+name = "Prefeitura Municipal de Mercedes (Galeria de Prefeitos)"
+url = "https://www.mercedes.pr.gov.br/prefeitos.php"
+captured_at = "2026-12-12"
+
+[cities.mer.prefeito_sources]
+prefeitura = "https://www.mercedes.pr.gov.br/prefeitos.php"
 
 [cities.nsr]
 status = "planned"

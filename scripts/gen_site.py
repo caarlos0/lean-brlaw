@@ -2004,7 +2004,10 @@ def _pipeline_example_audit_href(
 def _pipeline_example_meta(
     example_row: dict | None, city: CityConfig
 ) -> dict[str, str]:
-    portal_url = f"{city.sapl.base_url}/"
+    portal_url = f"{city.sapl.base_url}/" if city.is_sapl_only else city.source_url
+    portal_label = (
+        "Consultar portal SAPL" if city.is_sapl_only else "Consultar portal oficial"
+    )
     if example_row is None:
         return {
             "label": "Exemplo ilustrativo",
@@ -2015,7 +2018,7 @@ def _pipeline_example_meta(
                 "calendário; novembro não tem dia 31."
             ),
             "source_href": portal_url,
-            "source_label": "Consultar portal SAPL",
+            "source_label": portal_label,
         }
 
     norma = str(example_row.get("norma_origem") or "").strip()
@@ -2039,15 +2042,18 @@ def _pipeline_example_meta(
 
     source_id = _example_source_id(example_row)
     raw_url = str(example_row.get("url_origem") or "").strip()
-    if source_id is not None:
-        source_href = f"{city.sapl.base_url.rstrip('/')}/norma/{source_id}"
-        source_label = "Consultar norma no SAPL"
-    elif raw_url and _same_origin(raw_url, city.sapl.base_url):
+    if raw_url and _same_origin(raw_url, city.sapl.base_url):
         source_href = raw_url
+        source_label = "Consultar norma no SAPL"
+    elif raw_url and any(_same_origin(raw_url, u) for u in city.allowed_source_urls):
+        source_href = raw_url
+        source_label = "Consultar norma na fonte oficial"
+    elif city.is_sapl_only and source_id is not None:
+        source_href = f"{city.sapl.base_url.rstrip('/')}/norma/{source_id}"
         source_label = "Consultar norma no SAPL"
     else:
         source_href = portal_url
-        source_label = "Consultar portal SAPL"
+        source_label = portal_label
 
     return {
         "label": "Exemplo real",
@@ -2370,6 +2376,13 @@ def generate_site(
             "quality_reasons": QUALITY_REASON_META,
             "low_quality_sources": low_quality_sources,
             "ai_drafting_meta": ai_drafting_meta,
+            "source_meta": {
+                "adapter": city.adapter,
+                "label": city.source_label,
+                "tile_label": "SAPL" if city.is_sapl_only else "Prefeitura + SAPL",
+                "sapl_base_url": city.sapl.base_url,
+                "is_sapl_only": city.is_sapl_only,
+            },
         },
         ensure_ascii=True,
         separators=(",", ":"),
@@ -2430,10 +2443,23 @@ def generate_site(
         repo_url=city.repo_url,
         feedback_mailto=feedback_mailto,
         lead_slot_html=render_city_glossary_slot(),
-        context_item_html=render_city_source_slot(sapl_url),
+        context_item_html=render_city_source_slot(
+            sapl_url,
+            source_url=city.source_url,
+            city_name=city.name,
+            is_sapl_only=city.is_sapl_only,
+        ),
+    )
+    home_lead = (
+        "Pesquise as leis públicas da Câmara Municipal e consulte "
+        "inconsistências objetivas verificadas automaticamente nos textos "
+        "oficiais."
+        if city.is_sapl_only
+        else city.site_description
     )
     common_content_ctx = dict(
         city_name=html_escape(city.name, quote=True),
+        home_lead=html_escape(home_lead, quote=True),
         sapl_url=html_escape(sapl_url, quote=True),
         lean_url=html_escape(LEAN_URL, quote=True),
         repo_url=html_escape(city.repo_url, quote=True),

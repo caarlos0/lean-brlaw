@@ -1,0 +1,409 @@
+{
+  "normas_no_catalogo": 2101,
+  "normas_com_texto": 1640,
+  "normas_revogadas_detectadas": 14,
+  "total_achados": 1103,
+  "por_categoria": {
+    "clausula_revogacao_generica": 36,
+    "paragrafo_unico_com_numerado": 11,
+    "numeracao_duplicada": 11,
+    "inciso_duplicado": 56,
+    "paragrafo_unico_numerado": 18,
+    "formatacao_artigo_lc95": 780,
+    "alinea_duplicada": 17,
+    "remissao_norma_revogada": 8,
+    "anterioridade_e_irretroatividade_tributaria": 2,
+    "paragrafo_duplicado": 7,
+    "publicacao_anterior_sancao": 9,
+    "salto_numeracao_inciso": 66,
+    "salto_numeracao_artigo": 53,
+    "anexo_normativo_ausente": 10,
+    "vigencia_anterior_sancao": 2,
+    "credito_adicional_sem_fonte_ou_ilimitado": 4,
+    "vinculacao_salario_minimo": 6,
+    "salto_numeracao_alinea": 2,
+    "comando_alterador_divergente": 1,
+    "remissao_artigo_revogado": 1,
+    "numeral_extenso_divergente": 1,
+    "despesa_pessoal_periodo_eleitoral_lrf": 2
+  },
+  "por_extracao": {
+    "verificada_no_kernel": 995,
+    "nao_verificada": 108
+  },
+  "data_corte": 20261110,
+  "revogadas": {
+    "715508550416": "LC 3/2008, LC 8/2008",
+    "459953348773": "LC 80/2026",
+    "104785062869": "LO 202/1997",
+    "941239862784": "LO 250/1999",
+    "181077875953": "LO 664/2007",
+    "613267155824": "LO 803/2008",
+    "356983391635": "LO 828/2009",
+    "99819663989": "LO 980/2010",
+    "287711344186": "LO 1049/2011",
+    "941092328465": "LO 1434/2017",
+    "891718277815": "LO 1437/2017",
+    "760551923977": "LO 1443/2017",
+    "129785216853": "LO 1763/2022",
+    "936839441457": "LO 1861/2024"
+  },
+  "faixas_multa": {
+    "total_ranges": 1,
+    "ordered_ranges": 1,
+    "inverted_ranges": 0,
+    "checked_pairs": 0,
+    "compatible_pairs": 0,
+    "incompatible_pairs": 0
+  },
+  "achados_por_legislatura": {
+    "versao": 1,
+    "fonte": {
+      "nome": "SAPL Câmara Municipal de Mercedes",
+      "url": "https://sapl.mercedes.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30",
+      "capturado_em": "2026-12-12"
+    },
+    "fonte_prefeitos": {
+      "nome": "Prefeitura Municipal de Mercedes (Galeria de Prefeitos)",
+      "url": "https://www.mercedes.pr.gov.br/prefeitos.php",
+      "capturado_em": "2026-12-12"
+    },
+    "dados_ate": "2026-11-10",
+    "overrides_aplicados": [],
+    "legislaturas": [
+      {
+        "numero": 9,
+        "rotulo": "9ª Legislatura",
+        "data_inicio": "2025-01-01",
+        "data_fim": "2028-12-31",
+        "prefeitos": [
+          "Laerton Weber"
+        ],
+        "em_andamento": true,
+        "normas_catalogo": 142,
+        "normas_com_texto": 142,
+        "normas_afetadas": 37,
+        "achados": 112,
+        "achados_por_100_normas": 78.9,
+        "por_categoria": {
+          "anexo_normativo_ausente": 1,
+          "clausula_revogacao_generica": 3,
+          "formatacao_artigo_lc95": 68,
+          "inciso_duplicado": 5,
+          "numeracao_duplicada": 1,
+          "numeral_extenso_divergente": 1,
+          "paragrafo_duplicado": 3,
+          "paragrafo_unico_com_numerado": 5,
+          "paragrafo_unico_numerado": 13,
+          "publicacao_anterior_sancao": 9,
+          "salto_numeracao_inciso": 1,
+          "vinculacao_salario_minimo": 2
+        },
+        "por_grau": {
+          "certo": 20,
+          "provavel": 92
+        }
+      },
+      {
+        "numero": 8,
+        "rotulo": "8ª Legislatura",
+        "data_inicio": "2021-01-01",
+        "data_fim": "2024-12-31",
+        "prefeitos": [
+          "Laerton Weber"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 204,
+        "normas_com_texto": 122,
+        "normas_afetadas": 25,
+        "achados": 43,
+        "achados_por_100_normas": 21.1,
+        "por_categoria": {
+          "anexo_normativo_ausente": 1,
+          "anterioridade_e_irretroatividade_tributaria": 1,
+          "clausula_revogacao_generica": 3,
+          "formatacao_artigo_lc95": 16,
+          "inciso_duplicado": 4,
+          "numeracao_duplicada": 1,
+          "paragrafo_duplicado": 1,
+          "paragrafo_unico_com_numerado": 4,
+          "paragrafo_unico_numerado": 4,
+          "salto_numeracao_artigo": 1,
+          "salto_numeracao_inciso": 5,
+          "vinculacao_salario_minimo": 2
+        },
+        "por_grau": {
+          "certo": 11,
+          "provavel": 32
+        }
+      },
+      {
+        "numero": 7,
+        "rotulo": "7ª Legislatura",
+        "data_inicio": "2017-01-01",
+        "data_fim": "2020-12-31",
+        "prefeitos": [
+          "Cleci Rambo Loffi"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 243,
+        "normas_com_texto": 39,
+        "normas_afetadas": 5,
+        "achados": 19,
+        "achados_por_100_normas": 7.8,
+        "por_categoria": {
+          "anterioridade_e_irretroatividade_tributaria": 1,
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "inciso_duplicado": 8,
+          "paragrafo_duplicado": 3,
+          "paragrafo_unico_com_numerado": 1,
+          "paragrafo_unico_numerado": 1,
+          "remissao_artigo_revogado": 1,
+          "salto_numeracao_inciso": 3
+        },
+        "por_grau": {
+          "certo": 3,
+          "provavel": 16
+        }
+      },
+      {
+        "numero": 6,
+        "rotulo": "6ª Legislatura",
+        "data_inicio": "2013-01-01",
+        "data_fim": "2016-12-31",
+        "prefeitos": [
+          "Cleci Rambo Loffi"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 237,
+        "normas_com_texto": 169,
+        "normas_afetadas": 29,
+        "achados": 54,
+        "achados_por_100_normas": 22.8,
+        "por_categoria": {
+          "comando_alterador_divergente": 1,
+          "formatacao_artigo_lc95": 14,
+          "inciso_duplicado": 16,
+          "remissao_norma_revogada": 2,
+          "salto_numeracao_artigo": 9,
+          "salto_numeracao_inciso": 12
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 53
+        }
+      },
+      {
+        "numero": 5,
+        "rotulo": "5ª Legislatura",
+        "data_inicio": "2009-01-01",
+        "data_fim": "2012-12-31",
+        "prefeitos": [
+          "Vilson Schwantes"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 328,
+        "normas_com_texto": 323,
+        "normas_afetadas": 75,
+        "achados": 188,
+        "achados_por_100_normas": 57.3,
+        "por_categoria": {
+          "alinea_duplicada": 5,
+          "clausula_revogacao_generica": 1,
+          "credito_adicional_sem_fonte_ou_ilimitado": 3,
+          "formatacao_artigo_lc95": 117,
+          "inciso_duplicado": 6,
+          "remissao_norma_revogada": 1,
+          "salto_numeracao_alinea": 2,
+          "salto_numeracao_artigo": 23,
+          "salto_numeracao_inciso": 28,
+          "vinculacao_salario_minimo": 2
+        },
+        "por_grau": {
+          "certo": 6,
+          "provavel": 182
+        }
+      },
+      {
+        "numero": 4,
+        "rotulo": "4ª Legislatura",
+        "data_inicio": "2005-01-01",
+        "data_fim": "2008-12-31",
+        "prefeitos": [
+          "Vilson Schwantes"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 401,
+        "normas_com_texto": 400,
+        "normas_afetadas": 182,
+        "achados": 416,
+        "achados_por_100_normas": 103.7,
+        "por_categoria": {
+          "alinea_duplicada": 12,
+          "anexo_normativo_ausente": 8,
+          "clausula_revogacao_generica": 13,
+          "formatacao_artigo_lc95": 342,
+          "inciso_duplicado": 12,
+          "numeracao_duplicada": 1,
+          "remissao_norma_revogada": 3,
+          "salto_numeracao_artigo": 17,
+          "salto_numeracao_inciso": 6,
+          "vigencia_anterior_sancao": 2
+        },
+        "por_grau": {
+          "certo": 23,
+          "provavel": 393
+        }
+      },
+      {
+        "numero": 3,
+        "rotulo": "3ª Legislatura",
+        "data_inicio": "2001-01-01",
+        "data_fim": "2004-12-31",
+        "prefeitos": [
+          "Lidio José Schneider"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 129,
+        "normas_com_texto": 86,
+        "normas_afetadas": 62,
+        "achados": 137,
+        "achados_por_100_normas": 106.2,
+        "por_categoria": {
+          "clausula_revogacao_generica": 16,
+          "despesa_pessoal_periodo_eleitoral_lrf": 2,
+          "formatacao_artigo_lc95": 107,
+          "inciso_duplicado": 3,
+          "salto_numeracao_artigo": 3,
+          "salto_numeracao_inciso": 6
+        },
+        "por_grau": {
+          "certo": 18,
+          "provavel": 119
+        }
+      },
+      {
+        "numero": 2,
+        "rotulo": "2ª Legislatura",
+        "data_inicio": "1997-01-01",
+        "data_fim": "2000-12-31",
+        "prefeitos": [
+          "Celso Weiss"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 114,
+        "normas_com_texto": 110,
+        "normas_afetadas": 47,
+        "achados": 126,
+        "achados_por_100_normas": 110.5,
+        "por_categoria": {
+          "formatacao_artigo_lc95": 116,
+          "inciso_duplicado": 2,
+          "numeracao_duplicada": 1,
+          "remissao_norma_revogada": 2,
+          "salto_numeracao_inciso": 5
+        },
+        "por_grau": {
+          "provavel": 126
+        }
+      },
+      {
+        "numero": 1,
+        "rotulo": "1ª Legislatura",
+        "data_inicio": "1993-01-01",
+        "data_fim": "1996-12-31",
+        "prefeitos": [
+          "Lidio José Schneider"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 174,
+        "normas_com_texto": 173,
+        "normas_afetadas": 7,
+        "achados": 7,
+        "achados_por_100_normas": 4.0,
+        "por_categoria": {
+          "numeracao_duplicada": 7
+        },
+        "por_grau": {
+          "provavel": 7
+        }
+      }
+    ],
+    "periodo_nao_identificado": {
+      "rotulo": "Período não identificado",
+      "normas_catalogo": 129,
+      "normas_com_texto": 83,
+      "normas_afetadas": 1,
+      "achados": 1,
+      "achados_por_100_normas": 0.8,
+      "por_categoria": {
+        "paragrafo_unico_com_numerado": 1
+      },
+      "por_grau": {
+        "certo": 1
+      }
+    },
+    "reconciliacao": {
+      "normas_catalogo_total": 2101,
+      "normas_com_texto_total": 1647,
+      "normas_afetadas_total": 470,
+      "achados_total": 1103,
+      "achados_nao_vinculados": 0
+    }
+  },
+  "extracao": {
+    "cached": 1683,
+    "pdftotext": 0,
+    "pypdf": 0,
+    "sapl_ta": 0,
+    "ocr": 0,
+    "reocr": 0,
+    "reocr_rejected": 0,
+    "ocr_error": 0,
+    "dry_run_accept": 0,
+    "dry_run_reject": 0,
+    "placeholder": 0,
+    "none": 0,
+    "no_pdf": 38,
+    "no_pdf_sem_url": 37,
+    "cached_none": 380,
+    "skip_download": true,
+    "sem_url_pdf": 37
+  },
+  "normas_por_ano": {
+    "1993": 54,
+    "1994": 48,
+    "1995": 32,
+    "1996": 41,
+    "1997": 35,
+    "1998": 33,
+    "1999": 24,
+    "2000": 22,
+    "2001": 33,
+    "2002": 30,
+    "2003": 21,
+    "2004": 46,
+    "2005": 79,
+    "2006": 89,
+    "2007": 140,
+    "2008": 101,
+    "2009": 129,
+    "2010": 113,
+    "2011": 78,
+    "2012": 73,
+    "2013": 66,
+    "2014": 82,
+    "2015": 63,
+    "2016": 40,
+    "2017": 53,
+    "2018": 47,
+    "2019": 105,
+    "2020": 65,
+    "2021": 62,
+    "2022": 71,
+    "2023": 43,
+    "2024": 41,
+    "2025": 87,
+    "2026": 55
+  }
+}
