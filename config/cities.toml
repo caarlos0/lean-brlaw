@@ -339,6 +339,75 @@ captured_at = "2026-12-12"
 [cities.mer.prefeito_sources]
 prefeitura = "https://www.mercedes.pr.gov.br/prefeitos.php"
 
+[cities.ero]
+status = "active"
+name = "Entre Rios do Oeste"
+uf = "PR"
+ibge = 4107538
+source_label = "SAPL"
+source_url = "https://sapl.entreriosdooeste.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [6, 7, 8]
+default_act_type_id = 6
+organic_law_source_id = 226
+organic_law_amendment_ids = []
+hostname = "ero.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Entre Rios do Oeste"
+site_description = "Pesquise as leis públicas da Câmara Municipal de Entre Rios do Oeste (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "entre", "rios", "oeste"]
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "O Município de Entre Rios do Oeste foi emancipado pela Lei Estadual nº 9.301/1990 e instalado em 1º de janeiro de 1993; os mandatos eletivos começam na 1ª Legislatura (1993–1996).",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 2, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 3, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 4, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 5, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 6, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 7, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 8, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 9, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "João Natálio Stein", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "camara_historia"] },
+    { nome = "Lauro Rohde", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["tse_arquivo_do_voto"] },
+    { nome = "Elpídio Holzbach", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["tse_arquivo_do_voto", "camara_historia"] },
+    { nome = "Rogério Dirceu Lerner", data_inicio = "2005-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["tse_arquivo_do_voto"] },
+    { nome = "Elcio Luiz Zimmermann", data_inicio = "2009-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["tse_arquivo_do_voto"] },
+    { nome = "Jones Neuri Heiden", data_inicio = "2013-01-01", data_fim = "2020-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "camara_historia", "tse_arquivo_do_voto"] },
+    { nome = "Ari Aloísio Maldaner", data_inicio = "2021-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["tse_arquivo_do_voto"] },
+    { nome = "Jair Bokorni", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeito_atual", "tse_arquivo_do_voto"] },
+]
+date_overrides = []
+
+[cities.ero.sapl]
+base_url = "https://sapl.entreriosdooeste.pr.leg.br"
+estado = "Paraná"
+municipio = "Entre Rios do Oeste"
+esfera = "M"
+delay_seconds = 0.2
+
+[cities.ero.legislature_source]
+name = "SAPL Câmara Municipal de Entre Rios do Oeste"
+url = "https://sapl.entreriosdooeste.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100"
+captured_at = "2026-12-12"
+
+[cities.ero.mayor_source]
+name = "Prefeitura e Câmara de Entre Rios do Oeste / TSE (Arquivo do Voto)"
+url = "https://entreriosdooeste.pr.gov.br/pagina/2_Historia-do-Municipio.html"
+captured_at = "2026-12-12"
+
+[cities.ero.prefeito_sources]
+prefeitura_historia = "https://entreriosdooeste.pr.gov.br/pagina/2_Historia-do-Municipio.html"
+camara_historia = "https://www.entreriosdooeste.pr.leg.br/institucional/historia"
+prefeito_atual = "https://entreriosdooeste.pr.gov.br/gabinete/1_Prefeito.html"
+tse_arquivo_do_voto = "https://arquivodovoto.com.br/municipios/pr/entre-rios-do-oeste/"
+
 [cities.nsr]
 status = "planned"
 name = "Nova Santa Rosa"

@@ -41,6 +41,12 @@ roots = ["BrLaw.Achados.CacRoot"]
 weakLeanArgs = ["-j1"]
 
 [[lean_lib]]
+name = "BrLawAchadosEro"
+roots = ["BrLaw.Achados.EroRoot"]
+# Run independent shards in parallel instead of starting a worker pool per shard.
+weakLeanArgs = ["-j1"]
+
+[[lean_lib]]
 name = "BrLawAchados"
 roots = ["BrLaw.Achados"]
 # Run independent shards in parallel instead of starting a worker pool per shard.

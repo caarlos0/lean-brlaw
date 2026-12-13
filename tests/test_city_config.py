@@ -39,7 +39,8 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
-            [c.slug for c in load_active_cities()], ["mcr", "gua", "sth", "mer", "cac"]
+            [c.slug for c in load_active_cities()],
+            ["mcr", "gua", "sth", "mer", "ero", "cac"],
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -55,6 +56,17 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(gua.organic_law_amendment_ids, (1401, 1294, 1293, 1292, 1291))
         self.assertEqual(len(gua.legislaturas), 18)
         self.assertEqual(len(gua.prefeitos), 14)
+        ero = load_city("ero")
+        self.assertEqual(ero.slug, "ero")
+        self.assertEqual(ero.lean_module_prefix, "Ero")
+        self.assertEqual(ero.ibge, 4107538)
+        self.assertEqual(ero.source_label, "SAPL")
+        self.assertEqual(ero.source_url, "https://sapl.entreriosdooeste.pr.leg.br/")
+        self.assertEqual(ero.sapl.base_url, "https://sapl.entreriosdooeste.pr.leg.br")
+        self.assertEqual(ero.sapl.municipio, "Entre Rios do Oeste")
+        self.assertEqual(ero.organic_law_source_id, 226)
+        self.assertEqual(len(ero.legislaturas), 9)
+        self.assertEqual(len(ero.prefeitos), 8)
         self.assertEqual(city.ibge, 4114609)
         self.assertEqual(city.source_label, "SAPL")
         self.assertEqual(
@@ -213,8 +225,8 @@ class TestCityConfig(unittest.TestCase):
                 "Invalid override effective date",
             ),
             (
-                "[cities.sth]",
-                "[[cities.mcr.date_overrides]]" + override + "[cities.sth]",
+                "[cities.gua]",
+                "[[cities.mcr.date_overrides]]" + override + "[cities.gua]",
                 "Duplicate override source_id",
             ),
             (
