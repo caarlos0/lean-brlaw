@@ -1,0 +1,85 @@
+import BrLaw.Evidencia.Base
+import BrLaw.Evidencia.Estrutura
+
+/-!
+# BrLaw.Achados.Mer
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Mer
+
+-- LO 1348/2015 | verificada_no_kernel | Inciso duplicado em Art. 37: I
+private def inc_dup_4970884a383d4a66_c0 : String := "I - exercer a coordenac;;ao geral do Sistema Municipal de Cultura - SMC;\nII - promover a integrac;;ao do Municipio ao Sistema Nacional de Cultura - SNC e ao\n"
+private def inc_dup_4970884a383d4a66_c1 : String := "Sistema Estadual de Cultura - SEC, por meio da assinatura dos respectivos termos de\nadesao voluntária;\n"
+private def inc_dup_4970884a383d4a66_c2 : String := "III - instituir as orientac;;6es e deliberac;;6es normativas e de gestao, aprovadas no plenário\ndo Conselho Municipal de Politica Cultural - CMPC e nas suas instancias setoriais;\n"
+private def inc_dup_4970884a383d4a66_c3 : String := "IV - implementar, no ambito do governo municipal, as pactuac;;6es acordadas na\nComissao Intergestores Tripartite - CIT e aprovadas pelo Conselho Nacional de Politica\n"
+private def inc_dup_4970884a383d4a66_c4 : String := "Cultural - CNPC e na Comissao Intergestores Bipartite - CIB e aprovadas pelo Conselho\nEstadual de Politica Cultural - CNPC;\n"
+private def inc_dup_4970884a383d4a66_c5 : String := "V - emitir recomendac;;6es, resoluc;;6es e outros pronunciamentos sobre materias\nrelacionadas com o Sistema Municipal de Cultura - SMC, observadas as diretrizes\n"
+private def inc_dup_4970884a383d4a66_c6 : String := "aprovadas pelo Conselho Municipal de Politica Cultural - CMPC;\nVI - colaborar para o desenvolvimento de indicadores e parametros quantitativos e\n"
+private def inc_dup_4970884a383d4a66_c7 : String := "qualitativos que contribuam para a descentralizac;ao dos bens e servic;;os culturais\npromovidos ou apoiados, direta ou indiretamente, com recursos do Sistema Nacional de\n"
+private def inc_dup_4970884a383d4a66_c8 : String := "Cultura - SNC e do Sistema Estadual de Cultura - SEC, atuando de forma colaborativa com\nos Sistemas Nacional e Estadual de Informac;;6es e Indicadores Culturais;\n"
+private def inc_dup_4970884a383d4a66_c9 : String := "Rua Dr. Oswaldo \x1fruz, 555 - Fone/Fax (45) 3256-8000 - CEP 85.998-000 - Mercedes - PR.\ne-mall: mercedes@mercedes.pr.gov.br - CNPJ 95.719.373/0001-23\nwww.mercedes.pr.gov.br \x1f\n"
+private def inc_dup_4970884a383d4a66_c10 : String := "Municipio de Mercedes\nEstado do Рагапа\nVII - colaborar, по ambito do Sistema Nacional de Cultuгa - SNC, рага а соmраtiЫlizщ:эо\n"
+private def inc_dup_4970884a383d4a66_c11 : String := "е iпtега<;эо de погтаэ, procedimentos tecnicos е sistemas de gеstэо;\n"
+private def inc_dup_4970884a383d4a66_c12 : String := "VIII - subsidiar а fогmulа<;эо е а imрlеmепtа<;эо das роlitјсаэ е а<;беs transversais da\ncultuгa nos programas, planos е щ;беs estrategicos do Governo Municipal;\n"
+private def inc_dup_4970884a383d4a66_c13 : String := "IX - auxiliar о Governo Municipal е subsidiar оэ demais entes federados по\nestabelecimento de instrumentos metodol6gicos е па сlаssifiсщ:эо dos programas е а<;беs\n"
+private def inc_dup_4970884a383d4a66_c14 : String := "cultuгais по ambito dos respectivos planos de cultuгa;\nХ - colaborar, по ambito do Sistema Nacional de Cultuгa - SNC, сот о Governo do\n"
+private def inc_dup_4970884a383d4a66_c15 : String := "Estado е сот о Governo Federal, па imрlеmепtа<;эо de Programas de Fогmа<;эо па Агеа\n"
+private def inc_dup_4970884a383d4a66_c16 : String := "da Cultuгa, especialmente capacitando е qualificando гесuгэоэ humanos responsaveis pela\ngеstэо das politicas pubIicas de cultuгa do Municipio; е\n"
+private def inc_dup_4970884a383d4a66_c17 : String := "ХI - coordenar е convocar а Conferencia Municipal de Cultuгa - СМС.\nSECAO 111\nOas Instancias de Articula\x1fao, Pactua\x1fao е Oelibera\x1fao\n"
+private def inc_dup_4970884a383d4a66_c18 : String := "дгt. 38. Constituem-se instancias de агtiсulа<;эо, расtuа<;эо е dеliЬега<;эо do Sistema\nMunicipal de Cultuгa - SMC:\n"
+private def inc_dup_4970884a383d4a66_c19 : String := "I - Conselho Municipal de Politica Cultuгal - СМРС;"
+def inc_dup_4970884a383d4a66_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2015-05-21;1348", sourceId := 1003441936575, snapshot := "txt/1003441936575.txt", sha256 := "f9abbdac4516bc0ed2cd9c56916ee4c1e2bf1bbf184c1bc62898bf806d146be2", trechoExato := "", inicio := 19747, fim := 22472, linhaInicio := 328, linhaFim := 367, ponteiroJson := "", trechoPartes := [inc_dup_4970884a383d4a66_c0, inc_dup_4970884a383d4a66_c1, inc_dup_4970884a383d4a66_c2, inc_dup_4970884a383d4a66_c3, inc_dup_4970884a383d4a66_c4, inc_dup_4970884a383d4a66_c5, inc_dup_4970884a383d4a66_c6, inc_dup_4970884a383d4a66_c7, inc_dup_4970884a383d4a66_c8, inc_dup_4970884a383d4a66_c9, inc_dup_4970884a383d4a66_c10, inc_dup_4970884a383d4a66_c11, inc_dup_4970884a383d4a66_c12, inc_dup_4970884a383d4a66_c13, inc_dup_4970884a383d4a66_c14, inc_dup_4970884a383d4a66_c15, inc_dup_4970884a383d4a66_c16, inc_dup_4970884a383d4a66_c17, inc_dup_4970884a383d4a66_c18, inc_dup_4970884a383d4a66_c19] }
+private def inc_dup_4970884a383d4a66_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 157, lineCount := 2, prevRefArt := true, prevRefSub := true }
+private theorem inc_dup_4970884a383d4a66_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_4970884a383d4a66_c0 = some (inc_dup_4970884a383d4a66_s0, [(.cabecalho .inciso 100 false, false), (.cabecalho .inciso 200 false, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 260, lineCount := 4, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p1 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s0 inc_dup_4970884a383d4a66_c1 = some (inc_dup_4970884a383d4a66_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 439, lineCount := 6, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p2 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s1 inc_dup_4970884a383d4a66_c2 = some (inc_dup_4970884a383d4a66_s2, [(.cabecalho .inciso 300 false, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 605, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p3 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s2 inc_dup_4970884a383d4a66_c3 = some (inc_dup_4970884a383d4a66_s3, [(.cabecalho .inciso 400 false, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s4 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 729, lineCount := 10, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p4 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s3 inc_dup_4970884a383d4a66_c4 = some (inc_dup_4970884a383d4a66_s4, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s5 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 890, lineCount := 12, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p5 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s4 inc_dup_4970884a383d4a66_c5 = some (inc_dup_4970884a383d4a66_s5, [(.cabecalho .inciso 500 false, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s6 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1035, lineCount := 14, prevRefArt := true, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p6 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s5 inc_dup_4970884a383d4a66_c6 = some (inc_dup_4970884a383d4a66_s6, [(.texto, false), (.cabecalho .inciso 600 false, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s7 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1205, lineCount := 16, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p7 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s6 inc_dup_4970884a383d4a66_c7 = some (inc_dup_4970884a383d4a66_s7, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s8 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1367, lineCount := 18, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p8 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s7 inc_dup_4970884a383d4a66_c8 = some (inc_dup_4970884a383d4a66_s8, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s9 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1540, lineCount := 21, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p9 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s8 inc_dup_4970884a383d4a66_c9 = some (inc_dup_4970884a383d4a66_s9, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s10 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1667, lineCount := 24, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p10 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s9 inc_dup_4970884a383d4a66_c10 = some (inc_dup_4970884a383d4a66_s10, [(.texto, false), (.texto, false), (.cabecalho .inciso 700 false, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s11 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1736, lineCount := 25, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p11 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s10 inc_dup_4970884a383d4a66_c11 = some (inc_dup_4970884a383d4a66_s11, [(.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s12 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1898, lineCount := 27, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p12 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s11 inc_dup_4970884a383d4a66_c12 = some (inc_dup_4970884a383d4a66_s12, [(.cabecalho .inciso 800 false, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s13 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 2061, lineCount := 29, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p13 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s12 inc_dup_4970884a383d4a66_c13 = some (inc_dup_4970884a383d4a66_s13, [(.cabecalho .inciso 900 false, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s14 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 2196, lineCount := 31, prevRefArt := true, prevRefSub := true }
+private theorem inc_dup_4970884a383d4a66_p14 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s13 inc_dup_4970884a383d4a66_c14 = some (inc_dup_4970884a383d4a66_s14, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s15 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 2280, lineCount := 32, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p15 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s14 inc_dup_4970884a383d4a66_c15 = some (inc_dup_4970884a383d4a66_s15, [(.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s16 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 2425, lineCount := 34, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p16 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s15 inc_dup_4970884a383d4a66_c16 = some (inc_dup_4970884a383d4a66_s16, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s17 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 2558, lineCount := 37, prevRefArt := true, prevRefSub := true }
+private theorem inc_dup_4970884a383d4a66_p17 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s16 inc_dup_4970884a383d4a66_c17 = some (inc_dup_4970884a383d4a66_s17, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_s18 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 2674, lineCount := 39, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p18 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s17 inc_dup_4970884a383d4a66_c18 = some (inc_dup_4970884a383d4a66_s18, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_4970884a383d4a66_f19 : List Char := [Char.ofNat 59, Char.ofNat 1057, Char.ofNat 1056, Char.ofNat 1052, Char.ofNat 1057, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 108, Char.ofNat 97, Char.ofNat 1075, Char.ofNat 117, Char.ofNat 116, Char.ofNat 108, Char.ofNat 117, Char.ofNat 67, Char.ofNat 32, Char.ofNat 97, Char.ofNat 99, Char.ofNat 105, Char.ofNat 116, Char.ofNat 105, Char.ofNat 108, Char.ofNat 111, Char.ofNat 80, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 108, Char.ofNat 97, Char.ofNat 112, Char.ofNat 105, Char.ofNat 99, Char.ofNat 105, Char.ofNat 110, Char.ofNat 117, Char.ofNat 77, Char.ofNat 32, Char.ofNat 111, Char.ofNat 104, Char.ofNat 108, Char.ofNat 101, Char.ofNat 115, Char.ofNat 110, Char.ofNat 111, Char.ofNat 67, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 73]
+private def inc_dup_4970884a383d4a66_s19 : BrLaw.Evidencia.CursorScan := { curFragsRev := inc_dup_4970884a383d4a66_f19 :: inc_dup_4970884a383d4a66_s18.curFragsRev, charCount := 2725, lineCount := 39, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_4970884a383d4a66_p19 : BrLaw.Evidencia.escanearParte inc_dup_4970884a383d4a66_s18 inc_dup_4970884a383d4a66_c19 = some (inc_dup_4970884a383d4a66_s19, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := inc_dup_4970884a383d4a66_s18) (p := inc_dup_4970884a383d4a66_c19) (frag := inc_dup_4970884a383d4a66_f19) (n := 51) (by decide +kernel) rfl (by decide)
+private theorem inc_dup_4970884a383d4a66_fim : BrLaw.Evidencia.finalizarScan inc_dup_4970884a383d4a66_s19 = some (.cabecalho .inciso 100 false, false) := by decide +kernel
+theorem inc_dup_4970884a383d4a66 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_4970884a383d4a66_evidencia .inciso [100] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p3 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p4 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p5 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p6 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p7 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p8 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p9 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p10 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p11 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p12 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p13 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p14 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p15 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p16 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p17 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p18 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_4970884a383d4a66_p19 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_4970884a383d4a66_s19)))))))))))))))))))))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 inc_dup_4970884a383d4a66_fim (by decide +kernel)
+
+end BrLaw.Achados.Mer
