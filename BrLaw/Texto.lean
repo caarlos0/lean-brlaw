@@ -863,6 +863,10 @@ private def decodificarCardinalTokens (toks : List String) (permiteHum : Bool) :
                 go fuel rest total' scale
     go (toks.length + 1) toks 0 1000000000000
 
+/-- Decodifica um cardinal simples por extenso (usado para conferir prazos parentéticos como `30 (trinta)`). -/
+def decodificarCardinalSimples (toks : List String) : Option Nat :=
+  decodificarCardinalTokens toks false
+
 private def numeroUnidadeValido (val : Nat) (tok singular plural : String) : Bool :=
   if val == 1 then tok == singular else tok == plural
 

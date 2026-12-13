@@ -133,9 +133,13 @@ class TestNegativeControlsAndEvidence(unittest.TestCase):
             # Lean generation produces 1 theorem per finding with expected predicate/constructor
             n_lean = generate_lean(out_dir / "achados.json", root, module_name="Mcr")
             self.assertEqual(n_lean, len(all_achados))
-            lean_code = (root / "BrLaw" / "Achados" / "Mcr.lean").read_text(
-                encoding="utf-8"
+            shard_paths = sorted(
+                p
+                for p in (root / "BrLaw" / "Achados").glob("Mcr*.lean")
+                if p.name != "McrRoot.lean"
             )
+            self.assertTrue(shard_paths)
+            lean_code = "\n".join(p.read_text(encoding="utf-8") for p in shard_paths)
             self.assertNotIn(
                 "cada achado possui um teorema verificado", lean_code.lower()
             )
@@ -171,7 +175,10 @@ class TestNegativeControlsAndEvidence(unittest.TestCase):
             rows_by_id = {r["id"]: r for r in payload["rows"]}
             for _, f in union_findings:
                 self.assertEqual(rows_by_id[f.id]["evidencia"], "structurally_checked")
-                self.assertIn("BrLaw/Achados/Mcr.lean#L", rows_by_id[f.id]["url_prova"])
+                self.assertRegex(
+                    rows_by_id[f.id]["url_prova"],
+                    r"BrLaw/Achados/Mcr(?:_[a-z0-9_]+)?\.lean#L\d+$",
+                )
 
     def test_gen_lean_rejects_unknown_category_and_duplicate_theorem(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

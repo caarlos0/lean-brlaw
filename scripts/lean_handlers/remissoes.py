@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import json
+
 from scripts.analyze import (
     decode_article_header_strict,
     decode_citation_strict,
+    decode_collision_action_clause_strict,
+    decode_collision_vigencia_clause_strict,
     decode_device_citation_strict,
     decode_hierarchy_clause_strict,
     decode_repeal_clause_strict,
+    resolve_collision_effective_date_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
 )
 from scripts.lean_handlers.common import (
@@ -525,6 +530,309 @@ def _render_unverified_hierarquia_normativa(
     return f"BrLaw.Regras.podeAlterar .{payload['origem']} .{payload['alvo']} = false"
 
 
+def _validate_colisao_text_span(
+    ev: dict,
+    cat_urn: str,
+    cat_sid: int,
+    item_id: str,
+    role: str,
+) -> None:
+    _check_ev_kind(ev, "texto_extraido", "", item_id)
+    quote = str(ev.get("trecho_exato") or "")
+    digest = str(ev.get("sha256") or "")
+    urn = str(ev.get("urn") or "")
+    snapshot = str(ev.get("snapshot") or "")
+    sid = ev.get("source_id")
+    inicio = ev.get("inicio")
+    fim = ev.get("fim")
+    if not quote or not urn or not snapshot:
+        raise ValueError(
+            f"Verified claim {item_id} has incomplete {role} source evidence"
+        )
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError(
+            f"Verified claim {item_id} has invalid {role} sha256: {digest!r}"
+        )
+    if type(sid) is not int or sid <= 0 or sid != cat_sid:
+        raise ValueError(
+            f"Verified claim {item_id} {role} source_id {sid!r} does not match catalog {cat_sid}"
+        )
+    if urn != cat_urn:
+        raise ValueError(
+            f"Verified claim {item_id} {role} urn {urn!r} does not match catalog {cat_urn!r}"
+        )
+    if snapshot != f"txt/{sid}.txt":
+        raise ValueError(
+            f"Verified claim {item_id} {role} snapshot {snapshot!r} does not match txt/{sid}.txt"
+        )
+    if (
+        type(inicio) is not int
+        or type(fim) is not int
+        or inicio < 0
+        or fim <= inicio
+        or len(quote) != fim - inicio
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} {role} has invalid span [{inicio}, {fim}]"
+        )
+
+
+def _catalog_field_str_value(
+    by_papel: dict[str, dict], prefix: str, field_name: str
+) -> str | None:
+    ev = by_papel.get(f"{prefix}_{field_name}")
+    if ev is None:
+        return None
+    raw = str(ev.get("trecho_exato") or "")
+    try:
+        parsed = json.loads("{" + raw + "}")
+    except json.JSONDecodeError:
+        return None
+    val = parsed.get(field_name)
+    return str(val) if isinstance(val, str) else None
+
+
+def _validate_colisao_normativa_simultanea(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    by_papel = _index_verified_evidences(evidencias, item_id)
+    modo = str(payload.get("modo") or "")
+    a = payload.get("a")
+    b = payload.get("b")
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        raise ValueError(f"Verified claim {item_id} is missing collision operands")
+    disp = str(a.get("dispositivo") or "")
+    if not disp or disp != str(b.get("dispositivo") or ""):
+        raise ValueError(
+            f"Verified claim {item_id} must target the exact same dispositivo on both sides"
+        )
+
+    cat_fields = (
+        "source_id",
+        "urn",
+        "tipo_sigla",
+        "numero",
+        "ano",
+        "data",
+        "data_publicacao",
+        "materia_id",
+    )
+
+    if modo == "mesmo_ato":
+        allowed = {
+            "acao_altera",
+            "acao_revoga",
+            *(f"{p}_{f}" for p in ("cat_origem", "cat_alvo") for f in cat_fields),
+        }
+        extra = set(by_papel) - allowed
+        if extra:
+            raise ValueError(
+                f"Verified claim {item_id} has unexpected evidence roles: {sorted(extra)}"
+            )
+        _require_catalog_group(by_papel, "cat_origem", item_id)
+        _require_catalog_group(by_papel, "cat_alvo", item_id)
+        orig_urn = str(by_papel["cat_origem_urn"].get("urn") or "")
+        orig_sid = int(by_papel["cat_origem_source_id"].get("source_id") or 0)
+        alvo_urn = str(by_papel["cat_alvo_urn"].get("urn") or "")
+        alvo_sid = int(by_papel["cat_alvo_source_id"].get("source_id") or 0)
+        if orig_urn == alvo_urn or orig_sid == alvo_sid:
+            raise ValueError(
+                f"Verified claim {item_id} origin and target catalog records must be distinct"
+            )
+        ev_alt = _require_role(by_papel, "acao_altera", item_id)
+        ev_rev = _require_role(by_papel, "acao_revoga", item_id)
+        _validate_colisao_text_span(ev_alt, orig_urn, orig_sid, item_id, "acao_altera")
+        _validate_colisao_text_span(ev_rev, orig_urn, orig_sid, item_id, "acao_revoga")
+        if ev_alt["sha256"] != ev_rev["sha256"]:
+            raise ValueError(
+                f"Verified claim {item_id} acao_altera and acao_revoga must share text sha256"
+            )
+        if not (
+            int(ev_alt["fim"]) <= int(ev_rev["inicio"])
+            or int(ev_rev["fim"]) <= int(ev_alt["inicio"])
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} acao_altera and acao_revoga spans overlap"
+            )
+        dec_alt = decode_collision_action_clause_strict(str(ev_alt["trecho_exato"]))
+        dec_rev = decode_collision_action_clause_strict(str(ev_rev["trecho_exato"]))
+        if (
+            dec_alt is None
+            or dec_rev is None
+            or dec_alt["operacao"] != "altera"
+            or dec_rev["operacao"] != "revoga"
+            or dec_alt["dispositivo"] != disp
+            or dec_rev["dispositivo"] != disp
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} action clauses do not decode to expected same-act contradiction"
+            )
+        return
+
+    if modo != "mesma_data":
+        raise ValueError(
+            f"Verified claim {item_id} has unsupported collision modo: {modo!r}"
+        )
+
+    allowed = {
+        "acao_norma_a",
+        "clausula_vigencia_a",
+        "acao_norma_b",
+        "clausula_vigencia_b",
+        *(
+            f"{p}_{f}"
+            for p in ("cat_norma_a", "cat_norma_b", "cat_alvo")
+            for f in cat_fields
+        ),
+    }
+    extra = set(by_papel) - allowed
+    if extra:
+        raise ValueError(
+            f"Verified claim {item_id} has unexpected evidence roles: {sorted(extra)}"
+        )
+    _require_catalog_group(by_papel, "cat_norma_a", item_id)
+    _require_catalog_group(by_papel, "cat_norma_b", item_id)
+    _require_catalog_group(by_papel, "cat_alvo", item_id)
+    a_urn = str(by_papel["cat_norma_a_urn"].get("urn") or "")
+    a_sid = int(by_papel["cat_norma_a_source_id"].get("source_id") or 0)
+    b_urn = str(by_papel["cat_norma_b_urn"].get("urn") or "")
+    b_sid = int(by_papel["cat_norma_b_source_id"].get("source_id") or 0)
+    t_urn = str(by_papel["cat_alvo_urn"].get("urn") or "")
+    t_sid = int(by_papel["cat_alvo_source_id"].get("source_id") or 0)
+    if len({a_urn, b_urn, t_urn}) < 3 or len({a_sid, b_sid, t_sid}) < 3:
+        raise ValueError(
+            f"Verified claim {item_id} norma A, norma B, and alvo must be pairwise distinct"
+        )
+    ev_acao_a = _require_role(by_papel, "acao_norma_a", item_id)
+    ev_vig_a = _require_role(by_papel, "clausula_vigencia_a", item_id)
+    ev_acao_b = _require_role(by_papel, "acao_norma_b", item_id)
+    ev_vig_b = _require_role(by_papel, "clausula_vigencia_b", item_id)
+    _validate_colisao_text_span(ev_acao_a, a_urn, a_sid, item_id, "acao_norma_a")
+    _validate_colisao_text_span(ev_vig_a, a_urn, a_sid, item_id, "clausula_vigencia_a")
+    _validate_colisao_text_span(ev_acao_b, b_urn, b_sid, item_id, "acao_norma_b")
+    _validate_colisao_text_span(ev_vig_b, b_urn, b_sid, item_id, "clausula_vigencia_b")
+    if (
+        ev_acao_a["sha256"] != ev_vig_a["sha256"]
+        or ev_acao_b["sha256"] != ev_vig_b["sha256"]
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} action and commencement clauses must share text sha256 per norm"
+        )
+    if not (
+        (
+            int(ev_acao_a["fim"]) <= int(ev_vig_a["inicio"])
+            or int(ev_vig_a["fim"]) <= int(ev_acao_a["inicio"])
+        )
+        and (
+            int(ev_acao_b["fim"]) <= int(ev_vig_b["inicio"])
+            or int(ev_vig_b["fim"]) <= int(ev_acao_b["inicio"])
+        )
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} action and commencement spans overlap"
+        )
+    op_a = str(a.get("op") or "")
+    op_b = str(b.get("op") or "")
+    if (
+        op_a not in ("altera", "revoga")
+        or op_b not in ("altera", "revoga")
+        or (op_a != "altera" and op_b != "altera")
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} has invalid collision operations: {op_a!r}, {op_b!r}"
+        )
+    d_vig = int(a.get("data_vigencia") or 0)
+    if d_vig <= 0 or d_vig != int(b.get("data_vigencia") or 0):
+        raise ValueError(
+            f"Verified claim {item_id} must share positive data_vigencia across A and B"
+        )
+    dec_a = decode_collision_action_clause_strict(str(ev_acao_a["trecho_exato"]))
+    dec_b = decode_collision_action_clause_strict(str(ev_acao_b["trecho_exato"]))
+    vig_a = decode_collision_vigencia_clause_strict(str(ev_vig_a["trecho_exato"]))
+    vig_b = decode_collision_vigencia_clause_strict(str(ev_vig_b["trecho_exato"]))
+    if (
+        dec_a is None
+        or dec_b is None
+        or dec_a["operacao"] != op_a
+        or dec_b["operacao"] != op_b
+        or dec_a["dispositivo"] != disp
+        or dec_b["dispositivo"] != disp
+        or vig_a is None
+        or vig_b is None
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} collision clauses do not decode to expected target/commencement"
+        )
+    pub_a = _catalog_field_str_value(by_papel, "cat_norma_a", "data_publicacao")
+    pub_b = _catalog_field_str_value(by_papel, "cat_norma_b", "data_publicacao")
+    eff_a = resolve_collision_effective_date_strict(vig_a, pub_a)
+    eff_b = resolve_collision_effective_date_strict(vig_b, pub_b)
+    if eff_a != d_vig or eff_b != d_vig:
+        raise ValueError(
+            f"Verified claim {item_id} resolved effective dates ({eff_a}, {eff_b}) != {d_vig}"
+        )
+
+
+def _render_verified_colisao_normativa_simultanea(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    modo = str(payload["modo"])
+    a = payload["a"]
+    b = payload["b"]
+    disp = _escape_lean_str(str(a["dispositivo"]))
+    if modo == "mesmo_ato":
+        lines.append(
+            f"def {thm}_altera : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['acao_altera'])}"
+        )
+        lines.append(
+            f"def {thm}_revoga : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['acao_revoga'])}"
+        )
+        lines.append(
+            f"def {thm}_cat_orig : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_origem')}"
+        )
+        lines.append(
+            f"def {thm}_cat_alvo : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_alvo')}"
+        )
+        lines.append(
+            f"theorem {thm} : BrLaw.Evidencia.AutocontradicaoMesmoAtoConfere "
+            f'{thm}_altera {thm}_revoga {thm}_cat_orig {thm}_cat_alvo "{disp}" := by decide +kernel'
+        )
+        return
+
+    lines.append(
+        f"def {thm}_acao_a : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['acao_norma_a'])}"
+    )
+    lines.append(
+        f"def {thm}_vig_a : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['clausula_vigencia_a'])}"
+    )
+    lines.append(
+        f"def {thm}_cat_a : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_norma_a')}"
+    )
+    lines.append(
+        f"def {thm}_acao_b : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['acao_norma_b'])}"
+    )
+    lines.append(
+        f"def {thm}_vig_b : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['clausula_vigencia_b'])}"
+    )
+    lines.append(
+        f"def {thm}_cat_b : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_norma_b')}"
+    )
+    lines.append(
+        f"def {thm}_cat_alvo : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_alvo')}"
+    )
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.ColisaoMesmaDataConfere "
+        f"{thm}_acao_a {thm}_vig_a {thm}_cat_a "
+        f"{thm}_acao_b {thm}_vig_b {thm}_cat_b "
+        f'{thm}_cat_alvo .{a["op"]} .{b["op"]} "{disp}" {int(a["data_vigencia"])} := by decide +kernel'
+    )
+
+
 def _render_unverified_colisao_normativa_simultanea(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
@@ -584,6 +892,8 @@ HANDLERS: dict[str, CategoryHandler] = {
         render_unverified=_render_unverified_hierarquia_normativa,
     ),
     "colisao_normativa_simultanea": CategoryHandler(
+        validate_verified=_validate_colisao_normativa_simultanea,
+        render_verified=_render_verified_colisao_normativa_simultanea,
         render_unverified=_render_unverified_colisao_normativa_simultanea,
     ),
 }

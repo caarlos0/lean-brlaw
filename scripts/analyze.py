@@ -9,7 +9,7 @@ import re
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import InitVar, asdict, dataclass, field
 from dataclasses import fields as dataclass_fields
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -27,6 +27,7 @@ from scripts.desig import (
     roman_to_int,
 )
 from scripts.legislaturas import compute_legislature_aggregates
+from scripts.number_words import _parse_cardinal_tokens
 from scripts.parse_norma import (
     ParsedNorma,
     TextSpan,
@@ -592,6 +593,994 @@ def decode_hierarchy_clause_strict(quote: str) -> dict | None:
         m = pattern.match(quote)
         if m:
             return _decode_hier_match(m, op)
+    return None
+
+
+_COLLISION_CHAR_FOLD: dict[str, str] = {
+    **dict.fromkeys("AÁÀÂÃÄáàâãä", "a"),
+    "B": "b",
+    **dict.fromkeys("CÇç", "c"),
+    "D": "d",
+    **dict.fromkeys("EÉÈÊËéèêë", "e"),
+    "F": "f",
+    "G": "g",
+    "H": "h",
+    **dict.fromkeys("IÍÌÎÏíìîï", "i"),
+    "J": "j",
+    "K": "k",
+    "L": "l",
+    "M": "m",
+    "N": "n",
+    **dict.fromkeys("OÓÒÔÕÖóòôõö", "o"),
+    "P": "p",
+    "Q": "q",
+    "R": "r",
+    "S": "s",
+    "T": "t",
+    **dict.fromkeys("UÚÙÛÜúùûü", "u"),
+    "V": "v",
+    "W": "w",
+    "X": "x",
+    "Y": "y",
+    "Z": "z",
+}
+
+_COLLISION_ORDINAL_LIVRO: dict[str, str] = {
+    "primeiro": "1",
+    "segundo": "2",
+    "terceiro": "3",
+    "quarto": "4",
+    "quinto": "5",
+    "sexto": "6",
+    "setimo": "7",
+    "oitavo": "8",
+    "nono": "9",
+    "decimo": "10",
+}
+
+
+def _tokenize_evidencia_texto(s: str) -> list[tuple[str, str]]:
+    """Tokenize text identically to `BrLaw.Evidencia.tokenizarTexto`."""
+    toks: list[tuple[str, str]] = []
+    mode = "idle"
+    buf: list[str] = []
+
+    def _flush() -> None:
+        nonlocal mode, buf
+        if mode == "word":
+            toks.append(("word", "".join(buf)))
+        elif mode == "num":
+            toks.append(("num", "".join(buf)))
+        elif mode == "num_dot":
+            toks.append(("num", "".join(buf)))
+            toks.append(("sym", "."))
+        mode = "idle"
+        buf = []
+
+    for c in s:
+        folded = _COLLISION_CHAR_FOLD.get(c, c)
+        is_space = c in (" ", "\t", "\n", "\r", "\u00a0")
+        is_digit = "0" <= c <= "9"
+        is_letter = "a" <= folded <= "z"
+        if mode == "num_dot":
+            if is_digit:
+                buf.append(".")
+                buf.append(c)
+                mode = "num"
+                continue
+            _flush()
+        elif mode == "num":
+            if is_digit:
+                buf.append(c)
+                continue
+            if c == ".":
+                mode = "num_dot"
+                continue
+            _flush()
+        elif mode == "word":
+            if is_letter:
+                buf.append(folded)
+                continue
+            _flush()
+
+        if is_space:
+            continue
+        if is_digit:
+            mode = "num"
+            buf = [c]
+        elif is_letter:
+            mode = "word"
+            buf = [folded]
+        else:
+            toks.append(("sym", c))
+
+    _flush()
+    return toks
+
+
+def _tok_match_words(
+    toks: list[tuple[str, str]], i: int, words: tuple[str, ...]
+) -> int | None:
+    if i + len(words) > len(toks):
+        return None
+    for off, w in enumerate(words):
+        if toks[i + off] != ("word", w):
+            return None
+    return i + len(words)
+
+
+def _tok_skip_comma(toks: list[tuple[str, str]], i: int) -> int:
+    return i + 1 if i < len(toks) and toks[i] == ("sym", ",") else i
+
+
+def _tok_skip_dot(toks: list[tuple[str, str]], i: int) -> int:
+    return i + 1 if i < len(toks) and toks[i] == ("sym", ".") else i
+
+
+def _tok_skip_ordinal(toks: list[tuple[str, str]], i: int) -> int:
+    if i < len(toks) and toks[i] in (("sym", "º"), ("sym", "°"), ("word", "o")):
+        return i + 1
+    return i
+
+
+def _tok_dec_nat(s: str, min_len: int, max_len: int) -> int | None:
+    if not (min_len <= len(s) <= max_len) or not s.isascii() or not s.isdigit():
+        return None
+    return int(s)
+
+
+def _tok_consume_suffix(toks: list[tuple[str, str]], i: int) -> tuple[int, int]:
+    if (
+        i + 1 < len(toks)
+        and toks[i] == ("sym", "-")
+        and toks[i + 1][0] == "word"
+        and len(toks[i + 1][1]) == 1
+        and "a" <= toks[i + 1][1] <= "z"
+    ):
+        return ord(toks[i + 1][1]) - ord("a") + 1, i + 2
+    return 0, i
+
+
+def _tok_format_suf(suf: int) -> str:
+    return "" if suf == 0 else f"-{chr(ord('A') + suf - 1)}"
+
+
+def _tok_consume_prep(
+    toks: list[tuple[str, str]], i: int, allow_acrescimo: bool
+) -> int | None:
+    if i >= len(toks) or toks[i][0] != "word":
+        return None
+    allowed = ("da", "do", "na", "no", "a", "ao") if allow_acrescimo else ("da", "do")
+    return i + 1 if toks[i][1] in allowed else None
+
+
+def _tok_consume_ref_lei(
+    toks: list[tuple[str, str]], i: int
+) -> tuple[str, int, int, int | None, int] | None:
+    tipo_patterns: tuple[tuple[tuple[str, ...], str], ...] = (
+        (("emenda", "a", "lei", "organica", "municipal"), "ELO"),
+        (("emenda", "a", "lei", "organica"), "ELO"),
+        (("lei", "complementar", "municipal"), "LC"),
+        (("lei", "complementar"), "LC"),
+        (("lei", "organica", "municipal"), "LOM"),
+        (("lei", "organica"), "LOM"),
+        (("lei", "municipal"), "LO"),
+        (("lei", "ordinaria"), "LO"),
+        (("lei",), "LO"),
+    )
+    tipo: str | None = None
+    j = i
+    for pat, sigla in tipo_patterns:
+        nxt = _tok_match_words(toks, i, pat)
+        if nxt is not None:
+            tipo = sigla
+            j = nxt
+            break
+    if tipo is None:
+        return None
+
+    if j < len(toks) and toks[j] == ("word", "n"):
+        j = _tok_skip_dot(toks, _tok_skip_ordinal(toks, _tok_skip_dot(toks, j + 1)))
+    elif j < len(toks) and toks[j] == ("word", "no"):
+        j = _tok_skip_dot(toks, j + 1)
+
+    if j >= len(toks) or toks[j][0] != "num":
+        return None
+    num_raw = toks[j][1]
+    digits = num_raw.replace(".", "")
+    if not digits.isdigit() or not (1 <= len(digits) <= 5):
+        return None
+    if "." in num_raw:
+        parts = num_raw.split(".")
+        if len(parts) != 2 or not (1 <= len(parts[0]) <= 2) or len(parts[1]) != 3:
+            return None
+    numero_int = int(digits)
+    if numero_int <= 0:
+        return None
+    j += 1
+
+    if j + 1 < len(toks) and toks[j] == ("sym", "/") and toks[j + 1][0] == "num":
+        y_str = toks[j + 1][1]
+        if len(y_str) == 4 and y_str.isdigit():
+            ano = int(y_str)
+            if not (1900 <= ano <= 2100):
+                return None
+        elif len(y_str) == 2 and y_str.isdigit():
+            yy = int(y_str)
+            ano = 2000 + yy if yy <= 30 else 1900 + yy
+        else:
+            return None
+        return tipo, numero_int, ano, None, j + 2
+
+    j1 = _tok_skip_comma(toks, j)
+    if j1 + 1 < len(toks) and toks[j1] == ("word", "de") and toks[j1 + 1][0] == "num":
+        d_val = _tok_dec_nat(toks[j1 + 1][1], 1, 2)
+        j2 = _tok_skip_ordinal(toks, j1 + 2)
+        if (
+            d_val is not None
+            and j2 + 3 < len(toks)
+            and toks[j2] == ("word", "de")
+            and toks[j2 + 1][0] == "word"
+            and toks[j2 + 2] == ("word", "de")
+            and toks[j2 + 3][0] == "num"
+        ):
+            mes = MONTHS_PT.get(toks[j2 + 1][1])
+            ano_val = _tok_dec_nat(toks[j2 + 3][1], 4, 4)
+            if (
+                mes is not None
+                and ano_val is not None
+                and is_valid_ymd(ano_val, mes, d_val)
+            ):
+                data_esc = ano_val * 10000 + mes * 100 + d_val
+                return tipo, numero_int, ano_val, data_esc, j2 + 4
+    return None
+
+
+def _tok_consume_artigo(toks: list[tuple[str, str]], i: int) -> tuple[int, int] | None:
+    if i >= len(toks) or toks[i] not in (("word", "art"), ("word", "artigo")):
+        return None
+    j = _tok_skip_dot(toks, i + 1)
+    if j >= len(toks) or toks[j][0] != "num":
+        return None
+    n = _tok_dec_nat(toks[j][1], 1, 4)
+    if n is None or n <= 0:
+        return None
+    j = _tok_skip_ordinal(toks, j + 1)
+    suf, j = _tok_consume_suffix(toks, j)
+    return n * 100 + suf, j
+
+
+def _tok_consume_paragrafo(
+    toks: list[tuple[str, str]], i: int
+) -> tuple[int, int] | None:
+    nxt = _tok_match_words(toks, i, ("paragrafo", "unico"))
+    if nxt is not None:
+        return 1, nxt
+    if i + 1 < len(toks) and toks[i] in (("sym", "§"), ("word", "paragrafo")):
+        if toks[i + 1][0] != "num":
+            return None
+        n = _tok_dec_nat(toks[i + 1][1], 1, 3)
+        if n is None or n <= 0:
+            return None
+        j = _tok_skip_ordinal(toks, i + 2)
+        suf, j = _tok_consume_suffix(toks, j)
+        return n * 100 + suf, j
+    return None
+
+
+def _tok_consume_inciso(
+    toks: list[tuple[str, str]], i: int
+) -> tuple[str, int, int] | None:
+    if i + 1 < len(toks) and toks[i] == ("word", "inciso") and toks[i + 1][0] == "word":
+        rom = toks[i + 1][1].upper()
+        if roman_to_int(rom, strict=True) is None:
+            return None
+        suf, j = _tok_consume_suffix(toks, i + 2)
+        return rom, suf, j
+    return None
+
+
+def _tok_consume_alinea(
+    toks: list[tuple[str, str]], i: int
+) -> tuple[str, int, int] | None:
+    if i >= len(toks) or toks[i] != ("word", "alinea"):
+        return None
+    j = i + 1
+    quotes = ('"', "'", "“", "”", "‘", "’")
+    if j < len(toks) and toks[j][0] == "sym" and toks[j][1] in quotes:
+        j += 1
+    if j >= len(toks) or toks[j][0] != "word":
+        return None
+    w = toks[j][1]
+    if len(w) != 1 or not ("a" <= w <= "z"):
+        return None
+    suf, j = _tok_consume_suffix(toks, j + 1)
+    if j < len(toks) and toks[j][0] == "sym" and toks[j][1] in quotes:
+        j += 1
+    if j < len(toks) and toks[j] == ("sym", ")"):
+        j += 1
+    return w, suf, j
+
+
+def _tok_consume_item(
+    toks: list[tuple[str, str]], i: int
+) -> tuple[int, int, int] | None:
+    if i + 1 < len(toks) and toks[i] == ("word", "item") and toks[i + 1][0] == "num":
+        n = _tok_dec_nat(toks[i + 1][1], 1, 4)
+        if n is None or n <= 0:
+            return None
+        suf, j = _tok_consume_suffix(toks, i + 2)
+        return n, suf, j
+    return None
+
+
+def _tok_consume_div_val(
+    toks: list[tuple[str, str]], i: int, allow_ord: bool
+) -> tuple[str, int] | None:
+    if i >= len(toks):
+        return None
+    kind, val = toks[i]
+    if kind == "num":
+        n = _tok_dec_nat(val, 1, 4)
+        if n is None or n <= 0:
+            return None
+        return str(n), _tok_skip_ordinal(toks, i + 1)
+    if kind == "word":
+        if allow_ord and val in _COLLISION_ORDINAL_LIVRO:
+            return _COLLISION_ORDINAL_LIVRO[val], i + 1
+        rom = val.upper()
+        if roman_to_int(rom, strict=True) is not None:
+            return rom, i + 1
+    return None
+
+
+def _tok_consume_dispositivo_colisao(
+    toks: list[tuple[str, str]], i: int, allow_acrescimo: bool
+) -> tuple[str, str, int, int, int | None, int] | None:
+    j = i + 1 if i < len(toks) and toks[i] in (("word", "a"), ("word", "o")) else i
+
+    # Shape 1: article-rooted device
+    k = j
+    item_pre: tuple[int, int] | None = None
+    res_it = _tok_consume_item(toks, k)
+    if res_it is not None:
+        nxt = _tok_consume_prep(toks, _tok_skip_comma(toks, res_it[2]), allow_acrescimo)
+        if nxt is None:
+            return None
+        item_pre = (res_it[0], res_it[1])
+        k = nxt
+
+    ali_pre: tuple[str, int] | None = None
+    res_al = _tok_consume_alinea(toks, k)
+    if res_al is not None:
+        nxt = _tok_consume_prep(toks, _tok_skip_comma(toks, res_al[2]), allow_acrescimo)
+        if nxt is None:
+            return None
+        ali_pre = (res_al[0], res_al[1])
+        k = nxt
+
+    inc_pre: tuple[str, int] | None = None
+    res_inc = _tok_consume_inciso(toks, k)
+    if res_inc is not None:
+        nxt = _tok_consume_prep(
+            toks, _tok_skip_comma(toks, res_inc[2]), allow_acrescimo
+        )
+        if nxt is None:
+            return None
+        inc_pre = (res_inc[0], res_inc[1])
+        k = nxt
+
+    cap_pre = False
+    par_pre = 0
+    if k < len(toks) and toks[k] == ("word", "caput"):
+        nxt = _tok_consume_prep(toks, _tok_skip_comma(toks, k + 1), allow_acrescimo)
+        if nxt is None:
+            return None
+        cap_pre = True
+        k = nxt
+    else:
+        res_par = _tok_consume_paragrafo(toks, k)
+        if res_par is not None:
+            nxt = _tok_consume_prep(
+                toks, _tok_skip_comma(toks, res_par[1]), allow_acrescimo
+            )
+            if nxt is None:
+                return None
+            par_pre = res_par[0]
+            k = nxt
+
+    res_art = _tok_consume_artigo(toks, k)
+    if res_art is not None:
+        art, k = res_art
+        k = _tok_skip_comma(toks, k)
+        cap_fin, par_fin = cap_pre, par_pre
+        if not cap_pre and par_pre == 0:
+            if k < len(toks) and toks[k] == ("word", "caput"):
+                cap_fin = True
+                k = _tok_skip_comma(toks, k + 1)
+            else:
+                rp2 = _tok_consume_paragrafo(toks, k)
+                if rp2 is not None:
+                    par_fin = rp2[0]
+                    k = _tok_skip_comma(toks, rp2[1])
+        inc_fin = inc_pre
+        if inc_fin is None:
+            ri2 = _tok_consume_inciso(toks, k)
+            if ri2 is not None:
+                inc_fin = (ri2[0], ri2[1])
+                k = _tok_skip_comma(toks, ri2[2])
+        ali_fin = ali_pre
+        if ali_fin is None:
+            ra2 = _tok_consume_alinea(toks, k)
+            if ra2 is not None:
+                ali_fin = (ra2[0], ra2[1])
+                k = _tok_skip_comma(toks, ra2[2])
+        item_fin = item_pre
+        if item_fin is None:
+            rit2 = _tok_consume_item(toks, k)
+            if rit2 is not None:
+                item_fin = (rit2[0], rit2[1])
+                k = _tok_skip_comma(toks, rit2[2])
+
+        k_prep = _tok_consume_prep(toks, k, allow_acrescimo)
+        if k_prep is None:
+            return None
+        ref = _tok_consume_ref_lei(toks, k_prep)
+        if ref is None:
+            return None
+        disp = f"art.{art // 100}{_tok_format_suf(art % 100)}"
+        if cap_fin:
+            disp += ":caput"
+        elif par_fin == 1:
+            disp += ":par.unico"
+        elif par_fin >= 100:
+            disp += f":par.{par_fin // 100}{_tok_format_suf(par_fin % 100)}"
+        if inc_fin is not None:
+            disp += f":inc.{inc_fin[0]}{_tok_format_suf(inc_fin[1])}"
+        if ali_fin is not None:
+            disp += f":al.{ali_fin[0]}{_tok_format_suf(ali_fin[1])}"
+        if item_fin is not None:
+            disp += f":item.{item_fin[0]}{_tok_format_suf(item_fin[1])}"
+        return disp, ref[0], ref[1], ref[2], ref[3], ref[4]
+
+    # Shape 2: structural divisions
+    div_parts: list[str] = []
+    cur = j
+    for chave, allow_ord in (
+        ("livro", True),
+        ("titulo", False),
+        ("capitulo", False),
+        ("secao", False),
+        ("subsecao", False),
+    ):
+        cand = _tok_skip_comma(toks, cur) if div_parts else cur
+        if cand < len(toks) and toks[cand] == ("word", chave):
+            val_res = _tok_consume_div_val(toks, cand + 1, allow_ord)
+            if val_res is not None:
+                div_parts.append(f"{chave}.{val_res[0]}")
+                cur = val_res[1]
+    if not div_parts:
+        return None
+    k_prep = _tok_consume_prep(toks, _tok_skip_comma(toks, cur), allow_acrescimo)
+    if k_prep is None:
+        return None
+    ref = _tok_consume_ref_lei(toks, k_prep)
+    if ref is None:
+        return None
+    return ":".join(div_parts), ref[0], ref[1], ref[2], ref[3], ref[4]
+
+
+def _tok_fim_passa_a_vigorar(toks: list[tuple[str, str]], i: int) -> bool:
+    if i + 3 >= len(toks):
+        return False
+    if toks[i] not in (("word", "passa"), ("word", "passam")):
+        return False
+    if toks[i + 1] != ("word", "a"):
+        return False
+    if toks[i + 2] not in (("word", "vigorar"), ("word", "ter")):
+        return False
+    j = i + 3
+    if j < len(toks) and toks[j] == ("word", "com"):
+        j += 1
+    return toks[j:] in (
+        [("word", "a"), ("word", "seguinte"), ("word", "redacao"), ("sym", ":")],
+        [("word", "a"), ("word", "seguinte"), ("word", "alteracao"), ("sym", ":")],
+    )
+
+
+def _tok_fim_clausula_alteracao_colisao(toks: list[tuple[str, str]], i: int) -> bool:
+    tail = toks[i:]
+    if tail in ([("sym", ".")], [("sym", ":")]):
+        return True
+    j = _tok_skip_comma(toks, i)
+    if toks[j:] in (
+        [
+            ("word", "com"),
+            ("word", "a"),
+            ("word", "seguinte"),
+            ("word", "redacao"),
+            ("sym", ":"),
+        ],
+        [
+            ("word", "com"),
+            ("word", "a"),
+            ("word", "seguinte"),
+            ("word", "alteracao"),
+            ("sym", ":"),
+        ],
+    ):
+        return True
+    if j < len(toks) and toks[j] == ("word", "que"):
+        j += 1
+    return _tok_fim_passa_a_vigorar(toks, j)
+
+
+def decode_collision_action_clause_strict(quote: str) -> dict | None:
+    """Decode an operative device action clause matching `BrLaw.Evidencia.decodificarClausulaAcaoDispositivo`."""
+    toks = _tokenize_evidencia_texto(quote)
+    if not toks:
+        return None
+
+    # 1. Revoga
+    rev_idx: int | None = None
+    if len(toks) >= 2 and toks[0] in (("word", "fica"), ("word", "ficam")):
+        if toks[1][0] == "word" and toks[1][1] in (
+            "revogada",
+            "revogado",
+            "revogadas",
+            "revogados",
+            "suprimida",
+            "suprimido",
+            "suprimidas",
+            "suprimidos",
+        ):
+            rev_idx = 2
+    elif (
+        len(toks) >= 3
+        and toks[0][0] == "word"
+        and toks[0][1] in ("revoga", "revogam", "suprime", "suprimem")
+        and toks[1] == ("sym", "-")
+        and toks[2] == ("word", "se")
+    ):
+        rev_idx = 3
+    elif toks[0][0] == "word" and toks[0][1] in (
+        "revoga",
+        "revogam",
+        "suprime",
+        "suprimem",
+    ):
+        rev_idx = 1
+
+    if rev_idx is not None:
+        res = _tok_consume_dispositivo_colisao(toks, rev_idx, False)
+        if res is not None and toks[res[5] :] == [("sym", ".")]:
+            return {
+                "operacao": "revoga",
+                "dispositivo": res[0],
+                "tipo": res[1],
+                "numero": res[2],
+                "ano": res[3],
+                "data_escrita": res[4],
+            }
+        return None
+
+    # 2. Altera (direct verb)
+    alt_idx: int | None = None
+    if len(toks) >= 2 and toks[0] in (("word", "fica"), ("word", "ficam")):
+        if toks[1][0] == "word" and toks[1][1] in (
+            "alterada",
+            "alterado",
+            "alteradas",
+            "alterados",
+            "modificada",
+            "modificado",
+            "modificadas",
+            "modificados",
+        ):
+            alt_idx = 2
+    elif (
+        len(toks) >= 3
+        and toks[0][0] == "word"
+        and toks[0][1] in ("altera", "alteram", "modifica", "modificam")
+        and toks[1] == ("sym", "-")
+        and toks[2] == ("word", "se")
+    ):
+        alt_idx = 3
+    elif toks[0][0] == "word" and toks[0][1] in (
+        "altera",
+        "alteram",
+        "modifica",
+        "modificam",
+    ):
+        alt_idx = 1
+    elif (
+        len(toks) >= 4
+        and toks[0] in (("word", "da"), ("word", "dao"))
+        and toks[1] == ("word", "nova")
+        and toks[2] == ("word", "redacao")
+        and toks[3] in (("word", "ao"), ("word", "a"))
+    ):
+        alt_idx = 4
+
+    if alt_idx is not None:
+        if (
+            alt_idx + 2 < len(toks)
+            and toks[alt_idx] == ("word", "a")
+            and toks[alt_idx + 1] == ("word", "redacao")
+            and toks[alt_idx + 2] in (("word", "do"), ("word", "da"))
+        ):
+            alt_idx += 3
+        res = _tok_consume_dispositivo_colisao(toks, alt_idx, False)
+        if res is not None and _tok_fim_clausula_alteracao_colisao(toks, res[5]):
+            return {
+                "operacao": "altera",
+                "dispositivo": res[0],
+                "tipo": res[1],
+                "numero": res[2],
+                "ano": res[3],
+                "data_escrita": res[4],
+            }
+        return None
+
+    # 3. Acrescimo
+    acr_idx: int | None = None
+    if len(toks) >= 2 and toks[0] in (("word", "fica"), ("word", "ficam")):
+        if toks[1][0] == "word" and toks[1][1] in (
+            "acrescentado",
+            "acrescentada",
+            "acrescentados",
+            "acrescentadas",
+            "acrescido",
+            "acrescida",
+            "acrescidos",
+            "acrescidas",
+            "incluido",
+            "incluida",
+            "incluidos",
+            "incluidas",
+        ):
+            acr_idx = 2
+    elif (
+        len(toks) >= 3
+        and toks[0][0] == "word"
+        and toks[0][1]
+        in ("acrescenta", "acrescentam", "acresce", "acrescem", "inclui", "incluem")
+        and toks[1] == ("sym", "-")
+        and toks[2] == ("word", "se")
+    ):
+        acr_idx = 3
+    elif toks[0][0] == "word" and toks[0][1] in (
+        "acrescenta",
+        "acrescentam",
+        "acresce",
+        "acrescem",
+        "inclui",
+        "incluem",
+    ):
+        acr_idx = 1
+
+    if acr_idx is not None:
+        res = _tok_consume_dispositivo_colisao(toks, acr_idx, True)
+        if res is not None and _tok_fim_clausula_alteracao_colisao(toks, res[5]):
+            return {
+                "operacao": "altera",
+                "dispositivo": res[0],
+                "tipo": res[1],
+                "numero": res[2],
+                "ano": res[3],
+                "data_escrita": res[4],
+            }
+        return None
+
+    # 4. Subject-first alteration
+    res = _tok_consume_dispositivo_colisao(toks, 0, False)
+    if res is not None and _tok_fim_passa_a_vigorar(
+        toks, _tok_skip_comma(toks, res[5])
+    ):
+        return {
+            "operacao": "altera",
+            "dispositivo": res[0],
+            "tipo": res[1],
+            "numero": res[2],
+            "ano": res[3],
+            "data_escrita": res[4],
+        }
+    return None
+
+
+def decode_collision_vigencia_clause_strict(quote: str) -> dict | None:
+    """Decode a commencement clause matching `BrLaw.Evidencia.decodificarClausulaVigenciaColisao`."""
+    toks = _tokenize_evidencia_texto(quote)
+    if not toks:
+        return None
+
+    # Subject
+    i = 0
+    if toks[0] == ("word", "esta"):
+        subj_pats = (
+            ("esta", "lei", "complementar", "municipal"),
+            ("esta", "lei", "complementar"),
+            ("esta", "lei", "ordinaria"),
+            ("esta", "lei", "municipal"),
+            ("esta", "lei"),
+            ("esta", "resolucao"),
+            ("esta", "emenda", "a", "lei", "organica", "municipal"),
+            ("esta", "emenda", "a", "lei", "organica"),
+            ("esta", "emenda"),
+        )
+        matched = None
+        for pat in subj_pats:
+            matched = _tok_match_words(toks, 0, pat)
+            if matched is not None:
+                break
+        if matched is None:
+            return None
+        i = matched
+    elif (
+        len(toks) >= 2
+        and toks[0] == ("word", "este")
+        and toks[1] == ("word", "decreto")
+    ):
+        i = 2
+    elif (
+        len(toks) >= 2 and toks[0] == ("word", "a") and toks[1] == ("word", "presente")
+    ):
+        subj_pats = (
+            ("a", "presente", "lei", "complementar", "municipal"),
+            ("a", "presente", "lei", "complementar"),
+            ("a", "presente", "lei", "ordinaria"),
+            ("a", "presente", "lei", "municipal"),
+            ("a", "presente", "lei"),
+            ("a", "presente", "resolucao"),
+            ("a", "presente", "emenda", "a", "lei", "organica", "municipal"),
+            ("a", "presente", "emenda", "a", "lei", "organica"),
+            ("a", "presente", "emenda"),
+        )
+        matched = None
+        for pat in subj_pats:
+            matched = _tok_match_words(toks, 0, pat)
+            if matched is not None:
+                break
+        if matched is None:
+            return None
+        i = matched
+    elif (
+        len(toks) >= 3
+        and toks[0] == ("word", "o")
+        and toks[1] == ("word", "presente")
+        and toks[2] == ("word", "decreto")
+    ):
+        i = 3
+
+    # Verb
+    if (
+        i + 2 < len(toks)
+        and toks[i] in (("word", "entra"), ("word", "entrara"))
+        and toks[i + 1] == ("word", "em")
+        and toks[i + 2] == ("word", "vigor")
+    ):
+        i += 3
+    elif i < len(toks) and toks[i] in (("word", "vigora"), ("word", "vigorara")):
+        i += 1
+    else:
+        return None
+
+    def _fim_vigencia(idx: int) -> bool:
+        if toks[idx:] == [("sym", ".")]:
+            return True
+        j = _tok_skip_comma(toks, idx)
+        return toks[j:] in (
+            [
+                ("word", "revogadas"),
+                ("word", "as"),
+                ("word", "disposicoes"),
+                ("word", "em"),
+                ("word", "contrario"),
+                ("sym", "."),
+            ],
+            [
+                ("word", "revogada"),
+                ("word", "as"),
+                ("word", "disposicoes"),
+                ("word", "em"),
+                ("word", "contrario"),
+                ("sym", "."),
+            ],
+            [
+                ("word", "revogando"),
+                ("sym", "-"),
+                ("word", "se"),
+                ("word", "as"),
+                ("word", "disposicoes"),
+                ("word", "em"),
+                ("word", "contrario"),
+                ("sym", "."),
+            ],
+        )
+
+    # Branch 1: na publicacao
+    na_pub_pats = (
+        ("na", "data", "de", "sua", "publicacao"),
+        ("na", "data", "da", "sua", "publicacao"),
+        ("na", "data", "da", "publicacao"),
+        ("a", "partir", "da", "data", "de", "sua", "publicacao"),
+        ("a", "partir", "da", "data", "da", "sua", "publicacao"),
+        ("a", "partir", "da", "data", "da", "publicacao"),
+        ("a", "partir", "de", "sua", "publicacao"),
+        ("a", "partir", "da", "sua", "publicacao"),
+        ("a", "partir", "da", "publicacao"),
+        ("no", "ato", "de", "sua", "publicacao"),
+    )
+    for pat in na_pub_pats:
+        nxt = _tok_match_words(toks, i, pat)
+        if nxt is not None:
+            return {"modo": "na_publicacao"} if _fim_vigencia(nxt) else None
+
+    # Branch 2: dias pos publicacao
+    j = i
+    if j < len(toks) and toks[j] in (
+        ("word", "decorridos"),
+        ("word", "decorrido"),
+        ("word", "apos"),
+        ("word", "em"),
+    ):
+        j += 1
+    else:
+        nxt_np = _tok_match_words(toks, j, ("no", "prazo", "de"))
+        if nxt_np is not None:
+            j = nxt_np
+
+    if j < len(toks) and toks[j][0] == "num":
+        dias = _tok_dec_nat(toks[j][1], 1, 4)
+        if dias is not None and 1 <= dias <= 3650:
+            k = j + 1
+            paren_ok = True
+            if k < len(toks) and toks[k] == ("sym", "("):
+                k += 1
+                words_in_paren: list[str] = []
+                while k < len(toks) and toks[k][0] == "word":
+                    words_in_paren.append(toks[k][1])
+                    k += 1
+                if (
+                    k >= len(toks)
+                    or toks[k] != ("sym", ")")
+                    or not words_in_paren
+                    or _parse_cardinal_tokens(words_in_paren, allow_historic_hum=False)
+                    != dias
+                ):
+                    paren_ok = False
+                else:
+                    k += 1
+            if (
+                paren_ok
+                and k < len(toks)
+                and toks[k][0] == "word"
+                and (
+                    (dias == 1 and toks[k][1] == "dia")
+                    or (dias > 1 and toks[k][1] == "dias")
+                )
+            ):
+                k += 1
+                if k < len(toks) and toks[k] == ("word", "corridos"):
+                    k += 1
+                while True:
+                    if _tok_match_words(toks, k, ("a", "contar")) is not None:
+                        k += 2
+                    elif k < len(toks) and toks[k] == ("word", "contados"):
+                        k += 1
+                    elif _tok_match_words(toks, k, ("a", "partir")) is not None:
+                        k += 2
+                    else:
+                        break
+                pub_tails = (
+                    ("apos", "a", "data", "de", "sua", "publicacao"),
+                    ("apos", "a", "data", "da", "publicacao"),
+                    ("apos", "a", "sua", "publicacao"),
+                    ("apos", "a", "publicacao"),
+                    ("apos", "sua", "publicacao"),
+                    ("da", "data", "de", "sua", "publicacao"),
+                    ("da", "data", "da", "sua", "publicacao"),
+                    ("da", "data", "da", "publicacao"),
+                    ("de", "sua", "publicacao"),
+                    ("da", "sua", "publicacao"),
+                    ("da", "publicacao"),
+                )
+                for pat in pub_tails:
+                    nxt = _tok_match_words(toks, k, pat)
+                    if nxt is not None:
+                        if _fim_vigencia(nxt):
+                            return {"modo": "dias_pos_publicacao", "dias": dias}
+                        return None
+                return None
+
+    # Branch 3: explicit date
+    date_preps = (
+        ("a", "partir", "do", "dia"),
+        ("a", "partir", "de"),
+        ("no", "dia"),
+        ("na", "data", "de"),
+        ("em",),
+    )
+    d_idx: int | None = None
+    for pat in date_preps:
+        nxt = _tok_match_words(toks, i, pat)
+        if nxt is not None:
+            d_idx = nxt
+            break
+    if d_idx is None:
+        return None
+
+    if (
+        d_idx + 4 < len(toks)
+        and toks[d_idx][0] == "num"
+        and toks[d_idx + 1] == ("sym", "/")
+        and toks[d_idx + 2][0] == "num"
+        and toks[d_idx + 3] == ("sym", "/")
+        and toks[d_idx + 4][0] == "num"
+    ):
+        dd = _tok_dec_nat(toks[d_idx][1], 1, 2)
+        mm = _tok_dec_nat(toks[d_idx + 2][1], 1, 2)
+        aa = _tok_dec_nat(toks[d_idx + 4][1], 4, 4)
+        if (
+            dd is not None
+            and mm is not None
+            and aa is not None
+            and 1800 <= aa <= 2200
+            and is_valid_ymd(aa, mm, dd)
+            and _fim_vigencia(d_idx + 5)
+        ):
+            return {"modo": "data_explicita", "data": aa * 10000 + mm * 100 + dd}
+        return None
+
+    if d_idx < len(toks) and toks[d_idx][0] == "num":
+        dd = _tok_dec_nat(toks[d_idx][1], 1, 2)
+        k = _tok_skip_ordinal(toks, d_idx + 1)
+        if (
+            dd is not None
+            and k + 3 < len(toks)
+            and toks[k] == ("word", "de")
+            and toks[k + 1][0] == "word"
+            and toks[k + 2] == ("word", "de")
+            and toks[k + 3][0] == "num"
+        ):
+            mm = MONTHS_PT.get(toks[k + 1][1])
+            aa = _tok_dec_nat(toks[k + 3][1], 4, 4)
+            if (
+                mm is not None
+                and aa is not None
+                and 1800 <= aa <= 2200
+                and is_valid_ymd(aa, mm, dd)
+                and _fim_vigencia(k + 4)
+            ):
+                return {"modo": "data_explicita", "data": aa * 10000 + mm * 100 + dd}
+    return None
+
+
+def resolve_collision_effective_date_strict(
+    vig: dict, data_publicacao: str | None
+) -> int | None:
+    """Resolve effective date matching `BrLaw.Evidencia.resolverDataVigenciaColisao`."""
+    modo = vig.get("modo")
+    if modo == "data_explicita":
+        d = vig.get("data")
+        return int(d) if isinstance(d, int) and d > 0 else None
+    if not data_publicacao:
+        return None
+    pub_int = _valid_iso_date_int(data_publicacao)
+    if pub_int <= 0:
+        return None
+    if modo == "na_publicacao":
+        return pub_int
+    if modo == "dias_pos_publicacao":
+        dias = vig.get("dias")
+        if not isinstance(dias, int) or not (1 <= dias <= 3650):
+            return None
+        ano, rem = divmod(pub_int, 10000)
+        mes, dia = divmod(rem, 100)
+        if not (1800 <= ano <= 2200):
+            return None
+        eff = date(ano, mes, dia) + timedelta(days=dias)
+        return eff.year * 10000 + eff.month * 100 + eff.day
     return None
 
 

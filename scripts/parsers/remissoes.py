@@ -18,9 +18,11 @@ if TYPE_CHECKING:
     from scripts.parse_norma import ParsedAcaoDispositivo, ParsedNorma, TextSpan
 
 _ACAO_TARGET_LAW_RE = re.compile(
-    r"\b(Lei\s+Complementar(?:\s+Municipal)?|Lei\s+Municipal|Lei\s+Ordin[áa]ria|Lei)\s+"
+    r"\b(Emenda\s+[àa]\s+Lei\s+Org[âa]nica(?:\s+Municipal)?|"
+    r"Lei\s+Org[âa]nica(?:\s+Municipal)?|"
+    r"Lei\s+Complementar(?:\s+Municipal)?|Lei\s+Municipal|Lei\s+Ordin[áa]ria|Lei)\s+"
     r"(?:n[º°o\.]*\s*)?(\d{1,5}(?:\.\d{3})?)"
-    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+(?:\d{1,2}\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+)?(\d{4}))",
+    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+(?:\d{1,2}\s*[º°o]?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+)?(\d{4}))",
     re.IGNORECASE,
 )
 
@@ -31,9 +33,10 @@ _ACAO_PASSIVE_PRE_RE = re.compile(
 )
 
 _ACAO_VERB_RE = re.compile(
-    r"(?P<revoga>\b(?:ficam?\s+revogad[oa]s?|revogam?-se|revogando-se|revoga(?:m)?)\b(?!\s+pel[oa]\b))"
+    r"(?P<revoga>\b(?:ficam?\s+(?:revogad[oa]s?|suprimid[oa]s?)|revogam?-se|revogando-se|revoga(?:m)?|suprimem?-se|suprime(?:m)?)\b(?!\s+pel[oa]\b))"
     r"|(?P<altera>\b(?:ficam?\s+(?:alterad[oa]s?|modificad[oa]s?|acresc(?:id[oa]s?|entad[oa]s?)|inclu[íi]d[oa]s?)"
-    r"|altera(?:m)?|modifica(?:m)?|acrescenta(?:m)?|inclui(?:em)?|d[áa]\s+nova\s+reda[çc][ãa]o\s+a(?:o|s)?)\b"
+    r"|alteram?-se|modificam?-se|acrescentam?-se|acrescem?-se|incluem?-se"
+    r"|altera(?:m)?|modifica(?:m)?|acrescenta(?:m)?|acresce(?:m)?|inclui(?:em)?|d[áa]o?\s+nova\s+reda[çc][ãa]o\s+a(?:o|s)?)\b"
     r"(?!\s+pel[oa]\b))",
     re.IGNORECASE,
 )
@@ -96,28 +99,38 @@ _ACAO_DIV_PARTS = (
 )
 
 _VIGENCIA_HEAD_RE = re.compile(
-    r"\besta\s+lei(?:\s+(?:complementar|municipal|ordin[áa]ria))?\s+entra(?:r[áa])?\s+em\s+vigor\b",
+    r"\b(?:(?:esta|a\s+presente)\s+"
+    r"(?:lei(?:\s+(?:complementar(?:\s+municipal)?|municipal|ordin[áa]ria))?|"
+    r"resolu[çc][ãa]o|emenda(?:\s+[àa]\s+lei\s+org[âa]nica(?:\s+municipal)?)?)|"
+    r"(?:este|o\s+presente)\s+decreto)\s+"
+    r"(?:entra(?:r[áa])?\s+em\s+vigor|vigora(?:r[áa])?)\b",
     re.IGNORECASE,
 )
 _VIGENCIA_QUALIFIER_RE = re.compile(
     r"\b(?:produzindo\s+efeitos|com\s+efeitos|retroagindo|ressalvad[oa]s?|exceto|salvo|"
-    r"quanto\s+a(?:o|s)?|para\s+os|exerc[íi]cio\s+seguinte)\b",
+    r"quanto\s+a(?:o|s)?|para\s+os|exerc[íi]cio\s+seguinte|[úu]teis)\b",
     re.IGNORECASE,
 )
 _VIGENCIA_DATA_EXTENSO_RE = re.compile(
-    r"\b(?:a\s+partir\s+de|em)\s+(\d{1,2})\s*[º°o]?\s+de\s+([a-zçáéíóúâêôãõ]+)\s+de\s+(\d{4})\b",
+    r"\b(?:a\s+partir\s+do\s+dia|a\s+partir\s+de|no\s+dia|na\s+data\s+de|em)\s+"
+    r"(\d{1,2})\s*[º°o]?\s+de\s+([a-zçáéíóúâêôãõ]+)\s+de\s+(\d{4})\b",
     re.IGNORECASE,
 )
 _VIGENCIA_DATA_NUM_RE = re.compile(
-    r"\b(?:a\s+partir\s+de|em)\s+(\d{1,2})/(\d{1,2})/(\d{4})\b",
+    r"\b(?:a\s+partir\s+do\s+dia|a\s+partir\s+de|no\s+dia|na\s+data\s+de|em)\s+"
+    r"(\d{1,2})/(\d{1,2})/(\d{4})\b",
     re.IGNORECASE,
 )
 _VIGENCIA_DIAS_RE = re.compile(
-    r"\b(?:decorridos|ap[óo]s)\s+(\d{1,3})\s*(?:\([^)]*\))?\s*dias\s+(?:de\s+sua|da(?:\s+data\s+de\s+sua)?)\s+publica[çc][ãa]o\b",
+    r"\b(?:(?:decorridos?|ap[óo]s|em|no\s+prazo\s+de)\s+)?"
+    r"(\d{1,4})\s*(?:\([^)]*\))?\s*dias?(?:\s+corridos)?\s+"
+    r"(?:(?:a\s+contar|contados|a\s+partir)\s+)?"
+    r"(?:ap[óo]s\s+(?:a\s+)?(?:data\s+d[ea]\s+)?(?:sua\s+)?|"
+    r"da\s+data\s+d[ea]\s+(?:sua\s+)?|de\s+sua\s+|da\s+(?:sua\s+)?)publica[çc][ãa]o\b",
     re.IGNORECASE,
 )
 _VIGENCIA_NA_PUB_RE = re.compile(
-    r"\bna\s+data\s+de\s+sua\s+publica[çc][ãa]o\b",
+    r"\b(?:na\s+data\s+d[ea]\s+(?:sua\s+)?|a\s+partir\s+(?:da\s+data\s+d[ea]\s+|d[ea]\s+)?(?:sua\s+)?|no\s+ato\s+de\s+sua\s+)publica[çc][ãa]o\b",
     re.IGNORECASE,
 )
 
@@ -254,24 +267,33 @@ def _extract_vigencia_clause(
     full_text: str,
     line_starts: list[int],
     enacting_start: int,
-) -> tuple[str, str | None, int | None, TextSpan | None]:
+) -> tuple[str, str | None, int | None, TextSpan | None, bool]:
     """Extract an unambiguous operative commencement clause from enacting text.
 
-    Returns (modo, data_iso, dias, span). Returns ("", None, None, None) when
-    commencement is absent, ambiguous, split across multiple clauses, or qualified.
+    Returns (modo, data_iso, dias, span, inicio_provado). Returns ("", None, None, None, False)
+    when commencement is absent, ambiguous, split across multiple clauses, or qualified.
     """
-    from scripts.parse_norma import MONTHS_PT, RE_ARTIGO_HEAD, _make_span
+    from scripts.parse_norma import (
+        MONTHS_PT,
+        RE_ARTIGO_HEAD,
+        _extend_operative_clause_end,
+        _find_operative_clause_start,
+        _make_span,
+    )
 
     if enacting_start >= len(body_text):
-        return "", None, None, None
+        return "", None, None, None, False
 
     matches = list(_VIGENCIA_HEAD_RE.finditer(body_text, enacting_start))
     if len(matches) != 1:
-        return "", None, None, None
+        return "", None, None, None, False
 
     m = matches[0]
-    art_end = min(len(body_text), m.start() + 400)
-    art_window = body_text[m.start() : art_end]
+    clause_start, inicio_provado = _find_operative_clause_start(body_text, m.start())
+    if not inicio_provado:
+        clause_start = m.start()
+    art_end = min(len(body_text), clause_start + 400)
+    art_window = body_text[clause_start:art_end]
     next_art = RE_ARTIGO_HEAD.search(art_window, pos=1)
     if next_art:
         art_window = art_window[: next_art.start()]
@@ -279,27 +301,31 @@ def _extract_vigencia_clause(
     if blank_idx != -1:
         art_window = art_window[:blank_idx]
 
-    clause = art_window
-    sent_end = re.search(r"(?<!\bart)(?<!\bnº)\.(?:\s|$)", clause, re.IGNORECASE)
-    if sent_end:
-        clause = clause[: sent_end.start()]
-    tail_end = m.start() + len(clause)
+    tail_end = _extend_operative_clause_end(body_text, m.end())
+    tail_end = min(tail_end, clause_start + len(art_window))
+    clause = body_text[clause_start:tail_end]
 
     clause_norm = re.sub(r"\s+", " ", clause).strip()
     art_norm = re.sub(r"\s+", " ", art_window).strip()
     if ";" in clause_norm:
-        return "", None, None, None
+        return "", None, None, None, False
     if _VIGENCIA_QUALIFIER_RE.search(clause_norm) or _VIGENCIA_QUALIFIER_RE.search(
         art_norm
     ):
-        return "", None, None, None
+        return "", None, None, None, False
     if (
-        len(re.findall(r"\bentra(?:r[áa])?\s+em\s+vigor\b", art_norm, re.IGNORECASE))
+        len(
+            re.findall(
+                r"\b(?:entra(?:r[áa])?\s+em\s+vigor|vigora(?:r[áa])?)\b",
+                art_norm,
+                re.IGNORECASE,
+            )
+        )
         > 1
     ):
-        return "", None, None, None
+        return "", None, None, None, False
 
-    span = _make_span(full_text, line_starts, m.start(), tail_end)
+    span = _make_span(full_text, line_starts, clause_start, tail_end)
 
     dm = _VIGENCIA_DATA_EXTENSO_RE.search(clause_norm)
     if dm:
@@ -309,28 +335,31 @@ def _extract_vigencia_clause(
         if month is not None:
             try:
                 iso = date(year, month, day).isoformat()
-                return "data_explicita", iso, None, span
+                return "data_explicita", iso, None, span, inicio_provado
             except ValueError:
-                return "", None, None, None
+                return "", None, None, None, False
 
     dn = _VIGENCIA_DATA_NUM_RE.search(clause_norm)
     if dn:
         try:
             iso = date(int(dn.group(3)), int(dn.group(2)), int(dn.group(1))).isoformat()
-            return "data_explicita", iso, None, span
+            return "data_explicita", iso, None, span, inicio_provado
         except ValueError:
-            return "", None, None, None
+            return "", None, None, None, False
 
     dd = _VIGENCIA_DIAS_RE.search(clause_norm)
     if dd:
-        return "dias_pos_publicacao", None, int(dd.group(1)), span
+        dias = int(dd.group(1))
+        if 1 <= dias <= 3650:
+            return "dias_pos_publicacao", None, dias, span, inicio_provado
+        return "", None, None, None, False
 
     if _VIGENCIA_NA_PUB_RE.search(clause_norm) and not re.search(
-        r"\b(?:decorridos|ap[óo]s|a\s+partir\s+de)\b", clause_norm, re.IGNORECASE
+        r"\b(?:decorridos?|ap[óo]s)\b", clause_norm, re.IGNORECASE
     ):
-        return "na_publicacao", None, None, span
+        return "na_publicacao", None, None, span, inicio_provado
 
-    return "", None, None, None
+    return "", None, None, None, False
 
 
 def _extract_acoes_dispositivo(
@@ -343,6 +372,8 @@ def _extract_acoes_dispositivo(
     from scripts.parse_norma import (
         RE_ARTIGO_HEAD,
         ParsedAcaoDispositivo,
+        _extend_operative_clause_end,
+        _find_operative_clause_start,
         _make_span,
         _norm_num,
         _norm_tipo,
@@ -396,20 +427,20 @@ def _extract_acoes_dispositivo(
         verbs = list(_ACAO_VERB_RE.finditer(pre_raw))
         op: str | None = None
         dev_text = ""
-        clause_start = win_lo
-        clause_end = m.end()
+        anchor_start = win_lo
+        anchor_end = m.end()
 
         if verbs:
             last_v = verbs[-1]
             op = "revoga" if last_v.group("revoga") else "altera"
             dev_text = pre_raw[last_v.end() :]
-            clause_start = win_lo + last_v.start()
+            anchor_start = win_lo + last_v.start()
         elif _ACAO_PASSA_VIGORAR_RE.search(post_raw):
             op = "altera"
             dev_text = pre_raw
             pm = _ACAO_PASSA_VIGORAR_RE.search(post_raw)
             if pm:
-                clause_end = m.end() + pm.end()
+                anchor_end = m.end() + pm.end()
         else:
             continue
 
@@ -417,6 +448,15 @@ def _extract_acoes_dispositivo(
         if parsed_dev is None:
             continue
         dispositivo, art_desig, par_desig = parsed_dev
+
+        clause_start, inicio_provado = _find_operative_clause_start(
+            body_text, anchor_start
+        )
+        if not inicio_provado:
+            clause_start = anchor_start
+        clause_end = _extend_operative_clause_end(
+            body_text, anchor_end, stop_at_colon=(op == "altera")
+        )
 
         target_tipo = _norm_tipo(m.group(1))
         target_numero = _norm_num(m.group(2))
@@ -436,6 +476,7 @@ def _extract_acoes_dispositivo(
                 paragrafo=par_desig,
                 snippet=_snippet(body_text, clause_start, clause_end),
                 span=_make_span(full_text, line_starts, clause_start, clause_end),
+                clausula_inicio_provado=inicio_provado,
             )
         )
 

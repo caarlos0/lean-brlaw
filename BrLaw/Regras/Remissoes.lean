@@ -44,9 +44,9 @@ structure AcaoDispositivo where
 deriving Repr, DecidableEq
 
 /-- LINDB art. 2º, § 1º; LC 95/1998 arts. 9º e 12: duas normas distintas que entram em vigor na mesma
-    data atuam sobre o mesmo dispositivo da mesma norma-alvo (com ao menos uma alteração) sem que uma
-    revogue expressamente a outra. -/
-def colisaoMesmaData (a b : AcaoDispositivo) : Bool :=
+    data atuam sobre o mesmo dispositivo da mesma norma-alvo (com ao menos uma alteração), sem
+    pressupor prova global de ausência de revogação mútua (`revogaOutra`). -/
+def coatuacaoMesmaData (a b : AcaoDispositivo) : Bool :=
   a.normaId != 0 &&
   b.normaId != 0 &&
   a.normaId != b.normaId &&
@@ -56,7 +56,13 @@ def colisaoMesmaData (a b : AcaoDispositivo) : Bool :=
   a.alvoId == b.alvoId &&
   !a.dispositivo.isEmpty &&
   a.dispositivo == b.dispositivo &&
-  (a.op == .altera || b.op == .altera) &&
+  (a.op == .altera || b.op == .altera)
+
+/-- LINDB art. 2º, § 1º; LC 95/1998 arts. 9º e 12: duas normas distintas que entram em vigor na mesma
+    data atuam sobre o mesmo dispositivo da mesma norma-alvo (com ao menos uma alteração) sem que uma
+    revogue expressamente a outra. -/
+def colisaoMesmaData (a b : AcaoDispositivo) : Bool :=
+  coatuacaoMesmaData a b &&
   !a.revogaOutra &&
   !b.revogaOutra
 

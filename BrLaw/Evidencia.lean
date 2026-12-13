@@ -53,8 +53,9 @@ Fronteira explícita de verificação:
   ligadas aos seus registros de catálogo que decodificam faixas de multa ordenadas disjuntas
   na mesma unidade para descritores explícitos coincidentes (infração, sujeito e qualificadores).
 * `RemissaoNormaRevogadaConfere`, `RemissaoFuturaConfere`, `RevogacaoDuplicadaConfere`,
-  `RemissaoArtigoRevogadoConfere` e `HierarquiaNormativaConfere` decodificam os trechos-fonte
-  e campos de catálogo diretamente no kernel antes de avaliar a regra.
+  `RemissaoArtigoRevogadoConfere`, `HierarquiaNormativaConfere`, `ColisaoMesmaDataConfere` e
+  `AutocontradicaoMesmoAtoConfere` decodificam os trechos-fonte e campos de catálogo diretamente
+  no kernel antes de avaliar a regra.
 * `RegraSobreDadosExtraidos` explicita que o kernel verificou apenas a regra formal
   sobre os dados extraídos, sem prova formal da extração textual.
 -/
@@ -191,5 +192,44 @@ example : decodificarClausulaHierarquia "Fica alterada pela Lei Complementar nº
 example : decodificarClausulaHierarquia "Altera a Lei Complementar nº 10/2010" = none := by decide +kernel
 example : decodificarClausulaHierarquia "Não altera a Lei Complementar nº 10/2010." = none := by decide +kernel
 example : decodificarClausulaHierarquia "Altera a Lei Complementar nº 10/2010, salvo disposição em contrário." = none := by decide +kernel
+
+example : somarDiasDia 20240228 1 = some 20240229 := by decide +kernel
+example : somarDiasDia 20230228 1 = some 20230301 := by decide +kernel
+example : somarDiasDia 20240131 30 = some 20240301 := by decide +kernel
+example : somarDiasDia 20231215 30 = some 20240114 := by decide +kernel
+example : somarDiasDia 20230229 1 = none := by decide +kernel
+
+example : decodificarClausulaAcaoDispositivo "Fica alterado o art. 10 da Lei Complementar nº 10/2010." =
+    some { operacao := .altera, alvo := { tipo := .lc, numero := 10, ano := 2010 },
+           dispositivo := "art.10", dataEscrita := none } := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica revogado o § 2º do art. 5º-A da Lei Complementar nº 10/2010." =
+    some { operacao := .revoga, alvo := { tipo := .lc, numero := 10, ano := 2010 },
+           dispositivo := "art.5-A:par.2", dataEscrita := none } := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica alterada a redação da alínea \"a\" do inciso III do § 1º do art. 10 da Lei Complementar nº 10/2010:" =
+    some { operacao := .altera, alvo := { tipo := .lc, numero := 10, ano := 2010 },
+           dispositivo := "art.10:par.1:inc.III:al.a", dataEscrita := none } := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica alterado o Livro Segundo, Título II, Capítulo III, da Lei Complementar nº 026/2002, que passa a vigorar com a seguinte redação:" =
+    some { operacao := .altera, alvo := { tipo := .lc, numero := 26, ano := 2002 },
+           dispositivo := "livro.2:titulo.II:capitulo.III", dataEscrita := none } := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica alterado o Livro Segundo, Título Il, Capítulo Ill, da Lei Complementar nº 026/2002, que passa a vigorar com a seguinte redação:" = none := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica alterado o art. 10 da Lei Complementar nº 10/2010" = none := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica revogado o art. 10 da Lei Complementar nº 10/2010, salvo disposição em contrário." = none := by decide +kernel
+example : decodificarClausulaAcaoDispositivo "Fica alterada pela Lei Complementar nº 10/2010." = none := by decide +kernel
+
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação." =
+    some .naPublicacao := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei Complementar entra em vigor na data de sua publicação, revogadas as disposições em contrário." =
+    some .naPublicacao := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor decorridos 30 (trinta) dias de sua publicação." =
+    some (.diasPosPublicacao 30) := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor em 1º de janeiro de 2022." =
+    some (.dataExplicita 20220101) := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor a partir de 15/03/2022." =
+    some (.dataExplicita 20220315) := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor decorridos 30 (sessenta) dias de sua publicação." = none := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor decorridos 30 dias úteis de sua publicação." = none := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação; exceto o art. 1º." = none := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação, produzindo efeitos em 1º de janeiro." = none := by decide +kernel
+example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação" = none := by decide +kernel
 
 end BrLaw.Evidencia

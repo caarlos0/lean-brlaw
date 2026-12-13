@@ -2242,6 +2242,12 @@ class TestLeanKernelFixtures(unittest.TestCase):
         m_lc = _make_meta(
             10353, "LC", "129", "2021-06-29", data_publicacao="2021-06-29"
         )
+        m_leap_a = _make_meta(
+            10355, "LO", "5300", "2024-01-30", data_publicacao="2024-02-01"
+        )
+        m_leap_b = _make_meta(
+            10356, "LC", "140", "2024-02-10", data_publicacao="2024-02-12"
+        )
         m_self = _make_meta(
             10354, "LC", "130", "2021-07-05", data_publicacao="2021-07-06"
         )
@@ -2259,6 +2265,16 @@ class TestLeanKernelFixtures(unittest.TestCase):
                     "Art. 2º Esta Lei Complementar entra em vigor na data de sua publicação.\n",
                 ),
                 (
+                    m_leap_a,
+                    "Art. 1º Fica alterado o inciso II do § 1º do art. 10 da Lei Complementar nº 26/2002.\n"
+                    "Art. 2º Esta Lei entra em vigor decorridos 45 (quarenta e cinco) dias após a sua publicação.\n",
+                ),
+                (
+                    m_leap_b,
+                    "Art. 1º Fica revogado o inciso II do § 1º do art. 10 da Lei Complementar nº 26/2002.\n"
+                    "Art. 2º Esta Lei Complementar entra em vigor em 17/03/2024.\n",
+                ),
+                (
                     m_self,
                     "Art. 1º Fica alterado o art. 10 da Lei Complementar nº 26/2002.\n"
                     "Art. 2º Fica revogado o art. 10 da Lei Complementar nº 26/2002.\n",
@@ -2266,12 +2282,14 @@ class TestLeanKernelFixtures(unittest.TestCase):
             ]
         )
         hits = [a for a in achados if a.categoria == "colisao_normativa_simultanea"]
-        self.assertEqual(len(hits), 2)
+        self.assertEqual(len(hits), 3)
+        self.assertTrue(all(h.extracao == "verificada_no_kernel" for h in hits))
         items = [asdict(h) for h in hits]
         content, count = _render_module("ColisaoFixture", items)
-        self.assertEqual(count, 2)
-        self.assertIn("BrLaw.Regras.colisaoMesmaData", content)
-        self.assertIn("BrLaw.Regras.autocontradicaoMesmoAto", content)
+        self.assertEqual(count, 3)
+        self.assertIn("BrLaw.Evidencia.ColisaoMesmaDataConfere", content)
+        self.assertIn("BrLaw.Evidencia.AutocontradicaoMesmoAtoConfere", content)
+        self.assertIn(":= by decide +kernel", content)
 
         with tempfile.TemporaryDirectory() as tmp:
             shard = Path(tmp) / "ColisaoFixture.lean"
@@ -2283,6 +2301,179 @@ class TestLeanKernelFixtures(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(res.returncode, 0, res.stdout + "\n" + res.stderr)
+
+            # Explicit Lean kernel counterexamples proving ¬ ColisaoMesmaDataConfere and
+            # ¬ AutocontradicaoMesmoAtoConfere via decide +kernel
+            neg_lean = """import BrLaw.Evidencia.Remissoes
+
+namespace BrLaw.TestNegColisao
+
+private def mkCatField (papel urn : String) (sid : Nat) (ptr txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := papel, tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := "catalogo.json",
+  sha256 := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  trechoExato := txt, inicio := 0, fim := 0, linhaInicio := 0, linhaFim := 0, ponteiroJson := ptr
+}
+
+private def mkCat (urn : String) (sid : Nat) (tipo num ano data : String) (pub : Option String := none) :
+    BrLaw.Evidencia.EvidenciaCatalogo := {
+  evSourceId := mkCatField "cat_source_id" urn sid "/source_id" s!"\\"source_id\\":{sid}",
+  evUrn := mkCatField "cat_urn" urn sid "/urn" s!"\\"urn\\":\\"{urn}\\"",
+  evTipoSigla := mkCatField "cat_tipo_sigla" urn sid "/tipo_sigla" s!"\\"tipo_sigla\\":\\"{tipo}\\"",
+  evNumero := mkCatField "cat_numero" urn sid "/numero" s!"\\"numero\\":\\"{num}\\"",
+  evAno := mkCatField "cat_ano" urn sid "/ano" s!"\\"ano\\":{ano}",
+  evData := mkCatField "cat_data" urn sid "/data" s!"\\"data\\":\\"{data}\\"",
+  evDataPublicacao := pub.map (fun p => mkCatField "cat_data_publicacao" urn sid "/data_publicacao" s!"\\"data_publicacao\\":\\"{p}\\"")
+}
+
+private def mkSpan (papel urn : String) (sid : Nat) (sha txt : String) (ini : Nat) : BrLaw.Evidencia.FonteTrecho := {
+  papel := papel, tipoFonte := .textoExtraido, urn := urn, sourceId := sid, snapshot := s!"txt/{sid}.txt",
+  sha256 := sha, trechoExato := txt, inicio := ini, fim := ini + txt.length,
+  linhaInicio := 1, linhaFim := 1, ponteiroJson := ""
+}
+
+private def shaA : String := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+private def shaB : String := "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+private def urnT : String := "urn:lex:br;pr;mcr:municipal:lei.complementar:2002-12-19;26"
+private def urnA : String := "urn:lex:br;pr;mcr:municipal:lei:2021-06-29;5251"
+private def urnB : String := "urn:lex:br;pr;mcr:municipal:lei.complementar:2021-06-29;129"
+
+private def catT : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnT 42 "LC" "26" "2002" "2002-12-19" (some "2002-12-20")
+private def catA : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnA 10352 "LO" "5251" "2021" "2021-06-29" (some "2021-06-29")
+private def catANoPub : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnA 10352 "LO" "5251" "2021" "2021-06-29" none
+private def catB : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnB 10353 "LC" "129" "2021" "2021-06-29" (some "2021-06-29")
+private def catBNextDay : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnB 10353 "LC" "129" "2021" "2021-06-29" (some "2021-06-30")
+
+private def acaoA : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_a" urnA 10352 shaA "Fica alterado o art. 10 da Lei Complementar nº 26/2002." 0
+private def vigA : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "clausula_vigencia_a" urnA 10352 shaA "Esta Lei entra em vigor na data de sua publicação." 100
+private def acaoB : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_b" urnB 10353 shaB "Fica alterado o art. 10 da Lei Complementar nº 26/2002." 0
+private def vigB : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "clausula_vigencia_b" urnB 10353 shaB "Esta Lei Complementar entra em vigor na data de sua publicação." 100
+
+-- 1) Different effective dates (2021-06-29 vs 2021-06-30)
+theorem neg_different_dates :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoA vigA catA acaoB vigB catBNextDay catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 2) Same act on both sides (catA == catA)
+theorem neg_same_act_as_both_sides :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoA vigA catA acaoA vigA catA catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 3) Different target devices (art.10 vs art.11)
+private def acaoBArt11 : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_b" urnB 10353 shaB "Fica alterado o art. 11 da Lei Complementar nº 26/2002." 0
+theorem neg_different_devices :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoA vigA catA acaoBArt11 vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 4) Both repeal (.revoga + .revoga, neither .altera)
+private def revA : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_a" urnA 10352 shaA "Fica revogado o art. 10 da Lei Complementar nº 26/2002." 0
+private def revB : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_b" urnB 10353 shaB "Fica revogado o art. 10 da Lei Complementar nº 26/2002." 0
+theorem neg_both_repeal :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        revA vigA catA revB vigB catB catT .revoga .revoga "art.10" 20210629 := by
+  decide +kernel
+
+-- 5) Non-operative passive mention
+private def acaoPassive : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_a" urnA 10352 shaA "nos termos do art. 10 da Lei Complementar nº 26/2002." 0
+theorem neg_passive_mention :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoPassive vigA catA acaoB vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 6) Quoted mention
+private def acaoQuoted : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_a" urnA 10352 shaA "“Fica alterado o art. 10 da Lei Complementar nº 26/2002.”" 0
+theorem neg_quoted_clause :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoQuoted vigA catA acaoB vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 7) Qualified commencement clause
+private def vigQual : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "clausula_vigencia_a" urnA 10352 shaA "Esta Lei entra em vigor na data de sua publicação, salvo o art. 1º." 100
+theorem neg_qualified_vigencia :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoA vigQual catA acaoB vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 8) OCR Roman noise (`Capítulo Ill`)
+private def acaoOcr : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_a" urnA 10352 shaA "Fica alterado o Capítulo Ill da Lei Complementar nº 26/2002." 0
+private def acaoCapClean : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_b" urnB 10353 shaB "Fica alterado o Capítulo III da Lei Complementar nº 26/2002." 0
+theorem neg_ocr_roman :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoOcr vigA catA acaoCapClean vigB catB catT .altera .altera "capitulo.III" 20210629 := by
+  decide +kernel
+
+-- 9) Written-date mismatch (20 de dezembro vs catalog 2002-12-19)
+private def acaoWrongDate : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_norma_a" urnA 10352 shaA "Fica alterado o art. 10 da Lei Complementar nº 26, de 20 de dezembro de 2002." 0
+theorem neg_written_date_mismatch :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoWrongDate vigA catA acaoB vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 10) Overlapping action and commencement spans inside act A
+private def vigAOverlap : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "clausula_vigencia_a" urnA 10352 shaA "Esta Lei entra em vigor na data de sua publicação." 10
+theorem neg_overlapping_spans :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoA vigAOverlap catA acaoB vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 11) Missing dataPublicacao when commencement is naPublicacao
+theorem neg_missing_pub_date :
+    ¬ BrLaw.Evidencia.ColisaoMesmaDataConfere
+        acaoA vigA catANoPub acaoB vigB catB catT .altera .altera "art.10" 20210629 := by
+  decide +kernel
+
+-- 12) Mode 2 (mesmo_ato): overlapping spans
+private def revAOverlap : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_revoga" urnA 10352 shaA "Fica revogado o art. 10 da Lei Complementar nº 26/2002." 5
+theorem neg_mesmo_ato_overlap :
+    ¬ BrLaw.Evidencia.AutocontradicaoMesmoAtoConfere acaoA revAOverlap catA catT "art.10" := by
+  decide +kernel
+
+-- 13) Mode 2 (mesmo_ato): both alter (no repeal)
+private def altA2 : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_revoga" urnA 10352 shaA "Fica alterado o art. 10 da Lei Complementar nº 26/2002." 100
+theorem neg_mesmo_ato_both_alter :
+    ¬ BrLaw.Evidencia.AutocontradicaoMesmoAtoConfere acaoA altA2 catA catT "art.10" := by
+  decide +kernel
+
+-- 14) Mode 2 (mesmo_ato): distinct devices (caput vs inciso III)
+private def altACaput : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_altera" urnA 10352 shaA "Fica alterado o caput do art. 10 da Lei Complementar nº 26/2002." 0
+private def revAInc3 : BrLaw.Evidencia.FonteTrecho :=
+  mkSpan "acao_revoga" urnA 10352 shaA "Fica revogado o inciso III do art. 10 da Lei Complementar nº 26/2002." 100
+theorem neg_mesmo_ato_distinct_devices :
+    ¬ BrLaw.Evidencia.AutocontradicaoMesmoAtoConfere altACaput revAInc3 catA catT "art.10:caput" := by
+  decide +kernel
+
+end BrLaw.TestNegColisao
+"""
+            neg_file = Path(tmp) / "ColisaoNeg.lean"
+            neg_file.write_text(neg_lean, encoding="utf-8")
+            neg_res = subprocess.run(
+                [lake, "env", "lean", str(neg_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
+            )
 
     def test_remissao_dispositivo_duplicado_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
