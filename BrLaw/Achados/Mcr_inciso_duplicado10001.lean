@@ -28,9 +28,9 @@ theorem inc_dup_dad5799f54169873 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_dad5799f54169873_fim (by decide +kernel)
 
--- LO 5588/2025 | nao_verificada | Inciso duplicado em Art. 2: IV, V
-def inc_dup_f117f1eb8c2af694_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-29;5588", sourceId := 11419, snapshot := "txt/11419.txt", sha256 := "b7bfaa7f805298df01fcf79e59241b293cb6cd29e69b19baa9788f8508881bef", trechoExato := "IV- Parcelamento em até 24 (vinte e quatro) parcelas com vencimentos", inicio := 4075, fim := 4143, linhaInicio := 85, linhaFim := 85, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-29;5588", sourceId := 11419, snapshot := "txt/11419.txt", sha256 := "b7bfaa7f805298df01fcf79e59241b293cb6cd29e69b19baa9788f8508881bef", trechoExato := "IV — A expressa renúncia a qualquer forma de impugnação ou de recurso", inicio := 8160, fim := 8229, linhaInicio := 160, linhaFim := 160, ponteiroJson := "" }]
-theorem inc_dup_f117f1eb8c2af694 : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_f117f1eb8c2af694_evidencias (BrLaw.todosDuplicados [400, 500, 400, 500] [400, 500] = true) := by decide +kernel
+-- LC 136/2021 | verificada_no_kernel | Inciso duplicado em Art. 54: X
+def inc_dup_e4858bd82d4e53e3_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;136", sourceId := 10482, snapshot := "txt/10482.txt", sha256 := "c0a198fbeb44501e511e71f59d5fa18db3c50fbf8cdd4db9d82a357805fb4aae", trechoExato := "X - Licença de Instalação emitida pelo Instituto Água e Terra - IAT;\nX - Cronograma de execução das obras realizadas pelo interessado no", inicio := 63799, fim := 63935, linhaInicio := 1096, linhaFim := 1097, ponteiroJson := "" }
+theorem inc_dup_e4858bd82d4e53e3 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_e4858bd82d4e53e3_evidencia .inciso [1000] := by decide +kernel
 
 -- LC 136/2021 | verificada_no_kernel | Inciso duplicado em Art. 35, § 15: I, V
 private def inc_dup_fce799a89da6d00b_c0 : String := "I - Para aprovação de implantação de novos loteamentos, será exigido, do\nloteador, a execução de iluminação pública, com tecnologia em LED, na forma\n"

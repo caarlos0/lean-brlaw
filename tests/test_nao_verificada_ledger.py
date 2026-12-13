@@ -142,6 +142,40 @@ class TestMcrDispositionLedgerLive(unittest.TestCase):
         )
         self.assertEqual(errors, [])
 
+    def test_wave1_issue2_structural_duplicates_resolved(self) -> None:
+        issue2_cats = {
+            "numeracao_duplicada",
+            "paragrafo_duplicado",
+            "inciso_duplicado",
+            "alinea_duplicada",
+            "paragrafo_unico_com_numerado",
+        }
+        w1_entries = [
+            e
+            for e in self.ledger["nao_verificada_entries"]
+            if e["target_wave"] == "wave1_issue2"
+        ]
+        self.assertEqual(len(w1_entries), 42)
+        dispositions: dict[str, int] = {}
+        for entry in w1_entries:
+            self.assertIn(entry["categoria"], issue2_cats)
+            disp = entry["disposition"]
+            dispositions[disp] = dispositions.get(disp, 0) + 1
+        self.assertEqual(
+            dispositions,
+            {
+                "proved_narrower_claim": 3,
+                "corrected_false_positive": 39,
+            },
+        )
+        live_issue2_nv = [
+            item["id"]
+            for item in self.achados
+            if item["categoria"] in issue2_cats
+            and item.get("extracao") != "verificada_no_kernel"
+        ]
+        self.assertEqual(live_issue2_nv, [])
+
     def test_diagnostic_table_matches_live_nao_verificada_by_category(self) -> None:
         expected_by_cat: dict[str, int] = {}
         for item in self.achados:
