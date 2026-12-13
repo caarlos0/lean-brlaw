@@ -62,7 +62,7 @@ def _render_verified_comando_alterador_divergente(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_cmd = _find_unique_ev(evidencias, "comando_alterador_divergente", item["id"])
+    ev_cmd = by_papel["comando_alterador_divergente"]
     txt_cmd = _escape_lean_str(str(payload["texto_comando"]))
     txt_trans = _escape_lean_str(str(payload["texto_transcrito"]))
     lines.append(

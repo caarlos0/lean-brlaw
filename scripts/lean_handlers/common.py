@@ -67,10 +67,10 @@ def _dtree(nums: list[int]) -> str:
 
 
 def _artigo_lit(a: dict) -> str:
-    rev = "true" if a["revogado"] else "false"
+    rev = _lean_bool(bool(a["revogado"]))
     pars = _dtree(a.get("paragrafos", []))
     pars_rev = _dtree(a.get("paragrafos_revogados", []))
-    has_pars = "true" if a.get("paragrafos") else "false"
+    has_pars = _lean_bool(bool(a.get("paragrafos")))
     return (
         f"{{ num := {a['num']}, revogado := {rev}, "
         f"paragrafosEnumerados := {has_pars}, paragrafos := {pars}, "

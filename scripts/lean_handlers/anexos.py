@@ -54,8 +54,8 @@ def _render_verified_anexo_normativo_ausente(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_ref = _find_unique_ev(evidencias, "referencia_anexo", item["id"])
-    ev_fecho = _find_unique_ev(evidencias, "fecho_norma", item["id"])
+    ev_ref = by_papel["referencia_anexo"]
+    ev_fecho = by_papel["fecho_norma"]
     refs_lit = ", ".join(
         f'"{_escape_lean_str(str(x))}"' for x in payload["anexos_referenciados"]
     )

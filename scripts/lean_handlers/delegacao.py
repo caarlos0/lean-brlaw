@@ -8,6 +8,7 @@ from scripts.lean_handlers.common import (
     _check_ev_kind,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _lean_bool,
 )
 
 
@@ -45,10 +46,10 @@ def _render_verified_delegacao_decreto(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_clausula = _find_unique_ev(evidencias, "clausula_delegacao_decreto", item["id"])
+    ev_clausula = by_papel["clausula_delegacao_decreto"]
     mat = payload["materia"]
     inst = payload["instrumento"]
-    lim = "true" if payload["possui_limite_inflacao_ou_faixa_legal"] else "false"
+    lim = _lean_bool(bool(payload["possui_limite_inflacao_ou_faixa_legal"]))
     lines.append(
         f"def {thm}_clausula : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_clausula)}"
     )
@@ -64,7 +65,7 @@ def _render_unverified_delegacao_decreto(
 ) -> str:
     mat = payload["materia"]
     inst = payload["instrumento"]
-    lim = "true" if payload["possui_limite_inflacao_ou_faixa_legal"] else "false"
+    lim = _lean_bool(bool(payload["possui_limite_inflacao_ou_faixa_legal"]))
     return (
         f"BrLaw.Regras.violaReservaLegal {{ materia := .{mat}, instrumento := .{inst}, "
         f"possuiLimiteInflacaoOuFaixaLegal := {lim} }}"

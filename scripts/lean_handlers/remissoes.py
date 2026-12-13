@@ -19,6 +19,7 @@ from scripts.lean_handlers.common import (
     _evidencia_catalogo_lit,
     _fonte_trecho_lit,
     _index_verified_evidences,
+    _lean_bool,
     _require_catalog_group,
     _require_role,
     _resultado_temporal_lean,
@@ -281,9 +282,9 @@ def _render_verified_remissao_artigo_revogado(
 def _render_unverified_avaliar_remissao(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
-    rev = "true" if payload["revogada"] else "false"
-    ver = "true" if payload["verificavel"] else "false"
-    op = "true" if payload["anexos_opacos"] else "false"
+    rev = _lean_bool(bool(payload["revogada"]))
+    ver = _lean_bool(bool(payload["verificavel"]))
+    op = _lean_bool(bool(payload["anexos_opacos"]))
     atree = _atree(payload["artigos"])
     rem = payload["remissao"]
     esp = payload["esperado"]
@@ -442,8 +443,8 @@ def _render_unverified_colisao_normativa_simultanea(
 ) -> str:
     a = payload["a"]
     b = payload["b"]
-    a_rev = "true" if a["revoga_outra"] else "false"
-    b_rev = "true" if b["revoga_outra"] else "false"
+    a_rev = _lean_bool(bool(a["revoga_outra"]))
+    b_rev = _lean_bool(bool(b["revoga_outra"]))
     a_disp = _escape_lean_str(str(a["dispositivo"]))
     b_disp = _escape_lean_str(str(b["dispositivo"]))
     a_lit = (

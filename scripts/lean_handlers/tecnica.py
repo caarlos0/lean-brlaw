@@ -14,6 +14,7 @@ from scripts.lean_handlers.common import (
     _check_same_source,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _lean_bool,
 )
 
 
@@ -24,37 +25,13 @@ def _validate_formatacao_artigo_lc95(
         raise ValueError(
             f"Verified claim {item_id} requires exactly 2 evidence records, got {len(evidencias)}"
         )
-    art_ev, data_ev = evidencias[0], evidencias[1]
-    if (
-        art_ev.get("papel") != "artigo_formatacao"
-        or art_ev.get("tipo_fonte") != "texto_extraido"
-    ):
-        raise ValueError(
-            f"Verified claim {item_id} has invalid heading evidence role/type"
-        )
-    if (
-        data_ev.get("papel") != "metadado_sancao"
-        or data_ev.get("tipo_fonte") != "catalogo_sapl"
-        or data_ev.get("ponteiro_json") != "/data"
-    ):
-        raise ValueError(
-            f"Verified claim {item_id} has invalid sanction metadata evidence"
-        )
-    art_quote = str(art_ev.get("trecho_exato") or "")
-    art_digest = str(art_ev.get("sha256") or "")
-    art_urn = str(art_ev.get("urn") or "")
-    data_quote = str(data_ev.get("trecho_exato") or "")
-    data_digest = str(data_ev.get("sha256") or "")
-    data_urn = str(data_ev.get("urn") or "")
-    if (
-        not art_quote
-        or not art_digest
-        or not art_urn
-        or not data_quote
-        or not data_digest
-        or not data_urn
-    ):
-        raise ValueError(f"Verified claim {item_id} has incomplete source evidence")
+    art_ev = _find_unique_ev(evidencias, "artigo_formatacao", item_id)
+    data_ev = _find_unique_ev(evidencias, "metadado_sancao", item_id)
+    _check_ev_kind(art_ev, "texto_extraido", "", item_id)
+    _check_ev_kind(data_ev, "catalogo_sapl", "/data", item_id)
+    _check_same_source(art_ev, data_ev, False, item_id)
+    art_quote = str(art_ev["trecho_exato"])
+    data_quote = str(data_ev["trecho_exato"])
     for ev_label, ev_rec, ev_quote in (
         ("heading", art_ev, art_quote),
         ("sanction", data_ev, data_quote),
@@ -71,17 +48,6 @@ def _validate_formatacao_artigo_lc95(
                 f"Verified claim {item_id} {ev_label} span [{inicio}, {fim}) "
                 f"does not match quote length {len(ev_quote)}"
             )
-    art_sid = art_ev.get("source_id")
-    data_sid = data_ev.get("source_id")
-    if (
-        type(art_sid) is not int
-        or type(data_sid) is not int
-        or art_sid != data_sid
-        or art_urn != data_urn
-    ):
-        raise ValueError(
-            f"Verified claim {item_id} has mismatched source identity across evidence records"
-        )
     numero = payload.get("numero")
     usa_prefixo_art = payload.get("usa_prefixo_art")
     usa_ordinal = payload.get("usa_ordinal")
@@ -126,10 +92,10 @@ def _render_verified_formatacao_artigo_lc95(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    art_lit = _fonte_trecho_lit(evidencias[0])
-    sancao_lit = _fonte_trecho_lit(evidencias[1])
-    pref = "true" if payload["usa_prefixo_art"] else "false"
-    ordi = "true" if payload["usa_ordinal"] else "false"
+    art_lit = _fonte_trecho_lit(by_papel["artigo_formatacao"])
+    sancao_lit = _fonte_trecho_lit(by_papel["metadado_sancao"])
+    pref = _lean_bool(bool(payload["usa_prefixo_art"]))
+    ordi = _lean_bool(bool(payload["usa_ordinal"]))
     lines.append(f"def {thm}_cabecalho : BrLaw.Evidencia.FonteTrecho := {art_lit}")
     lines.append(f"def {thm}_sancao : BrLaw.Evidencia.FonteTrecho := {sancao_lit}")
     lines.append(
@@ -142,8 +108,8 @@ def _render_verified_formatacao_artigo_lc95(
 def _render_unverified_formatacao_artigo_lc95(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
-    pref = "true" if payload["usa_prefixo_art"] else "false"
-    ordi = "true" if payload["usa_ordinal"] else "false"
+    pref = _lean_bool(bool(payload["usa_prefixo_art"]))
+    ordi = _lean_bool(bool(payload["usa_ordinal"]))
     return f"BrLaw.Regras.formatacaoArtigoLC95Valida {payload['numero']} {pref} {ordi} = false"
 
 
@@ -184,8 +150,8 @@ def _render_verified_clausula_revogacao_generica(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_clausula = _find_unique_ev(evidencias, "clausula_revogacao_generica", item["id"])
-    ev_data = _find_unique_ev(evidencias, "data_norma", item["id"])
+    ev_clausula = by_papel["clausula_revogacao_generica"]
+    ev_data = by_papel["data_norma"]
     lines.append(
         f"def {thm}_clausula : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_clausula)}"
     )

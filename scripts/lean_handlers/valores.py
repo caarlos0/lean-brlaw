@@ -23,6 +23,7 @@ from scripts.lean_handlers.common import (
     _escape_lean_str,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _lean_bool,
     _validate_text_source_locator,
 )
 
@@ -99,8 +100,8 @@ def _render_verified_publicacao_anterior_sancao(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_sancao = _find_unique_ev(evidencias, "metadado_sancao", item["id"])
-    ev_pub = _find_unique_ev(evidencias, "metadado_publicacao", item["id"])
+    ev_sancao = by_papel["metadado_sancao"]
+    ev_pub = by_papel["metadado_publicacao"]
     lines.append(
         f"def {thm}_evidencia_sancao : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_sancao)}"
     )
@@ -173,10 +174,10 @@ def _render_verified_vigencia_anterior_sancao(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_vig = _find_unique_ev(evidencias, "clausula_vigencia", item["id"])
-    ev_ass = _find_unique_ev(evidencias, "data_assinatura_texto", item["id"])
-    ev_san = _find_unique_ev(evidencias, "data_sancao_catalogo", item["id"])
-    retro = "true" if payload["declara_retroatividade"] else "false"
+    ev_vig = by_papel["clausula_vigencia"]
+    ev_ass = by_papel["data_assinatura_texto"]
+    ev_san = by_papel["data_sancao_catalogo"]
+    retro = _lean_bool(bool(payload["declara_retroatividade"]))
     lines.append(
         f"def {thm}_evidencia_vigencia : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_vig)}"
     )
@@ -197,7 +198,7 @@ def _render_verified_vigencia_anterior_sancao(
 def _render_unverified_vigencia_anterior_sancao(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
-    retro = "true" if payload["declara_retroatividade"] else "false"
+    retro = _lean_bool(bool(payload["declara_retroatividade"]))
     return (
         f"BrLaw.Regras.vigenciaAnteriorSancao "
         f"⟨{payload['data_vigencia']}, {payload['data_sancao_catalogo']}, "
@@ -235,8 +236,8 @@ def _render_verified_prazo_vencido_na_publicacao(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_prazo = _find_unique_ev(evidencias, "prazo_citado", item["id"])
-    ev_pub = _find_unique_ev(evidencias, "data_publicacao", item["id"])
+    ev_prazo = by_papel["prazo_citado"]
+    ev_pub = by_papel["data_publicacao"]
     lines.append(
         f"def {thm}_evidencia_prazo : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_prazo)}"
     )
@@ -309,14 +310,14 @@ def _render_verified_numeral_extenso_divergente(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_num = _find_unique_ev(evidencias, "numeral_extenso", item["id"])
-    data_evs = [ev for ev in evidencias if ev.get("papel") == "data_norma"]
+    ev_num = by_papel["numeral_extenso"]
+    ev_data = by_papel.get("data_norma")
     lines.append(
         f"def {thm}_evidencia : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_num)}"
     )
-    if data_evs:
+    if ev_data is not None:
         lines.append(
-            f"def {thm}_evidencia_data : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(data_evs[0])}"
+            f"def {thm}_evidencia_data : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_data)}"
         )
         ev_data_arg = f"(some {thm}_evidencia_data)"
     else:
@@ -361,7 +362,7 @@ def _render_verified_credito_adicional_soma_incorreta(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_bloco = _find_unique_ev(evidencias, "bloco_credito", item["id"])
+    ev_bloco = by_papel["bloco_credito"]
     ps = ", ".join(str(x) for x in payload["parcelas"])
     lines.append(
         f"def {thm}_evidencia : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_bloco)}"
@@ -382,8 +383,8 @@ def _render_unverified_credito_adicional_soma_incorreta(
 def _render_unverified_credito_adicional_sem_fonte_ou_ilimitado(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
-    eh_loa = "true" if payload.get("eh_loa") else "false"
-    eh_ext = "true" if payload.get("eh_extraordinario") else "false"
+    eh_loa = _lean_bool(bool(payload.get("eh_loa")))
+    eh_ext = _lean_bool(bool(payload.get("eh_extraordinario")))
     teto = payload.get("teto_centavos")
     teto_lean = "none" if teto is None else f"(some {int(teto)})"
     fonte = payload.get("fonte")
@@ -435,7 +436,7 @@ def _render_verified_multa_faixa_invertida(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_faixa = _find_unique_ev(evidencias, "faixa_multa", item["id"])
+    ev_faixa = by_papel["faixa_multa"]
     unit_lean = _UNIDADE_MULTA_LEAN[payload["unit"]]
     lines.append(
         f"def {thm}_evidencia : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_faixa)}"

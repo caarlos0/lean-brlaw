@@ -16,6 +16,7 @@ from scripts.lean_handlers.common import (
     _check_same_source,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _lean_bool,
 )
 
 
@@ -93,13 +94,13 @@ def _render_verified_anterioridade_tributaria(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
-    ev_trib = _find_unique_ev(evidencias, "clausula_tributaria", item["id"])
-    ev_vig = _find_unique_ev(evidencias, "clausula_vigencia", item["id"])
-    ev_pub = _find_unique_ev(evidencias, "data_publicacao", item["id"])
+    ev_trib = by_papel["clausula_tributaria"]
+    ev_vig = by_papel["clausula_vigencia"]
+    ev_pub = by_papel["data_publicacao"]
     py, pm, pd = payload["publicacao"]
     ey, em, ed = payload["efeitos"]
     especie = payload["especie"]
-    onera = "true" if payload.get("onera_contribuinte", True) else "false"
+    onera = _lean_bool(bool(payload.get("onera_contribuinte", True)))
     lines.append(
         f"def {thm}_tributo : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_trib)}"
     )
@@ -123,7 +124,7 @@ def _render_unverified_anterioridade_tributaria(
     py, pm, pd = payload["publicacao"]
     ey, em, ed = payload["efeitos"]
     especie = payload["especie"]
-    onera = "true" if payload.get("onera_contribuinte", True) else "false"
+    onera = _lean_bool(bool(payload.get("onera_contribuinte", True)))
     return (
         f"BrLaw.Regras.violaAnterioridadeOuIrretroatividade "
         f"⟨BrLaw.Regras.Data.mk {py} {pm} {pd}, BrLaw.Regras.Data.mk {ey} {em} {ed}, "

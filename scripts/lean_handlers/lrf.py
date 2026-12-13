@@ -53,6 +53,7 @@ from scripts.lean_handlers.common import (
     _escape_lean_str,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _lean_bool,
     _validate_text_source_locator,
 )
 
@@ -366,11 +367,11 @@ def _render_verified_plano_carreira_lrf(
     thm: str,
     payload: dict,
     evidencias: list[dict],
+    by_papel: dict[str, dict],
 ) -> None:
-    item_id = item["id"]
-    ev_sancao = _find_unique_ev(evidencias, "formula_sancao", item_id)
-    ev_data = _find_unique_ev(evidencias, "data_norma", item_id)
-    ev_clausula = _find_unique_ev(evidencias, "clausula_plano_carreira", item_id)
+    ev_sancao = by_papel["formula_sancao"]
+    ev_data = by_papel["data_norma"]
+    ev_clausula = by_papel["clausula_plano_carreira"]
     parcela_evs = [ev for ev in evidencias if ev.get("papel") == "data_parcela"]
 
     lines.append(
@@ -395,16 +396,16 @@ def _render_verified_plano_carreira_lrf(
     )
 
     if payload["base_aumento_tipo"] == "custo_declarado":
-        ev_custo = _find_unique_ev(evidencias, "custo_declarado", item_id)
+        ev_custo = by_papel["custo_declarado"]
         lines.append(
             f"def {thm}_custo : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_custo)}"
         )
         aumento_arg = f"(.custoDeclarado {thm}_custo {int(payload['valor_aumento'])})"
     else:
-        ev_nova = _find_unique_ev(evidencias, "remuneracao_nova", item_id)
-        ev_ant = _find_unique_ev(evidencias, "remuneracao_anterior", item_id)
-        ev_sancao_ant = _find_unique_ev(evidencias, "formula_sancao_anterior", item_id)
-        ev_data_ant = _find_unique_ev(evidencias, "data_norma_anterior", item_id)
+        ev_nova = by_papel["remuneracao_nova"]
+        ev_ant = by_papel["remuneracao_anterior"]
+        ev_sancao_ant = by_papel["formula_sancao_anterior"]
+        ev_data_ant = by_papel["data_norma_anterior"]
         lines.append(
             f"def {thm}_remun_nova : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_nova)}"
         )
@@ -428,7 +429,7 @@ def _render_verified_plano_carreira_lrf(
             f"{ident_lit} {int(payload['valor_anterior'])} {int(payload['valor_novo'])})"
         )
 
-    reeleito_lit = "true" if payload.get("titular_reeleito", False) else "false"
+    reeleito_lit = _lean_bool(bool(payload.get("titular_reeleito", False)))
     m_exec_lit = (
         f"{{ inicioMandato := {int(payload['mandato_executivo_inicio'])}, "
         f"fimMandato := {int(payload['mandato_executivo_fim'])}, "
@@ -445,10 +446,10 @@ def _render_verified_plano_carreira_lrf(
 
     agente_lit = _LRF21_AGENTE_LEAN[str(payload["agente"])]
     papel_lit = _LRF21_PAPEL_DATA_LEAN[str(payload["papel_data"])]
-    v_ii_lit = "true" if payload.get("viola_inciso_ii") else "false"
-    v_iii_lit = "true" if payload.get("viola_inciso_iii") else "false"
-    v_iva_lit = "true" if payload.get("viola_inciso_iv_a") else "false"
-    v_ivb_lit = "true" if payload.get("viola_inciso_iv_b") else "false"
+    v_ii_lit = _lean_bool(bool(payload.get("viola_inciso_ii")))
+    v_iii_lit = _lean_bool(bool(payload.get("viola_inciso_iii")))
+    v_iva_lit = _lean_bool(bool(payload.get("viola_inciso_iv_a")))
+    v_ivb_lit = _lean_bool(bool(payload.get("viola_inciso_iv_b")))
     lines.append(
         f"theorem {thm} : BrLaw.Evidencia.PlanoCarreiraPeriodoEleitoralLrfConfere "
         f"{thm}_sancao {thm}_data {thm}_clausula {parcelas_ev_lit} {aumento_arg} "
@@ -467,14 +468,16 @@ def _render_verified_despesa_pessoal_lrf(
     by_papel: dict[str, dict],
 ) -> None:
     if payload.get("escopo") == "plano_carreira":
-        _render_verified_plano_carreira_lrf(lines, item, thm, payload, evidencias)
+        _render_verified_plano_carreira_lrf(
+            lines, item, thm, payload, evidencias, by_papel
+        )
         return
-    ev_sancao = _find_unique_ev(evidencias, "formula_sancao", item["id"])
-    ev_data = _find_unique_ev(evidencias, "data_norma", item["id"])
-    ev_valor_novo = _find_unique_ev(evidencias, "valor_novo", item["id"])
-    ev_valor_ant = _find_unique_ev(evidencias, "valor_anterior", item["id"])
-    ev_data_ant = _find_unique_ev(evidencias, "data_norma_anterior", item["id"])
-    eff_evs = [ev for ev in evidencias if ev.get("papel") == "data_eficacia"]
+    ev_sancao = by_papel["formula_sancao"]
+    ev_data = by_papel["data_norma"]
+    ev_valor_novo = by_papel["valor_novo"]
+    ev_valor_ant = by_papel["valor_anterior"]
+    ev_data_ant = by_papel["data_norma_anterior"]
+    ev_eff = by_papel.get("data_eficacia")
     lines.append(
         f"def {thm}_sancao : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_sancao)}"
     )
@@ -490,9 +493,9 @@ def _render_verified_despesa_pessoal_lrf(
     lines.append(
         f"def {thm}_data_ant : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_data_ant)}"
     )
-    if eff_evs:
+    if ev_eff is not None:
         lines.append(
-            f"def {thm}_eficacia : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(eff_evs[0])}"
+            f"def {thm}_eficacia : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(ev_eff)}"
         )
         eff_arg = f"(some {thm}_eficacia)"
     else:
@@ -510,7 +513,7 @@ def _render_unverified_despesa_pessoal_lrf(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
     if payload.get("escopo") == "plano_carreira":
-        reeleito_lit = "true" if payload.get("titular_reeleito", False) else "false"
+        reeleito_lit = _lean_bool(bool(payload.get("titular_reeleito", False)))
         m_exec_lit = (
             f"(some {{ inicioMandato := {int(payload['mandato_executivo_inicio'])}, "
             f"fimMandato := {int(payload['mandato_executivo_fim'])}, "
@@ -1082,7 +1085,7 @@ def _art26_contradicao_lean(payload: dict) -> str:
         chave_orc = _escape_lean_str(str(payload["chave_dotacao_orcamento"]))
         raiz_ato = _escape_lean_str(str(payload["raiz_cnpj_ato"]))
         raiz_orc = _escape_lean_str(str(payload["raiz_cnpj_orcamento"]))
-        excl = "true" if payload["vinculacao_exclusiva"] else "false"
+        excl = _lean_bool(bool(payload["vinculacao_exclusiva"]))
         return (
             f'(.dotacaoBeneficiarioDivergente {ex_ref} "{chave_ato}" "{chave_orc}" '
             f'"{raiz_ato}" "{raiz_orc}" {excl})'
@@ -1092,7 +1095,7 @@ def _art26_contradicao_lean(payload: dict) -> str:
         chave_orc = _escape_lean_str(str(payload["chave_dotacao_orcamento"]))
         fin_ato = _ART26_FINALIDADE_LEAN[str(payload["finalidade_ato"])]
         fin_orc = _ART26_FINALIDADE_LEAN[str(payload["finalidade_orcamento"])]
-        excl = "true" if payload["vinculacao_exclusiva"] else "false"
+        excl = _lean_bool(bool(payload["vinculacao_exclusiva"]))
         return (
             f'(.dotacaoFinalidadeDivergente {ex_ref} "{chave_ato}" "{chave_orc}" '
             f"{fin_ato} {fin_orc} {excl})"
