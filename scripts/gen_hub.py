@@ -57,7 +57,7 @@ HUB_SOCIAL_IMAGE_ALT = (
 HUB_PIPELINE_CAPTION_HTML = (
     "Na auditoria formal, o <strong>Sistema da Prefeitura</strong> fornece "
     "PDFs para extração de texto (passando pelo parser em Python e pelas "
-    "regras) e metadados que seguem pelo atalho direto até as regras. Nas "
+    "regras) e metadados que seguem direto até as regras. Nas "
     "execuções verificadas, o kernel do Lean 4 (<code>decide +kernel</code>) "
     "checa proposições em todas as categorias antes da publicação no painel "
     "público."
