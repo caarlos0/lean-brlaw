@@ -8,16 +8,24 @@ import subprocess
 import tempfile
 import tomllib
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 from scripts.city_config import is_city_lean_module, load_active_cities
+from scripts.gen_hub import generate_hub
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
-from scripts.gen_site import write_site_static_assets
+from scripts.gen_site import generate_site, write_site_static_assets
 from scripts.lean_handlers import CATEGORY_HANDLERS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BRLAW_DIR = REPO_ROOT / "BrLaw"
 SITE_DIR = REPO_ROOT / "scripts" / "site"
+_SITE_GENERATOR_FILES: tuple[Path, ...] = (
+    REPO_ROOT / "scripts" / "gen_site.py",
+    REPO_ROOT / "scripts" / "gen_hub.py",
+    REPO_ROOT / "scripts" / "site_shell.py",
+    REPO_ROOT / "scripts" / "site_footer.py",
+)
 
 _FORBIDDEN_LEAN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("sorry", re.compile(r"\bsorry\b")),
@@ -28,8 +36,29 @@ _FORBIDDEN_LEAN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("@[extern]", re.compile(r"@\[[^\]]*\bextern\b")),
 )
 
-_BANNED_ARROW_GLYPHS = "↗→←↖↘↙⇒⇐➜➔➝➞➡"
+_BANNED_ARROW_GLYPHS = "↗→←↖↘↙⇒⇐➜➔➝➞➡⟶⟵»"
 _BANNED_ARROW_RE = re.compile(f"[{re.escape(_BANNED_ARROW_GLYPHS)}]")
+_BANNED_ARROW_HEX = "|".join(f"{ord(ch):04x}" for ch in _BANNED_ARROW_GLYPHS)
+_BANNED_ARROW_HEX_SHORT = "|".join(f"{ord(ch):x}" for ch in _BANNED_ARROW_GLYPHS)
+_BANNED_ARROW_DEC = "|".join(str(ord(ch)) for ch in _BANNED_ARROW_GLYPHS)
+_BANNED_HTML_ARROW_ENTITY_RE = re.compile(
+    r"&(?:rArr|lArr|rarr|larr|nearr|searr|swarr|nwarr|xrarr|xlarr|"
+    r"rightarrow|leftarrow|Rightarrow|Leftarrow|longrightarrow|longleftarrow|"
+    r"nearrow|searrow|swarrow|nwarrow|raquo);|"
+    rf"&#(?:{_BANNED_ARROW_DEC});|"
+    rf"&#x0*(?:{_BANNED_ARROW_HEX_SHORT});",
+    re.IGNORECASE,
+)
+_BANNED_UNICODE_ARROW_ESCAPE_RE = re.compile(
+    rf"\\u(?:{_BANNED_ARROW_HEX})|"
+    rf"\\u\{{0*(?:{_BANNED_ARROW_HEX_SHORT})\}}|"
+    rf"\\U0000(?:{_BANNED_ARROW_HEX})",
+    re.IGNORECASE,
+)
+_BANNED_CSS_ARROW_ESCAPE_RE = re.compile(
+    rf"\\0*(?:{_BANNED_ARROW_HEX_SHORT})(?![0-9a-fA-F])",
+    re.IGNORECASE,
+)
 _DECL_MODIFIERS = (
     r"(?:(?:private|protected|noncomputable|partial|unsafe|local|scoped)\s+)*"
 )
@@ -259,8 +288,76 @@ def _readme_has_brlaw_branding(text: str) -> list[str]:
 def _markdown_link_arrow_hits(text: str) -> list[str]:
     hits: list[str] = []
     for label, target in _MD_LINK_RE.findall(text):
-        if _BANNED_ARROW_RE.search(label):
+        if _BANNED_ARROW_RE.search(label) or _BANNED_HTML_ARROW_ENTITY_RE.search(label):
             hits.append(f"[{label}]({target})")
+    return hits
+
+
+class _AnchorLinkExtractor(HTMLParser):
+    """Collect each <a> element's href and full descendant text (entities decoded)."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._stack: list[tuple[str, list[str]]] = []
+        self.anchors: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() != "a":
+            return
+        href = next(
+            (value for key, value in attrs if key.lower() == "href" and value), ""
+        )
+        self._stack.append((href, []))
+
+    def handle_data(self, data: str) -> None:
+        for _, chunks in self._stack:
+            chunks.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "a" and self._stack:
+            href, chunks = self._stack.pop()
+            self.anchors.append((href, "".join(chunks)))
+
+    def flush_unclosed(self) -> None:
+        while self._stack:
+            href, chunks = self._stack.pop()
+            self.anchors.append((href, "".join(chunks)))
+
+
+def _html_anchor_arrow_hits(html_text: str) -> tuple[int, list[str]]:
+    """Return (anchor_count, violation_messages) for arrows inside <a> elements."""
+    parser = _AnchorLinkExtractor()
+    parser.feed(html_text)
+    parser.close()
+    parser.flush_unclosed()
+
+    hits: list[str] = []
+    for href, text in parser.anchors:
+        match = _BANNED_ARROW_RE.search(text) or _BANNED_HTML_ARROW_ENTITY_RE.search(
+            text
+        )
+        if match:
+            hits.append(
+                f"<a href={href!r}>{text.strip()!r}</a> matched {match.group(0)!r}"
+            )
+    return len(parser.anchors), hits
+
+
+def _source_arrow_hits(text: str, *, is_css: bool = False) -> list[tuple[int, str]]:
+    """Return (lineno, token) for banned arrow glyphs, entities, or escapes in source text."""
+    patterns: list[re.Pattern[str]] = [
+        _BANNED_ARROW_RE,
+        _BANNED_HTML_ARROW_ENTITY_RE,
+        _BANNED_UNICODE_ARROW_ESCAPE_RE,
+    ]
+    if is_css:
+        patterns.append(_BANNED_CSS_ARROW_ESCAPE_RE)
+
+    hits: list[tuple[int, str]] = []
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        for pattern in patterns:
+            for match in pattern.finditer(line):
+                hits.append((lineno, match.group(0)))
     return hits
 
 
@@ -650,19 +747,83 @@ class TestDocsAndUiInvariants(unittest.TestCase):
         )
         self.assertGreater(len(site_files), 0)
         violations: list[str] = []
-        for path in site_files:
+        for path in [*site_files, *_SITE_GENERATOR_FILES]:
             text = path.read_text(encoding="utf-8")
-            for lineno, line in enumerate(text.splitlines(), start=1):
-                match = _BANNED_ARROW_RE.search(line)
-                if match:
-                    rel = path.relative_to(REPO_ROOT)
-                    violations.append(
-                        f"{rel}:{lineno}: banned arrow glyph {match.group(0)!r}"
-                    )
+            is_css = path.suffix.lower() == ".css"
+            for lineno, token in _source_arrow_hits(text, is_css=is_css):
+                rel = path.relative_to(REPO_ROOT)
+                violations.append(f"{rel}:{lineno}: banned arrow token {token!r}")
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         for link in _markdown_link_arrow_hits(readme):
             violations.append(f"README.md: banned arrow glyph in link {link}")
         self.assertEqual(violations, [], "\n".join(violations))
+
+    def test_rendered_hub_and_city_site_links_have_no_arrows(self) -> None:
+        active_cities = load_active_cities()
+        self.assertGreater(len(active_cities), 0)
+        sample_cities = [active_cities[0]]
+        non_sapl = next((c for c in active_cities if not c.is_sapl_only), None)
+        if non_sapl is not None and non_sapl.slug != sample_cities[0].slug:
+            sample_cities.append(non_sapl)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            hub_dir = root / "hub"
+            empty_data = root / "empty-data"
+            empty_data.mkdir()
+
+            generate_hub(hub_dir, repo_root=REPO_ROOT)
+            rendered_dirs: list[tuple[str, Path]] = [("hub", hub_dir)]
+            for city in sample_cities:
+                city_dir = root / city.slug
+                generate_site(
+                    city.resultados_dir(REPO_ROOT),
+                    city_dir / "index.html",
+                    data_dir=empty_data,
+                    use_cache=False,
+                    city=city,
+                    repo_root=REPO_ROOT,
+                )
+                rendered_dirs.append((city.slug, city_dir))
+
+            violations: list[str] = []
+            for label, out_dir in rendered_dirs:
+                html_files = sorted(out_dir.rglob("*.html"))
+                self.assertGreater(len(html_files), 0, f"{label}: no HTML emitted")
+                total_anchors = 0
+                for html_path in html_files:
+                    anchor_count, hits = _html_anchor_arrow_hits(
+                        html_path.read_text(encoding="utf-8")
+                    )
+                    total_anchors += anchor_count
+                    rel = html_path.relative_to(out_dir).as_posix()
+                    for hit in hits:
+                        violations.append(f"{label}/{rel}: {hit}")
+                self.assertGreater(
+                    total_anchors, 0, f"{label}: expected rendered <a> elements"
+                )
+
+                for asset_path in sorted((out_dir / "assets").glob("*")):
+                    # data.js embeds verbatim OCR excerpts from municipal laws, not UI code.
+                    if (
+                        asset_path.name == "data.js"
+                        or asset_path.suffix.lower()
+                        not in {
+                            ".css",
+                            ".js",
+                        }
+                    ):
+                        continue
+                    is_css = asset_path.suffix.lower() == ".css"
+                    rel = asset_path.relative_to(out_dir).as_posix()
+                    for lineno, token in _source_arrow_hits(
+                        asset_path.read_text(encoding="utf-8"), is_css=is_css
+                    ):
+                        violations.append(
+                            f"{label}/{rel}:{lineno}: banned arrow token {token!r}"
+                        )
+
+            self.assertEqual(violations, [], "\n".join(violations))
 
     def test_branding_and_arrow_helpers_catch_violations(self) -> None:
         self.assertEqual(
@@ -675,6 +836,54 @@ class TestDocsAndUiInvariants(unittest.TestCase):
             _markdown_link_arrow_hits("[SAPL ↗](https://example.com)"),
             ["[SAPL ↗](https://example.com)"],
         )
+        self.assertEqual(
+            _markdown_link_arrow_hits("[Ver &rarr;](https://example.com)"),
+            ["[Ver &rarr;](https://example.com)"],
+        )
+
+        clean_html = (
+            '<a href="/x"><span>Ver achados</span></a>'
+            "<p>A → B</p>"
+            '<svg><marker id="hp-desktop-arrow"><path d="M0 0 L8 4 L0 8 Z"/></marker></svg>'
+        )
+        self.assertEqual(_html_anchor_arrow_hits(clean_html), (1, []))
+
+        for bad_html in (
+            '<a href="/x">Ver achados →</a>',
+            '<a href="/x"><span>Abrir ↗</span></a>',
+            '<a href="/x">Voltar &larr;</a>',
+            '<a href="/x">Abrir &nearr;</a>',
+            '<a href="/x">Próximo &#8594;</a>',
+            '<a href="/x">Próximo &#x2192;</a>',
+            '<a href="/x">Mais &raquo;</a>',
+            '<a href="/x">Literal &amp;rarr;</a>',
+        ):
+            count, hits = _html_anchor_arrow_hits(bad_html)
+            self.assertEqual(count, 1, bad_html)
+            self.assertEqual(len(hits), 1, f"Expected violation in {bad_html!r}")
+
+        self.assertEqual(
+            _source_arrow_hits(r're.compile(r"\bbar\b")', is_css=False), []
+        )
+        self.assertEqual(
+            _source_arrow_hits('.city-card-link::after { content: ""; }', is_css=True),
+            [],
+        )
+        for is_css, snippet in (
+            (True, 'a::after { content: "\\2192"; }'),
+            (True, 'a::after { content: "\\2197"; }'),
+            (True, 'a::after { content: "\\00bb"; }'),
+            (True, 'a::after { content: "→"; }'),
+            (False, 'const label = "SAPL \\u2197";'),
+            (False, 'const label = "Ver \\u2192";'),
+            (False, 'const html = "<a href=\\"/\\">Ver &rarr;</a>";'),
+            (False, 'const html = "<a href=\\"/\\">SAPL &nearr;</a>";'),
+        ):
+            self.assertGreater(
+                len(_source_arrow_hits(snippet, is_css=is_css)),
+                0,
+                f"Expected violation in {snippet!r}",
+            )
 
     def test_generated_site_static_assets_are_not_git_tracked_in_docs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
