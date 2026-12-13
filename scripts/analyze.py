@@ -3520,6 +3520,7 @@ def analyze_corpus(
         analyze_beneficio_pj_longo_prazo_lrf_art14a,
         analyze_despesa_pessoal_periodo_eleitoral_lrf,
         analyze_receita_alienacao_despesa_corrente_lrf,
+        analyze_subvencao_lrf_art26,
     )
     from scripts.analyzers.norma_checks import (
         analyze_norma_budget_and_numerals,
@@ -3584,6 +3585,7 @@ def analyze_corpus(
     )
     achados.extend(analyze_beneficio_fiscal_lrf_art14(catalog, parsed_by_urn))
     achados.extend(analyze_beneficio_pj_longo_prazo_lrf_art14a(catalog, parsed_by_urn))
+    achados.extend(analyze_subvencao_lrf_art26(catalog, parsed_by_urn))
 
     by_cat: dict[str, int] = {}
     by_extracao: dict[str, int] = {}

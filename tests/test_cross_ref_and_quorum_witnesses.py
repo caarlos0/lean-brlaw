@@ -31,6 +31,13 @@ from scripts.analyze import (
 )
 from scripts.analyzers.lrf import (
     CareerPayIdentity,
+    decode_lrf_art26_budget_earmark,
+    decode_lrf_art26_budget_key,
+    decode_lrf_art26_budget_year,
+    decode_lrf_art26_grant_clause,
+    decode_lrf_art26_ldo_cap,
+    decode_lrf_art26_ldo_prohibition,
+    decode_lrf_art26_ldo_year,
     decode_lrf_career_pay_entry,
     decode_lrf_enacting_formula_actor,
     decode_lrf_installment_date_clause,
@@ -41,6 +48,7 @@ from scripts.gen_lean import _render_module
 from scripts.gen_site import (
     generate_site,
 )
+from scripts.lean_handlers.lrf import _validate_subvencao_lrf_art26
 from scripts.parse_norma import parse_norma_text
 from tests._fixtures import (
     LRF_ART44_AMOUNT,
@@ -3357,6 +3365,790 @@ for (const [hostname, pathname, expectedTarget] of [
                     [a for a in findings if a.categoria == category],
                     [],
                 )
+
+    def test_subvencao_lrf_art26_detection_and_negative_controls(self) -> None:
+        category = "subvencao_lrf_art26"
+        header = "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+
+        # Positive cases covering all 4 contradiction variants + LOA & additional credit
+        positive_cases = (
+            (
+                "vedacao_expressa_ldo (entidade privada com fins lucrativos)",
+                [
+                    (
+                        _make_meta(9701, "LO", "9701", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social ou auxílio financeiro a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9702, "LO", "9702", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n"
+                        + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                    ),
+                ],
+                {
+                    "contradicao": "vedacao_expressa_ldo",
+                    "exercicio": 2025,
+                    "exercicio_referencia": 2025,
+                    "alvo_ato": "entidade_com_fins_lucrativos",
+                    "alvo_vedado_ldo": "entidade_com_fins_lucrativos",
+                    "valor_centavos": 5000000,
+                },
+            ),
+            (
+                "vedacao_expressa_ldo (finalidade vedada: eventos festivos)",
+                [
+                    (
+                        _make_meta(9703, "LO", "9703", "2024-06-25"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício financeiro de 2025.\n"
+                        + "Art. 2º Fica proibida a concessão de subvenção ou auxílio financeiro a entidades privadas para eventos festivos.\n",
+                    ),
+                    (
+                        _make_meta(9704, "LO", "9704", "2025-04-02"),
+                        header
+                        + "Art. 1º Fica o Prefeito Municipal autorizado a conceder auxílio financeiro no valor de R$ 80.000,00 à Associação Comunitária Beta, CNPJ 22.333.444/0001-10, para realização de rodeio e eventos festivos.\n"
+                        + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                    ),
+                ],
+                {
+                    "contradicao": "vedacao_expressa_ldo",
+                    "exercicio": 2025,
+                    "exercicio_referencia": 2025,
+                    "alvo_ato": "finalidade:eventos_festivos",
+                    "alvo_vedado_ldo": "finalidade:eventos_festivos",
+                    "valor_centavos": 8000000,
+                },
+            ),
+            (
+                "teto_valor_ldo_excedido (valor acima do teto individual da LDO)",
+                [
+                    (
+                        _make_meta(9705, "LO", "9705", "2024-06-28"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9706, "LO", "9706", "2025-05-05"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 150.000,00 à Associação de Assistência Social Esperança, CNPJ 33.444.555/0001-20.\n"
+                        + "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                    ),
+                ],
+                {
+                    "contradicao": "teto_valor_ldo_excedido",
+                    "exercicio": 2025,
+                    "exercicio_referencia": 2025,
+                    "valor_centavos": 15000000,
+                    "teto_ldo_centavos": 10000000,
+                },
+            ),
+            (
+                "dotacao_beneficiario_divergente (LOA com vinculação exclusiva a outro CNPJ + dotação no art. 2º)",
+                [
+                    (
+                        _make_meta(9707, "LO", "9707", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 8º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Comunitária Alfa, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                    (
+                        _make_meta(9708, "LO", "9708", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Comunitária Gama, CNPJ 99.888.777/0001-55.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+                {
+                    "contradicao": "dotacao_beneficiario_divergente",
+                    "exercicio": 2025,
+                    "exercicio_referencia": 2025,
+                    "chave_dotacao_ato": "02.017.08.241.0065.2091",
+                    "chave_dotacao_orcamento": "02.017.08.241.0065.2091",
+                    "raiz_cnpj_ato": "99888777",
+                    "raiz_cnpj_orcamento": "11222333",
+                    "vinculacao_exclusiva": True,
+                },
+            ),
+            (
+                "dotacao_finalidade_divergente (crédito adicional citado expressamente com finalidade exclusiva)",
+                [
+                    (
+                        _make_meta(9709, "LO", "9709", "2025-02-15"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a abrir crédito adicional especial no orçamento vigente de 2025.\n"
+                        + "Art. 2º A dotação 06.01.28.846.0603.0002 é restrita à aplicação exclusivamente em ações de saúde hospitalar.\n",
+                    ),
+                    (
+                        _make_meta(9710, "LO", "9710", "2025-07-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 35.000,00 à Associação Cultural Rondon, CNPJ 44.555.666/0001-88, para atividades de teatro e cultura.\n"
+                        + "Art. 2º As despesas previstas no art. 1º correrão à conta da dotação 06.01.28.846.0603.0002 da Lei nº 9709/2025.\n",
+                    ),
+                ],
+                {
+                    "contradicao": "dotacao_finalidade_divergente",
+                    "exercicio": 2025,
+                    "exercicio_referencia": 2025,
+                    "chave_dotacao_ato": "06.01.28.846.0603.0002",
+                    "chave_dotacao_orcamento": "06.01.28.846.0603.0002",
+                    "finalidade_ato": "cultura",
+                    "finalidade_orcamento": "saude",
+                    "vinculacao_exclusiva": True,
+                },
+            ),
+        )
+        for name, corpus, exp_subset in positive_cases:
+            with self.subTest(positive_case=name):
+                findings, _ = _run_fixture(corpus)
+                hits = [a for a in findings if a.categoria == category]
+                self.assertEqual(
+                    len(hits),
+                    1,
+                    f"expected 1 finding for {name}, got {[(h.norma_origem, h.payload) for h in hits]}",
+                )
+                self.assertEqual(hits[0].extracao, "verificada_no_kernel")
+                for key, val in exp_subset.items():
+                    self.assertEqual(hits[0].payload[key], val)
+
+        # Negative controls (including MCR controls LO 5505/2024, LO 5601/2025, LO 5631/2025, LDO 5643/2025)
+        negative_cases = (
+            (
+                "MCR LO 5505/2024 (subvenção social sem contradição com LDO/LOA)",
+                [
+                    (
+                        _make_meta(
+                            11150,
+                            "LO",
+                            "5505",
+                            "2024-04-03",
+                            ementa="AUTORIZA O PODER EXECUTIVO MUNICIPAL A CONCEDER SUBVENÇÃO SOCIAL, NA FORMA DE AUXÍLIO FINANCEIRO A ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS – APAE DE MARECHAL CÂNDIDO RONDON – PR.",
+                        ),
+                        header
+                        + "Art. 1º Fica o Chefe do Executivo Municipal autorizado a conceder Subvenção Social, na forma de Auxílio Financeiro, no valor de R$ 110.000,00 à Associação de Pais e Amigos dos Excepcionais - APAE de Marechal Cândido Rondon, CNPJ 77.812.345/0001-10.\n"
+                        + "Art. 2º As despesas correrão por conta de dotações próprias do orçamento vigente.\n",
+                    )
+                ],
+            ),
+            (
+                "MCR LO 5601/2025 (duas entidades + código de natureza 3.1.50.43.0000 não gera falso positivo)",
+                [
+                    (
+                        _make_meta(
+                            11468,
+                            "LO",
+                            "5601",
+                            "2025-08-15",
+                            ementa="AUTORIZA O PODER EXECUTIVO MUNICIPAL A CONCEDER SUBVENÇÃO SOCIAL, NA FORMA DE AUXÍLIO FINANCEIRO À ASSOCIAÇÃO LAR ROSAS UNIDAS E AO CENTRO DE INTEGRAÇÃO COMUNITÁRIA 12 DE OUTUBRO – GUARDA MIRIM DE MARECHAL CÂNDIDO RONDON – PR.",
+                        ),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 180.000,00 à Associação Lar Rosas Unidas e ao Centro de Integração Comunitária 12 de Outubro, com recursos classificados na natureza 3.1.50.43.0000.\n",
+                    ),
+                    (
+                        _make_meta(11400, "LO", "5600", "2024-12-12"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual para o exercício de 2025.\n"
+                        + "Art. 5º A natureza de despesa 3.1.50.43.0000 destina-se exclusivamente à Associação Outra, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                ],
+            ),
+            (
+                "MCR LO 5631/2025 (lei alteradora da LO 5601/2025 com grafia divergente)",
+                [
+                    (
+                        _make_meta(
+                            11536,
+                            "LO",
+                            "5631",
+                            "2025-10-14",
+                            ementa="ALTERA A REDAÇÃO DO ART. 2º DA LEI Nº 5.601, DE 15 DE AGOSTO DE 2025, QUE AUTORIZA A CONCESSÃO DE SUBVENÇÃO SOCIAL, NA FORMA DE AUXÍLIO FINANCEIRO, À ASSOCIAÇÃO LAR ROSAS UNIDOS.",
+                        ),
+                        header
+                        + "Art. 1º O art. 2º da Lei nº 5.601/2025 passa a vigorar com a seguinte redação para corrigir a denominação da Associação Lar Rosas Unidos, no valor de R$ 200.000,00.\n",
+                    ),
+                    (
+                        _make_meta(9720, "LO", "9720", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                ],
+            ),
+            (
+                "MCR LDO 5643/2025 (exercício de 2026 não se aplica a subvenção de 2025)",
+                [
+                    (
+                        _make_meta(
+                            11574,
+                            "LO",
+                            "5643",
+                            "2025-11-27",
+                            ementa="DISPÕE SOBRE AS DIRETRIZES ORÇAMENTÁRIAS DA ADMINISTRAÇÃO DIRETA E INDIRETA DO MUNICÍPIO DE MARECHAL CÂNDIDO RONDON, PARA O EXERCÍCIO FINANCEIRO DE 2026, E DÁ OUTRAS PROVIDÊNCIAS",
+                        ),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício financeiro de 2026.\n"
+                        + "Art. 2º É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9721, "LO", "9721", "2025-08-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "véspera da LRF (2000-05-04)",
+                [
+                    (
+                        _make_meta(9722, "LO", "9722", "1999-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2000.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9723, "LO", "9723", "2000-05-04"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "valor exatamente igual ao teto da LDO (fronteira legal)",
+                [
+                    (
+                        _make_meta(9724, "LO", "9724", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9725, "LO", "9725", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 100.000,00 à Associação Esperança, CNPJ 33.444.555/0001-20.\n",
+                    ),
+                ],
+            ),
+            (
+                "repasse periódico mensal não comparado a teto global da LDO",
+                [
+                    (
+                        _make_meta(9726, "LO", "9726", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9727, "LO", "9727", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social de R$ 120.000,00 mensais à Associação Esperança, CNPJ 33.444.555/0001-20.\n",
+                    ),
+                ],
+            ),
+            (
+                "LDO com ressalva expressa ('salvo autorização em lei específica')",
+                [
+                    (
+                        _make_meta(9728, "LO", "9728", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social a entidades privadas com fins lucrativos, salvo autorização em lei específica.\n",
+                    ),
+                    (
+                        _make_meta(9729, "LO", "9729", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "contratação pública / licitação excluída do art. 26",
+                [
+                    (
+                        _make_meta(9730, "LO", "9730", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9731, "LO", "9731", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica autorizado contrato administrativo mediante licitação para prestação de serviços no valor de R$ 200.000,00 com empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "subsídio político de vereadores excluído do art. 26",
+                [
+                    (
+                        _make_meta(9732, "LO", "9732", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 5.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9733, "LO", "9733", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica fixado o subsídio dos vereadores para a legislatura 2025-2028 no valor de R$ 10.000,00.\n",
+                    ),
+                ],
+            ),
+            (
+                "exceção do art. 26, § 1º (instituição financeira / Banco Central)",
+                [
+                    (
+                        _make_meta(9734, "LO", "9734", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9735, "LO", "9735", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 50.000,00 à instituição financeira sob atuação própria do Banco Central, empresa privada com fins lucrativos, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "beneficiário público (consórcio público / autarquia municipal)",
+                [
+                    (
+                        _make_meta(9736, "LO", "9736", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 50.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9737, "LO", "9737", "2025-03-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 150.000,00 ao consórcio público intermunicipal de saúde, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "LOA sem sinal de exclusividade (fail closed)",
+                [
+                    (
+                        _make_meta(9738, "LO", "9738", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 8º A dotação 02.017.08.241.0065.2091 contempla repasses à Associação Lar dos Idosos, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                    (
+                        _make_meta(9739, "LO", "9739", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Esportiva Nova Era, CNPJ 99.888.777/0001-55.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+            ),
+            (
+                "mesma raiz de CNPJ (matriz vs filial da mesma entidade)",
+                [
+                    (
+                        _make_meta(9740, "LO", "9740", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 8º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Lar dos Idosos, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                    (
+                        _make_meta(9741, "LO", "9741", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Lar dos Idosos Filial, CNPJ 11.222.333/0002-25.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+            ),
+            (
+                "citação explícita a outra lei orçamentária não cruza com norma diferente",
+                [
+                    (
+                        _make_meta(9742, "LO", "9742", "2025-02-15"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a abrir crédito adicional especial no orçamento vigente de 2025.\n"
+                        + "Art. 2º A dotação 06.01.28.846.0603.0002 é restrita à aplicação exclusivamente em ações de saúde hospitalar.\n",
+                    ),
+                    (
+                        _make_meta(9743, "LO", "9743", "2025-07-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 35.000,00 à Associação Cultural Rondon, CNPJ 44.555.666/0001-88, para atividades de teatro e cultura.\n"
+                        + "Art. 2º As despesas previstas no art. 1º correrão à conta da dotação 06.01.28.846.0603.0002 da Lei nº 9999/2025.\n",
+                    ),
+                ],
+            ),
+            (
+                "duas leis orçamentárias tocam a mesma dotação sem citação explícita (fail closed)",
+                [
+                    (
+                        _make_meta(9744, "LO", "9744", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 8º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Lar dos Idosos, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                    (
+                        _make_meta(9745, "LO", "9745", "2025-04-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a abrir crédito adicional suplementar no orçamento de 2025.\n"
+                        + "Art. 2º Fica reforçada a dotação 02.017.08.241.0065.2091 no valor de R$ 50.000,00.\n",
+                    ),
+                    (
+                        _make_meta(9746, "LO", "9746", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Esportiva Nova Era, CNPJ 99.888.777/0001-55.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+            ),
+            (
+                "norma em estado de calamidade pública (LRF art. 65)",
+                [
+                    (
+                        _make_meta(9747, "LO", "9747", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9748, "LO", "9748", "2025-03-10"),
+                        header
+                        + "Art. 1º Durante o estado de calamidade pública, fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "norma revogada não dispara achado",
+                [
+                    (
+                        _make_meta(9749, "LO", "9749", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 18. É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9750, "LO", "9750", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                    (
+                        _make_meta(9751, "LO", "9751", "2025-03-20"),
+                        header
+                        + "Art. 1º Fica revogada na íntegra a Lei nº 9750/2025.\n",
+                    ),
+                ],
+            ),
+            (
+                "cláusula de concessão negativa/proibitiva não dispara achado",
+                [
+                    (
+                        _make_meta(9752, "LO", "9752", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9753, "LO", "9753", "2025-03-10"),
+                        header
+                        + "Art. 1º É vedado ao Poder Executivo conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "rateio / múltiplos beneficiários na mesma cláusula (fail closed contra teto LDO)",
+                [
+                    (
+                        _make_meta(9754, "LO", "9754", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9755, "LO", "9755", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 150.000,00 para rateio entre a Associação Alfa e o Clube Beta.\n",
+                    ),
+                ],
+            ),
+            (
+                "periodicidade ('mensalmente' / 'parcela') não comparada a teto LDO",
+                [
+                    (
+                        _make_meta(9756, "LO", "9756", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9757, "LO", "9757", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social de R$ 120.000,00 mensalmente em 12 parcelas à Associação Esperança, CNPJ 33.444.555/0001-20.\n",
+                    ),
+                ],
+            ),
+            (
+                "ressalva em parágrafo único do mesmo artigo da LDO anula vedação",
+                [
+                    (
+                        _make_meta(9758, "LO", "9758", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n"
+                        + "Parágrafo único. O disposto no caput não se aplica quando houver autorização em lei específica.\n",
+                    ),
+                    (
+                        _make_meta(9759, "LO", "9759", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+            (
+                "vedação composta na LDO (fins lucrativos + finalidade) falha fechado",
+                [
+                    (
+                        _make_meta(9760, "LO", "9760", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º É vedada a concessão de subvenção social a entidades com fins lucrativos para eventos festivos.\n",
+                    ),
+                    (
+                        _make_meta(9761, "LO", "9761", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90, para ações de saúde.\n",
+                    ),
+                ],
+            ),
+            (
+                "teto LDO restrito a finalidade ou natureza diversa não cruza",
+                [
+                    (
+                        _make_meta(9762, "LO", "9762", "2024-06-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º A concessão de subvenção social para eventos festivos fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n"
+                        + "Art. 3º A concessão de empréstimo a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade.\n",
+                    ),
+                    (
+                        _make_meta(9763, "LO", "9763", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 150.000,00 à Associação Hospitalar Esperança, CNPJ 33.444.555/0001-20, para ações de saúde.\n",
+                    ),
+                ],
+            ),
+            (
+                "nome próprio de beneficiária ('Associação Cultural') na LOA não gera divergência de finalidade",
+                [
+                    (
+                        _make_meta(9764, "LO", "9764", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 2º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Cultural Alfa, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                    (
+                        _make_meta(9765, "LO", "9765", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Cultural Alfa, CNPJ 11.222.333/0001-44, para ações de saúde.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+            ),
+            (
+                "exclusividade negada ('não exclusivamente') na LOA não dispara achado",
+                [
+                    (
+                        _make_meta(9766, "LO", "9766", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 2º A dotação 02.017.08.241.0065.2091 destina-se não exclusivamente a ações de saúde hospitalar.\n",
+                    ),
+                    (
+                        _make_meta(9767, "LO", "9767", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 40.000,00 à Associação Cultural Rondon, CNPJ 44.555.666/0001-88, para atividades de teatro e cultura.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+            ),
+            (
+                "artigo explícito ('art. 2º desta Lei') não vincula concessão do art. 1º",
+                [
+                    (
+                        _make_meta(9768, "LO", "9768", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 2º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Comunitária Alfa, CNPJ 11.222.333/0001-44.\n",
+                    ),
+                    (
+                        _make_meta(9769, "LO", "9769", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Comunitária Gama, CNPJ 99.888.777/0001-55.\n"
+                        + "Art. 2º Fica autorizado o custeio administrativo da secretaria.\n"
+                        + "Art. 3º As despesas previstas no art. 2º desta Lei correrão por conta da dotação 02.017.08.241.0065.2091.\n",
+                    ),
+                ],
+            ),
+            (
+                "crédito adicional não citado expressamente não vincula por chave isolada",
+                [
+                    (
+                        _make_meta(9770, "LO", "9770", "2025-02-15"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a abrir crédito adicional especial no orçamento vigente de 2025.\n"
+                        + "Art. 2º A dotação 06.01.28.846.0603.0002 é restrita à aplicação exclusivamente em ações de saúde hospitalar.\n",
+                    ),
+                    (
+                        _make_meta(9771, "LO", "9771", "2025-07-01"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder auxílio financeiro no valor de R$ 35.000,00 à Associação Cultural Rondon, CNPJ 44.555.666/0001-88, para atividades de teatro e cultura.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 06.01.28.846.0603.0002.\n",
+                    ),
+                ],
+            ),
+            (
+                "duas linhas na mesma LOA para a mesma dotação falham fechado",
+                [
+                    (
+                        _make_meta(9772, "LO", "9772", "2024-12-10"),
+                        header
+                        + "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.\n"
+                        + "Art. 2º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Comunitária Alfa, CNPJ 11.222.333/0001-44.\n"
+                        + "Art. 3º A dotação 02.017.08.241.0065.2091 também atende à Associação Comunitária Gama, CNPJ 99.888.777/0001-55.\n",
+                    ),
+                    (
+                        _make_meta(9773, "LO", "9773", "2025-06-12"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 40.000,00 à Associação Comunitária Gama, CNPJ 99.888.777/0001-55.\n"
+                        + "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091 da Lei nº 9772/2024.\n",
+                    ),
+                ],
+            ),
+            (
+                "norma subordinada ('observadas as diretrizes') ou exercício relativo ('exercício seguinte') ou LDO posterior ao ato",
+                [
+                    (
+                        _make_meta(9774, "LO", "9774", "2024-06-20"),
+                        header
+                        + "Art. 1º Regulamenta parcerias observadas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9775, "LO", "9775", "2025-05-20"),
+                        header
+                        + "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício de 2025.\n"
+                        + "Art. 2º É vedada a concessão de subvenção social a entidades privadas com fins lucrativos.\n",
+                    ),
+                    (
+                        _make_meta(9776, "LO", "9776", "2025-03-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                    (
+                        _make_meta(9777, "LO", "9777", "2025-06-10"),
+                        header
+                        + "Art. 1º Fica o Poder Executivo autorizado a conceder subvenção social no valor de R$ 50.000,00 para o exercício seguinte à empresa privada com fins lucrativos Alfa Ltda, CNPJ 12.345.678/0001-90.\n",
+                    ),
+                ],
+            ),
+        )
+        for name, corpus in negative_cases:
+            with self.subTest(negative_case=name):
+                findings, _ = _run_fixture(corpus)
+                self.assertEqual(
+                    [a for a in findings if a.categoria == category],
+                    [],
+                )
+
+    def test_subvencao_lrf_art26_decoders_and_fail_closed(self) -> None:
+        self.assertEqual(
+            decode_lrf_art26_ldo_year(
+                "Art. 1º Ficam estabelecidas as diretrizes orçamentárias para o exercício financeiro de 2025."
+            ),
+            2025,
+        )
+        self.assertIsNone(
+            decode_lrf_art26_ldo_year(
+                "Art. 1º Regulamenta parcerias observadas as diretrizes orçamentárias para o exercício de 2025."
+            )
+        )
+        self.assertEqual(
+            decode_lrf_art26_ldo_prohibition(
+                "Art. 22. Fica proibida a concessão de subvenção ou auxílio financeiro a entidades privadas para eventos festivos."
+            ),
+            "finalidade:eventos_festivos",
+        )
+        self.assertIsNone(
+            decode_lrf_art26_ldo_prohibition(
+                "Art. 22. Não é vedada a concessão de subvenção social a entidades privadas com fins lucrativos."
+            )
+        )
+        grant = decode_lrf_art26_grant_clause(
+            "Art. 1º Fica o Prefeito Municipal autorizado a conceder auxílio financeiro no valor de R$\u202f80.000,00 à Associação Comunitária Beta, CNPJ 22.333.444/0001-10, para realização de rodeio e eventos festivos."
+        )
+        self.assertIsNotNone(grant)
+        assert grant is not None
+        self.assertEqual(grant.finalidade, "eventos_festivos")
+        self.assertEqual(grant.valor_centavos, 8000000)
+        self.assertEqual(
+            decode_lrf_art26_ldo_cap(
+                "Art. 15. A concessão de subvenção social a entidade privada fica limitada ao valor máximo de R$ 100.000,00 por entidade."
+            ),
+            10000000,
+        )
+        self.assertIsNone(
+            decode_lrf_art26_ldo_cap(
+                "Art. 15. A concessão de subvenção social a entidade privada não se limita ao valor máximo de R$ 100.000,00 por entidade."
+            )
+        )
+        self.assertEqual(
+            decode_lrf_art26_budget_year(
+                "Art. 1º Fica estimado o orçamento anual do Município para o exercício financeiro de 2025.",
+                20241210,
+            ),
+            (2025, True),
+        )
+        self.assertEqual(
+            decode_lrf_art26_budget_year(
+                "Art. 1º Fica o Poder Executivo autorizado a abrir crédito adicional especial no orçamento vigente de 2025.",
+                20250215,
+            ),
+            (2025, False),
+        )
+        self.assertEqual(
+            decode_lrf_art26_budget_key(
+                "Art. 2º As despesas decorrentes desta Lei correrão por conta da dotação 02.017.08.241.0065.2091."
+            ),
+            "02.017.08.241.0065.2091",
+        )
+        self.assertEqual(
+            decode_lrf_art26_budget_earmark(
+                "Art. 8º A dotação 02.017.08.241.0065.2091 destina-se exclusivamente à Associação Cultural Alfa, CNPJ 11.222.333/0001-44."
+            ),
+            ("02.017.08.241.0065.2091", "11222333", None),
+        )
+        # Fail-closed validation rejects malformed / incomplete claims and unverified extracao
+        with self.assertRaises(ValueError):
+            _validate_subvencao_lrf_art26(
+                {"artigo": 100},
+                {"contradicao": "vedacao_expressa_ldo"},
+                [],
+                "lrf26_bad",
+            )
+        with self.assertRaises(ValueError):
+            _render_module(
+                "LrfArt26Unverified",
+                [
+                    {
+                        "id": "LRF26-BAD",
+                        "teorema": "lrf26_bad",
+                        "categoria": "subvencao_lrf_art26",
+                        "extracao": "nao_verificada",
+                        "artigo": 100,
+                        "payload": {},
+                        "evidencias": [],
+                    }
+                ],
+            )
 
     def test_delegacao_decreto_reserva_legal_verified_extraction_and_guardrails(
         self,

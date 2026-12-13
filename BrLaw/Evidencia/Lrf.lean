@@ -2228,4 +2228,1120 @@ instance
       violaII violaIII violaIVa violaIVb) :=
   inferInstanceAs (Decidable (_ = true))
 
+/-! ### LRF art. 26 (destinação de recursos ao setor privado: LDO e LOA/crédito adicional) -/
+
+/-- Resumo decodificado de uma cláusula completa de concessão sob o art. 26 da LRF. -/
+structure ConcessaoDecodificadaLrf26 where
+  artigo : Nat
+  exercicioExplicito : Option Nat
+  natureza : BrLaw.Regras.NaturezaDestinacaoLRFArt26
+  beneficiario : BrLaw.Regras.NaturezaBeneficiarioLRFArt26
+  ehComFinsLucrativos : Bool
+  valorCentavos : Nat
+  finalidade : Option BrLaw.Regras.FinalidadeSubvencaoLRFArt26
+  raizCnpj : Option String
+  ehValorPeriodico : Bool
+deriving Repr, DecidableEq
+
+private def ehEspacoLrf26 (c : Char) : Bool :=
+  ehEspaco c || c == Char.ofNat 0x202F || c == Char.ofNat 0x2007 || c == Char.ofNat 0x2009
+
+private def dividirTokensLrf26 (s : String) : List String :=
+  let rec go (cs cur : List Char) (acc : List String) : List String :=
+    match cs with
+    | [] =>
+      let acc' := if cur.isEmpty then acc else String.ofList cur.reverse :: acc
+      acc'.reverse
+    | c :: rest =>
+      if ehEspacoLrf26 c then
+        let acc' := if cur.isEmpty then acc else String.ofList cur.reverse :: acc
+        go rest [] acc'
+      else
+        go rest (c :: cur) acc
+  go (BrLaw.Texto.stringToChars s) [] []
+
+private def tokensLrf26 (s : String) : List String :=
+  ((dividirTokensLrf26 s).map limparTokenCarreiraLrf).filter (fun t => !t.isEmpty)
+
+private def fraseCompletaLrf26Chars (cs : List Char) : Bool :=
+  let n := cs.length
+  if n == 0 || n > 512 then false
+  else
+    match cs.reverse.dropWhile ehEspacoLrf26 with
+    | '.' :: _ | ';' :: _ => true
+    | _ => false
+
+private def limparBordaLrf26 (s : String) : String :=
+  let cs := BrLaw.Texto.stringToChars s
+  let ehBorda (c : Char) : Bool :=
+    c == '.' || c == ',' || c == ';' || c == ':' || c == '(' || c == ')' ||
+    c == '"' || c == '“' || c == '”' || c == '[' || c == ']'
+  let cs1 := cs.dropWhile ehBorda
+  String.ofList (cs1.reverse.dropWhile ehBorda).reverse
+
+private def extrairValorUnicoBrlLrf26 (rawToks : List String) : Option Nat :=
+  let rec go (rest : List String) (found : List Nat) : Option Nat :=
+    match rest with
+    | [] =>
+      match found with
+      | [v] => if v > 0 then some v else none
+      | _ => none
+    | tok :: tail =>
+      let limpo := limparBordaLrf26 tok
+      if limpo == "R$" || limpo == "r$" then
+        match tail with
+        | numTok :: tail2 =>
+          match BrLaw.Texto.decodificarValorEscalado (limparBordaLrf26 numTok) .obrigatorio2 with
+          | some v => go tail2 (v :: found)
+          | none => none
+        | [] => none
+      else
+        match BrLaw.Texto.stringToChars limpo with
+        | 'R' :: '$' :: restChars | 'r' :: '$' :: restChars =>
+          match BrLaw.Texto.decodificarValorEscalado
+                  (limparBordaLrf26 (String.ofList restChars)) .obrigatorio2 with
+          | some v => go tail (v :: found)
+          | none => none
+        | _ => go tail found
+  go rawToks []
+
+private def decodificarCnpjFormatadoTokenLrf26 (tok : String) : Option (String × String) :=
+  match BrLaw.Texto.stringToChars (limparBordaLrf26 tok) with
+  | [d1, d2, '.', d3, d4, d5, '.', d6, d7, d8, '/', d9, d10, d11, d12, '-', d13, d14] =>
+    let digs := [d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14]
+    if digs.all ehDigitoAscii then
+      let full := String.ofList digs
+      let raiz := String.ofList [d1, d2, d3, d4, d5, d6, d7, d8]
+      if BrLaw.Regras.raizCnpjValidaLrfArt26 raiz then some (full, raiz) else none
+    else none
+  | _ => none
+
+private def decodificarCnpjDigitos14Lrf26 (tok : String) : Option (String × String) :=
+  let cs := BrLaw.Texto.stringToChars (limparBordaLrf26 tok)
+  if cs.length == 14 && cs.all ehDigitoAscii then
+    let full := String.ofList cs
+    let raiz := String.ofList (cs.take 8)
+    if BrLaw.Regras.raizCnpjValidaLrfArt26 raiz then some (full, raiz) else none
+  else none
+
+private def ehMarcadorCnpjAnteriorLrf26 (tok : String) : Bool :=
+  let t := limparTokenCarreiraLrf tok
+  t == "cnpj" || t == "cnpj/mf" || t == "cnpj/me"
+
+private def ehPreenchedorCnpjLrf26 (tok : String) : Bool :=
+  let t := limparTokenCarreiraLrf tok
+  t == "n" || t == "nº" || t == "n°" || t == "no" || t == "sob" || t == "de" || t == "o"
+
+/-- Extrai CNPJ único (raiz de 8 dígitos) de um recorte.
+    Retorna `(raiz?, temMultiplosCnpjs)`:
+    - se houver 0 CNPJs: `(none, false)`
+    - se houver exatamente 1 CNPJ distinto: `(some raiz, false)`
+    - se houver 2+ CNPJs distintos: `(none, true)` (falha fechada para múltiplos beneficiários). -/
+def extrairCnpjUnicoLrf26 (s : String) : Option String × Bool :=
+  let rawToks := dividirTokensLrf26 s
+  let rec go (rest : List String) (cnpjWin : Nat) (acc : List (String × String)) :
+      Option String × Bool :=
+    match rest with
+    | [] =>
+      match acc with
+      | [] => (none, false)
+      | [(_, raiz)] => (some raiz, false)
+      | _ => (none, true)
+    | tok :: tail =>
+      let cnpjWin' :=
+        if ehMarcadorCnpjAnteriorLrf26 tok then 4
+        else if cnpjWin > 0 && ehPreenchedorCnpjLrf26 tok then cnpjWin - 1
+        else 0
+      let hit? :=
+        match decodificarCnpjFormatadoTokenLrf26 tok with
+        | some p => some p
+        | none =>
+          if cnpjWin > 0 then decodificarCnpjDigitos14Lrf26 tok else none
+      match hit? with
+      | some (full, raiz) =>
+        let acc' := if acc.any (fun p => p.1 == full) then acc else (full, raiz) :: acc
+        go tail 0 acc'
+      | none => go tail cnpjWin' acc
+  go rawToks 0 []
+
+private def splitCharLrf26 (sep : Char) (s : String) : List String :=
+  let rec go (cs cur : List Char) (acc : List String) : List String :=
+    match cs with
+    | [] => (String.ofList cur.reverse :: acc).reverse
+    | c :: rest =>
+      if c == sep then
+        go rest [] (String.ofList cur.reverse :: acc)
+      else
+        go rest (c :: cur) acc
+  go (BrLaw.Texto.stringToChars s) [] []
+
+/-- Extrai chave orçamentária programática completa (`OO.UU[U].FF.SSS.PPPP.AAAA`, com 6+ segmentos
+    numéricos onde os 6 primeiros identificam órgão, unidade, função, subfunção, programa e ação).
+    Rejeita códigos nus de natureza da despesa (como `3.1.50.43.0000` ou `3.3.50.43`). -/
+private def decodificarChaveProgramaticaTokenLrf26 (tok : String) : Option String :=
+  let limpo := limparBordaLrf26 tok
+  let segs := splitCharLrf26 '.' limpo
+  if segs.length < 6 then none
+  else
+    let todosDig := segs.all fun seg =>
+      let cs := BrLaw.Texto.stringToChars seg
+      !cs.isEmpty && cs.all ehDigitoAscii
+    if !todosDig then none
+    else
+      match segs with
+      | s1 :: s2 :: s3 :: s4 :: s5 :: s6 :: _ =>
+        let l1 := (BrLaw.Texto.stringToChars s1).length
+        let l2 := (BrLaw.Texto.stringToChars s2).length
+        let l3 := (BrLaw.Texto.stringToChars s3).length
+        let l4 := (BrLaw.Texto.stringToChars s4).length
+        let l5 := (BrLaw.Texto.stringToChars s5).length
+        let l6 := (BrLaw.Texto.stringToChars s6).length
+        if l1 == 2 && (l2 == 2 || l2 == 3) && l3 == 2 && l4 == 3 && l5 == 4 && l6 == 4 then
+          some (String.intercalate "." [s1, s2, s3, s4, s5, s6])
+        else
+          none
+      | _ => none
+
+/-- Extrai uma única chave programática completa de dotação no recorte (deduplicando
+    repetições idênticas). Falha fechada quando há 0 ou 2+ chaves distintas. -/
+def decodificarChaveDotacaoLrf26 (s : String) : Option String :=
+  let rec go (rest : List String) (acc : List String) : Option String :=
+    match rest with
+    | [] =>
+      match acc with
+      | [chave] => some chave
+      | _ => none
+    | tok :: tail =>
+      match decodificarChaveProgramaticaTokenLrf26 tok with
+      | some chave =>
+        let acc' := if acc.contains chave then acc else chave :: acc
+        go tail acc'
+      | none => go tail acc
+  go (dividirTokensLrf26 s) []
+
+/-- Decodifica a finalidade setorial única e inequívoca de um recorte sob o art. 26 da LRF.
+    Falha fechada (`none`) quando nenhuma ou mais de uma finalidade distinta aparece. -/
+def decodificarFinalidadeUnicaLrf26 (toks : List String) :
+    Option BrLaw.Regras.FinalidadeSubvencaoLRFArt26 :=
+  let temSaude :=
+    toks.any fun t =>
+      t == "saude" || t == "hospital" || t == "hospitalar" || t == "medico" ||
+      t == "medica" || t == "ambulatorial" || t == "clinico" || t == "clinica" ||
+      t == "enfermagem" || t == "odontologico" || t == "odontologica"
+  let temEduc :=
+    toks.any fun t =>
+      t == "educacao" || t == "educacional" || t == "ensino" || t == "escolar" ||
+      t == "escola" || t == "creche" || t == "alfabetizacao" || t == "pedagogico" ||
+      t == "pedagogica" || t == "universitario" || t == "universitaria"
+  let temAssist :=
+    contemSubseqTokens toks ["assistencia", "social"] ||
+    contemSubseqTokens toks ["vulnerabilidade", "social"] ||
+    contemSubseqTokens toks ["crianca", "e", "adolescente"] ||
+    toks.any fun t =>
+      t == "assistencial" || t == "acolhimento" || t == "idoso" || t == "idosos" ||
+      t == "apae" || t == "asilo"
+  let temEsporte :=
+    toks.any fun t =>
+      t == "esporte" || t == "esportivo" || t == "esportiva" || t == "esportivos" ||
+      t == "esportivas" || t == "desporto" || t == "desportivo" || t == "desportiva" ||
+      t == "campeonato" || t == "torneio" || t == "atletismo" || t == "futebol"
+  let temCultura :=
+    toks.any fun t =>
+      t == "cultura" || t == "cultural" || t == "culturais" || t == "artistico" ||
+      t == "artistica" || t == "teatro" || t == "musica" || t == "musical" ||
+      t == "biblioteca" || t == "museu"
+  let temAgric :=
+    toks.any fun t =>
+      t == "agricultura" || t == "agricola" || t == "agropecuario" || t == "agropecuaria" ||
+      t == "rural" || t == "rurais" || t == "pecuaria"
+  let temHabit :=
+    toks.any fun t =>
+      t == "habitacao" || t == "habitacional" || t == "moradia" || t == "moradias"
+  let temSaneam :=
+    toks.any fun t =>
+      t == "saneamento" || t == "esgoto" || t == "esgotamento" || t == "drenagem"
+  let temEventos :=
+    contemSubseqTokens toks ["eventos", "festivos"] ||
+    contemSubseqTokens toks ["evento", "festivo"] ||
+    toks.any fun t =>
+      t == "carnaval" || t == "rodeio" || t == "festejo" || t == "festejos" ||
+      t == "festividade" || t == "festividades" || t == "show" || t == "shows"
+  let temInfra :=
+    contemSubseqTokens toks ["infraestrutura", "viaria"] ||
+    contemSubseqTokens toks ["pavimentacao", "asfaltica"] ||
+    toks.any fun t =>
+      t == "pavimentacao" || t == "recapeamento" || t == "asfalto" || t == "rodovia"
+  let cands : List BrLaw.Regras.FinalidadeSubvencaoLRFArt26 :=
+    (if temSaude then [.saude] else []) ++
+    (if temEduc then [.educacao] else []) ++
+    (if temAssist then [.assistenciaSocial] else []) ++
+    (if temEsporte then [.esporte] else []) ++
+    (if temCultura then [.cultura] else []) ++
+    (if temAgric then [.agricultura] else []) ++
+    (if temHabit then [.habitacao] else []) ++
+    (if temSaneam then [.saneamento] else []) ++
+    (if temEventos then [.eventosFestivos] else []) ++
+    (if temInfra then [.infraestruturaViaria] else [])
+  match cands with
+  | [f] => some f
+  | _ => none
+
+private def decodificarCabecalhoArtigoLrf26 (toks : List String) : Option Nat :=
+  match toks with
+  | "art" :: num :: _ | "artigo" :: num :: _ => artigoCabecalhoCarreiraLrf num
+  | _ => none
+
+private def ehClausulaExcluidaConcessaoLrf26 (toks : List String) : Bool :=
+  let temNegacaoOuProibicao :=
+    toks.any (fun t =>
+      t == "vedada" || t == "vedado" || t == "vedadas" || t == "vedados" ||
+      t == "veda-se" || t == "proibida" || t == "proibido" ||
+      t == "proibidas" || t == "proibidos" || t == "indevida" || t == "indevido") ||
+    contemSubseqTokens toks ["nao", "autoriza"] ||
+    contemSubseqTokens toks ["nao", "autorizado"] ||
+    contemSubseqTokens toks ["nao", "autorizada"] ||
+    contemSubseqTokens toks ["nao", "concede"] ||
+    contemSubseqTokens toks ["nao", "concedera"] ||
+    contemSubseqTokens toks ["nao", "podera"] ||
+    contemSubseqTokens toks ["nao", "poderao"] ||
+    contemSubseqTokens toks ["nao", "sera"] ||
+    contemSubseqTokens toks ["nao", "serao"] ||
+    contemSubseqTokens toks ["nao", "e", "permitida"] ||
+    contemSubseqTokens toks ["nao", "e", "permitido"] ||
+    contemSubseqTokens toks ["fica", "impedido"] ||
+    contemSubseqTokens toks ["fica", "impedida"] ||
+    contemSubseqTokens toks ["fica", "proibido"] ||
+    contemSubseqTokens toks ["fica", "proibida"]
+  let temPolitico :=
+    toks.any (fun t =>
+      t == "subsidio" || t == "subsidios" || t == "legislatura" ||
+      t == "vereador" || t == "vereadores") ||
+    contemSubseqTokens toks ["agente", "politico"] ||
+    contemSubseqTokens toks ["agentes", "politicos"] ||
+    contemSubseqTokens toks ["remuneracao", "do", "prefeito"] ||
+    contemSubseqTokens toks ["remuneracao", "dos", "secretarios"]
+  let temContratacao :=
+    toks.any (fun t =>
+      t == "licitacao" || t == "pregao" || t == "concorrencia" || t == "fornecimento" ||
+      t == "empreitada" || t == "terceirizacao") ||
+    contemSubseqTokens toks ["tomada", "de", "precos"] ||
+    contemSubseqTokens toks ["contrato", "administrativo"] ||
+    contemSubseqTokens toks ["contratacao", "de", "servicos"] ||
+    contemSubseqTokens toks ["prestacao", "de", "servicos"] ||
+    contemSubseqTokens toks ["aquisicao", "de"] ||
+    contemSubseqTokens toks ["compra", "de"]
+  let temExcecaoParagrafo1 :=
+    contemSubseqTokens toks ["banco", "central"] ||
+    contemSubseqTokens toks ["instituicao", "financeira"] ||
+    contemSubseqTokens toks ["instituicoes", "financeiras"] ||
+    contemSubseqTokens toks ["atuacao", "propria"]
+  let temBeneficiarioPublico :=
+    contemSubseqTokens toks ["consorcio", "publico"] ||
+    contemSubseqTokens toks ["autarquia", "municipal"] ||
+    contemSubseqTokens toks ["fundacao", "publica"] ||
+    contemSubseqTokens toks ["ente", "publico"] ||
+    contemSubseqTokens toks ["orgao", "publico"] ||
+    contemSubseqTokens toks ["orgaos", "publicos"] ||
+    contemSubseqTokens toks ["ao", "fundo", "municipal"] ||
+    contemSubseqTokens toks ["a", "autarquia"] ||
+    contemSubseqTokens toks ["ao", "estado"] ||
+    contemSubseqTokens toks ["a", "uniao"] ||
+    contemSubseqTokens toks ["para", "a", "secretaria", "municipal"] ||
+    contemSubseqTokens toks ["para", "a", "camara", "municipal"]
+  let temMultiBeneficiario :=
+    toks.any (fun t =>
+      t == "rateio" || t == "rateado" || t == "rateada" || t == "rateados" || t == "rateadas" ||
+      t == "dividido" || t == "dividida" || t == "divididos" || t == "divididas" ||
+      t == "partilhado" || t == "partilhada") ||
+    contemSubseqTokens toks ["entre", "a"] ||
+    contemSubseqTokens toks ["entre", "o"] ||
+    contemSubseqTokens toks ["entre", "as"] ||
+    contemSubseqTokens toks ["entre", "os"] ||
+    contemSubseqTokens toks ["as", "entidades"] ||
+    contemSubseqTokens toks ["as", "associacoes"] ||
+    contemSubseqTokens toks ["entidades", "abaixo"] ||
+    contemSubseqTokens toks ["entidades", "relacionadas"] ||
+    contemSubseqTokens toks ["seguintes", "entidades"] ||
+    contemSubseqTokens toks ["e", "ao", "centro"] ||
+    contemSubseqTokens toks ["e", "ao", "clube"] ||
+    contemSubseqTokens toks ["e", "o", "clube"] ||
+    contemSubseqTokens toks ["e", "a", "associacao"] ||
+    contemSubseqTokens toks ["e", "a", "entidade"] ||
+    contemSubseqTokens toks ["e", "a", "fundacao"] ||
+    contemSubseqTokens toks ["e", "ao", "instituto"] ||
+    contemSubseqTokens toks ["e", "a", "empresa"] ||
+    contemSubseqTokens toks ["e", "a", "osc"] ||
+    contemSubseqTokens toks ["e", "a", "apae"]
+  temNegacaoOuProibicao || temPolitico || temContratacao || temExcecaoParagrafo1 ||
+    temBeneficiarioPublico || temMultiBeneficiario
+
+private def decodificarNaturezaDestinacaoLrf26 (toks : List String) :
+    Option BrLaw.Regras.NaturezaDestinacaoLRFArt26 :=
+  let temVerboConcessao :=
+    toks.any fun t =>
+      t == "conceder" || t == "concede" || t == "concedida" || t == "concedido" ||
+      t == "repassar" || t == "repasse" || t == "transferir" || t == "transferencia" ||
+      t == "destinar" || t == "destinacao" || t == "autorizado" || t == "autorizada" ||
+      t == "autoriza"
+  if !temVerboConcessao then none
+  else if contemSubseqTokens toks ["subvencao", "social"] ||
+          contemSubseqTokens toks ["subvencoes", "sociais"] ||
+          contemSubseqTokens toks ["subvencao", "economica"] ||
+          contemSubseqTokens toks ["subvencoes", "economicas"] ||
+          contemSubseqTokens toks ["auxilio", "financeiro"] ||
+          contemSubseqTokens toks ["contribuicao", "financeira"] ||
+          contemSubseqTokens toks ["contribuicao", "corrente"] ||
+          toks.any (fun t => t == "subvencao" || t == "auxilio" || t == "contribuicao") then
+    some .subvencaoOuAuxilioPrivado
+  else if contemSubseqTokens toks ["cobertura", "de", "deficit"] ||
+          contemSubseqTokens toks ["cobertura", "de", "deficits"] ||
+          contemSubseqTokens toks ["cobrir", "deficit"] ||
+          contemSubseqTokens toks ["cobrir", "necessidades"] then
+    some .coberturaDeficitOuNecessidade
+  else if toks.any (fun t => t == "emprestimo" || t == "financiamento" || t == "refinanciamento") then
+    some .emprestimoOuFinanciamento
+  else if contemSubseqTokens toks ["constituicao", "de", "capital"] ||
+          contemSubseqTokens toks ["aumento", "de", "capital"] ||
+          contemSubseqTokens toks ["participacao", "no", "capital"] then
+    some .participacaoCapital
+  else
+    none
+
+private def decodificarNaturezaBeneficiarioLrf26 (toks : List String) :
+    Option (BrLaw.Regras.NaturezaBeneficiarioLRFArt26 × Bool) :=
+  let temSemFins :=
+    contemSubseqTokens toks ["sem", "fins", "lucrativos"] ||
+    contemSubseqTokens toks ["utilidade", "publica"] ||
+    contemSubseqTokens toks ["entidade", "civil"] ||
+    contemSubseqTokens toks ["entidade", "assistencial"] ||
+    contemSubseqTokens toks ["entidade", "beneficente"] ||
+    contemSubseqTokens toks ["entidade", "filantropica"] ||
+    contemSubseqTokens toks ["organizacao", "da", "sociedade", "civil"] ||
+    contemSubseqTokens toks ["fundacao", "privada"] ||
+    toks.any fun t =>
+      t == "associacao" || t == "apae" || t == "filantropica" || t == "beneficente" ||
+      t == "osc" || t == "instituto" || t == "clube"
+  let temComFins :=
+    contemSubseqTokens toks ["com", "fins", "lucrativos"] ||
+    contemSubseqTokens toks ["empresa", "privada"] ||
+    contemSubseqTokens toks ["empresas", "privadas"] ||
+    contemSubseqTokens toks ["sociedade", "empresaria"] ||
+    contemSubseqTokens toks ["sociedades", "empresarias"] ||
+    toks.any fun t =>
+      t == "ltda" || t == "eireli" || t == "s/a" || t == "empresarial"
+  let temPf :=
+    contemSubseqTokens toks ["pessoa", "fisica"] ||
+    contemSubseqTokens toks ["produtor", "rural"] ||
+    contemSubseqTokens toks ["agricultor", "familiar"]
+  let hits : List (BrLaw.Regras.NaturezaBeneficiarioLRFArt26 × Bool) :=
+    (if temComFins then [(.entidadePrivada, true)] else []) ++
+    (if temSemFins then [(.entidadePrivada, false)] else []) ++
+    (if temPf then [(.pessoaFisica, false)] else [])
+  match hits with
+  | [b] => some b
+  | _ => none
+
+private def extrairAnosExercicioAncoradosLrf26 (toks : List String) : List Nat :=
+  let rec go (rest : List String) (acc : List Nat) : List Nat :=
+    match rest with
+    | [] => acc.reverse
+    | "exercicio" :: "financeiro" :: "de" :: y :: tail
+    | "exercicio" :: "de" :: y :: tail
+    | "exercicio" :: "financeiro" :: y :: tail
+    | "exercicio" :: y :: tail
+    | "orcamento" :: "anual" :: "de" :: y :: tail
+    | "orcamento" :: "de" :: y :: tail
+    | "ano" :: "de" :: y :: tail =>
+      match decodificarNatDigitos y 4 4 with
+      | some ano =>
+        if 2000 ≤ ano && ano ≤ 2100 then
+          let acc' := if acc.contains ano then acc else ano :: acc
+          go tail acc'
+        else go tail acc
+      | none => go tail acc
+    | _ :: tail => go tail acc
+  go toks []
+
+private def extrairAnoExercicioAncoradoLrf26 (toks : List String) : Option Nat :=
+  match extrairAnosExercicioAncoradosLrf26 toks with
+  | [ano] => some ano
+  | _ => none
+
+private def contemExercicioRelativoLrf26 (toks : List String) : Bool :=
+  contemSubseqTokens toks ["exercicio", "seguinte"] ||
+  contemSubseqTokens toks ["proximo", "exercicio"] ||
+  contemSubseqTokens toks ["exercicio", "subsequente"] ||
+  contemSubseqTokens toks ["exercicios", "subsequentes"] ||
+  contemSubseqTokens toks ["exercicios", "seguintes"] ||
+  contemSubseqTokens toks ["exercicios", "futuros"] ||
+  contemSubseqTokens toks ["ano", "seguinte"] ||
+  contemSubseqTokens toks ["proximo", "ano"]
+
+/-- Decodifica estritamente uma cláusula operativa completa de concessão de subvenção,
+    auxílio, contribuição ou financiamento a beneficiário privado único sob o art. 26 da LRF. -/
+def decodificarConcessaoLrfArt26 (s : String) : Option ConcessaoDecodificadaLrf26 :=
+  let cs := BrLaw.Texto.stringToChars s
+  if !fraseCompletaLrf26Chars cs then none
+  else
+    let toks := tokensLrf26 s
+    if ehClausulaExcluidaConcessaoLrf26 toks then none
+    else
+      let anosEx := extrairAnosExercicioAncoradosLrf26 toks
+      let exercicioAto? : Option (Option Nat) :=
+        match anosEx with
+        | [] =>
+          if contemExercicioRelativoLrf26 toks then none else some none
+        | [ano] => some (some ano)
+        | _ => none
+      match exercicioAto?,
+            decodificarCabecalhoArtigoLrf26 toks,
+            decodificarNaturezaDestinacaoLrf26 toks,
+            decodificarNaturezaBeneficiarioLrf26 toks,
+            extrairValorUnicoBrlLrf26 (dividirTokensLrf26 s) with
+      | some exOpt, some art, some natDest, some (natBen, comFins), some valor =>
+        let (raiz?, multiCnpj) := extrairCnpjUnicoLrf26 s
+        if multiCnpj then none
+        else
+          let ehPeriodico :=
+            toks.any (fun t =>
+              t == "mensal" || t == "mensais" || t == "mensalmente" ||
+              t == "anualmente" || t == "parcela" || t == "parcelas" ||
+              t == "parcelado" || t == "parcelada" ||
+              t == "trimestral" || t == "trimestralmente" ||
+              t == "semestral" || t == "semestralmente" ||
+              t == "quinzenal" || t == "quinzenais" || t == "quinzenalmente") ||
+            contemSubseqTokens toks ["por", "mes"] ||
+            contemSubseqTokens toks ["ao", "mes"] ||
+            contemSubseqTokens toks ["por", "parcela"] ||
+            contemSubseqTokens toks ["cada", "parcela"]
+          some
+            { artigo := art
+              exercicioExplicito := exOpt
+              natureza := natDest
+              beneficiario := natBen
+              ehComFinsLucrativos := comFins
+              valorCentavos := valor
+              finalidade := decodificarFinalidadeUnicaLrf26 toks
+              raizCnpj := raiz?
+              ehValorPeriodico := ehPeriodico }
+      | _, _, _, _, _ => none
+
+private def ehNormaAlteradoraLrf26 (toks : List String) : Bool :=
+  match toks with
+  | "altera" :: _ | "revoga" :: _ | "modifica" :: _ | "acrescenta" :: _ => true
+  | _ =>
+    contemSubseqTokens toks ["altera", "a", "lei"] ||
+    contemSubseqTokens toks ["altera", "dispositivos"] ||
+    contemSubseqTokens toks ["passa", "a", "vigorar"]
+
+private def contemReferenciaSubordinadaLrf26 (toks : List String) : Bool :=
+  contemSubseqTokens toks ["observadas", "as", "diretrizes"] ||
+  contemSubseqTokens toks ["observada", "a", "lei"] ||
+  contemSubseqTokens toks ["nos", "termos", "da", "lei"] ||
+  contemSubseqTokens toks ["conforme", "a", "lei"] ||
+  contemSubseqTokens toks ["de", "acordo", "com", "a", "lei"] ||
+  contemSubseqTokens toks ["em", "conformidade", "com"] ||
+  contemSubseqTokens toks ["em", "consonancia", "com"] ||
+  contemSubseqTokens toks ["atendidas", "as", "diretrizes"] ||
+  contemSubseqTokens toks ["na", "forma", "da", "lei"] ||
+  contemSubseqTokens toks ["previstas", "na", "lei"] ||
+  contemSubseqTokens toks ["prevista", "na", "lei"] ||
+  contemSubseqTokens toks ["constante", "da", "lei"]
+
+/-- Decodifica o exercício financeiro de vigência de uma LDO (nunca usa o ano da sanção
+    como substituto do exercício financeiro; ex.: LDO 5643/2025 para 2026 decodifica `some 2026`).
+    Exige redação instituidora de LDO e rejeita meras remissões subordinadas. -/
+def decodificarExercicioLdoRefLrf26 (s : String) : Option Nat :=
+  let cs := BrLaw.Texto.stringToChars s
+  if cs.isEmpty || cs.length > 512 then none
+  else
+    let toks := tokensLrf26 s
+    if ehNormaAlteradoraLrf26 toks || contemReferenciaSubordinadaLrf26 toks then none
+    else
+      let ehLdo :=
+        contemSubseqTokens toks ["dispoe", "sobre", "as", "diretrizes", "orcamentarias"] ||
+        contemSubseqTokens toks ["estabelece", "as", "diretrizes", "orcamentarias"] ||
+        contemSubseqTokens toks ["estabelecidas", "as", "diretrizes", "orcamentarias"] ||
+        contemSubseqTokens toks ["fixa", "as", "diretrizes", "orcamentarias"] ||
+        contemSubseqTokens toks ["aprova", "as", "diretrizes", "orcamentarias"] ||
+        contemSubseqTokens toks ["institui", "as", "diretrizes", "orcamentarias"] ||
+        contemSubseqTokens toks ["diretrizes", "orcamentarias", "da", "administracao"] ||
+        contemSubseqTokens toks ["diretrizes", "orcamentarias", "do", "municipio"] ||
+        contemSubseqTokens toks ["diretrizes", "para", "a", "elaboracao", "da", "lei", "orcamentaria"] ||
+        contemSubseqTokens toks ["diretrizes", "para", "elaboracao", "da", "lei", "orcamentaria"] ||
+        contemSubseqTokens toks ["lei", "de", "diretrizes", "orcamentarias", "para"]
+      if !ehLdo then none
+      else extrairAnoExercicioAncoradoLrf26 toks
+
+/-- Decodifica `(exercicio, ehLoa)` de uma LOA (`ehLoa = true`) ou lei de crédito adicional
+    (`ehLoa = false`). -/
+def decodificarExercicioOrcamentoRefLrf26 (s : String) (dataRef : Dia) : Option (Nat × Bool) :=
+  let cs := BrLaw.Texto.stringToChars s
+  if cs.isEmpty || cs.length > 512 then none
+  else
+    let toks := tokensLrf26 s
+    if ehNormaAlteradoraLrf26 toks || contemReferenciaSubordinadaLrf26 toks then none
+    else
+      let ehLoa :=
+        contemSubseqTokens toks ["estima", "a", "receita", "e", "fixa", "a", "despesa"] ||
+        contemSubseqTokens toks ["estimado", "o", "orcamento", "anual"] ||
+        contemSubseqTokens toks ["dispoe", "sobre", "a", "lei", "orcamentaria", "anual"] ||
+        contemSubseqTokens toks ["aprova", "o", "orcamento", "anual"] ||
+        contemSubseqTokens toks ["orcamento", "anual", "do", "municipio", "para"]
+      let ehCredito :=
+        contemSubseqTokens toks ["credito", "adicional"] ||
+        contemSubseqTokens toks ["credito", "especial"] ||
+        contemSubseqTokens toks ["credito", "suplementar"]
+      if ehLoa then
+        (extrairAnoExercicioAncoradoLrf26 toks).map (fun ano => (ano, true))
+      else if ehCredito then
+        match extrairAnoExercicioAncoradoLrf26 toks with
+        | some ano => some (ano, false)
+        | none =>
+          let usaVigente :=
+            contemSubseqTokens toks ["orcamento", "vigente"] ||
+            contemSubseqTokens toks ["orcamento", "em", "vigor"] ||
+            contemSubseqTokens toks ["corrente", "exercicio"] ||
+            contemSubseqTokens toks ["presente", "exercicio"] ||
+            contemSubseqTokens toks ["orcamento", "do", "exercicio"]
+          let anoRef := dataRef / 10000
+          if usaVigente && 2000 ≤ anoRef && anoRef ≤ 2100 then some (anoRef, false) else none
+      else
+        none
+
+private def contemRessalvaOuExcecaoLrf26 (toks : List String) : Bool :=
+  toks.any (fun t =>
+    t == "salvo" || t == "exceto" || t == "ressalvado" || t == "ressalvada" ||
+    t == "ressalvados" || t == "ressalvadas" || t == "excetuado" || t == "excetuada" ||
+    t == "excetuados" || t == "excetuadas" || t == "excetua-se" || t == "excetuam-se" ||
+    t == "excetuando-se") ||
+  contemSubseqTokens toks ["desde", "que"] ||
+  contemSubseqTokens toks ["podendo", "ser", "ultrapassado"] ||
+  contemSubseqTokens toks ["mediante", "autorizacao"] ||
+  contemSubseqTokens toks ["nao", "se", "aplica"] ||
+  contemSubseqTokens toks ["nao", "se", "aplicam"] ||
+  contemSubseqTokens toks ["a", "excecao"] ||
+  contemSubseqTokens toks ["com", "excecao"]
+
+private def contemSinalSubvencaoLrf26 (toks : List String) : Bool :=
+  toks.any fun t =>
+    t == "subvencao" || t == "subvencoes" || t == "auxilio" || t == "auxilios" ||
+    t == "contribuicao" || t == "contribuicoes" || t == "transferencia" ||
+    t == "transferencias" || t == "repasse" || t == "repasses"
+
+private def contemSinalLdoLrf26 (toks : List String) : Bool :=
+  contemSinalSubvencaoLrf26 toks ||
+  toks.any (fun t =>
+    t == "emprestimo" || t == "emprestimos" ||
+    t == "financiamento" || t == "financiamentos") ||
+  contemSubseqTokens toks ["cobertura", "de", "deficit"] ||
+  contemSubseqTokens toks ["cobertura", "de", "deficits"] ||
+  contemSubseqTokens toks ["participacao", "no", "capital"] ||
+  contemSubseqTokens toks ["constituicao", "de", "capital"] ||
+  contemSubseqTokens toks ["aumento", "de", "capital"] ||
+  contemSubseqTokens toks ["destinacao", "de", "recursos"] ||
+  contemSubseqTokens toks ["recursos", "publicos"]
+
+private def naturezaCompativelLdoLrf26
+    (nat : BrLaw.Regras.NaturezaDestinacaoLRFArt26) (toks : List String) : Bool :=
+  let temGenerico :=
+    contemSubseqTokens toks ["destinacao", "de", "recursos"] ||
+    contemSubseqTokens toks ["recursos", "publicos"] ||
+    toks.any (fun t =>
+      t == "transferencia" || t == "transferencias" ||
+      t == "repasse" || t == "repasses")
+  match nat with
+  | .subvencaoOuAuxilioPrivado =>
+    temGenerico ||
+    toks.any (fun t =>
+      t == "subvencao" || t == "subvencoes" ||
+      t == "auxilio" || t == "auxilios" ||
+      t == "contribuicao" || t == "contribuicoes")
+  | .coberturaDeficitOuNecessidade =>
+    temGenerico ||
+    contemSubseqTokens toks ["cobertura", "de", "deficit"] ||
+    contemSubseqTokens toks ["cobertura", "de", "deficits"] ||
+    contemSubseqTokens toks ["cobrir", "deficit"]
+  | .emprestimoOuFinanciamento =>
+    temGenerico ||
+    toks.any (fun t =>
+      t == "emprestimo" || t == "emprestimos" ||
+      t == "financiamento" || t == "financiamentos")
+  | .participacaoCapital =>
+    temGenerico ||
+    contemSubseqTokens toks ["participacao", "no", "capital"] ||
+    contemSubseqTokens toks ["constituicao", "de", "capital"] ||
+    contemSubseqTokens toks ["aumento", "de", "capital"]
+  | _ => false
+
+/-- Decodifica cláusula de vedação expressa e incondicional na LDO. -/
+def decodificarVedacaoLdoLrf26 (s : String) : Option BrLaw.Regras.AlvoVedacaoLdoLRFArt26 :=
+  let cs := BrLaw.Texto.stringToChars s
+  if !fraseCompletaLrf26Chars cs then none
+  else
+    let toks := tokensLrf26 s
+    let temVedacaoNegada :=
+      contemSubseqTokens toks ["nao", "e", "vedada"] ||
+      contemSubseqTokens toks ["nao", "e", "vedado"] ||
+      contemSubseqTokens toks ["nao", "fica", "vedada"] ||
+      contemSubseqTokens toks ["nao", "fica", "vedado"] ||
+      contemSubseqTokens toks ["nao", "sao", "vedadas"] ||
+      contemSubseqTokens toks ["nao", "sao", "vedados"] ||
+      contemSubseqTokens toks ["nao", "e", "proibida"] ||
+      contemSubseqTokens toks ["nao", "e", "proibido"] ||
+      contemSubseqTokens toks ["nao", "fica", "proibida"] ||
+      contemSubseqTokens toks ["nao", "fica", "proibido"] ||
+      contemSubseqTokens toks ["deixa", "de", "ser", "vedada"] ||
+      contemSubseqTokens toks ["deixa", "de", "ser", "vedado"]
+    if contemRessalvaOuExcecaoLrf26 toks || temVedacaoNegada || !contemSinalLdoLrf26 toks then none
+    else
+      let temVedacao :=
+        contemSubseqTokens toks ["fica", "vedada"] ||
+        contemSubseqTokens toks ["fica", "vedado"] ||
+        contemSubseqTokens toks ["e", "vedada"] ||
+        contemSubseqTokens toks ["e", "vedado"] ||
+        contemSubseqTokens toks ["sao", "vedadas"] ||
+        contemSubseqTokens toks ["sao", "vedados"] ||
+        contemSubseqTokens toks ["vedada", "a", "concessao"] ||
+        contemSubseqTokens toks ["vedado", "o", "repasse"] ||
+        contemSubseqTokens toks ["vedada", "a", "destinacao"] ||
+        contemSubseqTokens toks ["vedada", "a", "transferencia"] ||
+        contemSubseqTokens toks ["nao", "podera", "conceder"] ||
+        contemSubseqTokens toks ["nao", "poderao", "ser", "concedidas"] ||
+        toks.any (fun t => t == "veda-se" || t == "proibida" || t == "proibido")
+      if !temVedacao then none
+      else
+        let temComFins :=
+          contemSubseqTokens toks ["com", "fins", "lucrativos"] ||
+          contemSubseqTokens toks ["empresas", "privadas"] ||
+          contemSubseqTokens toks ["sociedades", "empresarias"]
+        let temSemFins := contemSubseqTokens toks ["sem", "fins", "lucrativos"]
+        let fin? := decodificarFinalidadeUnicaLrf26 toks
+        if temComFins && !temSemFins && fin?.isNone then
+          some .entidadeComFinsLucrativos
+        else if !temComFins then
+          match fin? with
+          | some f => some (.finalidadeVedada f)
+          | none => none
+        else
+          none
+
+/-- Decodifica teto monetário individual (por entidade/concessão) expresso e incondicional na LDO.
+    Rejeita tetos mensais/periódicos, tetos globais de orçamento, tetos restritos a setor/entidade
+    específicos e cláusulas com ressalvas. -/
+def decodificarTetoLdoLrf26 (s : String) : Option Nat :=
+  let cs := BrLaw.Texto.stringToChars s
+  if !fraseCompletaLrf26Chars cs then none
+  else
+    let toks := tokensLrf26 s
+    let temPeriodicoOuGlobal :=
+      toks.any (fun t =>
+        t == "mensal" || t == "mensais" || t == "mensalmente" ||
+        t == "trimestral" || t == "trimestralmente" ||
+        t == "semestral" || t == "semestralmente" ||
+        t == "global" || t == "minimo" || t == "minima") ||
+      contemSubseqTokens toks ["por", "mes"] ||
+      contemSubseqTokens toks ["ao", "mes"] ||
+      contemSubseqTokens toks ["total", "global"] ||
+      contemSubseqTokens toks ["conjunto", "das", "entidades"] ||
+      contemSubseqTokens toks ["totalidade", "das", "entidades"]
+    let temTetoNegado :=
+      contemSubseqTokens toks ["nao", "se", "limita"] ||
+      contemSubseqTokens toks ["sem", "limite"] ||
+      contemSubseqTokens toks ["nao", "esta", "limitada"] ||
+      contemSubseqTokens toks ["nao", "esta", "limitado"]
+    let temEscopoRestrito :=
+      (decodificarFinalidadeUnicaLrf26 toks).isSome ||
+      contemSubseqTokens toks ["com", "fins", "lucrativos"] ||
+      (extrairCnpjUnicoLrf26 s) != (none, false)
+    if contemRessalvaOuExcecaoLrf26 toks || temPeriodicoOuGlobal ||
+       temTetoNegado || temEscopoRestrito || !contemSinalLdoLrf26 toks then none
+    else
+      let temTeto :=
+        contemSubseqTokens toks ["limite", "maximo"] ||
+        contemSubseqTokens toks ["valor", "maximo"] ||
+        contemSubseqTokens toks ["teto", "maximo"] ||
+        contemSubseqTokens toks ["nao", "podera", "exceder"] ||
+        contemSubseqTokens toks ["nao", "podera", "ultrapassar"] ||
+        contemSubseqTokens toks ["nao", "poderao", "exceder"] ||
+        contemSubseqTokens toks ["nao", "poderao", "ultrapassar"] ||
+        contemSubseqTokens toks ["limitada", "a"] ||
+        contemSubseqTokens toks ["limitado", "a"] ||
+        contemSubseqTokens toks ["limitadas", "a"] ||
+        contemSubseqTokens toks ["limitados", "a"] ||
+        contemSubseqTokens toks ["limitada", "ao", "valor"] ||
+        contemSubseqTokens toks ["limitado", "ao", "valor"] ||
+        contemSubseqTokens toks ["ate", "o", "limite"] ||
+        contemSubseqTokens toks ["no", "maximo"]
+      let temEscopoIndividual :=
+        contemSubseqTokens toks ["por", "entidade"] ||
+        contemSubseqTokens toks ["por", "beneficiaria"] ||
+        contemSubseqTokens toks ["por", "beneficiario"] ||
+        contemSubseqTokens toks ["por", "instituicao"] ||
+        contemSubseqTokens toks ["por", "associacao"] ||
+        contemSubseqTokens toks ["por", "organizacao"] ||
+        contemSubseqTokens toks ["por", "concessao"] ||
+        contemSubseqTokens toks ["cada", "entidade"] ||
+        contemSubseqTokens toks ["cada", "subvencao"] ||
+        contemSubseqTokens toks ["cada", "auxilio"] ||
+        contemSubseqTokens toks ["cada", "repasse"] ||
+        toks.contains "individual"
+      if !temTeto || !temEscopoIndividual then none
+      else extrairValorUnicoBrlLrf26 (dividirTokensLrf26 s)
+
+private def contemSinalExclusividadeDotacaoLrf26 (toks : List String) : Bool :=
+  let temNegacao :=
+    contemSubseqTokens toks ["nao", "exclusivamente"] ||
+    contemSubseqTokens toks ["nao", "unicamente"] ||
+    contemSubseqTokens toks ["nao", "e", "exclusiva"] ||
+    contemSubseqTokens toks ["nao", "e", "exclusivo"] ||
+    contemSubseqTokens toks ["nao", "se", "destina", "exclusivamente"] ||
+    contemSubseqTokens toks ["nao", "restrita"] ||
+    contemSubseqTokens toks ["nao", "restrito"] ||
+    contemSubseqTokens toks ["nao", "somente"] ||
+    contemSubseqTokens toks ["nao", "apenas"]
+  if temNegacao then false
+  else
+    toks.any (fun t => t == "exclusivamente" || t == "unicamente") ||
+    contemSubseqTokens toks ["somente", "para"] ||
+    contemSubseqTokens toks ["especificamente", "para"] ||
+    contemSubseqTokens toks ["beneficiaria", "exclusiva"] ||
+    contemSubseqTokens toks ["beneficiario", "exclusivo"] ||
+    contemSubseqTokens toks ["restrita", "a"] ||
+    contemSubseqTokens toks ["restrito", "a"] ||
+    contemSubseqTokens toks ["vedada", "a", "transferencia", "a", "outra"] ||
+    contemSubseqTokens toks ["vedado", "o", "repasse", "a", "outra"] ||
+    contemSubseqTokens toks ["vedada", "a", "aplicacao", "em", "outra"] ||
+    contemSubseqTokens toks ["vedada", "a", "utilizacao", "em", "outra"]
+
+private def contemSinalBeneficiarioExclusivoDotacaoLrf26 (toks : List String) : Bool :=
+  contemSubseqTokens toks ["exclusivamente", "a", "associacao"] ||
+  contemSubseqTokens toks ["exclusivamente", "ao", "clube"] ||
+  contemSubseqTokens toks ["exclusivamente", "a", "entidade"] ||
+  contemSubseqTokens toks ["exclusivamente", "ao", "instituto"] ||
+  contemSubseqTokens toks ["exclusivamente", "a", "fundacao"] ||
+  contemSubseqTokens toks ["exclusivamente", "a", "empresa"] ||
+  contemSubseqTokens toks ["exclusivamente", "a", "apae"] ||
+  contemSubseqTokens toks ["beneficiaria", "exclusiva"] ||
+  contemSubseqTokens toks ["beneficiario", "exclusivo"]
+
+/-- Decodifica `(ano, numero)` da URN canônica `...:YYYY[-MM-DD];NUM`. -/
+def decodificarAnoNumeroUrnLrf26 (urn : String) : Option (Nat × Nat) :=
+  match (splitCharLrf26 ':' urn).reverse with
+  | last :: _ =>
+    match splitCharLrf26 ';' last with
+    | [dataPart, numPart] =>
+      let anoChars := (BrLaw.Texto.stringToChars dataPart).take 4
+      match decodificarNatDigitos (String.ofList anoChars) 4 4,
+            decodificarNatDigitos numPart 1 8 with
+      | some ano, some num => some (ano, num)
+      | _, _ => none
+    | _ => none
+  | [] => none
+
+private def decodificarNumeroLeiBarraAnoLrf26 (tok : String) : Option (Nat × Nat) :=
+  let limpo := limparBordaLrf26 tok
+  match splitCharLrf26 '/' limpo with
+  | [numStr, anoStr] =>
+    let numDigs := (BrLaw.Texto.stringToChars numStr).filter (· != '.')
+    match decodificarNatDigitos (String.ofList numDigs) 1 8,
+          decodificarNatDigitos anoStr 4 4 with
+    | some num, some ano =>
+      if 1900 ≤ ano && ano ≤ 2100 then some (ano, num) else none
+    | _, _ => none
+  | _ => none
+
+private def ehCitacaoLeiFederalConhecidaLrf26 (ano num : Nat) : Bool :=
+  (ano == 1964 && num == 4320) ||
+  (ano == 2000 && num == 101) ||
+  (ano == 2014 && num == 13019) ||
+  (ano == 1993 && num == 8666) ||
+  (ano == 2021 && num == 14133)
+
+/-- Extrai eventual citação expressa a lei municipal (`Lei [Municipal] [nº] N/YYYY`) em um recorte
+    de dotação. Retorna:
+    - `some none` quando não há citação a lei municipal específica;
+    - `some (some (ano, num))` quando há exatamente uma lei municipal citada;
+    - `none` quando há 2+ leis municipais distintas citadas (ambíguo: falha fechada). -/
+def decodificarCitacaoLeiMunicipalLrf26 (s : String) : Option (Option (Nat × Nat)) :=
+  let rawToks := dividirTokensLrf26 s
+  let rec go (rest : List String) (leiWin : Nat) (acc : List (Nat × Nat)) :
+      Option (Option (Nat × Nat)) :=
+    match rest with
+    | [] =>
+      match acc with
+      | [] => some none
+      | [par] => some (some par)
+      | _ => none
+    | tok :: tail =>
+      let norm := limparTokenCarreiraLrf tok
+      let ehLei := norm == "lei"
+      let ehPreench :=
+        norm == "municipal" || norm == "ordinaria" || norm == "orcamentaria" ||
+        norm == "anual" || norm == "n" || norm == "nº" || norm == "n°" ||
+        norm == "no" || norm == "numero"
+      let leiWin' :=
+        if ehLei then 5
+        else if leiWin > 0 && ehPreench then leiWin - 1
+        else 0
+      if leiWin > 0 then
+        match decodificarNumeroLeiBarraAnoLrf26 tok with
+        | some (ano, num) =>
+          if ehCitacaoLeiFederalConhecidaLrf26 ano num then
+            go tail 0 acc
+          else
+            let acc' := if acc.contains (ano, num) then acc else (ano, num) :: acc
+            go tail 0 acc'
+        | none => go tail leiWin' acc
+      else
+        go tail leiWin' acc
+  go rawToks 0 []
+
+private def extrairArtigosCitadosCorpoLrf26 (toks : List String) : List Nat :=
+  let corpo :=
+    match toks with
+    | "art" :: _ :: rest | "artigo" :: _ :: rest => rest
+    | _ => toks
+  let rec go (rest : List String) (acc : List Nat) : List Nat :=
+    match rest with
+    | [] => acc.reverse
+    | "art" :: num :: tail | "artigo" :: num :: tail =>
+      match artigoCabecalhoCarreiraLrf num with
+      | some n =>
+        let acc' := if acc.contains n then acc else n :: acc
+        go tail acc'
+      | none => go tail acc
+    | _ :: tail => go tail acc
+  go corpo []
+
+private def vinculaDotacaoAtoLrf26
+    (artigo : Nat) (evConcessao evDot : FonteTrecho)
+    (csDot : List Char) : Bool :=
+  if mesmoRecorteLrf evConcessao evDot then
+    evDot.ponteiroJson == "" && evDot.trechoPartes.isEmpty
+  else
+    let toksDot := tokensLrf26 evDot.trechoExato
+    let artsCitados := extrairArtigosCitadosCorpoLrf26 toksDot
+    if !artsCitados.isEmpty then
+      artsCitados.contains artigo
+    else
+      let rawDot := tokenizarNormChars csDot
+      let cleanDot := tokensLimposChars rawDot
+      let citaEstaLei :=
+        contemSubseqTokens toksDot ["desta", "lei"] ||
+        contemSubseqTokens toksDot ["presente", "lei"]
+      vinculaAoArtigoChars artigo evConcessao evDot csDot rawDot cleanDot ||
+        (evConcessao.fim ≤ evDot.inicio && citaEstaLei)
+
+/-- Verificador booleano para `subvencao_lrf_art26`.
+    Decodifica os fatos da concessão e da norma de referência (LDO ou LOA/crédito)
+    diretamente dos recortes de `FonteTrecho`, constrói `AtoSubvencaoLRFArt26` apenas
+    com valores decodificados e valida `BrLaw.Regras.violaLrfArt26`. -/
+def checkSubvencaoLrfArt26
+    (evSancao evData evConcessao : FonteTrecho)
+    (evDotacaoAto : Option FonteTrecho)
+    (evSancaoRef evDataRef evExercicioRef evNormaRef : FonteTrecho)
+    (dataAto dataRef : Dia)
+    (artigo : Nat)
+    (naturezaDestinacao : BrLaw.Regras.NaturezaDestinacaoLRFArt26)
+    (naturezaBeneficiario : BrLaw.Regras.NaturezaBeneficiarioLRFArt26)
+    (valorCentavos : Nat)
+    (contradicao : BrLaw.Regras.ContradicaoLRFArt26) : Bool :=
+  let metaAtoOk :=
+    evSancao.papel == "formula_sancao" &&
+    evData.papel == "data_norma" &&
+    evConcessao.papel == "concessao_subvencao" &&
+    evData.tipoFonte == .catalogoSapl &&
+    evData.ponteiroJson == "/data" &&
+    recorteTextoLrf evSancao &&
+    recorteCatalogoLrf evData &&
+    mesmaFonteTextoCatalogo evSancao evData &&
+    mesmoTexto evSancao evConcessao &&
+    evSancao.fim ≤ evConcessao.inicio &&
+    ehFormulaSancao evSancao.trechoExato &&
+    decodificarDataSancao evData.trechoExato == some dataAto
+  let metaRefOk :=
+    evSancaoRef.papel == "formula_sancao_referencia" &&
+    evDataRef.papel == "data_norma_referencia" &&
+    evExercicioRef.papel == "exercicio_referencia" &&
+    evDataRef.tipoFonte == .catalogoSapl &&
+    evDataRef.ponteiroJson == "/data" &&
+    evDataRef.urn != evData.urn &&
+    recorteTextoLrf evSancaoRef &&
+    recorteCatalogoLrf evDataRef &&
+    recorteTextoLrf evExercicioRef &&
+    mesmaFonteTextoCatalogo evSancaoRef evDataRef &&
+    mesmoTexto evSancaoRef evExercicioRef &&
+    mesmoTexto evSancaoRef evNormaRef &&
+    evSancaoRef.fim ≤ evNormaRef.inicio &&
+    ehFormulaSancao evSancaoRef.trechoExato &&
+    decodificarDataSancao evDataRef.trechoExato == some dataRef
+  if !metaAtoOk || !metaRefOk then false
+  else
+    let csConc := BrLaw.Texto.stringToChars evConcessao.trechoExato
+    let csRef := BrLaw.Texto.stringToChars evNormaRef.trechoExato
+    if !recorteTextoLrfComChars evConcessao csConc ||
+       !recorteTextoLrfComChars evNormaRef csRef then false
+    else
+      match decodificarConcessaoLrfArt26 evConcessao.trechoExato with
+      | none => false
+      | some conc =>
+        if conc.artigo != artigo ||
+           conc.natureza != naturezaDestinacao ||
+           conc.beneficiario != naturezaBeneficiario ||
+           conc.valorCentavos != valorCentavos then false
+        else
+          let exercicioAto := conc.exercicioExplicito.getD (dataAto / 10000)
+          let contraDec? : Option BrLaw.Regras.ContradicaoLRFArt26 :=
+            match contradicao with
+            | .vedacaoExpressaLdo _ _ _ =>
+              if evDotacaoAto.isSome || evNormaRef.papel != "clausula_ldo" then none
+              else
+                let toksRef := tokensLrf26 evNormaRef.trechoExato
+                if !naturezaCompativelLdoLrf26 conc.natureza toksRef then none
+                else
+                  match decodificarExercicioLdoRefLrf26 evExercicioRef.trechoExato,
+                        decodificarVedacaoLdoLrf26 evNormaRef.trechoExato with
+                  | some exLdo, some alvoVedado =>
+                    let alvoAto? : Option BrLaw.Regras.AlvoVedacaoLdoLRFArt26 :=
+                      match alvoVedado with
+                      | .entidadeComFinsLucrativos =>
+                        if conc.ehComFinsLucrativos then some .entidadeComFinsLucrativos else none
+                      | .finalidadeVedada _ =>
+                        conc.finalidade.map .finalidadeVedada
+                    match alvoAto? with
+                    | some alvoAto => some (.vedacaoExpressaLdo exLdo alvoAto alvoVedado)
+                    | none => none
+                  | _, _ => none
+            | .tetoValorLdoExcedido _ _ =>
+              if evDotacaoAto.isSome || evNormaRef.papel != "clausula_ldo" ||
+                 conc.ehValorPeriodico then none
+              else
+                let toksRef := tokensLrf26 evNormaRef.trechoExato
+                if !naturezaCompativelLdoLrf26 conc.natureza toksRef then none
+                else
+                  match decodificarExercicioLdoRefLrf26 evExercicioRef.trechoExato,
+                        decodificarTetoLdoLrf26 evNormaRef.trechoExato with
+                  | some exLdo, some teto =>
+                    some (.tetoValorLdoExcedido exLdo teto)
+                  | _, _ => none
+            | .dotacaoBeneficiarioDivergente _ _ _ _ _ _ =>
+              if evNormaRef.papel != "dotacao_orcamento" ||
+                 !fraseCompletaLrf26Chars csRef then none
+              else
+                match evDotacaoAto,
+                      decodificarExercicioOrcamentoRefLrf26 evExercicioRef.trechoExato dataRef with
+                | some evDot, some (exOrc, ehLoa) =>
+                  let csDot := BrLaw.Texto.stringToChars evDot.trechoExato
+                  let citOk :=
+                    match decodificarCitacaoLeiMunicipalLrf26 evDot.trechoExato with
+                    | some none => ehLoa
+                    | some (some parCit) => decodificarAnoNumeroUrnLrf26 evDataRef.urn == some parCit
+                    | none => false
+                  if evDot.papel != "dotacao_citada_ato" ||
+                     !mesmoTexto evSancao evDot ||
+                     !recorteTextoLrfComChars evDot csDot ||
+                     !fraseCompletaLrf26Chars csDot ||
+                     !vinculaDotacaoAtoLrf26 conc.artigo evConcessao evDot csDot ||
+                     !citOk then none
+                  else
+                    let toksRef := tokensLrf26 evNormaRef.trechoExato
+                    let exclusiva := contemSinalExclusividadeDotacaoLrf26 toksRef
+                    let (raizOrc?, multiOrc) := extrairCnpjUnicoLrf26 evNormaRef.trechoExato
+                    if !exclusiva || multiOrc then none
+                    else
+                      match decodificarChaveDotacaoLrf26 evDot.trechoExato,
+                            decodificarChaveDotacaoLrf26 evNormaRef.trechoExato,
+                            conc.raizCnpj,
+                            raizOrc? with
+                      | some chaveAto, some chaveOrc, some raizAto, some raizOrc =>
+                        some (.dotacaoBeneficiarioDivergente
+                          exOrc chaveAto chaveOrc raizAto raizOrc exclusiva)
+                      | _, _, _, _ => none
+                | _, _ => none
+            | .dotacaoFinalidadeDivergente _ _ _ _ _ _ =>
+              if evNormaRef.papel != "dotacao_orcamento" ||
+                 !fraseCompletaLrf26Chars csRef then none
+              else
+                match evDotacaoAto,
+                      decodificarExercicioOrcamentoRefLrf26 evExercicioRef.trechoExato dataRef with
+                | some evDot, some (exOrc, ehLoa) =>
+                  let csDot := BrLaw.Texto.stringToChars evDot.trechoExato
+                  let citOk :=
+                    match decodificarCitacaoLeiMunicipalLrf26 evDot.trechoExato with
+                    | some none => ehLoa
+                    | some (some parCit) => decodificarAnoNumeroUrnLrf26 evDataRef.urn == some parCit
+                    | none => false
+                  if evDot.papel != "dotacao_citada_ato" ||
+                     !mesmoTexto evSancao evDot ||
+                     !recorteTextoLrfComChars evDot csDot ||
+                     !fraseCompletaLrf26Chars csDot ||
+                     !vinculaDotacaoAtoLrf26 conc.artigo evConcessao evDot csDot ||
+                     !citOk then none
+                  else
+                    let toksRef := tokensLrf26 evNormaRef.trechoExato
+                    let exclusiva := contemSinalExclusividadeDotacaoLrf26 toksRef
+                    let temBeneficiarioExclusivo :=
+                      (extrairCnpjUnicoLrf26 evNormaRef.trechoExato) != (none, false) ||
+                      contemSinalBeneficiarioExclusivoDotacaoLrf26 toksRef
+                    if !exclusiva || temBeneficiarioExclusivo then none
+                    else
+                      match decodificarChaveDotacaoLrf26 evDot.trechoExato,
+                            decodificarChaveDotacaoLrf26 evNormaRef.trechoExato,
+                            conc.finalidade,
+                            decodificarFinalidadeUnicaLrf26 toksRef with
+                      | some chaveAto, some chaveOrc, some finAto, some finOrc =>
+                        some (.dotacaoFinalidadeDivergente
+                          exOrc chaveAto chaveOrc finAto finOrc exclusiva)
+                      | _, _, _, _ => none
+                | _, _ => none
+          match contraDec? with
+          | none => false
+          | some contraDec =>
+            let ato : BrLaw.Regras.AtoSubvencaoLRFArt26 :=
+              { dataSancao := dataAto
+                dataReferencia := dataRef
+                exercicio := exercicioAto
+                natureza := conc.natureza
+                beneficiario := conc.beneficiario
+                autorizacao := .leiEspecificaComIdentificacao
+                excecao := .nenhuma
+                valorCentavos := conc.valorCentavos
+                contradicao := contraDec }
+            contraDec == contradicao && BrLaw.Regras.violaLrfArt26 ato
+
+/-- Evidência verificada pelo kernel para `subvencao_lrf_art26`. -/
+def SubvencaoLrfArt26Confere
+    (evSancao evData evConcessao : FonteTrecho)
+    (evDotacaoAto : Option FonteTrecho)
+    (evSancaoRef evDataRef evExercicioRef evNormaRef : FonteTrecho)
+    (dataAto dataRef : Dia)
+    (artigo : Nat)
+    (naturezaDestinacao : BrLaw.Regras.NaturezaDestinacaoLRFArt26)
+    (naturezaBeneficiario : BrLaw.Regras.NaturezaBeneficiarioLRFArt26)
+    (valorCentavos : Nat)
+    (contradicao : BrLaw.Regras.ContradicaoLRFArt26) : Prop :=
+  checkSubvencaoLrfArt26
+    evSancao evData evConcessao evDotacaoAto
+    evSancaoRef evDataRef evExercicioRef evNormaRef
+    dataAto dataRef artigo naturezaDestinacao naturezaBeneficiario
+    valorCentavos contradicao = true
+
+instance
+    (evSancao evData evConcessao : FonteTrecho)
+    (evDotacaoAto : Option FonteTrecho)
+    (evSancaoRef evDataRef evExercicioRef evNormaRef : FonteTrecho)
+    (dataAto dataRef : Dia)
+    (artigo : Nat)
+    (naturezaDestinacao : BrLaw.Regras.NaturezaDestinacaoLRFArt26)
+    (naturezaBeneficiario : BrLaw.Regras.NaturezaBeneficiarioLRFArt26)
+    (valorCentavos : Nat)
+    (contradicao : BrLaw.Regras.ContradicaoLRFArt26) :
+    Decidable (SubvencaoLrfArt26Confere
+      evSancao evData evConcessao evDotacaoAto
+      evSancaoRef evDataRef evExercicioRef evNormaRef
+      dataAto dataRef artigo naturezaDestinacao naturezaBeneficiario
+      valorCentavos contradicao) :=
+  inferInstanceAs (Decidable (_ = true))
+
 end BrLaw.Evidencia
