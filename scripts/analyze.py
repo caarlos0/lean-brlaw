@@ -5286,7 +5286,11 @@ def is_supported_numeral_quote_strict(quote: str) -> bool:
 
 
 from scripts.parsers.creditos import (  # noqa: E402, F401
+    AuthAusenciaResumo,
+    CursorAusencia,
+    decode_credito_ausencia_strict,
     decode_credito_positivo_strict,
+    trace_credito_ausencia_partes_strict,
 )
 
 

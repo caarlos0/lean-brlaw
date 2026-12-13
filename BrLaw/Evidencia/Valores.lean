@@ -2827,4 +2827,1314 @@ example : ¬ CreditoAdicionalPositivoExtraidoConfere
       "Artigo 3º - Cobertura do Crédito Adicional Especial do Artigo anterior por redução parcial das dotações:\n4.4.90.51.0000 - Obras R$ 2.132,27\n4.4.90.52.0000 - Equip. 7.897,15\nArtigo 4º - Vigência.\n")
     (.coberturaInsuficiente .brl 1020942 213227) := by decide +kernel
 
+/-! ### Evidência verificada de ausência fechada em texto integral (Wave 3 / Issue 7) -/
+
+/-- Observação de ausência fechada verificada no kernel sobre o snapshot completo da norma
+    para `credito_adicional_sem_fonte_ou_ilimitado` (Wave 3 / Issue 7).
+    - `fonteAusenteComTeto`: teto monetário único decodificado e ausência fechada de fonte no ato.
+    - `fonteAusenteTetoIndefinido`: fórmula/remissão de custo na autorização (teto não provado ilimitado)
+      e ausência fechada de fonte no ato (CF/88 art. 167, V).
+    - `fonteETetoAusentes`: ausência fechada de fonte e de teto/fórmula/índice no ato
+      (CF/88 art. 167, V e VII). -/
+inductive ObservacaoCreditoAusencia where
+  | fonteAusenteComTeto (moeda : BrLaw.Texto.Moeda) (tetoCentavos : Nat)
+  | fonteAusenteTetoIndefinido
+  | fonteETetoAusentes
+deriving Repr, DecidableEq
+
+/-- Projeta uma observação de ausência verificada para `BrLaw.Regras.CreditoAdicionalLegal`
+    preservando `tetoIndefinido` arbitrário no ramo de teto por fórmula/remissão. -/
+def ObservacaoCreditoAusencia.paraRegraComTeto
+    (obs : ObservacaoCreditoAusencia) (tetoIndefinido : Option Nat) :
+    BrLaw.Regras.CreditoAdicionalLegal :=
+  match obs with
+  | .fonteAusenteComTeto _ teto =>
+    { ehLoa := false, ehExtraordinario := false, tetoCentavos := some teto, fonte := .ausente }
+  | .fonteAusenteTetoIndefinido =>
+    { ehLoa := false, ehExtraordinario := false, tetoCentavos := tetoIndefinido, fonte := .ausente }
+  | .fonteETetoAusentes =>
+    { ehLoa := false, ehExtraordinario := false, tetoCentavos := none, fonte := .ausente }
+
+/-- Seção estrutural derivada pelo próprio kernel durante o scan integral do ato. -/
+inductive SecaoNormaAusencia where
+  | preambulo
+  | operativo
+  | posVigencia
+deriving Repr, DecidableEq
+
+/-- Classificação fechada do teto de uma cláusula de autorização no scan integral. -/
+inductive TetoAusencia where
+  | monetario (moeda : BrLaw.Texto.Moeda) (valorCentavos : Nat)
+  | indefinidoFormula
+  | ausenteConfirmado
+deriving Repr, DecidableEq
+
+/-- Resumo mínimo de uma cláusula de autorização decodificada no corpo operativo. -/
+structure AuthAusenciaResumo where
+  tipo : TipoCreditoAdicional
+  teto : TetoAusencia
+deriving Repr, DecidableEq
+
+/-- Estado determinístico e invariante à fronteira de chunks (`trechoPartes`) para varredura
+    exaustiva de `credito_norma_completa` no kernel. -/
+structure CursorAusencia where
+  charCount : Nat
+  newlineCount : Nat
+  lastCharWasNewline : Bool
+  curLineRev : List Char
+  pendingClauseRev : List Char
+  secao : SecaoNormaAusencia
+  enactingFound : Bool
+  vigenciaFound : Bool
+  assinaturaFound : Bool
+  temTruncamento : Bool
+  temLoaNoTexto : Bool
+  temExtraordinario : Bool
+  temAnexoNoOperativo : Bool
+  temFonteNoOperativo : Bool
+  temInativoOuAspasNoOperativo : Bool
+  temClausulaPosVigencia : Bool
+  authInvalida : Bool
+  authsRev : List AuthAusenciaResumo
+deriving Repr, DecidableEq
+
+def cursorAusenciaInicial : CursorAusencia :=
+  { charCount := 0
+    newlineCount := 0
+    lastCharWasNewline := false
+    curLineRev := []
+    pendingClauseRev := []
+    secao := .preambulo
+    enactingFound := false
+    vigenciaFound := false
+    assinaturaFound := false
+    temTruncamento := false
+    temLoaNoTexto := false
+    temExtraordinario := false
+    temAnexoNoOperativo := false
+    temFonteNoOperativo := false
+    temInativoOuAspasNoOperativo := false
+    temClausulaPosVigencia := false
+    authInvalida := false
+    authsRev := [] }
+
+private def dataMinimaCf88 : Nat := 19881005
+
+private def obsAusenciaInvarianteOk (obs : ObservacaoCreditoAusencia) (data : Nat) : Bool :=
+  match obs with
+  | .fonteAusenteComTeto moeda teto =>
+    0 < teto && moedaCompativelComData moeda (some data) teto
+  | .fonteAusenteTetoIndefinido => true
+  | .fonteETetoAusentes => true
+
+/-- Verifica pré-condições de catálogo, ementa e metadados do snapshot completo da norma,
+    exigindo data de sanção válida pós-CF/88 (`≥ 1988-10-05`). -/
+def checkCreditoAusenciaPrecondicoes
+    (cat : EvidenciaCatalogo) (evEmenta evNorma : FonteTrecho)
+    (obs : ObservacaoCreditoAusencia) : Option Nat :=
+  if evEmenta.papel != "cat_norma_ementa" ||
+     evEmenta.tipoFonte != .catalogoSapl ||
+     evEmenta.ponteiroJson != "/ementa" ||
+     !mesmoCatalogo cat.evSourceId evEmenta ||
+     evNorma.papel != "credito_norma_completa" ||
+     evNorma.tipoFonte != .textoExtraido ||
+     evNorma.ponteiroJson != "" ||
+     evNorma.sha256.isEmpty ||
+     !mesmaFonteTextoCatalogo evNorma cat.evSourceId ||
+     evNorma.inicio != 0 ||
+     evNorma.linhaInicio != 1 then
+    none
+  else
+    match decodificarRegistroCatalogo cat,
+          decodificarCampoCatalogo evEmenta "ementa" with
+    | some reg, some (.str ementaStr) =>
+      match reg.dataSancao with
+      | none => none
+      | some data =>
+        let ementaToks := tokenizarCharsCred (BrLaw.Texto.stringToChars ementaStr)
+        if data < dataMinimaCf88 ||
+           !obsAusenciaInvarianteOk obs data ||
+           reg.chave.tipo != .lo ||
+           textoEhLoaOuOrcamento ementaStr ||
+           temExtraordinarioCred ementaToks then
+          none
+        else
+          some data
+    | _, _ => none
+
+/-- Vocabulário semântico compacto exclusivo para Wave 3 / Issue 7 (~50 construtores),
+    reduzindo drástica e previsivelmente o tamanho dos termos no kernel durante `decide +kernel`. -/
+private inductive AusKw where
+  | a | abrir | aberto | adicional | anexo | anterior | arrecadacao | art | auto | autorizacao | autorizado
+  | calamidade | cento | comocao | conforme | conta | correm | credito | custo
+  | dada | de | decreto | despesa | diretrizes | download
+  | e | em | encerrada | entra | especial | esta | estima | excesso | exercicio | extraDireto
+  | fazer | fica | fixa | fls | fonte | fonteDireta | frente
+  | gabinete | interna | inativoParen
+  | lei | limite | loaDireto
+  | maior | mesmo | minimo | moedaOuIndice | municipal
+  | nao | no | nova
+  | operacao | orcamentaria | orcamento | origemRecurso | oriundo
+  | paco | para | paragrafo | partir | passa | plano | plurianual | podera | por
+  | prefeito | presidente | previa | produto | proibido | promulgaVerb | publica
+  | redacao | refTetoAdj | referencia | rizado
+  | sala | salario | segue | seguinte | sem | servira | sessoes | somente | suplementar
+  | tabela | texto | total
+  | unidade | valor | vigencia | vigor | vigora | vigorar
+deriving Repr, DecidableEq
+
+private inductive AusTok where
+  | kw (k : AusKw)
+  | otherWord
+  | num (cs : List Char)
+  | sym (c : Char)
+deriving Repr, DecidableEq
+
+private def classificarPalavraAus : List Char → AusTok
+  | ['a'] => .kw .a
+  | 'a' :: rest =>
+    match rest with
+    | ['b', 'e', 'r', 't', 'o'] | ['b', 'e', 'r', 't', 'o', 's'] => .kw .aberto
+    | ['b', 'r', 'i', 'r'] => .kw .abrir
+    | ['c', 'i', 'm', 'a'] => .kw .refTetoAdj
+    | ['d', 'i', 'c', 'i', 'o', 'n', 'a', 'l'] | ['d', 'i', 'c', 'i', 'o', 'n', 'a', 'i', 's'] => .kw .adicional
+    | ['n', 'e', 'x', 'o'] | ['n', 'e', 'x', 'o', 's'] | ['n', 'e', 'x', 'a'] | ['n', 'e', 'x', 'a', 's'] => .kw .anexo
+    | ['n', 't', 'e', 'r', 'i', 'o', 'r'] => .kw .anterior
+    | ['n', 'u', 'l', 'a', 'c', 'a', 'o'] => .kw .fonteDireta
+    | ['r', 'r', 'e', 'c', 'a', 'd', 'a', 'c', 'a', 'o'] => .kw .arrecadacao
+    | ['r', 't'] | ['r', 't', 'e'] | ['r', 't', 'i', 'g', 'o'] | ['r', 't', 'i', 'c', 'o'] => .kw .art
+    | ['u', 't', 'o'] => .kw .auto
+    | ['u', 't', 'o', 'r', 'i', 'z', 'a', 'd', 'o'] | ['u', 't', 'o', 'r', 'i', 'z', 'a', 'd', 'a'] => .kw .autorizado
+    | ['u', 't', 'o', 'r', 'i', 'z', 'a', 'c', 'a', 'o'] => .kw .autorizacao
+    | _ => .otherWord
+  | 'b' :: rest =>
+    match rest with
+    | ['t', 'n'] => .kw .moedaOuIndice
+    | _ => .otherWord
+  | 'c' :: rest =>
+    match rest with
+    | ['a', 'l', 'a', 'm', 'i', 'd', 'a', 'd', 'e'] => .kw .calamidade
+    | ['e', 'n', 't', 'o'] => .kw .cento
+    | ['o', 'b', 'e', 'r', 't', 'u', 'r', 'a'] => .kw .fonteDireta
+    | ['o', 'b', 'r', 'i', 'r'] => .kw .frente
+    | ['o', 'm', 'o', 'c', 'a', 'o'] => .kw .comocao
+    | ['o', 'n', 'f', 'o', 'r', 'm', 'e'] => .kw .conforme
+    | ['o', 'n', 's', 't', 'a', 'n', 't', 'e'] | ['o', 'r', 'r', 'e', 's', 'p', 'o', 'n', 'd', 'e', 'n', 't', 'e'] => .kw .refTetoAdj
+    | ['o', 'n', 't', 'a'] => .kw .conta
+    | ['o', 'n', 'v', 'e', 'n', 'i', 'o']
+    | ['o', 'n', 'v', 'e', 'n', 'i', 'o', 's'] => .kw .fonteDireta
+    | ['o', 'r', 'r', 'e', 'm'] | ['o', 'r', 'r', 'e', 'r', 'a'] | ['o', 'r', 'r', 'e', 'r', 'a', 'o'] => .kw .correm
+    | ['r', 'e', 'd', 'i', 't', 'o'] | ['r', 'e', 'd', 'i', 't', 'o', 's'] => .kw .credito
+    | ['r', 'u', 'z', 'a', 'd', 'o'] | ['r', 'u', 'z', 'a', 'd', 'o', 's']
+    | ['r', 'u', 'z', 'e', 'i', 'r', 'o'] | ['r', 'u', 'z', 'e', 'i', 'r', 'o', 's'] => .kw .moedaOuIndice
+    | ['u', 's', 't', 'e', 'a', 'd', 'o'] | ['u', 's', 't', 'e', 'a', 'd', 'a']
+    | ['u', 's', 't', 'e', 'a', 'd', 'o', 's'] | ['u', 's', 't', 'e', 'a', 'd', 'a', 's']
+    | ['u', 's', 't', 'e', 'a', 'r'] | ['u', 's', 't', 'e', 'a', 'n', 'd', 'o']
+    | ['u', 's', 't', 'e', 'i', 'o'] => .kw .fonteDireta
+    | ['u', 's', 't', 'o'] | ['u', 's', 't', 'o', 's'] => .kw .custo
+    | _ => .otherWord
+  | 'd' :: rest =>
+    match rest with
+    | ['a'] | ['a', 's'] | ['e'] | ['o'] | ['o', 's'] => .kw .de
+    | ['a', 'd', 'a'] => .kw .dada
+    | ['e', 'c', 'r', 'e', 't', 'a'] => .kw .promulgaVerb
+    | ['e', 'c', 'r', 'e', 't', 'o'] => .kw .decreto
+    | ['e', 'p', 'e', 'n', 'd', 'e'] => .kw .proibido
+    | ['e', 's', 'p', 'e', 's', 'a'] => .kw .despesa
+    | ['i', 'r', 'e', 't', 'r', 'i', 'z', 'e', 's'] => .kw .diretrizes
+    | ['o', 't', 'a', 'c', 'a', 'o'] | ['o', 't', 'a', 'c', 'o', 'e', 's'] => .kw .fonteDireta
+    | ['o', 'w', 'n', 'l', 'o', 'a', 'd'] => .kw .download
+    | _ => .otherWord
+  | ['e'] => .kw .e
+  | 'e' :: rest =>
+    match rest with
+    | ['m'] => .kw .em
+    | ['n', 'c', 'e', 'r', 'r', 'a', 'd', 'a'] => .kw .encerrada
+    | ['n', 't', 'r', 'a'] | ['n', 't', 'r', 'a', 'r', 'a'] => .kw .entra
+    | ['q', 'u', 'i', 'v', 'a', 'l', 'e', 'n', 't', 'e'] | ['q', 'u', 'i', 'v', 'a', 'l', 'e', 'n', 't', 'a']
+    | ['s', 't', 'a', 'b', 'e', 'l', 'e', 'c', 'i', 'd', 'o'] | ['s', 't', 'a', 'b', 'e', 'l', 'e', 'c', 'i', 'd', 'a']
+    | ['s', 't', 'i', 'p', 'u', 'l', 'a', 'd', 'o'] => .kw .refTetoAdj
+    | ['r', 'a', 'r', 'i', 'o'] => .kw .fonteDireta
+    | ['r', 'e', 'd', 'i', 't', 'o'] => .kw .credito
+    | ['s', 'p', 'e', 'c', 'i', 'a', 'l'] | ['s', 'p', 'e', 'c', 'i', 'a', 'i', 's'] => .kw .especial
+    | ['s', 't', 'a'] => .kw .esta
+    | ['s', 't', 'a', 'd', 'o'] => .kw .origemRecurso
+    | ['s', 't', 'i', 'm', 'a'] => .kw .estima
+    | ['x', 'c', 'e', 's', 's', 'o'] => .kw .excesso
+    | ['x', 'e', 'r', 'c', 'i', 'c', 'i', 'o'] => .kw .exercicio
+    | ['x', 't', 'r', 'a', 'o', 'r', 'd', 'i', 'n', 'a', 'r', 'i', 'o']
+    | ['x', 't', 'r', 'a', 'o', 'r', 'd', 'i', 'n', 'a', 'r', 'i', 'a']
+    | ['x', 't', 'r', 'a', 'o', 'r', 'd', 'i', 'n', 'a', 'r', 'i', 'o', 's']
+    | ['x', 't', 'r', 'a', 'o', 'r', 'd', 'i', 'n', 'a', 'r', 'i', 'a', 's'] => .kw .extraDireto
+    | _ => .otherWord
+  | 'f' :: rest =>
+    match rest with
+    | ['a', 'z', 'e', 'r'] => .kw .fazer
+    | ['i', 'c', 'a'] | ['i', 'c', 'a', 'm'] => .kw .fica
+    | ['i', 'n', 'a', 'n', 'c', 'i', 'a', 'd', 'o'] | ['i', 'n', 'a', 'n', 'c', 'i', 'a', 'd', 'a']
+    | ['i', 'n', 'a', 'n', 'c', 'i', 'a', 'd', 'o', 's'] | ['i', 'n', 'a', 'n', 'c', 'i', 'a', 'd', 'a', 's']
+    | ['i', 'n', 'a', 'n', 'c', 'i', 'a', 'm', 'e', 'n', 't', 'o']
+    | ['i', 'n', 'a', 'n', 'c', 'i', 'a', 'm', 'e', 'n', 't', 'o', 's'] => .kw .fonteDireta
+    | ['i', 's'] | ['l'] | ['l', 's'] => .kw .fls
+    | ['i', 'x', 'a'] | ['i', 'x', 'a', 'd', 'a'] | ['i', 'x', 'a', 'd', 'o'] => .kw .fixa
+    | ['o', 'n', 't', 'e'] | ['o', 'n', 't', 'e', 's'] => .kw .fonte
+    | ['r', 'e', 'n', 't', 'e'] => .kw .frente
+    | ['u', 'n', 'd', 'o'] => .kw .origemRecurso
+    | _ => .otherWord
+  | 'g' :: rest =>
+    match rest with
+    | ['a', 'b', 'i', 'n', 'e', 't', 'e'] => .kw .gabinete
+    | ['u', 'e', 'r', 'r', 'a'] => .kw .extraDireto
+    | _ => .otherWord
+  | 'i' :: rest =>
+    match rest with
+    | ['g', 'u', 'a', 'l'] => .kw .mesmo
+    | ['m', 'p', 'o', 'r', 't', 'a', 'n', 'c', 'i', 'a'] => .kw .valor
+    | ['n', 'd', 'i', 'c', 'a', 'r', 'a'] | ['n', 'd', 'i', 'q', 'u', 'e'] => .kw .fonteDireta
+    | ['n', 't', 'e', 'r', 'n', 'a'] => .kw .interna
+    | _ => .otherWord
+  | 'l' :: rest =>
+    match rest with
+    | ['d', 'o'] | ['o', 'a'] => .kw .loaDireto
+    | ['e', 'i'] => .kw .lei
+    | ['i', 'm', 'i', 't', 'e'] => .kw .limite
+    | _ => .otherWord
+  | 'm' :: rest =>
+    match rest with
+    | ['a', 'i', 'o', 'r'] | ['a', 'i', 'o', 's'] => .kw .maior
+    | ['e', 'n', 'c', 'i', 'o', 'n', 'a', 'd', 'o']
+    | ['e', 'n', 'c', 'i', 'o', 'n', 'a', 'd', 'o', 's']
+    | ['e', 'n', 'c', 'i', 'o', 'n', 'a', 'd', 'a', 's'] => .kw .refTetoAdj
+    | ['e', 's', 'm', 'o'] => .kw .mesmo
+    | ['i', 'n', 'i', 'm', 'o'] | ['i', 'n', 'i', 'm', 'o', 's'] => .kw .minimo
+    | ['i', 'n', 'i', 's', 't', 'e', 'r', 'i', 'o']
+    | ['u', 'l', 't', 'a'] | ['u', 'l', 't', 'a', 's'] => .kw .origemRecurso
+    | ['u', 'n', 'i', 'c', 'i', 'p', 'a', 'l'] => .kw .municipal
+    | _ => .otherWord
+  | 'n' :: rest =>
+    match rest with
+    | ['a'] | ['o'] | ['o', 's'] => .kw .no
+    | ['a', 'o'] => .kw .nao
+    | ['o', 'v', 'a'] => .kw .nova
+    | _ => .otherWord
+  | 'o' :: rest =>
+    match rest with
+    | ['c', 'o', 'r', 'r', 'e', 'r'] => .kw .frente
+    | ['p', 'e', 'r', 'a', 'c', 'a', 'o'] | ['p', 'e', 'r', 'a', 'c', 'o', 'e', 's'] => .kw .operacao
+    | ['r', 'c', 'a', 'm', 'e', 'n', 't', 'a', 'r', 'i', 'a']
+    | ['r', 'c', 'a', 'm', 'e', 'n', 't', 'a', 'r', 'i', 'a', 's'] => .kw .orcamentaria
+    | ['r', 'c', 'a', 'm', 'e', 'n', 't', 'o'] => .kw .orcamento
+    | ['r', 'e', 'd', 'i', 't', 'o'] => .kw .credito
+    | ['r', 'i', 'u', 'n', 'd', 'o'] | ['r', 'i', 'u', 'n', 'd', 'o', 's'] => .kw .oriundo
+    | ['r', 't', 'n'] | ['t', 'n'] => .kw .moedaOuIndice
+    | _ => .otherWord
+  | 'p' :: rest =>
+    match rest with
+    | ['a', 'c', 'o'] => .kw .paco
+    | ['a', 'r', 'a'] => .kw .para
+    | ['a', 'r', 'a', 'g', 'r', 'a', 'f', 'o'] => .kw .paragrafo
+    | ['a', 'r', 't', 'i', 'r'] => .kw .partir
+    | ['a', 's', 's', 'a'] | ['a', 's', 's', 'a', 'm'] => .kw .passa
+    | ['l', 'a', 'n', 'o'] => .kw .plano
+    | ['l', 'u', 'r', 'i', 'a', 'n', 'u', 'a', 'l'] => .kw .plurianual
+    | ['o', 'd', 'e', 'r', 'a'] | ['o', 'd', 'e', 'r', 'a', 'o'] => .kw .podera
+    | ['o', 'r'] => .kw .por
+    | ['p', 'a'] => .kw .loaDireto
+    | ['r', 'e', 'f', 'e', 'i', 't', 'o'] | ['r', 'e', 'f', 'e', 'i', 't', 'a'] => .kw .prefeito
+    | ['r', 'e', 's', 'i', 'd', 'e', 'n', 't', 'e'] => .kw .presidente
+    | ['r', 'e', 'v', 'i', 'a'] => .kw .previa
+    | ['r', 'e', 'v', 'i', 's', 't', 'o'] | ['r', 'e', 'v', 'i', 's', 't', 'a']
+    | ['r', 'e', 'v', 'i', 's', 't', 'o', 's'] | ['r', 'e', 'v', 'i', 's', 't', 'a', 's'] => .kw .refTetoAdj
+    | ['r', 'o', 'd', 'u', 't', 'o'] => .kw .produto
+    | ['r', 'o', 'i', 'b', 'i', 'd', 'o'] | ['r', 'o', 'i', 'b', 'i', 'd', 'a']
+    | ['r', 'o', 'i', 'b', 'i', 'd', 'o', 's'] | ['r', 'o', 'i', 'b', 'i', 'd', 'a', 's'] => .kw .proibido
+    | ['r', 'o', 'm', 'u', 'l', 'g', 'a'] | ['r', 'o', 'm', 'u', 'l', 'g', 'o'] => .kw .promulgaVerb
+    | ['r', 'o', 'v', 'e', 'n', 'i', 'e', 'n', 't', 'e']
+    | ['r', 'o', 'v', 'e', 'n', 'i', 'e', 'n', 't', 'e', 's'] => .kw .oriundo
+    | ['u', 'b', 'l', 'i', 'c', 'a'] => .kw .publica
+    | _ => .otherWord
+  | 'r' :: rest =>
+    match rest with
+    | ['e', 'a', 'i', 's'] | ['e', 'a', 'l'] => .kw .moedaOuIndice
+    | ['e', 'c', 'e', 'i', 't', 'a'] | ['e', 'c', 'e', 'i', 't', 'a', 's'] => .kw .origemRecurso
+    | ['e', 'c', 'u', 'r', 's', 'o'] | ['e', 'c', 'u', 'r', 's', 'o', 's']
+    | ['e', 'd', 'u', 'c', 'a', 'o'] => .kw .fonteDireta
+    | ['e', 'd', 'a', 'c', 'a', 'o'] => .kw .redacao
+    | ['e', 'f', 'e', 'r', 'e', 'n', 'c', 'i', 'a'] => .kw .referencia
+    | ['e', 'f', 'e', 'r', 'i', 'd', 'o'] => .kw .refTetoAdj
+    | ['e', 'p', 'a', 's', 's', 'e'] | ['e', 'p', 'a', 's', 's', 'e', 's'] => .kw .fonteDireta
+    | ['e', 'v', 'o', 'g', 'a', 'd', 'o'] | ['e', 'v', 'o', 'g', 'a', 'd', 'a'] => .kw .inativoParen
+    | ['i', 'z', 'a', 'd', 'o'] => .kw .rizado
+    | _ => .otherWord
+  | 's' :: rest =>
+    match rest with
+    | ['a', 'l', 'a'] => .kw .sala
+    | ['a', 'l', 'a', 'r', 'i', 'o'] | ['a', 'l', 'a', 'r', 'i', 'o', 's'] => .kw .salario
+    | ['a', 'n', 'c', 'i', 'o', 'n', 'a'] | ['a', 'n', 'c', 'i', 'o', 'n', 'o'] => .kw .promulgaVerb
+    | ['e', 'g', 'u', 'e'] => .kw .segue
+    | ['e', 'g', 'u', 'i', 'n', 't', 'e'] => .kw .seguinte
+    | ['e', 'm'] => .kw .sem
+    | ['e', 'r', 'v', 'i', 'r', 'a'] | ['e', 'r', 'v', 'i', 'r', 'a', 'o'] => .kw .servira
+    | ['e', 's', 's', 'o', 'e', 's'] => .kw .sessoes
+    | ['m'] => .kw .moedaOuIndice
+    | ['o'] | ['o', 'm', 'e', 'n', 't', 'e'] => .kw .somente
+    | ['u', 'b', 'v', 'e', 'n', 'c', 'a', 'o']
+    | ['u', 'b', 'v', 'e', 'n', 'c', 'o', 'e', 's'] => .kw .fonteDireta
+    | ['u', 'p', 'e', 'r', 'a', 'v', 'i', 't'] => .kw .fonteDireta
+    | ['u', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'r']
+    | ['u', 'p', 'l', 'e', 'm', 'e', 'n', 't', 'a', 'r', 'e', 's'] => .kw .suplementar
+    | ['u', 'p', 'r', 'i', 'm', 'i', 'd', 'o'] | ['u', 'p', 'r', 'i', 'm', 'i', 'd', 'a'] => .kw .inativoParen
+    | _ => .otherWord
+  | 't' :: rest =>
+    match rest with
+    | ['a', 'b', 'e', 'l', 'a'] => .kw .tabela
+    | ['e', 's', 'o', 'u', 'r', 'o'] => .kw .fonteDireta
+    | ['e', 'x', 't', 'o'] => .kw .texto
+    | ['o', 't', 'a', 'l'] => .kw .total
+    | ['r', 'a', 'n', 's', 'f', 'e', 'r', 'e', 'n', 'c', 'i', 'a']
+    | ['r', 'a', 'n', 's', 'f', 'e', 'r', 'e', 'n', 'c', 'i', 'a', 's'] => .kw .fonteDireta
+    | _ => .otherWord
+  | 'u' :: rest =>
+    match rest with
+    | ['f', 'i', 'r'] | ['f', 'm'] | ['p', 'f'] | ['r', 'm'] => .kw .moedaOuIndice
+    | ['n', 'i', 'a', 'o'] => .kw .origemRecurso
+    | ['n', 'i', 'd', 'a', 'd', 'e'] | ['n', 'i', 'd', 'a', 'd', 'e', 's'] => .kw .unidade
+    | _ => .otherWord
+  | 'v' :: rest =>
+    match rest with
+    | ['a', 'l', 'o', 'r'] => .kw .valor
+    | ['e', 'd', 'a', 'd', 'o'] | ['e', 'd', 'a', 'd', 'a']
+    | ['e', 'd', 'a', 'd', 'o', 's'] | ['e', 'd', 'a', 'd', 'a', 's'] => .kw .proibido
+    | ['e', 'r', 'b', 'a'] | ['e', 'r', 'b', 'a', 's'] => .kw .fonteDireta
+    | ['e', 't', 'a', 'd', 'o'] | ['e', 't', 'a', 'd', 'a'] => .kw .inativoParen
+    | ['i', 'g', 'e', 'n', 'c', 'i', 'a'] => .kw .vigencia
+    | ['i', 'g', 'o', 'r'] => .kw .vigor
+    | ['i', 'g', 'o', 'r', 'a'] => .kw .vigora
+    | ['i', 'g', 'o', 'r', 'a', 'r'] => .kw .vigorar
+    | ['r'] => .kw .moedaOuIndice
+    | _ => .otherWord
+  | _ => .otherWord
+
+private def flushTokAus (mode : TokModeMulta) (acc : List AusTok) : List AusTok :=
+  match mode with
+  | .idle => acc
+  | .inWord cur => classificarPalavraAus cur.reverse :: acc
+  | .inNum cur => .num cur.reverse :: acc
+  | .inNumDot cur => .sym '.' :: .num cur.reverse :: acc
+
+private def tokenizarCharsAus (cs : List Char) : List AusTok :=
+  let rec go (rest : List Char) (mode : TokModeMulta) (acc : List AusTok) : List AusTok :=
+    match rest with
+    | [] => (flushTokAus mode acc).reverse
+    | c :: tl =>
+      let cNorm := if ehSuperscriptDois c then '2' else c
+      match mode with
+      | .inNumDot cur =>
+        if ehDigitoAscii cNorm then
+          go tl (.inNum (cNorm :: '.' :: cur)) acc
+        else
+          let acc1 := .sym '.' :: .num cur.reverse :: acc
+          if ehEspaco cNorm then go tl .idle acc1
+          else if ehLetraMulta cNorm then go tl (.inWord [charAsciiMinuscula cNorm]) acc1
+          else go tl .idle (.sym cNorm :: acc1)
+      | .inNum cur =>
+        if ehDigitoAscii cNorm then
+          go tl (.inNum (cNorm :: cur)) acc
+        else if cNorm == '.' then
+          go tl (.inNumDot cur) acc
+        else
+          let acc1 := .num cur.reverse :: acc
+          if ehEspaco cNorm then go tl .idle acc1
+          else if ehLetraMulta cNorm then go tl (.inWord [charAsciiMinuscula cNorm]) acc1
+          else go tl .idle (.sym cNorm :: acc1)
+      | .inWord cur =>
+        if ehLetraMulta cNorm then
+          go tl (.inWord (charAsciiMinuscula cNorm :: cur)) acc
+        else
+          let acc1 := classificarPalavraAus cur.reverse :: acc
+          if ehEspaco cNorm then go tl .idle acc1
+          else if ehDigitoAscii cNorm then go tl (.inNum [cNorm]) acc1
+          else go tl .idle (.sym cNorm :: acc1)
+      | .idle =>
+        if ehEspaco cNorm then go tl .idle acc
+        else if ehDigitoAscii cNorm then go tl (.inNum [cNorm]) acc
+        else if ehLetraMulta cNorm then go tl (.inWord [charAsciiMinuscula cNorm]) acc
+        else go tl .idle (.sym cNorm :: acc)
+  go cs .idle []
+
+private def existeEmAusToks (pred : List AusTok → Bool) : List AusTok → Bool
+  | [] => false
+  | ts@(_ :: rest) => if pred ts then true else existeEmAusToks pred rest
+
+private def casarTipoCreditoAus : List AusTok → Option TipoCreditoAdicional
+  | .kw .credito :: .kw .adicional :: .kw .especial :: _ => some .especial
+  | .kw .credito :: .kw .adicional :: .kw .suplementar :: _ => some .suplementar
+  | .kw .credito :: .kw .especial :: _ => some .especial
+  | .kw .credito :: .kw .suplementar :: _ => some .suplementar
+  | _ => none
+
+private def encontrarAutorizacoesAus (ts : List AusTok) : List TipoCreditoAdicional :=
+  let rec procurarCredito : Nat → List AusTok → Option TipoCreditoAdicional
+    | 0, _ | _, [] => none
+    | fuel + 1, cur =>
+      match casarTipoCreditoAus cur with
+      | some tipo => some tipo
+      | none =>
+        match cur with
+        | _ :: tl => procurarCredito fuel tl
+        | [] => none
+  let rec procurarAAbrir : Nat → List AusTok → Option (List AusTok)
+    | 0, _ | _, [] => none
+    | _ + 1, .kw .a :: .kw .abrir :: rest => some rest
+    | fuel + 1, _ :: tl => procurarAAbrir fuel tl
+  let rec go (rest : List AusTok) (accRev : List TipoCreditoAdicional) : List TipoCreditoAdicional :=
+    match rest with
+    | [] => accRev.reverse
+    | .kw .autorizado :: tl =>
+      match procurarAAbrir 8 tl with
+      | some afterAbrir =>
+        match procurarCredito 18 afterAbrir with
+        | some tipo => go tl (tipo :: accRev)
+        | none => go tl accRev
+      | none => go tl accRev
+    | .kw .auto :: .kw .rizado :: tl =>
+      match procurarAAbrir 8 tl with
+      | some afterAbrir =>
+        match procurarCredito 18 afterAbrir with
+        | some tipo => go tl (tipo :: accRev)
+        | none => go tl accRev
+      | none => go tl accRev
+    | .kw .fica :: .kw .aberto :: tl =>
+      match procurarCredito 10 tl with
+      | some tipo => go tl (tipo :: accRev)
+      | none => go tl accRev
+    | _ :: tl => go tl accRev
+  go ts []
+
+/-- Detecta aspas de citação/alteração normativa (`“...”` ou `"..."` com mais de 1 letra
+    ou aspa reta desbalanceada), permitindo apenas referência de alínea isolada como `"a"`. -/
+private def temCitacaoEntreAspasOperativo (cs : List Char) : Bool :=
+  let rec go (inStraight : Bool) (straightLen : Nat) (sawOpenCurly sawCloseCurly : Bool) :
+      List Char → Bool
+    | [] => inStraight || (sawOpenCurly && sawCloseCurly)
+    | c :: rest =>
+      if c == '"' then
+        if inStraight then
+          if straightLen != 1 then true
+          else go false 0 sawOpenCurly sawCloseCurly rest
+        else
+          go true 0 sawOpenCurly sawCloseCurly rest
+      else if inStraight then
+        if ehLetraCred c && straightLen == 0 then
+          go true 1 sawOpenCurly sawCloseCurly rest
+        else
+          true
+      else if c == '“' then
+        go false 0 true sawCloseCurly rest
+      else if c == '”' then
+        go false 0 sawOpenCurly true rest
+      else
+        go false 0 sawOpenCurly sawCloseCurly rest
+  go false 0 false false cs
+
+private structure ResumoTokensClausula where
+  trunc : Bool := false
+  loa : Bool := false
+  extra : Bool := false
+  promulga : Bool := false
+  vigencia : Bool := false
+  assinatura : Bool := false
+  anexo : Bool := false
+  fonte : Bool := false
+  inativo : Bool := false
+  temAuthTrigger : Bool := false
+deriving Repr, DecidableEq
+
+/-- Passagem linear única com despacho único por token (sem thunks `Bool.or` aninhados no kernel). -/
+private def inspecionarTokensAusencia (ts : List AusTok) : ResumoTokensClausula :=
+  let rec go (rest : List AusTok)
+      (trunc loa extra promulga vig assin anex fnt inat authTrig : Bool) : ResumoTokensClausula :=
+    match rest with
+    | [] => { trunc, loa, extra, promulga, vigencia := vig, assinatura := assin,
+              anexo := anex, fonte := fnt, inativo := inat, temAuthTrigger := authTrig }
+    | .otherWord :: tl =>
+      go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+    | .sym '(' :: tl =>
+      let hit := match tl with
+        | .kw .inativoParen :: _
+        | .kw .redacao :: .kw .anterior :: _
+        | .kw .texto :: .kw .anterior :: _
+        | .kw .vigencia :: .kw .encerrada :: _ => true
+        | _ => false
+      if hit then go tl trunc loa extra promulga vig assin anex fnt true authTrig
+      else go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+    | .sym _ :: tl =>
+      go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+    | .num nCs :: tl =>
+      let hit : Bool := match nCs with
+        | ['4', '.', '3', '2', '0'] | ['4', '3', '2', '0'] => true
+        | _ => classificarCodigoDotacaoEconomica nCs != .semCodigo
+      if hit then go tl trunc loa extra promulga vig assin anex true inat authTrig
+      else go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+    | .kw k :: tl =>
+      match k with
+      | .anexo =>
+        go tl trunc loa extra promulga vig assin true fnt inat authTrig
+      | .credito =>
+        go tl trunc loa extra promulga vig assin anex fnt inat true
+      | .fonteDireta =>
+        go tl trunc loa extra promulga vig assin anex true inat authTrig
+      | .loaDireto =>
+        go tl trunc true extra promulga vig assin anex fnt inat authTrig
+      | .extraDireto =>
+        go tl trunc loa true promulga vig assin anex fnt inat authTrig
+      | .presidente =>
+        go tl trunc loa extra promulga vig true anex fnt inat authTrig
+      | .segue =>
+        match tl with
+        | .kw .fls :: _ => go tl true loa extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .download =>
+        match tl with
+        | .kw .anexo :: _ => go tl true loa extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .lei =>
+        match tl with
+        | .kw .orcamentaria :: _ => go tl trunc true extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .diretrizes =>
+        match tl with
+        | .kw .orcamentaria :: _ => go tl trunc true extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .plano =>
+        match tl with
+        | .kw .plurianual :: _ => go tl trunc true extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .estima =>
+        match tl with
+        | .kw .a :: .kw .origemRecurso :: _ => go tl trunc true extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .fixa =>
+        match tl with
+        | .kw .a :: .kw .despesa :: _ => go tl trunc true extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .orcamento =>
+        if !loa && existeEmAusToks (fun | .kw .para :: _ :: .kw .exercicio :: _ => true | _ => false) (tl.take 8) then
+          go tl trunc true extra promulga vig assin anex fnt inat authTrig
+        else
+          go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .calamidade =>
+        match tl with
+        | .kw .publica :: _ => go tl trunc loa true promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .comocao =>
+        match tl with
+        | .kw .interna :: _ => go tl trunc loa true promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .art =>
+        match tl with
+        | .sym '.' :: .num ['4', '3'] :: _
+        | .num ['4', '3'] :: _ =>
+          go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | .sym '.' :: .num ['1', '6', '7'] :: r
+        | .num ['1', '6', '7'] :: r =>
+          if existeEmAusToks (fun | .sym '§' :: .num ['3'] :: _ | .kw .paragrafo :: .num ['3'] :: _ => true | _ => false) (r.take 6) then
+            go tl trunc loa true promulga vig assin anex fnt inat authTrig
+          else
+            go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .promulgaVerb =>
+        match tl with
+        | .kw .a :: .kw .seguinte :: .kw .lei :: _
+        | .kw .e :: .kw .promulgaVerb :: .kw .a :: .kw .seguinte :: .kw .lei :: _ =>
+          go tl trunc loa extra true vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .decreto =>
+        match tl with
+        | .kw .a :: .kw .seguinte :: .kw .lei :: _ =>
+          go tl trunc loa extra true vig assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .esta =>
+        match tl with
+        | .kw .lei :: .kw .entra :: .kw .em :: .kw .vigor :: _
+        | .kw .lei :: .kw .vigora :: .kw .a :: .kw .partir :: _ =>
+          go tl trunc loa extra promulga true assin anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .gabinete =>
+        match tl with
+        | .kw .de :: .kw .prefeito :: _
+        | .kw .de :: .kw .presidente :: _ =>
+          go tl trunc loa extra promulga vig true anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .paco =>
+        match tl with
+        | .kw .municipal :: _ => go tl trunc loa extra promulga vig true anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .sala =>
+        match tl with
+        | .kw .de :: .kw .sessoes :: _ => go tl trunc loa extra promulga vig true anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .prefeito =>
+        match tl with
+        | .kw .municipal :: _ => go tl trunc loa extra promulga vig true anex fnt inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .excesso =>
+        match tl with
+        | .kw .de :: .kw .arrecadacao :: _ => go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .arrecadacao =>
+        match tl with
+        | .kw .a :: .kw .maior :: _ => go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .operacao =>
+        match tl with
+        | .kw .de :: .kw .credito :: _ => go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .fonte | .servira =>
+        match tl with
+        | .kw .de :: _ => go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .fazer | .para =>
+        match tl with
+        | .kw .frente :: _ => go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .correm =>
+        match tl with
+        | .kw .a :: .kw .conta :: _ => go tl trunc loa extra promulga vig assin anex true inat authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .produto =>
+        if !fnt && existeEmAusToks (fun | .kw .origemRecurso :: _ | .kw .arrecadacao :: _ | .kw .operacao :: _ => true | _ => false) (tl.take 4) then
+          go tl trunc loa extra promulga vig assin anex true inat authTrig
+        else
+          go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .oriundo =>
+        if !fnt && existeEmAusToks (fun | .kw .origemRecurso :: _ | .kw .arrecadacao :: _ => true | _ => false) (tl.take 5) then
+          go tl trunc loa extra promulga vig assin anex true inat authTrig
+        else
+          go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .redacao =>
+        match tl with
+        | .kw .dada :: _ => go tl trunc loa extra promulga vig assin anex fnt true authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .nova =>
+        match tl with
+        | .kw .redacao :: _ => go tl trunc loa extra promulga vig assin anex fnt true authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | .passa =>
+        match tl with
+        | .kw .a :: .kw .vigorar :: _ => go tl trunc loa extra promulga vig assin anex fnt true authTrig
+        | _ => go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+      | _ =>
+        go tl trunc loa extra promulga vig assin anex fnt inat authTrig
+  go ts false false false false false false false false false false
+
+private def temProibicaoOuNegacaoAus (ts : List AusTok) : Bool :=
+  let rec negAntesCredito : List AusTok → Bool
+    | [] => false
+    | .kw .nao :: _ => true
+    | .kw .credito :: _ => false
+    | _ :: tl => negAntesCredito tl
+  negAntesCredito ts ||
+  existeEmAusToks (fun
+    | .kw .proibido :: _
+    | .kw .nao :: .kw .podera :: _
+    | .kw .nao :: .kw .fica :: _
+    | .kw .nao :: .kw .autorizado :: _
+    | .kw .nao :: .kw .abrir :: _
+    | .kw .somente :: .kw .podera :: _
+    | .kw .sem :: .kw .previa :: .kw .autorizacao :: _ => true
+    | _ => false) ts
+
+private def temLimiteLoaNaAutorizacaoAus (ts : List AusTok) : Bool :=
+  existeEmAusToks (fun
+    | .kw .lei :: .kw .orcamentaria :: _
+    | .kw .de :: .kw .loaDireto :: _
+    | .kw .despesa :: .kw .fixa :: _
+    | .kw .por :: .kw .cento :: _
+    | .sym '%' :: _ => true
+    | .kw .limite :: rest =>
+      existeEmAusToks (fun | .kw .orcamento :: _ | .kw .orcamentaria :: _ | .kw .loaDireto :: _ => true | _ => false) (rest.take 6)
+    | .kw .refTetoAdj :: .kw .no :: .kw .orcamento :: _
+    | .kw .fixa :: .kw .no :: .kw .orcamento :: _
+    | .kw .autorizado :: .kw .no :: .kw .orcamento :: _ => true
+    | _ => false) ts
+
+private def temIndiceOuMoedaAus (ts : List AusTok) : Bool :=
+  existeEmAusToks (fun
+    | .num _ :: .sym ',' :: .num [d1, d2] :: _ => d1.isDigit && d2.isDigit
+    | .kw .moedaOuIndice :: _
+    | .kw .salario :: .kw .minimo :: _
+    | .kw .valor :: .kw .de :: .kw .referencia :: _
+    | .kw .unidade :: .kw .de :: .kw .valor :: _ => true
+    | _ => false) ts
+
+private def temFormulaOuRemissaoTetoAus (ts : List AusTok) : Bool :=
+  existeEmAusToks (fun
+    | .kw .valor :: .kw .refTetoAdj :: _
+    | .kw .valor :: .kw .de :: .kw .art :: _
+    | .kw .valor :: .kw .total :: .kw .de :: .kw .custo :: _
+    | .kw .valor :: .kw .de :: .kw .custo :: _
+    | .kw .mesmo :: .kw .valor :: _
+    | .kw .conforme :: .kw .tabela :: _
+    | .kw .refTetoAdj :: .kw .no :: .kw .art :: _
+    | .kw .refTetoAdj :: .kw .de :: .kw .art :: _
+    | .kw .no :: .kw .art :: .kw .anterior :: _
+    | .kw .de :: .kw .art :: .kw .anterior :: _
+    | .kw .no :: .kw .art :: .sym '.' :: .kw .anterior :: _
+    | .kw .de :: .kw .art :: .sym '.' :: .kw .anterior :: _ => true
+    | _ => false) ts
+
+private def decodificarAutorizacaoAusencia
+    (clauseCs : List Char) (ts : List AusTok) (dataOpt : Option Nat) :
+    Option AuthAusenciaResumo :=
+  if temProibicaoOuNegacaoAus ts || temLimiteLoaNaAutorizacaoAus ts || temAspasDeCitacao [clauseCs] then
+    none
+  else
+    match encontrarAutorizacoesAus ts with
+    | [tipo] =>
+      match dividirNaFraseCredito clauseCs with
+      | none => none
+      | some (_, posCreditoCs) =>
+        match escanearValoresMonetarios clauseCs dataOpt,
+              escanearValoresMonetarios posCreditoCs dataOpt with
+        | some [(mAll, vAll)], some [(mPos, vPos)] =>
+          if mAll == mPos && vAll == vPos && 0 < vPos then
+            let posToks := tokenizarCharsAus posCreditoCs
+            if temFormulaOuRemissaoTetoAus posToks then none
+            else some { tipo := tipo, teto := .monetario mPos vPos }
+          else
+            none
+        | some [], some [] =>
+          let posToks := tokenizarCharsAus posCreditoCs
+          if temIndiceOuMoedaAus ts then
+            none
+          else if temFormulaOuRemissaoTetoAus posToks then
+            some { tipo := tipo, teto := .indefinidoFormula }
+          else
+            some { tipo := tipo, teto := .ausenteConfirmado }
+        | _, _ => none
+    | _ => none
+
+private def processarClausulaAusencia
+    (dataOpt : Option Nat) (st : CursorAusencia) (clauseCs : List Char) : CursorAusencia :=
+  let trimmed := apararEspacosHorizCred clauseCs
+  if trimmed.isEmpty then st
+  else
+    match st with
+    | ⟨nChars, nLines, lastNl, lineRev, pendRev, secao, enFound, vigFound, assFound,
+       tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+      let ts := tokenizarCharsAus trimmed
+      match inspecionarTokensAusencia ts with
+      | ⟨iTrunc, iLoa, iExtra, iProm, iVig, iAss, iAnex, iFonte, iInat, iAuthTrig⟩ =>
+        let tTrunc' := if tTrunc then true else iTrunc
+        let tLoa' := if tLoa then true else iLoa
+        let tExtra' := if tExtra then true else iExtra
+        match secao with
+        | .preambulo =>
+          if iProm then
+            ⟨nChars, nLines, lastNl, lineRev, pendRev, .operativo, true, vigFound, assFound,
+             tTrunc', tLoa', tExtra', tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+          else
+            ⟨nChars, nLines, lastNl, lineRev, pendRev, .preambulo, enFound, vigFound, assFound,
+             tTrunc', tLoa', tExtra', tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+        | .operativo =>
+          let temInat := if iInat then true else temCitacaoEntreAspasOperativo trimmed
+          let auths := if iAuthTrig then encontrarAutorizacoesAus ts else []
+          let tAnex' := if tAnex then true else iAnex
+          let tFonte' := if tFonte then true else iFonte
+          let tInat' := if tInat then true else temInat
+          if iVig then
+            if vigFound || !auths.isEmpty || iFonte || iAnex || temInat then
+              ⟨nChars, nLines, lastNl, lineRev, pendRev, .operativo, enFound, vigFound, assFound,
+               tTrunc', tLoa', tExtra', tAnex', tFonte', tInat', true, authInv, authsRev⟩
+            else
+              ⟨nChars, nLines, lastNl, lineRev, pendRev, .posVigencia, enFound, true, assFound,
+               tTrunc', tLoa', tExtra', tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+          else
+            if auths.isEmpty then
+              let authInv' :=
+                if authInv then true
+                else ts.any (fun | .kw .credito => true | _ => false)
+              ⟨nChars, nLines, lastNl, lineRev, pendRev, .operativo, enFound, vigFound, assFound,
+               tTrunc', tLoa', tExtra', tAnex', tFonte', tInat', tPosVig, authInv', authsRev⟩
+            else
+              match decodificarAutorizacaoAusencia trimmed ts dataOpt with
+              | some res =>
+                ⟨nChars, nLines, lastNl, lineRev, pendRev, .operativo, enFound, vigFound, assFound,
+                 tTrunc', tLoa', tExtra', tAnex', tFonte', tInat', tPosVig, authInv, res :: authsRev⟩
+              | none =>
+                ⟨nChars, nLines, lastNl, lineRev, pendRev, .operativo, enFound, vigFound, assFound,
+                 tTrunc', tLoa', tExtra', tAnex', tFonte', tInat', tPosVig, true, authsRev⟩
+        | .posVigencia =>
+          let temOpPos :=
+            classificarCabecalhoLinha trimmed != .outro ||
+            (iAuthTrig && !(encontrarAutorizacoesAus ts).isEmpty) ||
+            ts.any (fun | .kw .credito => true | _ => false) ||
+            iFonte || iAnex || iVig
+          let assFound' := if assFound then true else iAss
+          let tPosVig' := if tPosVig then true else temOpPos
+          ⟨nChars, nLines, lastNl, lineRev, pendRev, .posVigencia, enFound, vigFound, assFound',
+           tTrunc', tLoa', tExtra', tAnex, tFonte, tInat, tPosVig', authInv, authsRev⟩
+
+private def flushPendingAusencia (dataOpt : Option Nat) (st : CursorAusencia) : CursorAusencia :=
+  match st with
+  | ⟨_, _, _, _, [], _, _, _, _, _, _, _, _, _, _, _, _, _⟩ => st
+  | ⟨nChars, nLines, lastNl, lineRev, pendRev, secao, enFound, vigFound, assFound,
+     tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+    processarClausulaAusencia dataOpt
+      ⟨nChars, nLines, lastNl, lineRev, [], secao, enFound, vigFound, assFound,
+       tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+      pendRev.reverse
+
+private def ehAbreviaturaAntesDePonto (revChars : List Char) : Bool :=
+  let rec lerPalavraRev : List Char → List Char → List Char
+    | [], acc => acc
+    | c :: rest, acc =>
+      if ehLetraCred c then lerPalavraRev rest (charAsciiMinuscula c :: acc)
+      else acc
+  let w := lerPalavraRev revChars []
+  match w with
+  | [_] => true
+  | ['a', 'r', 't'] | ['a', 'r', 't', 'e'] | ['n', 'r'] | ['n', 'o']
+  | ['f', 'l'] | ['f', 'l', 's'] | ['f', 'i', 's']
+  | ['i', 'n', 'c'] | ['p', 'a', 'r'] | ['s', 'r'] | ['d', 'r']
+  | ['p', 'r', 'o', 'f'] | ['a', 'v'] | ['t', 'e', 'l'] | ['o', 'b', 's'] => true
+  | _ => false
+
+private def linhaIniciaNovaClausulaAusencia (linha : List Char) : Bool :=
+  let trimmed := apararEspacosHorizCred linha
+  if trimmed.isEmpty then false
+  else if classificarCabecalhoLinha trimmed != .outro then true
+  else
+    let ts := tokenizarCharsAus (trimmed.take 64)
+    match ts with
+    | .sym '§' :: _ => true
+    | _ =>
+      existeEmAusToks (fun
+        | .kw .esta :: .kw .lei :: .kw .entra :: .kw .em :: .kw .vigor :: _
+        | .kw .esta :: .kw .lei :: .kw .vigora :: .kw .a :: .kw .partir :: _ => true
+        | _ => false) (ts.take 12) ||
+      existeEmAusToks (fun
+        | .kw .gabinete :: .kw .de :: _
+        | .kw .paco :: .kw .municipal :: _
+        | .kw .sala :: .kw .de :: .kw .sessoes :: _ => true
+        | _ => false) (ts.take 6)
+
+private def alimentarCharsNaLinhaAusencia
+    (dataOpt : Option Nat) (st : CursorAusencia) (cs : List Char) : CursorAusencia :=
+  let rec go (pendRev : List Char) (cur : CursorAusencia) : List Char → CursorAusencia
+    | [] =>
+      match cur with
+      | ⟨nChars, nLines, lastNl, lineRev, _, secao, enFound, vigFound, assFound,
+         tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+        ⟨nChars, nLines, lastNl, lineRev, pendRev, secao, enFound, vigFound, assFound,
+         tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+    | c :: rest =>
+      let pend1 := c :: pendRev
+      if c == ':' && cur.secao == .preambulo then
+        let curFlushed :=
+          match cur with
+          | ⟨nChars, nLines, lastNl, lineRev, _, secao, enFound, vigFound, assFound,
+             tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+            processarClausulaAusencia dataOpt
+              ⟨nChars, nLines, lastNl, lineRev, [], secao, enFound, vigFound, assFound,
+               tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+              pend1.reverse
+        go [] curFlushed rest
+      else if c == '.' then
+        let fimPalavra := match rest with
+          | [] => true
+          | nxt :: _ => ehEspacoHorizCred nxt
+        if fimPalavra && !ehAbreviaturaAntesDePonto pendRev then
+          let curFlushed :=
+            match cur with
+            | ⟨nChars, nLines, lastNl, lineRev, _, secao, enFound, vigFound, assFound,
+               tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+              processarClausulaAusencia dataOpt
+                ⟨nChars, nLines, lastNl, lineRev, [], secao, enFound, vigFound, assFound,
+                 tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+                pend1.reverse
+          go [] curFlushed rest
+        else
+          go pend1 cur rest
+      else
+        go pend1 cur rest
+  go st.pendingClauseRev st cs
+
+private def processarLinhaAusencia
+    (dataOpt : Option Nat) (st : CursorAusencia) (rawLine : List Char) : CursorAusencia :=
+  let cleanLine := match rawLine.reverse with
+    | '\r' :: rest => rest.reverse
+    | _ => rawLine
+  let trimmed := apararEspacosHorizCred cleanLine
+  if trimmed.isEmpty then
+    if st.secao == .posVigencia then
+      flushPendingAusencia dataOpt st
+    else
+      st
+  else
+    let st0 :=
+      if linhaIniciaNovaClausulaAusencia trimmed then
+        flushPendingAusencia dataOpt st
+      else
+        st
+    match st0 with
+    | ⟨nChars, nLines, lastNl, lineRev, pendRev, secao, enFound, vigFound, assFound,
+       tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+      let pendAdj :=
+        match pendRev, trimmed with
+        | '-' :: prev :: revHead, c2 :: _ =>
+          if ehLetraCred prev && ehLetraCred c2 then
+            prev :: revHead
+          else
+            ' ' :: pendRev
+        | [], _ => []
+        | _, _ => ' ' :: pendRev
+      alimentarCharsNaLinhaAusencia dataOpt
+        ⟨nChars, nLines, lastNl, lineRev, pendAdj, secao, enFound, vigFound, assFound,
+         tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+        trimmed
+
+/-- Escaneia uma parte (`String`) do snapshot textual completo sem realocar `CursorAusencia`
+    a cada caractere, preservando invariância à fronteira dos chunks (`trechoPartes`). -/
+def escanearParteAusencia
+    (dataOpt : Option Nat) (st : CursorAusencia) (p : String) : CursorAusencia :=
+  let rec go (cs : List Char) (nChars nLines : Nat) (lastNl : Bool)
+      (lineRev : List Char) (cur : CursorAusencia) : CursorAusencia :=
+    match cs with
+    | [] =>
+      match cur with
+      | ⟨_, _, _, _, pendRev, secao, enFound, vigFound, assFound,
+         tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+        ⟨nChars, nLines, lastNl, lineRev, pendRev, secao, enFound, vigFound, assFound,
+         tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+    | c :: rest =>
+      if c == '\n' then
+        let cur1 :=
+          match cur with
+          | ⟨_, _, _, _, pendRev, secao, enFound, vigFound, assFound,
+             tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩ =>
+            processarLinhaAusencia dataOpt
+              ⟨nChars + 1, nLines + 1, true, [], pendRev, secao, enFound, vigFound, assFound,
+               tTrunc, tLoa, tExtra, tAnex, tFonte, tInat, tPosVig, authInv, authsRev⟩
+              lineRev.reverse
+        go rest (nChars + 1) (nLines + 1) true [] cur1
+      else
+        go rest (nChars + 1) nLines false (c :: lineRev) cur
+  go (BrLaw.Texto.stringToChars p) st.charCount st.newlineCount st.lastCharWasNewline st.curLineRev st
+
+/-- Escaneia sequencialmente todas as partes de `evNorma`. -/
+def escanearPartesAusencia
+    (dataOpt : Option Nat) (st : CursorAusencia) : List String → CursorAusencia
+  | [] => st
+  | p :: ps => escanearPartesAusencia dataOpt (escanearParteAusencia dataOpt st p) ps
+
+/-- Finaliza eventual linha e cláusula pendentes ao fim do snapshot completo. -/
+def finalizarCursorAusencia (dataOpt : Option Nat) (st : CursorAusencia) : CursorAusencia :=
+  let st1 :=
+    if st.curLineRev.isEmpty then st
+    else processarLinhaAusencia dataOpt { st with curLineRev := [] } st.curLineRev.reverse
+  flushPendingAusencia dataOpt st1
+
+/-- Valida no kernel o estado final do scan integral frente aos metadados do snapshot e
+    à observação declarada `obs`. -/
+def validarFinalAusencia
+    (evNorma : FonteTrecho) (data : Nat)
+    (obs : ObservacaoCreditoAusencia) (stRaw : CursorAusencia) : Bool :=
+  let st := finalizarCursorAusencia (some data) stRaw
+  let expectedLinhaFim := if st.lastCharWasNewline then st.newlineCount else st.newlineCount + 1
+  if st.charCount == 0 ||
+     evNorma.fim != st.charCount ||
+     evNorma.linhaFim != expectedLinhaFim ||
+     !st.enactingFound ||
+     !st.vigenciaFound ||
+     !st.assinaturaFound ||
+     st.secao != .posVigencia ||
+     st.temTruncamento ||
+     st.temLoaNoTexto ||
+     st.temExtraordinario ||
+     st.temAnexoNoOperativo ||
+     st.temFonteNoOperativo ||
+     st.temInativoOuAspasNoOperativo ||
+     st.temClausulaPosVigencia ||
+     st.authInvalida then
+    false
+  else
+    match st.authsRev with
+    | [auth] =>
+      match obs, auth.teto with
+      | .fonteAusenteComTeto mObs tObs, .monetario mAuth tAuth =>
+        mObs == mAuth && tObs == tAuth && 0 < tObs
+      | .fonteAusenteTetoIndefinido, .indefinidoFormula => true
+      | .fonteETetoAusentes, .ausenteConfirmado => true
+      | _, _ => false
+    | _ => false
+
+/-- Verifica no kernel a ausência fechada de modalidade de fonte de recursos do art. 43 /
+    dotação orçamentária / custeio / transferência (e opcionalmente de teto) sobre o snapshot
+    completo (`credito_norma_completa`) de uma Lei Ordinária (`tipo_sigla = "LO"`) pós-CF/88,
+    rejeitando qualquer outra cláusula operativa que mencione `crédito`. -/
+def checkCreditoAdicionalAusencia
+    (cat : EvidenciaCatalogo) (evEmenta evNorma : FonteTrecho)
+    (obs : ObservacaoCreditoAusencia) : Bool :=
+  match checkCreditoAusenciaPrecondicoes cat evEmenta evNorma obs with
+  | none => false
+  | some data =>
+    match evNorma.partesTexto with
+    | none => false
+    | some partes =>
+      let stFinal := escanearPartesAusencia (some data) cursorAusenciaInicial partes
+      validarFinalAusencia evNorma data obs stFinal
+
+/-- Evidência verificada pelo kernel para ausência fechada de
+    `credito_adicional_sem_fonte_ou_ilimitado` (Wave 3 / Issue 7). -/
+def CreditoAdicionalAusenciaExtraidoConfere
+    (cat : EvidenciaCatalogo) (evEmenta evNorma : FonteTrecho)
+    (obs : ObservacaoCreditoAusencia) : Prop :=
+  checkCreditoAdicionalAusencia cat evEmenta evNorma obs = true
+
+instance (cat : EvidenciaCatalogo) (evEmenta evNorma : FonteTrecho)
+    (obs : ObservacaoCreditoAusencia) :
+    Decidable (CreditoAdicionalAusenciaExtraidoConfere cat evEmenta evNorma obs) :=
+  inferInstanceAs
+    (Decidable (checkCreditoAdicionalAusencia cat evEmenta evNorma obs = true))
+
+theorem escanearPartesAusencia_nil (dataOpt : Option Nat) (st : CursorAusencia) :
+    escanearPartesAusencia dataOpt st [] = st ∧
+    ([] : List String).all (fun p => !p.isEmpty) = true :=
+  ⟨rfl, rfl⟩
+
+theorem escanearPartesAusencia_cons
+    {dataOpt : Option Nat} {st st1 stFinal : CursorAusencia}
+    {p : String} {ps : List String}
+    (hHead : escanearParteAusencia dataOpt st p = st1)
+    (hNonEmpty : (!p.isEmpty) = true)
+    (hTail : escanearPartesAusencia dataOpt st1 ps = stFinal ∧
+             ps.all (fun q => !q.isEmpty) = true) :
+    escanearPartesAusencia dataOpt st (p :: ps) = stFinal ∧
+    (p :: ps).all (fun q => !q.isEmpty) = true := by
+  refine ⟨?_, ?_⟩
+  · simp [escanearPartesAusencia, hHead, hTail.1]
+  · simp [List.all, hNonEmpty, hTail.2]
+
+/-- Composição por chunks (`trechoPartes`) para snapshots completos, permitindo que cada bloco
+    seja reduzido em um passo independente por `decide +kernel`. -/
+theorem creditoAdicionalAusencia_of_partes
+    {cat : EvidenciaCatalogo} {evEmenta evNorma : FonteTrecho}
+    {obs : ObservacaoCreditoAusencia} {data : Nat} {ps : List String}
+    {stFinal : CursorAusencia}
+    (hcat : checkCreditoAusenciaPrecondicoes cat evEmenta evNorma obs = some data)
+    (hExato : evNorma.trechoExato = "")
+    (hPartes : evNorma.trechoPartes = ps)
+    (hNonEmpty : ps.isEmpty = false)
+    (hScan : escanearPartesAusencia (some data) cursorAusenciaInicial ps = stFinal ∧
+             ps.all (fun q => !q.isEmpty) = true)
+    (hFinal : validarFinalAusencia evNorma data obs stFinal = true) :
+    CreditoAdicionalAusenciaExtraidoConfere cat evEmenta evNorma obs := by
+  unfold CreditoAdicionalAusenciaExtraidoConfere checkCreditoAdicionalAusencia
+  have hPt : evNorma.partesTexto = some ps := by
+    unfold FonteTrecho.partesTexto
+    simp [hExato, hPartes, hNonEmpty, hScan.2]
+  simp [hcat, hPt, hScan.1, hFinal]
+
+/-- Toda observação de ausência verificada no kernel implica `BrLaw.Regras.creditoIlegal`
+    para qualquer `tetoIndefinido : Option Nat`, sem projetar teto por fórmula como ausente. -/
+theorem creditoAdicionalAusencia_implies_creditoIlegal
+    {cat : EvidenciaCatalogo} {evEmenta evNorma : FonteTrecho}
+    {obs : ObservacaoCreditoAusencia}
+    (tetoIndefinido : Option Nat)
+    (_h : CreditoAdicionalAusenciaExtraidoConfere cat evEmenta evNorma obs) :
+    BrLaw.Regras.creditoIlegal (obs.paraRegraComTeto tetoIndefinido) := by
+  cases obs with
+  | fonteAusenteComTeto _ _ =>
+    exact ⟨rfl, rfl, Or.inr trivial⟩
+  | fonteAusenteTetoIndefinido =>
+    cases tetoIndefinido with
+    | none => exact ⟨rfl, rfl, Or.inl rfl⟩
+    | some _ => exact ⟨rfl, rfl, Or.inr trivial⟩
+  | fonteETetoAusentes =>
+    exact ⟨rfl, rfl, Or.inl rfl⟩
+
+/-! ### Exemplos positivos e contraexemplos adversariais (Wave 3 / Issue 7) -/
+
+private def exNormaCompleta (sid : Nat) (num : String) (s : String) : FonteTrecho :=
+  let cs := BrLaw.Texto.stringToChars s
+  let nls := cs.foldl (fun acc c => if c == '\n' then acc + 1 else acc) 0
+  let endsNl := match cs.reverse with | '\n' :: _ => true | _ => false
+  let lFim := if endsNl then nls else nls + 1
+  { papel := "credito_norma_completa", tipoFonte := .textoExtraido,
+    urn := "urn:lex:br:lo:" ++ num, sourceId := sid,
+    snapshot := "txt/" ++ toString sid ++ ".txt", sha256 := "t",
+    trechoExato := s, inicio := 0, fim := cs.length, linhaInicio := 1, linhaFim := lFim }
+
+private def exNormaCompletaPartes (sid : Nat) (num : String) (ps : List String) : FonteTrecho :=
+  let (len, nls, endsNl) := ps.foldl (fun (accLen, accNls, accEndsNl) p =>
+    let cs := BrLaw.Texto.stringToChars p
+    let pNls := cs.foldl (fun a c => if c == '\n' then a + 1 else a) 0
+    let pEnds := match cs.reverse with | '\n' :: _ => true | _ :: _ => false | [] => accEndsNl
+    (accLen + cs.length, accNls + pNls, pEnds)) (0, 0, false)
+  let lFim := if endsNl then nls else nls + 1
+  { papel := "credito_norma_completa", tipoFonte := .textoExtraido,
+    urn := "urn:lex:br:lo:" ++ num, sourceId := sid,
+    snapshot := "txt/" ++ toString sid ++ ".txt", sha256 := "t",
+    trechoExato := "", trechoPartes := ps, inicio := 0, fim := len,
+    linhaInicio := 1, linhaFim := lFim }
+
+-- Positivo 1 (Issue 7): fonte ausente com teto em R$, alínea `"a"`, `anexando`, `mediante Decreto`
+-- e split de chunks no meio de palavra e valor monetário (padrão LO 3055/1996)
+private def ex3055P1 : String :=
+  "LEI Nº 3.055, DE 18 DE JULHO DE 1996.\nA Câmara aprovou e eu Prefeito Municipal, sanciono a seguinte LEI:\n"
+
+private def ex3055P2 : String :=
+  "Art. 1º Fica instituído o programa, mediante Decreto, conforme alínea \"a\", anexando comprovante.\nEE Para atender o programa, fica o Executivo Municipal auto"
+
+private def ex3055P3 : String :=
+  "rizado a abrir no Orçamento Geral do Município um crédito adicional especial no valor de até R$ 30."
+
+private def ex3055P4 : String :=
+  "000,00 (trinta mil reais).\nE Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito Municipal, em 18 de julho de 1996.\nPrefeito Municipal\n"
+
+example : CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 14480 "LO" "3055" 1996 "1996-07-18")
+    (exCredEmenta 14480 "3055" "Institui programa de incentivo e abre crédito adicional especial.")
+    (exNormaCompletaPartes 14480 "3055" [ex3055P1, ex3055P2, ex3055P3, ex3055P4])
+    (.fonteAusenteComTeto .brl 3000000) := by decide +kernel
+
+-- Positivo 2 (Issue 7): fonte ausente com teto por fórmula de custo (padrão LO 2021/1989)
+private def ex2021Partes : List String :=
+  [ "LEI Nº 2.021, DE 13 DE JULHO DE 1989.\nA Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+  , "Art. 1º Fica o Executivo autorizado a executar os serviços.\nArt. 3º Fica o Executivo Municipal autorizado a abrir no Orçamento Geral do Município "
+  , "um credito adicional especial no valor total dos custos para a execução dos serviços mencionados no Artigo 1º desta Lei.\n"
+  , "Art. 4º Esta Lei entrará em vigor na data de sua publicação.\nGabinete do Prefeito Municipal, em 13 de julho de 1989.\nPrefeito Municipal\n"
+  ]
+
+example : CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 13031 "LO" "2021" 1989 "1989-07-13")
+    (exCredEmenta 13031 "2021" "Autoriza execução de serviços e abertura de crédito adicional especial.")
+    (exNormaCompletaPartes 13031 "2021" ex2021Partes)
+    .fonteAusenteTetoIndefinido := by decide +kernel
+
+-- Positivo 3 (Issue 7): fonte e teto ausentes com multa em VR em cláusula separada e revogação no cabeçalho (padrão LO 3808/2007)
+private def ex3808Partes : List String :=
+  [ "LEI Nº 3.808, DE 26 DE OUTUBRO DE 2007.\n(Revogada pela Lei nº 4830/2016)\nO Presidente da Câmara promulga a seguinte Lei:\n"
+  , "Art. 1º Regula eventos.\nII - Multa de 05 (cinco) unidades de Valor de Referência (VR) do Município.\n"
+  , "Para atender a possíveis despesas decorrentes com a execução desta Lei, fica o\nPoder Público Municipal autorizado a abrir crédito adicional especial no orçamento vigente.\n"
+  , "ESA Esta Lei entra em vigor na data de sua publicação.\nGABINETE DO PRESIDENTE, em 26 de outubro de 2007.\nPresidente\n"
+  ]
+
+example : CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre realização de eventos.")
+    (exNormaCompletaPartes 15850 "3808" ex3808Partes)
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A1: teto por fórmula de custo rejeitado para `fonteETetoAusentes`
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 13031 "LO" "2021" 1989 "1989-07-13")
+    (exCredEmenta 13031 "2021" "Autoriza serviços e crédito.")
+    (exNormaCompletaPartes 13031 "2021" ex2021Partes)
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A2: ausência de fórmula de promulgação é rejeitada
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Art. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nEsta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A3: anexo referenciado no corpo operativo (padrão LO 4351/2011) é rejeitado
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 1300 "LO" "4351" 2011 "2011-08-20")
+    (exCredEmenta 1300 "4351" "Institui plano de cargos.")
+    (exNormaCompleta 1300 "4351"
+      "Sanciono a seguinte Lei:\nArt. 1º Conforme Anexo I desta Lei.\nArt. 2º Fica o Executivo autorizado a abrir crédito adicional especial.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A4: texto truncado (`Segue Fls.`) ou sem fechamento de vigência é rejeitado
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nSegue Fls. 02\nEsta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A5: fonte tardia (`arrecadação a maior`, `superávit`, ou receita de multas) é rejeitada
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nArt. 2º O crédito será coberto com recursos provenientes de multas.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A6: negação quebrada entre linhas (`não\nfica autorizado`) é rejeitada
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º O Poder Executivo não\nfica autorizado a abrir crédito adicional especial.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A7: moeda malformada (`R$ 30.000,0`) na autorização nunca cai em teto ausente
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 14480 "LO" "3055" 1996 "1996-07-18")
+    (exCredEmenta 14480 "3055" "Abre crédito.")
+    (exNormaCompleta 14480 "3055"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial no valor de R$ 30.000,0.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A8: teto em índice (VR) ou limite da LOA na autorização é rejeitado
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial até 10 unidades de Valor de Referência (VR).\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A9: norma pré-CF/88 (`1988-10-04`) é rejeitada pelo gate temporal
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 13030 "LO" "1900" 1988 "1988-10-04")
+    (exCredEmenta 13030 "1900" "Dispõe sobre eventos.")
+    (exNormaCompletaPartes 13030 "1900" ex3808Partes)
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A10: cláusula operativa pós-vigência é rejeitada
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\nArt. 3º O crédito corre por superávit financeiro.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A11: teto em artigo operativo separado referenciando o crédito é rejeitado
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nArt. 2º O limite do crédito autorizado no artigo anterior é de R$ 1.000,00.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A12a: custeio/transferência em cláusula de crédito é rejeitado
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nArt. 2º O crédito será custeado pela transferência da União.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A12b: custeio/transferência em cláusula operativa sem repetir `crédito` é rejeitado
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "LO" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompleta 15850 "3808"
+      "Sanciono a seguinte Lei:\nArt. 1º Fica o Executivo autorizado a abrir crédito adicional especial.\nArt. 2º As despesas serão custeadas pela transferência da União.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito.\nPrefeito Municipal\n")
+    .fonteETetoAusentes := by decide +kernel
+
+-- Contraexemplo A13: norma não-LO (`DEC`) é rejeitada pelo gate de catálogo
+example : ¬ CreditoAdicionalAusenciaExtraidoConfere
+    (exCredCat 15850 "DEC" "3808" 2007 "2007-10-26")
+    (exCredEmenta 15850 "3808" "Dispõe sobre eventos.")
+    (exNormaCompletaPartes 15850 "3808" ex3808Partes)
+    .fonteETetoAusentes := by decide +kernel
+
 end BrLaw.Evidencia

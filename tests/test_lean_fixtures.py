@@ -1466,6 +1466,215 @@ class TestLeanKernelFixtures(unittest.TestCase):
                                 f"Tampered CreditoAdicionalPositivoExtraidoConfere ({name}:{mut_name}) unexpectedly compiled",
                             )
 
+    def test_verified_credito_adicional_ausencia_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify CreditoAdicionalAusenciaExtraidoConfere positive and tampered fixtures under Lean",
+        )
+        cases = [
+            (
+                "ausente_com_teto",
+                _make_meta(
+                    9411,
+                    "LO",
+                    "9411",
+                    "1996-07-18",
+                    data_publicacao="1996-07-19",
+                    ementa="Autoriza abertura de crédito adicional especial.",
+                ),
+                "LEI Nº 9411, DE 18 DE JULHO DE 1996.\n"
+                "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte Lei:\n"
+                'Art. 1º Os grupos da alínea "a" do regulamento municipal terão auxílio financeiro '
+                "para manutenção das atividades esportivas no exercício corrente.\n"
+                "Art. 2º Fica o Executivo Municipal autorizado a abrir um crédito adicional especial "
+                "no valor de até R$ 30.000,00 (trinta mil reais).\n"
+                "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                "Gabinete do Prefeito Municipal, em 18 de julho de 1996.\n"
+                "Prefeito Municipal\n",
+                [
+                    (
+                        "tampered_cap",
+                        [
+                            (
+                                "(.fonteAusenteComTeto .brl 3000000)",
+                                "(.fonteAusenteComTeto .brl 2999999)",
+                            )
+                        ],
+                    ),
+                    (
+                        "pre_cf88_date",
+                        [
+                            (
+                                '\\"data\\":\\"1996-07-18\\"',
+                                '\\"data\\":\\"1988-10-04\\"',
+                            )
+                        ],
+                    ),
+                    (
+                        "loa_ementa",
+                        [
+                            (
+                                "Autoriza abertura de crédito adicional especial.",
+                                "Estima a receita e fixa a despesa do Município para 1997.",
+                            )
+                        ],
+                    ),
+                ],
+            ),
+            (
+                "ausente_teto_formula",
+                _make_meta(
+                    9412,
+                    "LO",
+                    "9412",
+                    "1989-07-13",
+                    data_publicacao="1989-07-14",
+                    ementa="Autoriza abertura de crédito adicional especial.",
+                ),
+                "LEI Nº 9412, DE 13 DE JULHO DE 1989.\n"
+                "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+                "Art. 1º Fica o Executivo autorizado a executar serviços de calçamento.\n"
+                "Art. 2º Fica o Executivo Municipal autorizado a abrir um credito adicional especial "
+                "no valor total dos custos para a execução dos serviços mencionados no Artigo 1º desta Lei.\n"
+                "Art. 3º Esta Lei entrará em vigor na data de sua publicação.\n"
+                "Gabinete do Prefeito Municipal, em 13 de julho de 1989.\n"
+                "Prefeito Municipal\n",
+                [
+                    (
+                        "tampered_obs_to_both_absent",
+                        [
+                            (
+                                ".fonteAusenteTetoIndefinido",
+                                ".fonteETetoAusentes",
+                            )
+                        ],
+                    ),
+                ],
+            ),
+            (
+                "ausente_fonte_e_teto",
+                _make_meta(
+                    9413,
+                    "LO",
+                    "9413",
+                    "2007-10-26",
+                    data_publicacao="2007-10-27",
+                    ementa="Dispõe sobre horário de funcionamento de bares.",
+                ),
+                "LEI Nº 9413, DE 26 DE OUTUBRO DE 2007.\n"
+                "O PRESIDENTE DA CÂMARA MUNICIPAL promulga a seguinte Lei:\n"
+                "Art. 1º Fica definido o horário de funcionamento de bares.\n"
+                "Art. 2º Fica o Poder Público Municipal autorizado a abrir crédito adicional especial "
+                "no orçamento vigente.\n"
+                "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+                "GABINETE DO PRESIDENTE, em 26 de outubro de 2007.\n"
+                "Presidente\n",
+                [
+                    (
+                        "tampered_obs_to_formula",
+                        [
+                            (
+                                ".fonteETetoAusentes",
+                                ".fonteAusenteTetoIndefinido",
+                            )
+                        ],
+                    ),
+                    (
+                        "tampered_fim_truncation",
+                        [
+                            (
+                                "inicio := 0, fim :=",
+                                "inicio := 1, fim :=",
+                            )
+                        ],
+                    ),
+                    (
+                        "non_lo_tipo_sigla",
+                        [
+                            (
+                                '\\"tipo_sigla\\":\\"LO\\"',
+                                '\\"tipo_sigla\\":\\"DEC\\"',
+                            )
+                        ],
+                    ),
+                    (
+                        "cross_article_credit_limit",
+                        [
+                            (
+                                "Art. 1º Fica definido o horário de funcionamento de bares.",
+                                "Art. 1º O limite do crédito autorizado nesta Lei é de R$ 1.000,00.",
+                            )
+                        ],
+                    ),
+                    (
+                        "custeio_transferencia",
+                        [
+                            (
+                                "Art. 1º Fica definido o horário de funcionamento de bares.",
+                                "Art. 1º As despesas serão custeadas pela transferência da União.",
+                            )
+                        ],
+                    ),
+                ],
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, meta, text, mutations in cases:
+                with self.subTest(credito_ausencia=name):
+                    achados, _ = _run_fixture([(meta, text)])
+                    hits = [
+                        a
+                        for a in achados
+                        if a.categoria == "credito_adicional_sem_fonte_ou_ilimitado"
+                    ]
+                    self.assertEqual(len(hits), 1)
+                    finding = hits[0]
+                    self.assertEqual(finding.extracao, "verificada_no_kernel")
+                    finding.id = f"CA-{name}"
+                    finding.teorema = f"ca_{name}"
+                    content, count = _render_module(
+                        f"CredAus_{name}", [asdict(finding)]
+                    )
+                    self.assertEqual(count, 1)
+                    self.assertIn(
+                        "BrLaw.Evidencia.CreditoAdicionalAusenciaExtraidoConfere",
+                        content,
+                    )
+                    good_file = Path(tmp) / f"ca_{name}_good.lean"
+                    good_file.write_text(content, encoding="utf-8")
+                    ok = subprocess.run(
+                        [lake, "env", "lean", str(good_file)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(ok.returncode, 0, ok.stdout + "\n" + ok.stderr)
+
+                    for mut_name, repls in mutations:
+                        with self.subTest(credito_aus_mutation=f"{name}:{mut_name}"):
+                            mut_code = content
+                            for old_tok, new_tok in repls:
+                                updated = mut_code.replace(old_tok, new_tok)
+                                self.assertNotEqual(
+                                    updated,
+                                    mut_code,
+                                    f"Token {old_tok!r} not found in {name}",
+                                )
+                                mut_code = updated
+                            mut_file = Path(tmp) / f"ca_{name}_{mut_name}.lean"
+                            mut_file.write_text(mut_code, encoding="utf-8")
+                            bad = subprocess.run(
+                                [lake, "env", "lean", str(mut_file)],
+                                cwd=REPO_ROOT,
+                                capture_output=True,
+                                text=True,
+                            )
+                            self.assertNotEqual(
+                                bad.returncode,
+                                0,
+                                f"Tampered CreditoAdicionalAusenciaExtraidoConfere ({name}:{mut_name}) unexpectedly compiled",
+                            )
+
     def test_anterioridade_tributaria_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self,
