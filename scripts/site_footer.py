@@ -54,13 +54,26 @@ def render_city_glossary_slot() -> str:
 
 
 def render_city_source_slot(
-    sapl_url: str,
+    sapl_url: str | None,
     *,
     source_url: str | None = None,
     city_name: str | None = None,
+    source_label: str | None = None,
     is_sapl_only: bool = True,
 ) -> str:
     """Render the city-only source footer item."""
+    if not sapl_url:
+        href = source_url or ""
+        label = source_label or (
+            f"Prefeitura de {city_name}" if city_name else "Fonte oficial"
+        )
+        escaped_href = html_escape(href, quote=True)
+        escaped_label = html_escape(label, quote=True)
+        return (
+            "<span>Fonte: "
+            f'<a href="{escaped_href}" target="_blank" rel="noopener noreferrer">'
+            f"{escaped_label}</a></span>"
+        )
     escaped_sapl = html_escape(sapl_url, quote=True)
     sapl_link = (
         f'<a href="{escaped_sapl}" target="_blank" rel="noopener noreferrer">'

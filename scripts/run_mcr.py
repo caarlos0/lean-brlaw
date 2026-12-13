@@ -60,6 +60,10 @@ from scripts.sources.mercedes_prefeitura import (
     load_cached_ementario_dates,
     save_date_provenance,
 )
+from scripts.sources.prefeitura_html import iter_normas as iter_prefeitura_normas
+from scripts.sources.sapl import (
+    USER_AGENT as SAPL_USER_AGENT,
+)
 from scripts.sources.sapl import (
     NormaMeta,
     download_pdf,
@@ -72,6 +76,24 @@ from scripts.sources.sapl import (
     save_catalog,
     save_votacoes_cache,
 )
+
+
+def fetch_city_catalog(
+    city: CityConfig,
+    *,
+    tipo_ids: list[int],
+    limit: int | None = None,
+) -> list[NormaMeta]:
+    """Fetch municipal legislation catalog using the configured source adapter."""
+    if city.adapter == "sapl":
+        assert city.sapl is not None
+        return iter_normas(city.sapl, tipo_ids=tipo_ids, limit=limit)
+    if city.adapter == "prefeitura_html":
+        assert city.prefeitura_html is not None
+        return iter_prefeitura_normas(
+            city.prefeitura_html, tipo_ids=tipo_ids, limit=limit
+        )
+    raise ValueError(f"Unsupported source adapter: {city.adapter!r}")
 
 
 def _parse_source_ids(values: list[str] | None) -> set[int]:
@@ -106,6 +128,7 @@ def _process_one(
     report_out: list[dict[str, object]] | None = None,
     report_lock: threading.Lock | None = None,
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
+    user_agent: str = SAPL_USER_AGENT,
 ) -> tuple[str, str | None, str]:
     pdf_path = pdf_dir / f"{meta.source_id}.pdf"
     txt_path = txt_dir / f"{meta.source_id}.txt"
@@ -235,7 +258,12 @@ def _process_one(
         return meta.urn, cached_text, "reocr_rejected"
 
     if not pdf_path.exists() and not skip_download and meta.url_pdf and not dry_run:
-        download_pdf(meta.url_pdf, pdf_path, delay_seconds=0.1)
+        download_pdf(
+            meta.url_pdf,
+            pdf_path,
+            delay_seconds=0.1,
+            user_agent=user_agent,
+        )
 
     if not pdf_path.exists():
         ta_res = _try_ta_fallback()
@@ -333,6 +361,7 @@ def extract_corpus_texts(
     report_out: list[dict[str, object]] | None = None,
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
     finalize_catalog_fn: Callable[[list], list] | None = None,
+    user_agent: str = SAPL_USER_AGENT,
 ) -> tuple[dict[str, ParsedNorma], set[int], dict[str, int | bool]]:
     parsed_by_urn: dict[str, ParsedNorma] = {}
     counts: dict[str, int | bool] = {
@@ -388,6 +417,7 @@ def extract_corpus_texts(
                 else None,
                 report_lock=report_lock,
                 ta_fetcher=ta_fetcher,
+                user_agent=user_agent,
             )
             future_to_meta[fut] = meta
         done = 0
@@ -755,8 +785,11 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         )
         save_catalog(catalog, catalog_path)
     else:
-        print(f"[1/4] Fetching SAPL catalog for tipos={tipo_ids}...", flush=True)
-        catalog = iter_normas(city.sapl, tipo_ids=tipo_ids, limit=args.limit)
+        print(
+            f"[1/4] Fetching {city.source_label} catalog ({city.adapter}) for tipos={tipo_ids}...",
+            flush=True,
+        )
+        catalog = fetch_city_catalog(city, tipo_ids=tipo_ids, limit=args.limit)
         save_catalog(catalog, catalog_path)
     print(f"      Catalog entries: {len(catalog)}", flush=True)
 
@@ -790,12 +823,13 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         flush=True,
     )
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None
-    if not args.dry_run and not args.skip_download:
+    if not args.dry_run and not args.skip_download and city.sapl is not None:
+        sapl_cfg = city.sapl
         missing_txt = any(
             not (txt_dir / f"{m.source_id}.txt").exists() for m in work_catalog
         )
         if missing_txt:
-            ta_norma_ids = fetch_texto_articulado_norma_ids(city.sapl)
+            ta_norma_ids = fetch_texto_articulado_norma_ids(sapl_cfg)
             if ta_norma_ids:
                 print(
                     f"      SAPL TextoArticulado available for {len(ta_norma_ids)} norms",
@@ -806,7 +840,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
                     if meta.source_id not in ta_norma_ids:
                         return None
                     return fetch_texto_articulado_text(
-                        city.sapl.base_url,
+                        sapl_cfg.base_url,
                         meta.source_id,
                         delay_seconds=0.05,
                     )
@@ -835,6 +869,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         report_out=report_entries,
         ta_fetcher=ta_fetcher,
         finalize_catalog_fn=finalize_fn,
+        user_agent=city.http_user_agent,
     )
 
     if args.dry_run:
@@ -883,6 +918,8 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         )
         votacoes_source = votacoes_path.name
         if args.fetch_votacoes:
+            if city.sapl is None:
+                parser.error("--fetch-votacoes requires a SAPL source adapter")
             selected_materias = select_materia_ids_for_quorum(catalog, quorum_config)
             print(
                 f"      Fetching SAPL vote records for {len(selected_materias)} selected matters...",

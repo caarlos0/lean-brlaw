@@ -1766,7 +1766,7 @@ def _render_404_fallback(
     styles_css_rel: str,
     switcher_js_rel: str,
     city_switcher_html: str,
-    sapl_url: str,
+    sapl_url: str | None,
     feedback_mailto: str,
     include_catalog_tab: bool,
 ) -> str:
@@ -1868,7 +1868,13 @@ def _render_404_fallback(
     footer_html = render_site_footer(
         repo_url=city.repo_url,
         feedback_mailto=feedback_mailto,
-        context_item_html=render_city_source_slot(sapl_url),
+        context_item_html=render_city_source_slot(
+            sapl_url,
+            source_url=city.source_url,
+            city_name=city.name,
+            source_label=city.source_label,
+            is_sapl_only=city.is_sapl_only,
+        ),
     )
     return render_site_shell(
         title=f"Página não encontrada · {city.site_title}",
@@ -2004,7 +2010,11 @@ def _pipeline_example_audit_href(
 def _pipeline_example_meta(
     example_row: dict | None, city: CityConfig
 ) -> dict[str, str]:
-    portal_url = f"{city.sapl.base_url}/" if city.is_sapl_only else city.source_url
+    portal_url = (
+        f"{city.sapl.base_url}/"
+        if city.is_sapl_only and city.sapl is not None
+        else city.source_url
+    )
     portal_label = (
         "Consultar portal SAPL" if city.is_sapl_only else "Consultar portal oficial"
     )
@@ -2042,13 +2052,13 @@ def _pipeline_example_meta(
 
     source_id = _example_source_id(example_row)
     raw_url = str(example_row.get("url_origem") or "").strip()
-    if raw_url and _same_origin(raw_url, city.sapl.base_url):
+    if raw_url and city.sapl is not None and _same_origin(raw_url, city.sapl.base_url):
         source_href = raw_url
         source_label = "Consultar norma no SAPL"
     elif raw_url and any(_same_origin(raw_url, u) for u in city.allowed_source_urls):
         source_href = raw_url
         source_label = "Consultar norma na fonte oficial"
-    elif city.is_sapl_only and source_id is not None:
+    elif city.is_sapl_only and city.sapl is not None and source_id is not None:
         source_href = f"{city.sapl.base_url.rstrip('/')}/norma/{source_id}"
         source_label = "Consultar norma no SAPL"
     else:
@@ -2379,8 +2389,16 @@ def generate_site(
             "source_meta": {
                 "adapter": city.adapter,
                 "label": city.source_label,
-                "tile_label": "SAPL" if city.is_sapl_only else "Prefeitura + SAPL",
-                "sapl_base_url": city.sapl.base_url,
+                "tile_label": (
+                    "SAPL"
+                    if city.is_sapl_only
+                    else (
+                        "Prefeitura + SAPL"
+                        if city.adapter == "prefeitura_sapl"
+                        else "Prefeitura"
+                    )
+                ),
+                "sapl_base_url": city.sapl.base_url if city.sapl is not None else "",
                 "is_sapl_only": city.is_sapl_only,
             },
         },
@@ -2437,7 +2455,10 @@ def generate_site(
     )
     example_row = _find_pipeline_example_row(rows)
     pipeline_example = _pipeline_example_meta(example_row, city)
-    sapl_url = f"{city.sapl.base_url}/"
+    sapl_url = f"{city.sapl.base_url}/" if city.sapl is not None else None
+    source_href = sapl_url if sapl_url is not None else city.source_url
+    escaped_source_href = html_escape(source_href, quote=True)
+    escaped_source_label = html_escape(city.source_label, quote=True)
     feedback_mailto = feedback_mailto_url(city.name)
     site_footer_html = render_site_footer(
         repo_url=city.repo_url,
@@ -2447,6 +2468,7 @@ def generate_site(
             sapl_url,
             source_url=city.source_url,
             city_name=city.name,
+            source_label=city.source_label,
             is_sapl_only=city.is_sapl_only,
         ),
     )
@@ -2457,10 +2479,22 @@ def generate_site(
         if city.is_sapl_only
         else city.site_description
     )
+    if sapl_url is not None:
+        source_intro_html = (
+            f'do <a href="{escaped_source_href}" target="_blank" '
+            'rel="noopener noreferrer"><abbr title="Sistema de Apoio ao Processo '
+            'Legislativo">SAPL</abbr></a> da Câmara'
+        )
+    else:
+        source_intro_html = (
+            f'do portal oficial da <a href="{escaped_source_href}" target="_blank" '
+            f'rel="noopener noreferrer">{escaped_source_label}</a>'
+        )
     common_content_ctx = dict(
         city_name=html_escape(city.name, quote=True),
         home_lead=html_escape(home_lead, quote=True),
-        sapl_url=html_escape(sapl_url, quote=True),
+        sapl_url=escaped_source_href,
+        source_intro_html=source_intro_html,
         lean_url=html_escape(LEAN_URL, quote=True),
         repo_url=html_escape(city.repo_url, quote=True),
         pipeline_diagram_html=pipeline_diagram_html,

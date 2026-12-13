@@ -22,6 +22,15 @@ from scripts.legislaturas import (
     validate_prefeitos,
 )
 from scripts.sources.mercedes_prefeitura import PrefeituraConfig
+from scripts.sources.prefeitura_html import (
+    DEFAULT_USER_AGENT as PREFEITURA_HTML_USER_AGENT,
+)
+from scripts.sources.prefeitura_html import (
+    PrefeituraHtmlConfig,
+    PrefeituraHtmlSection,
+    normalize_norm_number,
+)
+from scripts.sources.sapl import USER_AGENT as SAPL_USER_AGENT
 from scripts.sources.sapl import SaplConfig
 
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "cities.toml"
@@ -90,7 +99,7 @@ class CityConfig:
     ibge: int
     source_label: str
     source_url: str
-    sapl: SaplConfig
+    sapl: SaplConfig | None
     act_type_ids: tuple[int, ...]
     default_act_type_id: int
     organic_law_source_id: int | None
@@ -112,6 +121,7 @@ class CityConfig:
     repo_url: str = DEFAULT_REPO_URL
     adapter: str = "sapl"
     prefeitura: PrefeituraConfig | None = None
+    prefeitura_html: PrefeituraHtmlConfig | None = None
 
     def __post_init__(self) -> None:
         _validate_slug(self.slug)
@@ -122,10 +132,28 @@ class CityConfig:
 
     @property
     def allowed_source_urls(self) -> tuple[str, ...]:
-        urls = [self.sapl.base_url, self.source_url]
+        urls: list[str] = []
+        if self.sapl is not None:
+            urls.append(self.sapl.base_url)
+        urls.append(self.source_url)
         if self.prefeitura is not None:
             urls.append(self.prefeitura.base_url)
+        if self.prefeitura_html is not None:
+            urls.append(self.prefeitura_html.base_url)
         return tuple(urls)
+
+    @property
+    def portal_base_url(self) -> str:
+        if self.sapl is not None:
+            return self.sapl.base_url
+        assert self.prefeitura_html is not None
+        return self.prefeitura_html.base_url
+
+    @property
+    def http_user_agent(self) -> str:
+        if self.prefeitura_html is not None:
+            return self.prefeitura_html.user_agent
+        return SAPL_USER_AGENT
 
     @property
     def site_url(self) -> str:
@@ -252,7 +280,6 @@ _COMMON = {
 _ACTIVE = {
     **_COMMON,
     "adapter": str,
-    "sapl": dict,
     "act_type_ids": list,
     "default_act_type_id": int,
     "organic_law_amendment_ids": list,
@@ -280,13 +307,96 @@ def _planned_city(slug: str, raw: dict) -> PlannedCity:
     return PlannedCity(slug=slug, **row)
 
 
+def _prefeitura_html_config(
+    raw: object, act_types: tuple[int, ...]
+) -> PrefeituraHtmlConfig:
+    cfg = _fields(
+        raw,
+        {
+            "base_url": str,
+            "estado": str,
+            "municipio": str,
+            "esfera": str,
+            "delay_seconds": float,
+            "sections": list,
+        },
+        {"user_agent": str},
+    )
+    _url(cfg["base_url"], "prefeitura_html base_url", base=True)
+    if (
+        cfg["esfera"] != "M"
+        or not math.isfinite(cfg["delay_seconds"])
+        or cfg["delay_seconds"] < 0
+    ):
+        raise ValueError("Invalid prefeitura_html esfera or delay_seconds")
+    if not cfg["sections"]:
+        raise ValueError("prefeitura_html.sections must be non-empty")
+    sections: list[PrefeituraHtmlSection] = []
+    for item in cfg["sections"]:
+        sec = _fields(
+            item,
+            {
+                "path": str,
+                "tipo_id": int,
+                "tipo_sigla": str,
+                "tipo_descricao": str,
+            },
+            {"include_numbers": list, "exclude_numbers": list},
+        )
+        if not sec["path"].startswith("/") or any(
+            ch.isspace() or ord(ch) < 32 for ch in sec["path"]
+        ):
+            raise ValueError(f"Invalid prefeitura_html section path: {sec['path']!r}")
+        if sec["tipo_id"] not in act_types:
+            raise ValueError(
+                f"prefeitura_html section tipo_id {sec['tipo_id']} not in act_type_ids"
+            )
+        include_nums = tuple(
+            normalize_norm_number(n)
+            for n in _unique_values(
+                sec.get("include_numbers", []), str, "include_numbers"
+            )
+        )
+        exclude_nums = tuple(
+            normalize_norm_number(n)
+            for n in _unique_values(
+                sec.get("exclude_numbers", []), str, "exclude_numbers"
+            )
+        )
+        if set(include_nums) & set(exclude_nums):
+            raise ValueError(
+                "prefeitura_html section include_numbers and exclude_numbers overlap"
+            )
+        sections.append(
+            PrefeituraHtmlSection(
+                path=sec["path"],
+                tipo_id=sec["tipo_id"],
+                tipo_sigla=sec["tipo_sigla"],
+                tipo_descricao=sec["tipo_descricao"],
+                include_numbers=include_nums,
+                exclude_numbers=exclude_nums,
+            )
+        )
+    return PrefeituraHtmlConfig(
+        base_url=cfg["base_url"],
+        estado=cfg["estado"],
+        municipio=cfg["municipio"],
+        sections=tuple(sections),
+        esfera=cfg["esfera"],
+        delay_seconds=cfg["delay_seconds"],
+        user_agent=cfg.get("user_agent", PREFEITURA_HTML_USER_AGENT),
+    )
+
+
 def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     row = _fields(
         raw,
         _ACTIVE,
         {
             "organic_law_source_id": int,
+            "sapl": dict,
             "prefeitura": dict,
+            "prefeitura_html": dict,
             "quorum_config": str,
             "repo_url": str,
         },
@@ -297,77 +407,95 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     if "repo_url" in row:
         row["repo_url"] = _url(row["repo_url"], "repo_url").rstrip("/")
     adapter = row["adapter"]
-    if adapter not in {"sapl", "prefeitura_sapl"}:
-        raise ValueError("Unsupported source adapter; expected sapl or prefeitura_sapl")
+    if adapter not in {"sapl", "prefeitura_sapl", "prefeitura_html"}:
+        raise ValueError(
+            "Unsupported source adapter; expected sapl, prefeitura_sapl, or prefeitura_html"
+        )
     if row["hostname"] != f"{slug}.lean.caarlos0.dev":
         raise ValueError(f"Invalid public hostname for {slug}")
-    sapl = _fields(
-        row["sapl"],
-        {
-            "base_url": str,
-            "estado": str,
-            "municipio": str,
-            "esfera": str,
-            "delay_seconds": float,
-        },
-        {"tipo_sigla_aliases": dict},
-    ).copy()
-    _url(sapl["base_url"], "SAPL base_url", base=True)
-    if (
-        sapl["esfera"] != "M"
-        or not math.isfinite(sapl["delay_seconds"])
-        or sapl["delay_seconds"] < 0
-    ):
-        raise ValueError("Invalid SAPL esfera or delay_seconds")
-    raw_aliases = sapl.get("tipo_sigla_aliases") or {}
-    aliases: dict[str, str] = {}
-    for src_sigla, dst_sigla in raw_aliases.items():
-        if (
-            not isinstance(src_sigla, str)
-            or not src_sigla.strip()
-            or not isinstance(dst_sigla, str)
-            or not dst_sigla.strip()
-        ):
-            raise ValueError("SAPL tipo_sigla_aliases must map non-empty strings")
-        aliases[src_sigla.strip()] = dst_sigla.strip()
-    sapl["tipo_sigla_aliases"] = MappingProxyType(aliases)
-    row["sapl"] = SaplConfig(**sapl)
-    if adapter == "prefeitura_sapl":
-        if "prefeitura" not in row:
-            raise ValueError(
-                "adapter='prefeitura_sapl' requires [cities.<slug>.prefeitura]"
-            )
-        pref = _fields(
-            row["prefeitura"],
-            {
-                "base_url": str,
-                "catalog_path": str,
-                "category": str,
-                "lc_subcategory_id": int,
-                "delay_seconds": float,
-            },
-            {"lom_subcategory_id": int},
-        )
-        _url(pref["base_url"], "Prefeitura base_url", base=True)
-        if not pref["catalog_path"].startswith("/"):
-            raise ValueError("Prefeitura catalog_path must start with '/'")
-        if pref["lc_subcategory_id"] <= 0:
-            raise ValueError("Invalid Prefeitura lc_subcategory_id")
-        if "lom_subcategory_id" in pref and pref["lom_subcategory_id"] <= 0:
-            raise ValueError("Invalid Prefeitura lom_subcategory_id")
-        if not math.isfinite(pref["delay_seconds"]) or pref["delay_seconds"] < 0:
-            raise ValueError("Invalid Prefeitura delay_seconds")
-        row["prefeitura"] = PrefeituraConfig(**pref)
-    else:
-        if "prefeitura" in row:
-            raise ValueError(
-                "prefeitura config is only valid for adapter='prefeitura_sapl'"
-            )
-        row["prefeitura"] = None
     act_types = _unique_values(row["act_type_ids"], int, "act_type_ids")
     if row["default_act_type_id"] not in act_types:
         raise ValueError("default_act_type_id must be in act_type_ids")
     row["act_type_ids"] = act_types
+    if adapter in {"sapl", "prefeitura_sapl"}:
+        if "sapl" not in row or "prefeitura_html" in row:
+            raise ValueError(
+                f"{adapter} adapter requires [sapl] and forbids [prefeitura_html]"
+            )
+        sapl = _fields(
+            row["sapl"],
+            {
+                "base_url": str,
+                "estado": str,
+                "municipio": str,
+                "esfera": str,
+                "delay_seconds": float,
+            },
+            {"tipo_sigla_aliases": dict},
+        ).copy()
+        _url(sapl["base_url"], "SAPL base_url", base=True)
+        if (
+            sapl["esfera"] != "M"
+            or not math.isfinite(sapl["delay_seconds"])
+            or sapl["delay_seconds"] < 0
+        ):
+            raise ValueError("Invalid SAPL esfera or delay_seconds")
+        raw_aliases = sapl.get("tipo_sigla_aliases") or {}
+        aliases: dict[str, str] = {}
+        for src_sigla, dst_sigla in raw_aliases.items():
+            if (
+                not isinstance(src_sigla, str)
+                or not src_sigla.strip()
+                or not isinstance(dst_sigla, str)
+                or not dst_sigla.strip()
+            ):
+                raise ValueError("SAPL tipo_sigla_aliases must map non-empty strings")
+            aliases[src_sigla.strip()] = dst_sigla.strip()
+        sapl["tipo_sigla_aliases"] = MappingProxyType(aliases)
+        row["sapl"] = SaplConfig(**sapl)
+        row["prefeitura_html"] = None
+        if adapter == "prefeitura_sapl":
+            if "prefeitura" not in row:
+                raise ValueError(
+                    "adapter='prefeitura_sapl' requires [cities.<slug>.prefeitura]"
+                )
+            pref = _fields(
+                row["prefeitura"],
+                {
+                    "base_url": str,
+                    "catalog_path": str,
+                    "category": str,
+                    "lc_subcategory_id": int,
+                    "delay_seconds": float,
+                },
+                {"lom_subcategory_id": int},
+            )
+            _url(pref["base_url"], "Prefeitura base_url", base=True)
+            if not pref["catalog_path"].startswith("/"):
+                raise ValueError("Prefeitura catalog_path must start with '/'")
+            if pref["lc_subcategory_id"] <= 0:
+                raise ValueError("Invalid Prefeitura lc_subcategory_id")
+            if "lom_subcategory_id" in pref and pref["lom_subcategory_id"] <= 0:
+                raise ValueError("Invalid Prefeitura lom_subcategory_id")
+            if not math.isfinite(pref["delay_seconds"]) or pref["delay_seconds"] < 0:
+                raise ValueError("Invalid Prefeitura delay_seconds")
+            row["prefeitura"] = PrefeituraConfig(**pref)
+        else:
+            if "prefeitura" in row:
+                raise ValueError(
+                    "prefeitura config is only valid for adapter='prefeitura_sapl'"
+                )
+            row["prefeitura"] = None
+    else:
+        if "prefeitura_html" not in row or "sapl" in row or "prefeitura" in row:
+            raise ValueError(
+                "prefeitura_html adapter requires [prefeitura_html] and forbids [sapl] and [prefeitura]"
+            )
+        row["prefeitura_html"] = _prefeitura_html_config(
+            row["prefeitura_html"], act_types
+        )
+        row["sapl"] = None
+        row["prefeitura"] = None
     amendments = _unique_values(
         row["organic_law_amendment_ids"], int, "organic_law_amendment_ids"
     )
