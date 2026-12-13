@@ -1,0 +1,64 @@
+import BrLaw.Evidencia.Base
+import BrLaw.Evidencia.Estrutura
+
+/-!
+# BrLaw.Achados.Nsr
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Nsr
+
+-- LO 1925/2017 | verificada_no_kernel | Parágrafo duplicado em Art. 25: § 1º, § 2º
+private def par_dup_d0d5f96c6ae70397_c0 : String := "§ 1º A limitação dos empenhos de que trata o artigo anterior será feita\nde forma proporcional sobre todos os itens.\n\n"
+private def par_dup_d0d5f96c6ae70397_c1 : String := "              § 2º O executivo expedira ato determinando índice de redução de\nempenhos sobre os itens definidos no artigo anterior, além de determinar dentre cada\n"
+private def par_dup_d0d5f96c6ae70397_c2 : String := "um, os subitens que serão deduzidos;\n\n                     I - Não será objeto de limitação de empenhos:\n                             a) as de pessoal e seus encargos patronais;\n"
+private def par_dup_d0d5f96c6ae70397_c3 : String := "                             b) ao pagamento dos serviços da dívida;\n                             c) as despesas que constituem obrigações constitucionais\n"
+private def par_dup_d0d5f96c6ae70397_c4 : String := "e legais do Município (Saúde, Educação, Assistência Social, precatórios e serviços de\nutilidade pública);\n"
+private def par_dup_d0d5f96c6ae70397_c5 : String := "                             d) as decorrentes de convênios, acordo e ajustes firmados\ncom o Governo Federal e Estadual;\n                             e) das obras em andamento.\n\n"
+private def par_dup_d0d5f96c6ae70397_c6 : String := "                     II – vedação de empenhos que se destinem a:\n                             a) inicio de obras e instalações, inclusive as destinadas à\n"
+private def par_dup_d0d5f96c6ae70397_c7 : String := "conservação e adaptação de bens imóveis;\n                             b) aquisição de bens imóveis por compra, desapropriação\nou dação;\n"
+private def par_dup_d0d5f96c6ae70397_c8 : String := "                             c) aquisição de equipamentos e material permanente,\nexceto destinado às atividades que constituem obrigações constitucionais;\n"
+private def par_dup_d0d5f96c6ae70397_c9 : String := "                             d) abertura de créditos especiais que envolvam recursos\npróprios;\n                             e) demais despesas que poderão ser evitadas que não\n"
+private def par_dup_d0d5f96c6ae70397_c10 : String := "venham causar implicações de ordem legal.\n\n              § 1º As hipóteses indicadas nas alíneas “a” e “d” do inciso II deste artigo\n"
+private def par_dup_d0d5f96c6ae70397_c11 : String := "são meramente indicativas, cabendo ao ordenador da despesa decidir sobre aquelas\ncuja vedação cause menos impacto à população e ao funcionamento de atividades e\nprojetos em execução.\n\n"
+private def par_dup_d0d5f96c6ae70397_c12 : String := "            § 2º No caso de restabelecimento da receita prevista ou do"
+def par_dup_d0d5f96c6ae70397_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2017-10-02;1925", sourceId := 1874562265, snapshot := "txt/1874562265.txt", sha256 := "2c958127406a1008df516be34db90a11e07df1acd69362e287a405f3ab49d58f", trechoExato := "", inicio := 21131, fim := 23036, linhaInicio := 403, linhaFim := 437, ponteiroJson := "", trechoPartes := [par_dup_d0d5f96c6ae70397_c0, par_dup_d0d5f96c6ae70397_c1, par_dup_d0d5f96c6ae70397_c2, par_dup_d0d5f96c6ae70397_c3, par_dup_d0d5f96c6ae70397_c4, par_dup_d0d5f96c6ae70397_c5, par_dup_d0d5f96c6ae70397_c6, par_dup_d0d5f96c6ae70397_c7, par_dup_d0d5f96c6ae70397_c8, par_dup_d0d5f96c6ae70397_c9, par_dup_d0d5f96c6ae70397_c10, par_dup_d0d5f96c6ae70397_c11, par_dup_d0d5f96c6ae70397_c12] }
+private def par_dup_d0d5f96c6ae70397_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 117, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial par_dup_d0d5f96c6ae70397_c0 = some (par_dup_d0d5f96c6ae70397_s0, [(.cabecalho .paragrafo 100 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 280, lineCount := 5, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p1 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s0 par_dup_d0d5f96c6ae70397_c1 = some (par_dup_d0d5f96c6ae70397_s1, [(.cabecalho .paragrafo 200 false, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 458, lineCount := 9, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p2 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s1 par_dup_d0d5f96c6ae70397_c2 = some (par_dup_d0d5f96c6ae70397_s2, [(.texto, false), (.texto, false), (.cabecalho .inciso 100 false, false), (.cabecalho .alinea 100 false, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 613, lineCount := 11, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p3 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s2 par_dup_d0d5f96c6ae70397_c3 = some (par_dup_d0d5f96c6ae70397_s3, [(.cabecalho .alinea 200 false, false), (.cabecalho .alinea 300 false, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s4 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 719, lineCount := 13, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p4 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s3 par_dup_d0d5f96c6ae70397_c4 = some (par_dup_d0d5f96c6ae70397_s4, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s5 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 897, lineCount := 17, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p5 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s4 par_dup_d0d5f96c6ae70397_c5 = some (par_dup_d0d5f96c6ae70397_s5, [(.cabecalho .alinea 400 false, false), (.texto, false), (.cabecalho .alinea 500 false, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s6 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1051, lineCount := 19, prevRefArt := true, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p6 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s5 par_dup_d0d5f96c6ae70397_c6 = some (par_dup_d0d5f96c6ae70397_s6, [(.cabecalho .inciso 200 false, false), (.cabecalho .alinea 100 false, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s7 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1187, lineCount := 22, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p7 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s6 par_dup_d0d5f96c6ae70397_c7 = some (par_dup_d0d5f96c6ae70397_s7, [(.texto, false), (.cabecalho .alinea 200 false, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s8 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1342, lineCount := 24, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p8 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s7 par_dup_d0d5f96c6ae70397_c8 = some (par_dup_d0d5f96c6ae70397_s8, [(.cabecalho .alinea 300 false, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s9 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1518, lineCount := 27, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p9 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s8 par_dup_d0d5f96c6ae70397_c9 = some (par_dup_d0d5f96c6ae70397_s9, [(.cabecalho .alinea 400 false, false), (.texto, false), (.cabecalho .alinea 500 false, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s10 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1651, lineCount := 30, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p10 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s9 par_dup_d0d5f96c6ae70397_c10 = some (par_dup_d0d5f96c6ae70397_s10, [(.texto, false), (.texto, false), (.cabecalho .paragrafo 100 false, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_s11 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1835, lineCount := 34, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p11 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s10 par_dup_d0d5f96c6ae70397_c11 = some (par_dup_d0d5f96c6ae70397_s11, [(.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def par_dup_d0d5f96c6ae70397_f12 : List Char := [Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 117, Char.ofNat 111, Char.ofNat 32, Char.ofNat 97, Char.ofNat 116, Char.ofNat 115, Char.ofNat 105, Char.ofNat 118, Char.ofNat 101, Char.ofNat 114, Char.ofNat 112, Char.ofNat 32, Char.ofNat 97, Char.ofNat 116, Char.ofNat 105, Char.ofNat 101, Char.ofNat 99, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 97, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 116, Char.ofNat 110, Char.ofNat 101, Char.ofNat 109, Char.ofNat 105, Char.ofNat 99, Char.ofNat 101, Char.ofNat 108, Char.ofNat 101, Char.ofNat 98, Char.ofNat 97, Char.ofNat 116, Char.ofNat 115, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 115, Char.ofNat 97, Char.ofNat 99, Char.ofNat 32, Char.ofNat 111, Char.ofNat 78, Char.ofNat 32, Char.ofNat 186, Char.ofNat 50, Char.ofNat 32, Char.ofNat 167, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]
+private def par_dup_d0d5f96c6ae70397_s12 : BrLaw.Evidencia.CursorScan := { curFragsRev := par_dup_d0d5f96c6ae70397_f12 :: par_dup_d0d5f96c6ae70397_s11.curFragsRev, charCount := 1905, lineCount := 34, prevRefArt := false, prevRefSub := false }
+private theorem par_dup_d0d5f96c6ae70397_p12 : BrLaw.Evidencia.escanearParte par_dup_d0d5f96c6ae70397_s11 par_dup_d0d5f96c6ae70397_c12 = some (par_dup_d0d5f96c6ae70397_s12, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := par_dup_d0d5f96c6ae70397_s11) (p := par_dup_d0d5f96c6ae70397_c12) (frag := par_dup_d0d5f96c6ae70397_f12) (n := 70) (by decide +kernel) rfl (by decide)
+private theorem par_dup_d0d5f96c6ae70397_fim : BrLaw.Evidencia.finalizarScan par_dup_d0d5f96c6ae70397_s12 = some (.cabecalho .paragrafo 200 false, false) := by decide +kernel
+theorem par_dup_d0d5f96c6ae70397 : BrLaw.Evidencia.DuplicadoExtraidoConfere par_dup_d0d5f96c6ae70397_evidencia .paragrafo [100, 200] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p3 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p4 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p5 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p6 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p7 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p8 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p9 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p10 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p11 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty par_dup_d0d5f96c6ae70397_p12 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty par_dup_d0d5f96c6ae70397_s12))))))))))))))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 par_dup_d0d5f96c6ae70397_fim (by decide +kernel)
+
+end BrLaw.Achados.Nsr

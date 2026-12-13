@@ -35,7 +35,8 @@ import BrLaw.Achados.Mer_inciso_duplicado101010
 import BrLaw.Achados.Mer_inciso_duplicado1010110
 import BrLaw.Achados.Mer_inciso_duplicado1010111000
 import BrLaw.Achados.Mer_inciso_duplicado1010111001
-import BrLaw.Achados.Mer_inciso_duplicado1011
+import BrLaw.Achados.Mer_inciso_duplicado10110
+import BrLaw.Achados.Mer_inciso_duplicado10111
 import BrLaw.Achados.Mer_inciso_duplicado110
 import BrLaw.Achados.Mer_inciso_duplicado111000
 import BrLaw.Achados.Mer_inciso_duplicado111001
@@ -78,9 +79,13 @@ import BrLaw.Achados.Mer_salto_numeracao_artigo011
 import BrLaw.Achados.Mer_salto_numeracao_artigo100
 import BrLaw.Achados.Mer_salto_numeracao_artigo1010
 import BrLaw.Achados.Mer_salto_numeracao_artigo1011
-import BrLaw.Achados.Mer_salto_numeracao_artigo11
+import BrLaw.Achados.Mer_salto_numeracao_artigo110
+import BrLaw.Achados.Mer_salto_numeracao_artigo1110
+import BrLaw.Achados.Mer_salto_numeracao_artigo11110
+import BrLaw.Achados.Mer_salto_numeracao_artigo11111
 import BrLaw.Achados.Mer_salto_numeracao_inciso0000
-import BrLaw.Achados.Mer_salto_numeracao_inciso0001
+import BrLaw.Achados.Mer_salto_numeracao_inciso00010
+import BrLaw.Achados.Mer_salto_numeracao_inciso00011
 import BrLaw.Achados.Mer_salto_numeracao_inciso0010
 import BrLaw.Achados.Mer_salto_numeracao_inciso0011
 import BrLaw.Achados.Mer_salto_numeracao_inciso0100
@@ -95,6 +100,7 @@ import BrLaw.Achados.Mer_salto_numeracao_inciso1100
 import BrLaw.Achados.Mer_salto_numeracao_inciso110100
 import BrLaw.Achados.Mer_salto_numeracao_inciso110101
 import BrLaw.Achados.Mer_salto_numeracao_inciso11011
-import BrLaw.Achados.Mer_salto_numeracao_inciso111
+import BrLaw.Achados.Mer_salto_numeracao_inciso1110
+import BrLaw.Achados.Mer_salto_numeracao_inciso1111
 import BrLaw.Achados.Mer_vigencia_anterior_sancao
 import BrLaw.Achados.Mer_vinculacao_salario_minimo

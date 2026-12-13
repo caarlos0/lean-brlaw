@@ -1,0 +1,66 @@
+import BrLaw.Evidencia.Base
+import BrLaw.Evidencia.Estrutura
+
+/-!
+# BrLaw.Achados.Nsr
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Nsr
+
+-- LO 2326/2026 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: XIV seguido de XVI
+private def salto_inc_58dfdb5a8a21dce9_c0 : String := "XIV - controlar o uso dos veículos que atendem o Gabinete do Prefeito;\n\n                                                                                                       2\n"
+private def salto_inc_58dfdb5a8a21dce9_c1 : String := "       Avenida Tucunduva, 833 • CEP: 85930-503 • Nova Santa Rosa • PR • Fone/Fax: (45) 3253-1144\n"
+private def salto_inc_58dfdb5a8a21dce9_c2 : String := "     www.novasantarosa.pr.gov.br • novasantarosa@novasantarosa.pr.gov.br • CNPJ: 77.116.663/0001 -09\n\x0c             XV - resolver, quando autorizado pelo Chefe do Poder Executivo,\n"
+private def salto_inc_58dfdb5a8a21dce9_c3 : String := "questões não estratégicas, com vistas a desonerar sua agenda;\n             XVI - desempenhar as demais atividades correlatas que lhe forem"
+def salto_inc_58dfdb5a8a21dce9_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2026-07-30;2326", sourceId := 1530997577, snapshot := "txt/1530997577.txt", sha256 := "450e46a880360609184d7182c15400f50cff3e3254d8ffcee75cdc7af0a60d9e", trechoExato := "", inicio := 4970, fim := 5561, linhaInicio := 91, linhaFim := 98, ponteiroJson := "", trechoPartes := [salto_inc_58dfdb5a8a21dce9_c0, salto_inc_58dfdb5a8a21dce9_c1, salto_inc_58dfdb5a8a21dce9_c2, salto_inc_58dfdb5a8a21dce9_c3] }
+private def salto_inc_58dfdb5a8a21dce9_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 177, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_58dfdb5a8a21dce9_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_58dfdb5a8a21dce9_c0 = some (salto_inc_58dfdb5a8a21dce9_s0, [(.cabecalho .inciso 1400 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_58dfdb5a8a21dce9_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 274, lineCount := 4, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_58dfdb5a8a21dce9_p1 : BrLaw.Evidencia.escanearParte salto_inc_58dfdb5a8a21dce9_s0 salto_inc_58dfdb5a8a21dce9_c1 = some (salto_inc_58dfdb5a8a21dce9_s1, [(.texto, false)]) := by decide +kernel
+private def salto_inc_58dfdb5a8a21dce9_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 453, lineCount := 6, prevRefArt := true, prevRefSub := false }
+private theorem salto_inc_58dfdb5a8a21dce9_p2 : BrLaw.Evidencia.escanearParte salto_inc_58dfdb5a8a21dce9_s1 salto_inc_58dfdb5a8a21dce9_c2 = some (salto_inc_58dfdb5a8a21dce9_s2, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_58dfdb5a8a21dce9_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 109, Char.ofNat 101, Char.ofNat 114, Char.ofNat 111, Char.ofNat 102, Char.ofNat 32, Char.ofNat 101, Char.ofNat 104, Char.ofNat 108, Char.ofNat 32, Char.ofNat 101, Char.ofNat 117, Char.ofNat 113, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 116, Char.ofNat 97, Char.ofNat 108, Char.ofNat 101, Char.ofNat 114, Char.ofNat 114, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 100, Char.ofNat 97, Char.ofNat 100, Char.ofNat 105, Char.ofNat 118, Char.ofNat 105, Char.ofNat 116, Char.ofNat 97, Char.ofNat 32, Char.ofNat 115, Char.ofNat 105, Char.ofNat 97, Char.ofNat 109, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 32, Char.ofNat 114, Char.ofNat 97, Char.ofNat 104, Char.ofNat 110, Char.ofNat 101, Char.ofNat 112, Char.ofNat 109, Char.ofNat 101, Char.ofNat 115, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 73, Char.ofNat 86, Char.ofNat 88, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]], charCount := 591, lineCount := 7, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_58dfdb5a8a21dce9_p3 : BrLaw.Evidencia.escanearParte salto_inc_58dfdb5a8a21dce9_s2 salto_inc_58dfdb5a8a21dce9_c3 = some (salto_inc_58dfdb5a8a21dce9_s3, [(.texto, false)]) := by decide +kernel
+private theorem salto_inc_58dfdb5a8a21dce9_fim : BrLaw.Evidencia.finalizarScan salto_inc_58dfdb5a8a21dce9_s3 = some (.cabecalho .inciso 1600 false, false) := by decide +kernel
+theorem salto_inc_58dfdb5a8a21dce9 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_58dfdb5a8a21dce9_evidencia .inciso 1400 1600 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_58dfdb5a8a21dce9_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_58dfdb5a8a21dce9_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_58dfdb5a8a21dce9_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_58dfdb5a8a21dce9_p3 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_58dfdb5a8a21dce9_s3)))))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_58dfdb5a8a21dce9_fim (by decide +kernel)
+
+-- LO 2079/2020 | verificada_no_kernel | Salto na numeração de incisos em Art. 1: VIII seguido de X
+private def salto_inc_7ff1796a556c8197_c0 : String := "VIII - Motocicleta CG 125 cargo, de cor Branca, placas AAZ-8983, marca\nHonda, ano de fabricação/modelo 1990/1990, combustível Gasolina, chassi n°\n"
+private def salto_inc_7ff1796a556c8197_c1 : String := "9C2JA0101LR20202954, Renavam n° 00523944365, Código de Patrimônio N° 1501, de\npropriedade do Município de Nova Santa Rosa;\n"
+private def salto_inc_7ff1796a556c8197_c2 : String := "         Avenida Tucunduva, 833 • CEP: 85930-000 • Nova Santa Rosa • PR• Fone/Fax: (45) 3253-1144\n"
+private def salto_inc_7ff1796a556c8197_c3 : String := "       www.novasantarosa.pr.gov.br• novasantarosa@novasantarosa.pr.gov.br• CNPJ: 77.116.663/0001-09\n"
+private def salto_inc_7ff1796a556c8197_c4 : String := "\x0c               IX - Retro Escavadeira, de cor laranja, modelo FB80.2, marca Fiat Allis, ano de\nfabricação 2001/2001, combustível Diesel, chassi n° FB802A2R03174, Código de Patrimônio\n"
+private def salto_inc_7ff1796a556c8197_c5 : String := "N° 2381, de propriedade do Município de Nova Santa Rosa;\n               X - Motor de Popa, modelo 90 HP, marca Yamaha, ano e chassi não"
+def salto_inc_7ff1796a556c8197_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2020-09-02;2079", sourceId := 1937667426, snapshot := "txt/1937667426.txt", sha256 := "31e8fe0e2c3c018f00fac886238463b3eeb5cf56991ff95c38263a19aa327087", trechoExato := "", inicio := 2718, fim := 3504, linhaInicio := 44, linhaFim := 53, ponteiroJson := "", trechoPartes := [salto_inc_7ff1796a556c8197_c0, salto_inc_7ff1796a556c8197_c1, salto_inc_7ff1796a556c8197_c2, salto_inc_7ff1796a556c8197_c3, salto_inc_7ff1796a556c8197_c4, salto_inc_7ff1796a556c8197_c5] }
+private def salto_inc_7ff1796a556c8197_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 146, lineCount := 2, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_7ff1796a556c8197_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_7ff1796a556c8197_c0 = some (salto_inc_7ff1796a556c8197_s0, [(.cabecalho .inciso 800 false, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_7ff1796a556c8197_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 269, lineCount := 4, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_7ff1796a556c8197_p1 : BrLaw.Evidencia.escanearParte salto_inc_7ff1796a556c8197_s0 salto_inc_7ff1796a556c8197_c1 = some (salto_inc_7ff1796a556c8197_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_7ff1796a556c8197_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 367, lineCount := 5, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_7ff1796a556c8197_p2 : BrLaw.Evidencia.escanearParte salto_inc_7ff1796a556c8197_s1 salto_inc_7ff1796a556c8197_c2 = some (salto_inc_7ff1796a556c8197_s2, [(.texto, false)]) := by decide +kernel
+private def salto_inc_7ff1796a556c8197_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 467, lineCount := 6, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_7ff1796a556c8197_p3 : BrLaw.Evidencia.escanearParte salto_inc_7ff1796a556c8197_s2 salto_inc_7ff1796a556c8197_c3 = some (salto_inc_7ff1796a556c8197_s3, [(.texto, false)]) := by decide +kernel
+private def salto_inc_7ff1796a556c8197_s4 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 651, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_7ff1796a556c8197_p4 : BrLaw.Evidencia.escanearParte salto_inc_7ff1796a556c8197_s3 salto_inc_7ff1796a556c8197_c4 = some (salto_inc_7ff1796a556c8197_s4, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_7ff1796a556c8197_s5 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 111, Char.ofNat 227, Char.ofNat 110, Char.ofNat 32, Char.ofNat 105, Char.ofNat 115, Char.ofNat 115, Char.ofNat 97, Char.ofNat 104, Char.ofNat 99, Char.ofNat 32, Char.ofNat 101, Char.ofNat 32, Char.ofNat 111, Char.ofNat 110, Char.ofNat 97, Char.ofNat 32, Char.ofNat 44, Char.ofNat 97, Char.ofNat 104, Char.ofNat 97, Char.ofNat 109, Char.ofNat 97, Char.ofNat 89, Char.ofNat 32, Char.ofNat 97, Char.ofNat 99, Char.ofNat 114, Char.ofNat 97, Char.ofNat 109, Char.ofNat 32, Char.ofNat 44, Char.ofNat 80, Char.ofNat 72, Char.ofNat 32, Char.ofNat 48, Char.ofNat 57, Char.ofNat 32, Char.ofNat 111, Char.ofNat 108, Char.ofNat 101, Char.ofNat 100, Char.ofNat 111, Char.ofNat 109, Char.ofNat 32, Char.ofNat 44, Char.ofNat 97, Char.ofNat 112, Char.ofNat 111, Char.ofNat 80, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 114, Char.ofNat 111, Char.ofNat 116, Char.ofNat 111, Char.ofNat 77, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 88, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]], charCount := 786, lineCount := 9, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_7ff1796a556c8197_p5 : BrLaw.Evidencia.escanearParte salto_inc_7ff1796a556c8197_s4 salto_inc_7ff1796a556c8197_c5 = some (salto_inc_7ff1796a556c8197_s5, [(.texto, false)]) := by decide +kernel
+private theorem salto_inc_7ff1796a556c8197_fim : BrLaw.Evidencia.finalizarScan salto_inc_7ff1796a556c8197_s5 = some (.cabecalho .inciso 1000 false, false) := by decide +kernel
+theorem salto_inc_7ff1796a556c8197 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_7ff1796a556c8197_evidencia .inciso 800 1000 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_7ff1796a556c8197_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_7ff1796a556c8197_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_7ff1796a556c8197_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_7ff1796a556c8197_p3 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_7ff1796a556c8197_p4 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_7ff1796a556c8197_p5 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_7ff1796a556c8197_s5)))))))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_7ff1796a556c8197_fim (by decide +kernel)
+
+-- LO 1655/2014 | verificada_no_kernel | Salto na numeração de incisos em Art. 53: X seguido de XII
+def salto_inc_c14d36d0ce184a98_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2014-07-15;1655", sourceId := 1047519151, snapshot := "txt/1047519151.txt", sha256 := "4b48b0b21274ed363dfa6283cd94e847841056dd3a4e96505e942c9ec5d4f9b8", trechoExato := "X - dispor sobre a construção, manutenção e conservação de estradas\nmunicipais;\n               XII - desempenhar as demais atividades correlatas que lhe forem", inicio := 95446, fim := 95604, linhaInicio := 1548, linhaFim := 1550, ponteiroJson := "" }
+theorem salto_inc_c14d36d0ce184a98 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_c14d36d0ce184a98_evidencia .inciso 1000 1200 := by decide +kernel
+
+end BrLaw.Achados.Nsr

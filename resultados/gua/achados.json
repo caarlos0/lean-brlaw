@@ -19,7 +19,7 @@
       "segunda": 20080313,
       "base_data": "sancaoCatalogo"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "cat_alvo_source_id",
@@ -344,7 +344,7 @@
       "data_sancao": 20261203,
       "data_publicacao": 20261202
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "metadado_sancao",
@@ -403,7 +403,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -462,7 +462,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -518,7 +518,7 @@
       "uso": "indexadorAuxilioBolsaTaxa",
       "multiplicador_bps": 10000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vinculacao_salario_minimo",
@@ -573,7 +573,7 @@
       "data_sancao": 20260427,
       "data_publicacao": 20260424
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "metadado_sancao",
@@ -633,7 +633,7 @@
         "ANEXO I"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -687,7 +687,7 @@
     "payload": {
       "data_norma": 20251119
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -741,7 +741,7 @@
     "payload": {
       "data_norma": 20251119
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -798,7 +798,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -1026,7 +1026,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -1089,7 +1089,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -1152,7 +1152,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -1215,7 +1215,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -1278,7 +1278,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -1341,7 +1341,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -1398,7 +1398,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -1620,7 +1620,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -1841,7 +1841,7 @@
       "uso": "indexadorAuxilioBolsaTaxa",
       "multiplicador_bps": 30000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vinculacao_salario_minimo",
@@ -1895,7 +1895,7 @@
     "payload": {
       "data_norma": 20250115
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -1952,7 +1952,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -2171,7 +2171,7 @@
     "payload": {
       "data_norma": 20241219
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -2243,7 +2243,7 @@
         500
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_duplicado_1",
@@ -2312,7 +2312,7 @@
     "payload": {
       "data_norma": 20241126
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -2369,7 +2369,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -2594,7 +2594,7 @@
         "ANEXO I"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -2648,7 +2648,7 @@
     "payload": {
       "data_norma": 20240926
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -2704,7 +2704,7 @@
       "uso": "indexadorAuxilioBolsaTaxa",
       "multiplicador_bps": 10000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vinculacao_salario_minimo",
@@ -2762,7 +2762,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -2820,7 +2820,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -2877,7 +2877,7 @@
       "data_assinatura_texto": 20230601,
       "declara_retroatividade": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vigencia",
@@ -2949,7 +2949,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -3006,7 +3006,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -3063,7 +3063,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -3130,7 +3130,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20250901
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -3467,7 +3467,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20250901
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -3794,7 +3794,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -4016,7 +4016,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -4238,7 +4238,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -4460,7 +4460,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -4682,7 +4682,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -4904,7 +4904,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -5136,7 +5136,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20250610
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -5461,7 +5461,7 @@
       "data_sancao": 20220120,
       "data_publicacao": 20210121
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "metadado_sancao",
@@ -5528,7 +5528,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20250610
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -5865,7 +5865,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20250610
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -6192,7 +6192,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -6411,7 +6411,7 @@
     "payload": {
       "data_norma": 20210601
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -6468,7 +6468,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -6690,7 +6690,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -6912,7 +6912,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -6969,7 +6969,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -7191,7 +7191,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -7410,7 +7410,7 @@
     "payload": {
       "data_norma": 20201222
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -7467,7 +7467,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -7524,7 +7524,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -7746,7 +7746,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -7968,7 +7968,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -8192,7 +8192,7 @@
       "anterior": 100,
       "posterior": 300
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_anterior",
@@ -8270,7 +8270,7 @@
       "anterior": 500,
       "posterior": 700
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_anterior",
@@ -8342,7 +8342,7 @@
       "texto_comando": "Art. 8° A Lei Ordinária n° 1.867/2013, passa a vigorar acrescida com do\nartigo 25-A com a seguinte redação:",
       "texto_transcrito": "\"Art. 25. (...)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "comando_alterador_divergente",
@@ -8383,7 +8383,7 @@
       "uso": "indexadorAuxilioBolsaTaxa",
       "multiplicador_bps": 30000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vinculacao_salario_minimo",
@@ -8448,7 +8448,7 @@
       "anterior": 700,
       "posterior": 900
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_anterior",
@@ -8524,7 +8524,7 @@
         500
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -8671,7 +8671,7 @@
       "usa_ordinal": true,
       "data_sancao": 20171011
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_formatacao",
@@ -8728,7 +8728,7 @@
       "usa_ordinal": true,
       "data_sancao": 20171011
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_formatacao",
@@ -8926,7 +8926,7 @@
       "anterior": 8800,
       "posterior": 9000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_anterior",
@@ -8983,7 +8983,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -9048,7 +9048,7 @@
         400
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -9117,7 +9117,7 @@
     "payload": {
       "data_norma": 20170926
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -9179,7 +9179,7 @@
         300
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_duplicado",
@@ -9261,7 +9261,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20171011
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -9588,7 +9588,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -9810,7 +9810,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -10032,7 +10032,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -10255,7 +10255,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -10313,7 +10313,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -10370,7 +10370,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -10589,7 +10589,7 @@
     "payload": {
       "data_norma": 20151222
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -10645,7 +10645,7 @@
       "uso": "indexadorAuxilioBolsaTaxa",
       "multiplicador_bps": 30000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vinculacao_salario_minimo",
@@ -10699,7 +10699,7 @@
     "payload": {
       "data_norma": 20150826
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -10753,7 +10753,7 @@
     "payload": {
       "data_norma": 20150612
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -10808,7 +10808,7 @@
       "data_sancao": 20150504,
       "data_publicacao": 20140504
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "metadado_sancao",
@@ -10862,7 +10862,7 @@
     "payload": {
       "data_norma": 20150417
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -10916,7 +10916,7 @@
     "payload": {
       "data_norma": 20140923
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -10973,7 +10973,7 @@
         100
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -11057,7 +11057,7 @@
     "payload": {
       "data_norma": 20140627
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -11111,7 +11111,7 @@
     "payload": {
       "data_norma": 20140605
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -11169,7 +11169,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -11229,7 +11229,7 @@
         "ANEXO I"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -11286,7 +11286,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -11505,7 +11505,7 @@
     "payload": {
       "data_norma": 20130718
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -11559,7 +11559,7 @@
     "payload": {
       "data_norma": 20130701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -11613,7 +11613,7 @@
     "payload": {
       "data_norma": 20130628
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -11670,7 +11670,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -11892,7 +11892,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -12111,7 +12111,7 @@
     "payload": {
       "data_norma": 20130314
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -12172,7 +12172,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -12233,7 +12233,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -12294,7 +12294,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -12355,7 +12355,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -12412,7 +12412,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -12634,7 +12634,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -12856,7 +12856,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -13078,7 +13078,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -13301,7 +13301,7 @@
         3000000
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_declarado",
@@ -13405,7 +13405,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -13464,7 +13464,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -13531,7 +13531,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -13855,7 +13855,7 @@
     "payload": {
       "data_norma": 20120419
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -13922,7 +13922,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -14249,7 +14249,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -14471,7 +14471,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -14693,7 +14693,7 @@
       "por_extenso": 3300600,
       "par_original": "R$ 33.000,00 (Trinta e três mil seis reais)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "numeral_extenso",
@@ -14735,7 +14735,7 @@
       "por_extenso": 3300600,
       "par_original": "R$ 33.000,00 (Trinta e três mil seis reais)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "numeral_extenso",
@@ -14777,7 +14777,7 @@
       "por_extenso": 3300600,
       "par_original": "R$ 33.000,00 (Trinta e três mil seis reais)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "numeral_extenso",
@@ -14816,7 +14816,7 @@
     "payload": {
       "data_norma": 20111020
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -15146,7 +15146,7 @@
       "resultado_temporal": "dataDesconhecida",
       "data_revogacao": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -15200,7 +15200,7 @@
     "payload": {
       "data_norma": 20101109
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -15257,7 +15257,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -15479,7 +15479,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -15701,7 +15701,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -15929,7 +15929,7 @@
         100
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -15998,7 +15998,7 @@
     "payload": {
       "data_norma": 20100531
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -16052,7 +16052,7 @@
     "payload": {
       "data_norma": 20100531
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -16106,7 +16106,7 @@
     "payload": {
       "data_norma": 20100519
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -16164,7 +16164,7 @@
       "fonte": "ausente",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -16223,7 +16223,7 @@
         400
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -16292,7 +16292,7 @@
     "payload": {
       "data_norma": 20091123
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -16349,7 +16349,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -16572,7 +16572,7 @@
         200
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -16674,7 +16674,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -16896,7 +16896,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -17118,7 +17118,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -17340,7 +17340,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -17562,7 +17562,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -17785,7 +17785,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -17842,7 +17842,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -18061,7 +18061,7 @@
     "payload": {
       "data_norma": 20081219
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -18118,7 +18118,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -18337,7 +18337,7 @@
     "payload": {
       "data_norma": 20081217
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -18394,7 +18394,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -18461,7 +18461,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -18788,7 +18788,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -19010,7 +19010,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -19232,7 +19232,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -19464,7 +19464,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -19801,7 +19801,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -20128,7 +20128,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -20347,7 +20347,7 @@
     "payload": {
       "data_norma": 20080318
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -20404,7 +20404,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -20461,7 +20461,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -20518,7 +20518,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -20740,7 +20740,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -20959,7 +20959,7 @@
     "payload": {
       "data_norma": 20071206
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -21013,7 +21013,7 @@
     "payload": {
       "data_norma": 20071123
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -21070,7 +21070,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -21127,7 +21127,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -21184,7 +21184,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -21403,7 +21403,7 @@
     "payload": {
       "data_norma": 20071005
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -21460,7 +21460,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -21682,7 +21682,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -21901,7 +21901,7 @@
     "payload": {
       "data_norma": 20071003
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -21955,7 +21955,7 @@
     "payload": {
       "data_norma": 20071003
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22009,7 +22009,7 @@
     "payload": {
       "data_norma": 20070918
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22063,7 +22063,7 @@
     "payload": {
       "data_norma": 20070911
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22117,7 +22117,7 @@
     "payload": {
       "data_norma": 20070910
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22171,7 +22171,7 @@
     "payload": {
       "data_norma": 20070904
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22225,7 +22225,7 @@
     "payload": {
       "data_norma": 20070803
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22279,7 +22279,7 @@
     "payload": {
       "data_norma": 20070705
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22333,7 +22333,7 @@
     "payload": {
       "data_norma": 20070618
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22387,7 +22387,7 @@
     "payload": {
       "data_norma": 20070611
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22441,7 +22441,7 @@
     "payload": {
       "data_norma": 20070523
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22495,7 +22495,7 @@
     "payload": {
       "data_norma": 20070424
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22552,7 +22552,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -22606,7 +22606,7 @@
     "payload": {
       "data_norma": 20070419
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -22663,7 +22663,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -22885,7 +22885,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -23104,7 +23104,7 @@
     "payload": {
       "data_norma": 20070419
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -23161,7 +23161,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -23218,7 +23218,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -23287,7 +23287,7 @@
         800
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -23359,7 +23359,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -23578,7 +23578,7 @@
     "payload": {
       "data_norma": 20061207
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -23632,7 +23632,7 @@
     "payload": {
       "data_norma": 20061129
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -23686,7 +23686,7 @@
     "payload": {
       "data_norma": 20061127
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -23743,7 +23743,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -23965,7 +23965,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -24184,7 +24184,7 @@
     "payload": {
       "data_norma": 20061006
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -24241,7 +24241,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -24460,7 +24460,7 @@
     "payload": {
       "data_norma": 20060920
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -24518,7 +24518,7 @@
       "fonte": "ausente",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -24557,7 +24557,7 @@
     "payload": {
       "data_norma": 20060824
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -24614,7 +24614,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -24833,7 +24833,7 @@
     "payload": {
       "data_norma": 20060608
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -24887,7 +24887,7 @@
     "payload": {
       "data_norma": 20060526
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -24941,7 +24941,7 @@
     "payload": {
       "data_norma": 20060518
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -24998,7 +24998,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -25220,7 +25220,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -25439,7 +25439,7 @@
     "payload": {
       "data_norma": 20060510
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25493,7 +25493,7 @@
     "payload": {
       "data_norma": 20060418
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25547,7 +25547,7 @@
     "payload": {
       "data_norma": 20060417
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25601,7 +25601,7 @@
     "payload": {
       "data_norma": 20060405
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25655,7 +25655,7 @@
     "payload": {
       "data_norma": 20060405
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25709,7 +25709,7 @@
     "payload": {
       "data_norma": 20060330
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25763,7 +25763,7 @@
     "payload": {
       "data_norma": 20060330
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25817,7 +25817,7 @@
     "payload": {
       "data_norma": 20060327
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -25874,7 +25874,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -26096,7 +26096,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -26315,7 +26315,7 @@
     "payload": {
       "data_norma": 20060327
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26383,7 +26383,7 @@
         400
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -26452,7 +26452,7 @@
     "payload": {
       "data_norma": 20060316
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26506,7 +26506,7 @@
     "payload": {
       "data_norma": 20060316
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26560,7 +26560,7 @@
     "payload": {
       "data_norma": 20060208
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26618,7 +26618,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -26672,7 +26672,7 @@
     "payload": {
       "data_norma": 20060208
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26730,7 +26730,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -26784,7 +26784,7 @@
     "payload": {
       "data_norma": 20060208
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26838,7 +26838,7 @@
     "payload": {
       "data_norma": 20051229
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26892,7 +26892,7 @@
     "payload": {
       "data_norma": 20051226
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -26949,7 +26949,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -27175,7 +27175,7 @@
         "ANEXO II"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -27229,7 +27229,7 @@
     "payload": {
       "data_norma": 20051219
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27283,7 +27283,7 @@
     "payload": {
       "data_norma": 20051219
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27337,7 +27337,7 @@
     "payload": {
       "data_norma": 20051209
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27394,7 +27394,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -27613,7 +27613,7 @@
     "payload": {
       "data_norma": 20051118
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27667,7 +27667,7 @@
     "payload": {
       "data_norma": 20051104
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27721,7 +27721,7 @@
     "payload": {
       "data_norma": 20051020
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27775,7 +27775,7 @@
     "payload": {
       "data_norma": 20051020
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27838,7 +27838,7 @@
       "anterior": 400,
       "posterior": 600
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_anterior",
@@ -27907,7 +27907,7 @@
     "payload": {
       "data_norma": 20051014
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -27964,7 +27964,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -28183,7 +28183,7 @@
     "payload": {
       "data_norma": 20050923
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28237,7 +28237,7 @@
     "payload": {
       "data_norma": 20050923
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28291,7 +28291,7 @@
     "payload": {
       "data_norma": 20050908
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28345,7 +28345,7 @@
     "payload": {
       "data_norma": 20050902
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28399,7 +28399,7 @@
     "payload": {
       "data_norma": 20050902
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28453,7 +28453,7 @@
     "payload": {
       "data_norma": 20050902
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28507,7 +28507,7 @@
     "payload": {
       "data_norma": 20050812
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28561,7 +28561,7 @@
     "payload": {
       "data_norma": 20050812
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28615,7 +28615,7 @@
     "payload": {
       "data_norma": 20050812
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28669,7 +28669,7 @@
     "payload": {
       "data_norma": 20050714
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28723,7 +28723,7 @@
     "payload": {
       "data_norma": 20050701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28777,7 +28777,7 @@
     "payload": {
       "data_norma": 20050701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28831,7 +28831,7 @@
     "payload": {
       "data_norma": 20050701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -28888,7 +28888,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -29107,7 +29107,7 @@
     "payload": {
       "data_norma": 20050701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29161,7 +29161,7 @@
     "payload": {
       "data_norma": 20050701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29220,7 +29220,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -29279,7 +29279,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -29336,7 +29336,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -29390,7 +29390,7 @@
     "payload": {
       "data_norma": 20050701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29444,7 +29444,7 @@
     "payload": {
       "data_norma": 20050629
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29498,7 +29498,7 @@
     "payload": {
       "data_norma": 20050624
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29552,7 +29552,7 @@
     "payload": {
       "data_norma": 20050624
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29610,7 +29610,7 @@
       "fonte": "art43Especificada",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -29649,7 +29649,7 @@
     "payload": {
       "data_norma": 20050624
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29703,7 +29703,7 @@
     "payload": {
       "data_norma": 20050624
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29757,7 +29757,7 @@
     "payload": {
       "data_norma": 20050617
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29811,7 +29811,7 @@
     "payload": {
       "data_norma": 20050617
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29865,7 +29865,7 @@
     "payload": {
       "data_norma": 20050614
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29919,7 +29919,7 @@
     "payload": {
       "data_norma": 20050614
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -29973,7 +29973,7 @@
     "payload": {
       "data_norma": 20050614
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30027,7 +30027,7 @@
     "payload": {
       "data_norma": 20050525
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30081,7 +30081,7 @@
     "payload": {
       "data_norma": 20050524
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30135,7 +30135,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30189,7 +30189,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30243,7 +30243,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30297,7 +30297,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30351,7 +30351,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30405,7 +30405,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30459,7 +30459,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30513,7 +30513,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -30570,7 +30570,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -30792,7 +30792,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -31011,7 +31011,7 @@
     "payload": {
       "data_norma": 20050506
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31065,7 +31065,7 @@
     "payload": {
       "data_norma": 20050427
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31119,7 +31119,7 @@
     "payload": {
       "data_norma": 20050427
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31173,7 +31173,7 @@
     "payload": {
       "data_norma": 20050427
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31227,7 +31227,7 @@
     "payload": {
       "data_norma": 20050413
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31281,7 +31281,7 @@
     "payload": {
       "data_norma": 20050413
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31335,7 +31335,7 @@
     "payload": {
       "data_norma": 20050318
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31389,7 +31389,7 @@
     "payload": {
       "data_norma": 20050225
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31443,7 +31443,7 @@
     "payload": {
       "data_norma": 20050111
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31497,7 +31497,7 @@
     "payload": {
       "data_norma": 20041214
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31566,7 +31566,7 @@
         "noventena"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -31635,7 +31635,7 @@
     "payload": {
       "data_norma": 20040701
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31689,7 +31689,7 @@
     "payload": {
       "data_norma": 20040324
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31743,7 +31743,7 @@
     "payload": {
       "data_norma": 20031218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31797,7 +31797,7 @@
     "payload": {
       "data_norma": 20031218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31851,7 +31851,7 @@
     "payload": {
       "data_norma": 20031211
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31905,7 +31905,7 @@
     "payload": {
       "data_norma": 20031204
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -31959,7 +31959,7 @@
     "payload": {
       "data_norma": 20031204
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -32013,7 +32013,7 @@
     "payload": {
       "data_norma": 20031203
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -32079,7 +32079,7 @@
         200
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -32162,7 +32162,7 @@
         300
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -32234,7 +32234,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -32456,7 +32456,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -32678,7 +32678,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -33135,7 +33135,7 @@
       "anterior": 5400,
       "posterior": 5600
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_anterior",
@@ -33197,7 +33197,7 @@
       "anterior": 100,
       "posterior": 500
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_anterior",
@@ -33269,7 +33269,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -33326,7 +33326,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -33383,7 +33383,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -33440,7 +33440,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -33497,7 +33497,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -33719,7 +33719,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -33941,7 +33941,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -34163,7 +34163,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -34382,7 +34382,7 @@
     "payload": {
       "data_norma": 20031128
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -34436,7 +34436,7 @@
     "payload": {
       "data_norma": 20031016
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -34490,7 +34490,7 @@
     "payload": {
       "data_norma": 20031016
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -34544,7 +34544,7 @@
     "payload": {
       "data_norma": 20030829
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -34601,7 +34601,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -34820,7 +34820,7 @@
     "payload": {
       "data_norma": 20030829
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -34877,7 +34877,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -35096,7 +35096,7 @@
     "payload": {
       "data_norma": 20030704
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35153,7 +35153,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -35375,7 +35375,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -35429,7 +35429,7 @@
     "payload": {
       "data_norma": 20030404
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35483,7 +35483,7 @@
     "payload": {
       "data_norma": 20030404
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35537,7 +35537,7 @@
     "payload": {
       "data_norma": 20030402
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35594,7 +35594,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -35648,7 +35648,7 @@
     "payload": {
       "data_norma": 20021125
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35705,7 +35705,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -35759,7 +35759,7 @@
     "payload": {
       "data_norma": 20020906
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35813,7 +35813,7 @@
     "payload": {
       "data_norma": 20020829
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35867,7 +35867,7 @@
     "payload": {
       "data_norma": 20020829
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35921,7 +35921,7 @@
     "payload": {
       "data_norma": 20020806
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -35975,7 +35975,7 @@
     "payload": {
       "data_norma": 20020715
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36029,7 +36029,7 @@
     "payload": {
       "data_norma": 20020715
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36083,7 +36083,7 @@
     "payload": {
       "data_norma": 20020715
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36137,7 +36137,7 @@
     "payload": {
       "data_norma": 20020703
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36191,7 +36191,7 @@
     "payload": {
       "data_norma": 20020703
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36245,7 +36245,7 @@
     "payload": {
       "data_norma": 20020703
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36299,7 +36299,7 @@
     "payload": {
       "data_norma": 20020612
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36353,7 +36353,7 @@
     "payload": {
       "data_norma": 20020612
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36407,7 +36407,7 @@
     "payload": {
       "data_norma": 20020503
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36461,7 +36461,7 @@
     "payload": {
       "data_norma": 20020425
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36518,7 +36518,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -36737,7 +36737,7 @@
     "payload": {
       "data_norma": 20020416
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36794,7 +36794,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -36848,7 +36848,7 @@
     "payload": {
       "data_norma": 20011217
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36902,7 +36902,7 @@
     "payload": {
       "data_norma": 20011112
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -36956,7 +36956,7 @@
     "payload": {
       "data_norma": 20011022
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -37012,7 +37012,7 @@
       "uso": "indexadorAuxilioBolsaTaxa",
       "multiplicador_bps": 30000
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vinculacao_salario_minimo",
@@ -37073,7 +37073,7 @@
       "anterior": 300,
       "posterior": 500
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_anterior",
@@ -37130,7 +37130,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -37352,7 +37352,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -37574,7 +37574,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -37632,7 +37632,7 @@
         200
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -37760,7 +37760,7 @@
         200
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_duplicado",
@@ -37817,7 +37817,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -37882,7 +37882,7 @@
         300
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_duplicado",
@@ -37954,7 +37954,7 @@
       "por_extenso": 185000,
       "par_original": "R$ 185000 (um mil oitocentos e cinqüenta reais)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "numeral_extenso",
@@ -37997,7 +37997,7 @@
       "fonte": "ausente",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -38039,7 +38039,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -38262,7 +38262,7 @@
       "fonte": "ausente",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -38305,7 +38305,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -38362,7 +38362,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -38584,7 +38584,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -38806,7 +38806,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -39028,7 +39028,7 @@
       "por_extenso": 525790,
       "par_original": "R$ 5.257,93 (cinco mil, duzentos e cinqüenta e sete reais e noventa centavos)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "numeral_extenso",
@@ -39070,7 +39070,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -39292,7 +39292,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -39514,7 +39514,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -39736,7 +39736,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -39958,7 +39958,7 @@
       "data_assinatura_texto": 19921228,
       "declara_retroatividade": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vigencia",
@@ -40031,7 +40031,7 @@
       "fonte": "ausente",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -40073,7 +40073,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -40295,7 +40295,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -40517,7 +40517,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -40739,7 +40739,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -40961,7 +40961,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -41184,7 +41184,7 @@
       "fonte": "ausente",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -41227,7 +41227,7 @@
       "fonte": "art43Especificada",
       "cobertura_centavos": null
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "credito_autorizacao",
@@ -41269,7 +41269,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -41491,7 +41491,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -41724,7 +41724,7 @@
         "anterioridade_anual"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -41807,7 +41807,7 @@
         "anterioridade_anual"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -41890,7 +41890,7 @@
         "anterioridade_anual"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -41962,7 +41962,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -42184,7 +42184,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -42403,7 +42403,7 @@
     "payload": {
       "data_norma": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -42474,7 +42474,7 @@
         100
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -42545,7 +42545,7 @@
       "instrumento": "decreto",
       "possui_limite_inflacao_ou_faixa_legal": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_delegacao_decreto",
@@ -42586,7 +42586,7 @@
       "instrumento": "decreto",
       "possui_limite_inflacao_ou_faixa_legal": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_delegacao_decreto",
@@ -42629,7 +42629,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -42696,7 +42696,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -43035,7 +43035,7 @@
         "noventena"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -43108,7 +43108,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -43175,7 +43175,7 @@
       "resultado_temporal": "quebrouEmVida",
       "data_revogacao": 20251218
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -43503,7 +43503,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -43557,7 +43557,7 @@
     "payload": {
       "data_norma": 20210601
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -43611,7 +43611,7 @@
     "payload": {
       "data_norma": 20210326
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -43680,7 +43680,7 @@
         "noventena"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -43752,7 +43752,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -43810,7 +43810,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -43864,7 +43864,7 @@
     "payload": {
       "data_norma": 20150427
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -43929,7 +43929,7 @@
         200
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "inciso_duplicado_1",
@@ -43986,7 +43986,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -44040,7 +44040,7 @@
     "payload": {
       "data_norma": 20141230
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -44097,7 +44097,7 @@
       "por_extenso": 8500,
       "par_original": "80% (oitenta e cinco por cento)"
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "numeral_extenso",
@@ -44142,7 +44142,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -44202,7 +44202,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -44262,7 +44262,7 @@
       ],
       "anexos_presentes": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "referencia_anexo",
@@ -44319,7 +44319,7 @@
       "data_assinatura_texto": 20110223,
       "declara_retroatividade": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_vigencia",
@@ -44388,7 +44388,7 @@
     "payload": {
       "data_norma": 20091016
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -44445,7 +44445,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -44502,7 +44502,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -44724,7 +44724,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -44947,7 +44947,7 @@
         200
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -45049,7 +45049,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -45271,7 +45271,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -45497,7 +45497,7 @@
         500
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -45644,7 +45644,7 @@
         100
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "artigo_conflitante",
@@ -45731,7 +45731,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -45788,7 +45788,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -45845,7 +45845,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -45907,7 +45907,7 @@
         900
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "alinea_duplicada_1",
@@ -45990,7 +45990,7 @@
         "noventena"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",
@@ -46061,7 +46061,7 @@
       "instrumento": "decreto",
       "possui_limite_inflacao_ou_faixa_legal": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_delegacao_decreto",
@@ -46102,7 +46102,7 @@
       "instrumento": "decreto",
       "possui_limite_inflacao_ou_faixa_legal": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_delegacao_decreto",
@@ -46143,7 +46143,7 @@
       "instrumento": "decreto",
       "possui_limite_inflacao_ou_faixa_legal": false
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_delegacao_decreto",
@@ -46185,7 +46185,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -46252,7 +46252,7 @@
         300
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_duplicado_1",
@@ -46324,7 +46324,7 @@
       ],
       "revogados": []
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "paragrafo_isolado",
@@ -46381,7 +46381,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -46603,7 +46603,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -46825,7 +46825,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -47047,7 +47047,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -47269,7 +47269,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -47491,7 +47491,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -47713,7 +47713,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -47935,7 +47935,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -48157,7 +48157,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -48379,7 +48379,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -48601,7 +48601,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -48823,7 +48823,7 @@
       "artigo": 2400,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -49045,7 +49045,7 @@
       "artigo": 0,
       "paragrafo": 0
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "remissao_origem",
@@ -49264,7 +49264,7 @@
     "payload": {
       "data_norma": 20050725
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -49318,7 +49318,7 @@
     "payload": {
       "data_norma": 20050318
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -49372,7 +49372,7 @@
     "payload": {
       "data_norma": 20140318
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -49426,7 +49426,7 @@
     "payload": {
       "data_norma": 20011120
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_revogacao_generica",
@@ -49494,7 +49494,7 @@
         "anterioridade_anual"
       ]
     },
-    "evidencia": "structurally_checked",
+    "evidencia": "kernel_verified",
     "evidencias": [
       {
         "papel": "clausula_tributaria",

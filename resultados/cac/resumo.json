@@ -251,10 +251,10 @@
     "dry_run_accept": 0,
     "dry_run_reject": 0,
     "placeholder": 0,
-    "none": 93,
+    "none": 0,
     "no_pdf": 59,
     "no_pdf_sem_url": 6,
-    "cached_none": 0,
+    "cached_none": 93,
     "skip_download": true,
     "sem_url_pdf": 6
   },

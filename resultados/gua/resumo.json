@@ -539,22 +539,22 @@
     }
   },
   "extracao": {
-    "cached": 470,
-    "pdftotext": 69,
+    "cached": 1163,
+    "pdftotext": 0,
     "pypdf": 0,
-    "sapl_ta": 613,
+    "sapl_ta": 0,
     "ocr": 0,
     "reocr": 0,
     "reocr_rejected": 0,
-    "ocr_error": 1341,
+    "ocr_error": 0,
     "dry_run_accept": 0,
     "dry_run_reject": 0,
     "placeholder": 0,
-    "none": 0,
+    "none": 1330,
     "no_pdf": 57,
     "no_pdf_sem_url": 17,
     "cached_none": 0,
-    "skip_download": false,
+    "skip_download": true,
     "sem_url_pdf": 551
   },
   "normas_por_ano": {

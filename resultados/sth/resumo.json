@@ -255,10 +255,10 @@
     "dry_run_accept": 0,
     "dry_run_reject": 0,
     "placeholder": 0,
-    "none": 450,
+    "none": 0,
     "no_pdf": 19,
     "no_pdf_sem_url": 19,
-    "cached_none": 0,
+    "cached_none": 450,
     "skip_download": true,
     "sem_url_pdf": 38
   },

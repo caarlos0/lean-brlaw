@@ -1,0 +1,24 @@
+import BrLaw.Evidencia.Anexos
+import BrLaw.Evidencia.Base
+
+/-!
+# BrLaw.Achados.Nsr
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Nsr
+
+-- LO 866/2004 | verificada_no_kernel | ANEXO II referenciado como parte integrante do ato não consta no texto publicado (CF/88 art. 37, caput; LINDB art. 1º; LC 95/1998 art. 3º). Pode indicar omissão na publicação oficial ou arquivamento separado do anexo fora do PDF principal no portal SAPL.
+def anexo_aus_02fa0de5ffbdd8c3_ref : BrLaw.Evidencia.FonteTrecho := { papel := "referencia_anexo", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2004-06-30;866", sourceId := 1439112593, snapshot := "txt/1439112593.txt", sha256 := "678d8a07c7ded983cfc07fcb9ce9250f5d8821639d6e5e1aa3873662b4ecc427", trechoExato := "Anexo II desta Lei", inicio := 2616, fim := 2634, linhaInicio := 60, linhaFim := 60, ponteiroJson := "" }
+def anexo_aus_02fa0de5ffbdd8c3_fecho : BrLaw.Evidencia.FonteTrecho := { papel := "fecho_norma", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2004-06-30;866", sourceId := 1439112593, snapshot := "txt/1439112593.txt", sha256 := "678d8a07c7ded983cfc07fcb9ce9250f5d8821639d6e5e1aa3873662b4ecc427", trechoExato := "", inicio := 29310, fim := 30336, linhaInicio := 578, linhaFim := 601, ponteiroJson := "", trechoPartes := ["Art. 44 – Esta Lei entrará em vigor na data de sua publicação.\n\n\n                        GABINETE DO PREFEITO, em 30 de junho de 2004.\n\n", "                                                                                                       11\n           ____________________________________________________________\n", "        Av. Tucunduva, 833 – 85930-000 - Nova Santa Rosa - PR - Fone/Fax: (045) 253-1144\n", " Cnpj: 77.116.663/0001-09 http://www.novasantarosa.pr.gov.br e-mail: novasantarosa@novasantarosa.pr.gov.br\n\x0cPrefeitura Municipal\n\n\n\n\n                               ANTONIO CALDEIRA DE MOURA\n", "                                     Prefeito Municipal\n\n\n\n\n                                                                                                       12\n", "           ____________________________________________________________\n        Av. Tucunduva, 833 – 85930-000 - Nova Santa Rosa - PR - Fone/Fax: (045) 253-1144\n", " Cnpj: 77.116.663/0001-09 http://www.novasantarosa.pr.gov.br e-mail: novasantarosa@novasantarosa.pr.gov.br"] }
+theorem anexo_aus_02fa0de5ffbdd8c3 : BrLaw.Evidencia.AnexoNormativoAusenteConfere anexo_aus_02fa0de5ffbdd8c3_ref anexo_aus_02fa0de5ffbdd8c3_fecho ["ANEXO I", "ANEXO II", "ANEXO III", "ANEXO IV"] [] "ANEXO II" := by decide +kernel
+
+-- LO 2118/2021 | verificada_no_kernel | ANEXO II referenciado como parte integrante do ato não consta no texto publicado (CF/88 art. 37, caput; LINDB art. 1º; LC 95/1998 art. 3º). Pode indicar omissão na publicação oficial ou arquivamento separado do anexo fora do PDF principal no portal SAPL.
+def anexo_aus_9bdfe04f376d2645_ref : BrLaw.Evidencia.FonteTrecho := { papel := "referencia_anexo", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2021-12-22;2118", sourceId := 105249479, snapshot := "txt/105249479.txt", sha256 := "038e23b67b6c21226fcaf5652d5b480594829bd5776a530ea7d3dce703633493", trechoExato := "Anexo II desta\nLei", inicio := 4958, fim := 4976, linhaInicio := 81, linhaFim := 82, ponteiroJson := "" }
+def anexo_aus_9bdfe04f376d2645_fecho : BrLaw.Evidencia.FonteTrecho := { papel := "fecho_norma", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2021-12-22;2118", sourceId := 105249479, snapshot := "txt/105249479.txt", sha256 := "038e23b67b6c21226fcaf5652d5b480594829bd5776a530ea7d3dce703633493", trechoExato := "", inicio := 6534, fim := 7037, linhaInicio := 109, linhaFim := 128, ponteiroJson := "", trechoPartes := ["Art. 9. Esta Lei entra em vigor na data de sua publicação, revogando a Lei nº\n2.091/2020.\n\n\n\n\n            GABINETE DO PREFEITO DE NOVA SANTA ROSA, Estado do Paraná, em\n", "22 de dezembro de 2021.\n\n\n\n\n                                         NORBERTO PINZ\n                                            Prefeito\n\n\n\n\n", "        Avenida Tucunduva, 833 • CEP: 85930-000 • Nova Santa Rosa • PR• Fone/Fax: (45) 3253-1144\n", "      www.novasantarosa.pr.gov.br• novasantarosa@novasantarosa.pr.gov.br• CNPJ: 77.116.663/0001-09"] }
+theorem anexo_aus_9bdfe04f376d2645 : BrLaw.Evidencia.AnexoNormativoAusenteConfere anexo_aus_9bdfe04f376d2645_ref anexo_aus_9bdfe04f376d2645_fecho ["ANEXO I", "ANEXO II", "ANEXO III"] [] "ANEXO II" := by decide +kernel
+
+end BrLaw.Achados.Nsr
