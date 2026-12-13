@@ -28,10 +28,6 @@ theorem salto_inc_4338db18660244ec : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_4338db18660244ec_fim (by decide +kernel)
 
--- LO 5534/2024 | nao_verificada | Salto na numeração de incisos em Art. 3, § 6º: I seguido de III
-def salto_inc_66f1b58a51c02606_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-09-25;5534", sourceId := 11244, snapshot := "txt/11244.txt", sha256 := "25c8e2716bd68a253f3a93cf84a978dfb267e8e3f8fd31645b5015478cdec29a", trechoExato := "I - administrar o Transporte Escolar;", inicio := 2370, fim := 2407, linhaInicio := 44, linhaFim := 44, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-09-25;5534", sourceId := 11244, snapshot := "txt/11244.txt", sha256 := "25c8e2716bd68a253f3a93cf84a978dfb267e8e3f8fd31645b5015478cdec29a", trechoExato := "III - realizar os cálculos de custos operacionais;", inicio := 2519, fim := 2569, linhaInicio := 47, linhaFim := 47, ponteiroJson := "" }]
-theorem salto_inc_66f1b58a51c02606 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_66f1b58a51c02606_evidencias ((BrLaw.saltos [100, 300, 400, 500]).contains (100, 300) = true) := by decide +kernel
-
 -- LO 5242/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: VII seguido de IX
 private def salto_inc_e324d427fa6a7889_c0 : String := "VII - Conscientizar a população sobre a necessidade de se adotarem os\nprincípiosda posseresponsávele proteção ecológica dos animais;\n"
 private def salto_inc_e324d427fa6a7889_c1 : String := "            VI I - Estimular a arrecadação de fundos para ONGs, abrigos e protetores,\nbem como a doação de ração e utensíliospara animais e, ainda, a realização de feiras\n"

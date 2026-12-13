@@ -26,10 +26,6 @@ theorem salto_art_20561461329c4725 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_20561461329c4725_fim (by decide +kernel)
 
--- LC 129/2021 | nao_verificada | Salto na numeração de artigos: Art. 232-A seguido de Art. 235
-def salto_art_40680984b81b85e5_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129", sourceId := 10353, snapshot := "txt/10353.txt", sha256 := "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0", trechoExato := "Art. 232-A. Consideram-se bens imóveis para os fins do imposto:", inicio := 8156, fim := 8219, linhaInicio := 207, linhaFim := 207, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129", sourceId := 10353, snapshot := "txt/10353.txt", sha256 := "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0", trechoExato := "Art. 235. Não serão deduzidos da base de cálculo do imposto os valores", inicio := 11075, fim := 11145, linhaInicio := 276, linhaFim := 276, ponteiroJson := "" }]
-theorem salto_art_40680984b81b85e5 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_40680984b81b85e5_evidencias ((BrLaw.saltos [100, 23000, 23100, 23101, 23102, 23200, 23201, 23500, 23600, 23701, 23702, 23800, 23801, 23803, 23900, 200, 300, 400, 500]).contains (23201, 23500) = true) := by decide +kernel
-
 -- LO 4830/2016 | verificada_no_kernel | Salto na numeração de artigos: Art. 3 seguido de Art. 5
 private def salto_art_d4d92f47b19494cd_c0 : String := "Art. 3° - Casas de espetáculos, boates, restaurantes e shows podem ter seu horário de\nfuncionamento prorrogado para além do previsto no artigo 1° desta Lei.\n"
 private def salto_art_d4d92f47b19494cd_c1 : String := "Parágrafo único. A solicitação de prorrogação de horário de funcionamento deve\nconter a justificativa, ficando condicionada ao cumprimento da integralidade das\n"

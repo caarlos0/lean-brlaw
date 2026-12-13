@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5455/2023 | nao_verificada | Salto na numeração de artigos: Art. 17 seguido de Art. 19
-def salto_art_2e5bf234bded2cab_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-14;5455", sourceId := 11018, snapshot := "txt/11018.txt", sha256 := "acc9100372d33e24abf61ce393933bb1d5ac1175c47bc5800c733101418c673a", trechoExato := "Art. 17. As notificações e intimações deverão ser encaminhadas à detentora", inicio := 18103, fim := 18177, linhaInicio := 289, linhaFim := 289, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-14;5455", sourceId := 11018, snapshot := "txt/11018.txt", sha256 := "acc9100372d33e24abf61ce393933bb1d5ac1175c47bc5800c733101418c673a", trechoExato := "Art. 19. Os profissionais habilitados e técnicos responsáveis, nos limites de sua", inicio := 18952, fim := 19033, linhaInicio := 304, linhaFim := 304, ponteiroJson := "" }]
-theorem salto_art_2e5bf234bded2cab : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_2e5bf234bded2cab_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1900, 2000, 2100, 2200]).contains (1700, 1900) = true) := by decide +kernel
-
 -- LO 4784/2015 | verificada_no_kernel | Salto na numeração de artigos: Art. 16 seguido de Art. 18
 private def salto_art_60d01dc75bc3292d_c0 : String := "Art. 16 - Para o exercício da função de Conselheiro Escolar, não haverá\nqualquer tipo de remuneração ou honorário, nem os representantes das categorias\n"
 private def salto_art_60d01dc75bc3292d_c1 : String := "Município.  nos incisos III e IV do art. 8°, terão vínculo empregatício com a instituição ou com o\n"

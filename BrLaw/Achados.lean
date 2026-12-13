@@ -223,7 +223,6 @@ import BrLaw.Achados.Mcr_salto_numeracao_artigo0000
 import BrLaw.Achados.Mcr_salto_numeracao_artigo0001010
 import BrLaw.Achados.Mcr_salto_numeracao_artigo0001011
 import BrLaw.Achados.Mcr_salto_numeracao_artigo00011
-import BrLaw.Achados.Mcr_salto_numeracao_artigo0010
 import BrLaw.Achados.Mcr_salto_numeracao_artigo00110
 import BrLaw.Achados.Mcr_salto_numeracao_artigo00111000
 import BrLaw.Achados.Mcr_salto_numeracao_artigo00111001
@@ -231,18 +230,17 @@ import BrLaw.Achados.Mcr_salto_numeracao_artigo001111
 import BrLaw.Achados.Mcr_salto_numeracao_artigo01000
 import BrLaw.Achados.Mcr_salto_numeracao_artigo01001
 import BrLaw.Achados.Mcr_salto_numeracao_artigo0101
-import BrLaw.Achados.Mcr_salto_numeracao_artigo0110
+import BrLaw.Achados.Mcr_salto_numeracao_artigo011000
+import BrLaw.Achados.Mcr_salto_numeracao_artigo011001
 import BrLaw.Achados.Mcr_salto_numeracao_artigo011100
 import BrLaw.Achados.Mcr_salto_numeracao_artigo011101
 import BrLaw.Achados.Mcr_salto_numeracao_artigo011110
 import BrLaw.Achados.Mcr_salto_numeracao_artigo0111110
 import BrLaw.Achados.Mcr_salto_numeracao_artigo0111111
 import BrLaw.Achados.Mcr_salto_numeracao_artigo1000
-import BrLaw.Achados.Mcr_salto_numeracao_artigo10010
-import BrLaw.Achados.Mcr_salto_numeracao_artigo10011
+import BrLaw.Achados.Mcr_salto_numeracao_artigo1001
 import BrLaw.Achados.Mcr_salto_numeracao_artigo1010000
 import BrLaw.Achados.Mcr_salto_numeracao_artigo1010001
-import BrLaw.Achados.Mcr_salto_numeracao_artigo101001
 import BrLaw.Achados.Mcr_salto_numeracao_artigo10101
 import BrLaw.Achados.Mcr_salto_numeracao_artigo101100
 import BrLaw.Achados.Mcr_salto_numeracao_artigo10110110
@@ -262,7 +260,6 @@ import BrLaw.Achados.Mcr_salto_numeracao_inciso0011
 import BrLaw.Achados.Mcr_salto_numeracao_inciso01000
 import BrLaw.Achados.Mcr_salto_numeracao_inciso010010
 import BrLaw.Achados.Mcr_salto_numeracao_inciso010011
-import BrLaw.Achados.Mcr_salto_numeracao_inciso0101
 import BrLaw.Achados.Mcr_salto_numeracao_inciso0110
 import BrLaw.Achados.Mcr_salto_numeracao_inciso0111
 import BrLaw.Achados.Mcr_salto_numeracao_inciso1000

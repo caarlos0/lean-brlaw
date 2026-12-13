@@ -211,16 +211,34 @@ private def decodificarCabecalhoParagrafoChars (cs : List Char) : Option Desig :
     | some (num, rAfterNum) =>
       if num == 0 then none
       else
-        let rAfterOrd :=
-          match pularEspacosH rAfterNum with
-          | 'º' :: t => t
-          | '°' :: t => t
-          | _ => rAfterNum
-        match lerSufixoAcoplado rAfterOrd with
-        | none => none
-        | some (suf, rAfterSuf) =>
-          if !ehDelimitadorPosCabecalho rAfterSuf then none
-          else some (num * 100 + suf)
+        match rAfterNum with
+        | 'ª' :: rAfterFem =>
+          match lerSufixoAcoplado rAfterFem with
+          | none => none
+          | some (suf, rAfterSuf) =>
+            match rAfterSuf with
+            | sp :: afterSp =>
+              if !ehEspacoHorizontal sp then none
+              else
+                let rText := pularEspacosH afterSp
+                match rText with
+                | c :: _ =>
+                  if !ehLetraMaiusculaAscii c then none
+                  else if ehPalavraReferenciaParagrafoUnico (palavraInicialSemAcento rText) then none
+                  else some (num * 100 + suf)
+                | [] => none
+            | [] => none
+        | _ =>
+          let rAfterOrd :=
+            match pularEspacosH rAfterNum with
+            | 'º' :: t => t
+            | '°' :: t => t
+            | _ => rAfterNum
+          match lerSufixoAcoplado rAfterOrd with
+          | none => none
+          | some (suf, rAfterSuf) =>
+            if !ehDelimitadorPosCabecalho rAfterSuf then none
+            else some (num * 100 + suf)
   | _ =>
     match consumirPrefixoSemAcento ['p', 'a', 'r', 'a', 'g', 'r', 'a', 'f', 'o'] trimmed with
     | some (c :: rest) =>

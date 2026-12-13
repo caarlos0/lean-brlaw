@@ -45,14 +45,6 @@ theorem salto_inc_09a4a18235f82206 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_09a4a18235f82206_fim (by decide +kernel)
 
--- LO 5724/2026 | nao_verificada | Salto na numeração de incisos em Art. 4: I seguido de III
-def salto_inc_0c8b73ad445e8b82_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-12-03;5724", sourceId := 15980, snapshot := "txt/15980.txt", sha256 := "006bfcad9b7cafb2101cfe0a782d1b0b73d470e61dbcdbb31b8ce220387e6ab6", trechoExato := "I - acessibilidade universal;", inicio := 1745, fim := 1774, linhaInicio := 35, linhaFim := 35, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-12-03;5724", sourceId := 15980, snapshot := "txt/15980.txt", sha256 := "006bfcad9b7cafb2101cfe0a782d1b0b73d470e61dbcdbb31b8ce220387e6ab6", trechoExato := "III - equidade no acesso dos cidadãos ao transporte público coletivo;", inicio := 1985, fim := 2054, linhaInicio := 44, linhaFim := 44, ponteiroJson := "" }]
-theorem salto_inc_0c8b73ad445e8b82 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_0c8b73ad445e8b82_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700]).contains (100, 300) = true) := by decide +kernel
-
--- LO 3562/2004 | nao_verificada | Salto na numeração de incisos em Art. 35: I seguido de III
-def salto_inc_1a2e5e391d8069c5_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2004-07-06;3562", sourceId := 15521, snapshot := "txt/15521.txt", sha256 := "85e7e567644dd4315fc9c8be525099883603065dec9234f58a713fddae8c80a1", trechoExato := "I - eliminação de vantagens concedidas a servidores;", inicio := 22072, fim := 22124, linhaInicio := 371, linhaFim := 371, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2004-07-06;3562", sourceId := 15521, snapshot := "txt/15521.txt", sha256 := "85e7e567644dd4315fc9c8be525099883603065dec9234f58a713fddae8c80a1", trechoExato := "III - exoneração de servidores ocupantes de cargo em comissão;", inicio := 22172, fim := 22234, linhaInicio := 373, linhaFim := 373, ponteiroJson := "" }]
-theorem salto_inc_1a2e5e391d8069c5 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_1a2e5e391d8069c5_evidencias ((BrLaw.saltos [100, 300, 400]).contains (100, 300) = true) := by decide +kernel
-
 -- LC 138/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 52, § 2º: I seguido de IV
 private def salto_inc_31e33fb87baf5087_c0 : String := "I - Projeto Legal Simplificado ou Projeto Legal Completo: \n\" - Laudo Técnico de Solidez da Obra assinado pelo responsável técnico e \n"
 private def salto_inc_31e33fb87baf5087_c1 : String := "ART, RRT ou TRT de Laudo Técnico com comprovante de quitação bancária referente ao \nLaudo de Solidez; \n111 - ART - Anotação de Responsabilidade Técnica de \"Projeto de \n"
@@ -96,10 +88,6 @@ theorem salto_inc_7db3e0ab66625152 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_7db3e0ab66625152_fim (by decide +kernel)
-
--- LO 5302/2021 | nao_verificada | Salto na numeração de incisos em Art. 27: I seguido de III
-def salto_inc_7f13849746855b08_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-14;5302", sourceId := 10499, snapshot := "txt/10499.txt", sha256 := "99c94f7f2c63b3af71d341b774e6dc5563e4c99be272c613df135d5feacfb0a9", trechoExato := "I- acompanhar a execução do Plano de Governo, além de executar e fazer", inicio := 30309, fim := 30379, linhaInicio := 612, linhaFim := 612, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-14;5302", sourceId := 10499, snapshot := "txt/10499.txt", sha256 := "99c94f7f2c63b3af71d341b774e6dc5563e4c99be272c613df135d5feacfb0a9", trechoExato := "III - trazer reivindicações dos Distritos e Bairros, ao Executivo Municipal,", inicio := 30669, fim := 30745, linhaInicio := 621, linhaFim := 621, ponteiroJson := "" }]
-theorem salto_inc_7f13849746855b08 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_7f13849746855b08_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700]).contains (100, 300) = true) := by decide +kernel
 
 -- LO 5143/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: II seguido de IV
 private def salto_inc_99bce608992faf16_c0 : String := "II - a participação da comunidade na formulação de políticas públicas\nvoltadas para as pessoas com Transtorno do Espectro Autista e o controle social da sua\n"

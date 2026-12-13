@@ -11,7 +11,6 @@ from scripts.analyze import (
     EvidenciaFonte,
     _decode_inciso_heading_strict,
     _decode_paragraph_heading_strict,
-    _find_bounded_gaps,
     _find_dups,
     _scope_label,
     _try_append_structural_slice,
@@ -32,8 +31,225 @@ from scripts.desig import (
     decode_paragrafo,
     roman_to_int,
 )
-from scripts.parse_norma import ParsedNorma, TextSpan
+from scripts.parse_norma import (
+    _INCISO_AMBIGUOUS_PROSE,
+    RE_ALINEA_HEAD,
+    RE_ARTIGO_HEAD,
+    RE_ARTIGO_REF_LINE,
+    RE_ARTIGO_WRAPPED_CITATION,
+    RE_INCISO_HEAD,
+    RE_PARAGRAFO_HEAD,
+    RE_PARAGRAFO_HEAD_FEM,
+    ParsedArtigoOccurrence,
+    ParsedNorma,
+    TextSpan,
+)
 from scripts.sources.sapl import NormaMeta
+
+_HEADING_RE_BY_TYPE = {
+    "artigo": RE_ARTIGO_HEAD,
+    "paragrafo": RE_PARAGRAFO_HEAD,
+    "inciso": RE_INCISO_HEAD,
+    "alinea": RE_ALINEA_HEAD,
+}
+_RE_ART_LINE_CANDIDATE = re.compile(
+    r"(?m)^[ \t]*\.?[ \t]*(?:Artigo|Art|Ar)[.,]?[ \t]*(\d{1,4})"
+    r"(?:\s*\.?\s*[º°o])?(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?"
+    r"(?:[\s.,\-–—]|(?<=[º°])[A-ZÀ-Ú])"
+)
+_RE_ART_MIDLINE_CANDIDATE = re.compile(
+    r"[ \t]{2,}(?:Artigo|Art)\.?[ \t]*(\d{1,4})(?:\s*\.?[º°])?"
+    r"(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?"
+    r"(?:(?P<dash>\s*[-–—]\s+[A-ZÀ-Ú])|\s*\.\s+[A-ZÀ-Ú]|\s+[A-ZÀ-Ú])"
+)
+_RE_ART_INLINE_REF_LEAD = re.compile(
+    r"\b(?:d[oa]s?|n[oa]s?|a[oa]s?|pel[oa]s?|conforme)\s*$",
+    re.IGNORECASE,
+)
+_RE_ART_INLINE_REF_TAIL = re.compile(
+    r"^[\s,]*(?:(?:Par\.?|§|inciso|al[íi]nea|[IVXLCDM]+\s*,)\s*)*"
+    r"(?:d[ao]\s+(?:Constitui[çc][ãa]o|Lei|Decreto|C[óo]digo|Estatuto|LRF)|desta\s+Lei)\b",
+    re.IGNORECASE,
+)
+_RE_CLOSING_HEADING_ELIDED = re.compile(
+    r"^\s*(?:Artigo|Art\.?)\s*\d+[º°o]?(?:-[A-Z])?\s*"
+    r"(?:[-–—.]\s*)?(?:\.{3,}|…|\(\.\.\.\)|\[…\]|\[\.\.\.\])\s*$",
+    re.IGNORECASE,
+)
+_RE_PAR_LINE_CANDIDATE = re.compile(
+    r"(?m)^[ \t]*\.?[ \t]*§[ \t]*(\d{1,3})"
+    r"(?:\s*[º°ªo])?(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?"
+    r"(?:[\s.\-–—]|(?<=[º°ª])[A-ZÀ-Ú])"
+)
+_RE_PAR_MIDLINE_CANDIDATE = re.compile(
+    r"[ \t]{2,}§[ \t]*(\d{1,3})(?:\s*[º°ª])?(?:[\s.\-–—]|(?<=[º°ª])[A-ZÀ-Ú])"
+)
+_RE_PAR_REF_TAIL = re.compile(r"^[\s,]*(?:d[oa]s?|dest[ea]s?)\b", re.IGNORECASE)
+_RE_INC_LINE_CANDIDATE = re.compile(
+    r"(?m)^[ \t]*([IVXLCDMivxlcdm|]{1,15}|H[lI]{1,4})"
+    r"(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?[ \t]*([-–—.)])(?=\s|$)"
+)
+_RE_ALI_LINE_CANDIDATE = re.compile(
+    r"(?m)^[ \t]*([a-z])(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?\)\.?(?=\s|$)"
+)
+
+
+def _iter_bounded_gap_pairs(items: list, max_step: int = 10) -> list[tuple]:
+    """Return consecutive item pairs whose designations form a bounded gap."""
+    seq = [it.desig for it in items]
+    if len(seq) < 2 or (seq[0] // 100) != 1:
+        return []
+    pairs: list[tuple] = []
+    for i in range(len(seq) - 1):
+        na, nb = seq[i] // 100, seq[i + 1] // 100
+        prev_n = (seq[i - 1] // 100) if i > 0 else 0
+        next_n = (seq[i + 2] // 100) if i + 2 < len(seq) else 0
+        if (prev_n and na < prev_n) or (next_n and next_n < nb):
+            continue
+        if na >= 1 and nb > na + 1 and (nb - na) <= max_step:
+            pairs.append((items[i], items[i + 1]))
+    return pairs
+
+
+def _gap_interval_slices(
+    text: str, tipo: str, a_span: TextSpan | None, end_pos: int | None
+) -> tuple[str, str]:
+    """Return (lines_slice, mid_slice) strictly between start span and end_pos."""
+    if a_span is None or end_pos is None or end_pos <= a_span.inicio:
+        return "", ""
+    line_start_a = text.rfind("\n", 0, a_span.inicio) + 1
+    m0 = _HEADING_RE_BY_TYPE[tipo].match(text, line_start_a)
+    if m0 is None and tipo == "paragrafo":
+        m0 = RE_PARAGRAFO_HEAD_FEM.match(text, line_start_a)
+    mid_start = m0.end() if m0 is not None and m0.end() > a_span.inicio else a_span.fim
+    mid_slice = text[mid_start:end_pos] if mid_start < end_pos else ""
+    line_start = (
+        a_span.fim + 1
+        if a_span.fim < len(text) and text[a_span.fim] == "\n"
+        else a_span.fim
+    )
+    lines_slice = text[line_start:end_pos] if line_start < end_pos else ""
+    return lines_slice, mid_slice
+
+
+def _has_paragraph_candidate(
+    lines_slice: str, mid_slice: str, min_num: int, max_num: int | None
+) -> bool:
+    for pattern, chunk in (
+        (_RE_PAR_LINE_CANDIDATE, lines_slice),
+        (_RE_PAR_MIDLINE_CANDIDATE, mid_slice),
+    ):
+        for m in pattern.finditer(chunk):
+            n = int(m.group(1))
+            if n < min_num or (max_num is not None and n > max_num):
+                continue
+            if _RE_PAR_REF_TAIL.match(chunk[m.end() : m.end() + 24]):
+                continue
+            return True
+    return False
+
+
+def _has_gap_counterevidence(
+    text: str,
+    tipo: str,
+    a_span: TextSpan | None,
+    b_span: TextSpan | None,
+    a_desig: int,
+    b_desig: int,
+) -> bool:
+    """Return True if the source interval between endpoints contains a plausible intermediate heading."""
+    na, nb = a_desig // 100, b_desig // 100
+    if nb <= na + 1:
+        return False
+    lines_slice, mid_slice = _gap_interval_slices(
+        text, tipo, a_span, b_span.inicio if b_span is not None else None
+    )
+    if not lines_slice and not mid_slice:
+        return False
+
+    if tipo == "artigo":
+        for m in _RE_ART_LINE_CANDIDATE.finditer(lines_slice):
+            n = int(m.group(1))
+            if not (na < n < nb):
+                continue
+            line_end = lines_slice.find("\n", m.start())
+            full_line = lines_slice[
+                m.start() : (line_end if line_end != -1 else len(lines_slice))
+            ]
+            if RE_ARTIGO_REF_LINE.match(full_line) or RE_ARTIGO_WRAPPED_CITATION.match(
+                full_line
+            ):
+                continue
+            if _RE_ART_INLINE_REF_TAIL.match(lines_slice[m.end() : m.end() + 48]):
+                continue
+            return True
+        for m in _RE_ART_MIDLINE_CANDIDATE.finditer(mid_slice):
+            if not (na < int(m.group(1)) < nb):
+                continue
+            if _RE_ART_INLINE_REF_TAIL.match(mid_slice[m.end() : m.end() + 48]):
+                continue
+            if not m.group("dash") and _RE_ART_INLINE_REF_LEAD.search(
+                mid_slice[max(0, m.start() - 24) : m.start()]
+            ):
+                continue
+            return True
+        return False
+
+    if tipo == "paragrafo":
+        return _has_paragraph_candidate(lines_slice, mid_slice, na + 1, nb - 1)
+
+    if tipo == "inciso":
+        for m in _RE_INC_LINE_CANDIDATE.finditer(lines_slice):
+            tok = m.group(1)
+            delim = m.group(2)
+            if delim == ")" and len(tok) == 1:
+                continue
+            if len(tok) == 1 and tok.islower() and delim == ".":
+                continue
+            if tok in _INCISO_AMBIGUOUS_PROSE:
+                continue
+            if tok.startswith("H"):
+                tail = tok[1:].replace("l", "I").upper()
+                candidates = ("I" + tail, "II" + tail)
+            else:
+                norm = tok.replace("l", "I").replace("|", "I").upper()
+                candidates = (
+                    (norm, tok.replace("l", "II").replace("|", "I").upper())
+                    if "l" in tok
+                    else (norm,)
+                )
+            for cand in candidates:
+                val = roman_to_int(cand, strict=True)
+                if val is not None and na < val < nb:
+                    return True
+        return False
+
+    if tipo == "alinea":
+        for m in _RE_ALI_LINE_CANDIDATE.finditer(lines_slice):
+            n = ord(m.group(1)) - ord("a") + 1
+            if na < n < nb:
+                return True
+        return False
+
+    return False
+
+
+def _has_lone_paragraph_counterevidence(text: str, occ: ParsedArtigoOccurrence) -> bool:
+    """Return True if a lone-§ 1º candidate is truncated at its closing boundary or contains § 2+."""
+    if occ.closing_boundary_span is not None:
+        closing_line = text[
+            occ.closing_boundary_span.inicio : occ.closing_boundary_span.fim
+        ]
+        if _RE_CLOSING_HEADING_ELIDED.match(closing_line):
+            return True
+    occ_end = (
+        occ.closing_boundary_span.inicio
+        if occ.closing_boundary_span is not None
+        else len(text)
+    )
+    lines_slice, mid_slice = _gap_interval_slices(text, "artigo", occ.span, occ_end)
+    return _has_paragraph_candidate(lines_slice, mid_slice, min_num=2, max_num=None)
+
 
 _SpanItem = TypeVar("_SpanItem")
 
@@ -630,6 +846,17 @@ def analyze_norma_estrutura(
                         q, "artigo", a, b
                     ),
                 )
+                # Screen unverified fallbacks for source counterevidence;
+                # changing what an accepted structural slice establishes requires a verifier/baseline review.
+                if extracao_mode == "nao_verificada" and _has_gap_counterevidence(
+                    parsed._source_text,
+                    "artigo",
+                    a_occ.span,
+                    b_occ.span,
+                    a_occ.desig,
+                    b_occ.desig,
+                ):
+                    continue
                 achados.append(
                     Achado(
                         prefixo="salto_art",
@@ -693,29 +920,33 @@ def analyze_norma_estrutura(
                         q, art_d
                     ),
                 )
-                achados.append(
-                    Achado(
-                        prefixo="par_isolado",
-                        categoria="paragrafo_unico_numerado",
-                        grau="provavel",
-                        urn_origem=meta.urn,
-                        norma_origem=label_origem,
-                        url_origem=meta.url_norma,
-                        urn_alvo=meta.urn,
-                        norma_alvo=label_origem,
-                        url_alvo=meta.url_norma,
-                        artigo=occ.desig,
-                        paragrafo=100,
-                        detalhe=(
-                            f"{decode_artigo(occ.desig)} possui apenas § 1º; "
-                            f"LC 95/1998, art. 10, II prevê 'Parágrafo único'"
-                        ),
-                        trecho=occ.paragrafos[0].snippet,
-                        payload={"ativos": ativos, "revogados": revogados},
-                        evidencias=lone_par_evs,
-                        extracao=extracao_mode,
+                if not (
+                    extracao_mode == "nao_verificada"
+                    and _has_lone_paragraph_counterevidence(parsed._source_text, occ)
+                ):
+                    achados.append(
+                        Achado(
+                            prefixo="par_isolado",
+                            categoria="paragrafo_unico_numerado",
+                            grau="provavel",
+                            urn_origem=meta.urn,
+                            norma_origem=label_origem,
+                            url_origem=meta.url_norma,
+                            urn_alvo=meta.urn,
+                            norma_alvo=label_origem,
+                            url_alvo=meta.url_norma,
+                            artigo=occ.desig,
+                            paragrafo=100,
+                            detalhe=(
+                                f"{decode_artigo(occ.desig)} possui apenas § 1º; "
+                                f"LC 95/1998, art. 10, II prevê 'Parágrafo único'"
+                            ),
+                            trecho=occ.paragrafos[0].snippet,
+                            payload={"ativos": ativos, "revogados": revogados},
+                            evidencias=lone_par_evs,
+                            extracao=extracao_mode,
+                        )
                     )
-                )
 
         # Sibling paragraph duplicates & gaps (numbered paragraphs only; include revoked slots)
         num_par_occs = [p for p in occ.paragrafos if p.desig >= 100]
@@ -786,27 +1017,21 @@ def analyze_norma_estrutura(
             and not occ.has_truncation
             and not parsed.has_truncation
         ):
-            for a, b in _find_bounded_gaps(num_pars, max_step=10):
+            for p1, p2 in _iter_bounded_gap_pairs(num_par_occs, max_step=10):
+                a, b = p1.desig, p2.desig
                 gap_par_evs: list[EvidenciaFonte] = []
                 gap_par_start: int | None = None
                 gap_par_end: int | None = None
-                for p1, p2 in zip(num_par_occs, num_par_occs[1:], strict=False):
-                    if p1.desig == a and p2.desig == b:
-                        if p1.span is not None:
-                            gap_par_evs.append(
-                                text_span_evidence(
-                                    meta, parsed, p1.span, "paragrafo_anterior"
-                                )
-                            )
-                            gap_par_start = p1.span.inicio
-                        if p2.span is not None:
-                            gap_par_evs.append(
-                                text_span_evidence(
-                                    meta, parsed, p2.span, "paragrafo_posterior"
-                                )
-                            )
-                            gap_par_end = p2.span.fim
-                        break
+                if p1.span is not None:
+                    gap_par_evs.append(
+                        text_span_evidence(meta, parsed, p1.span, "paragrafo_anterior")
+                    )
+                    gap_par_start = p1.span.inicio
+                if p2.span is not None:
+                    gap_par_evs.append(
+                        text_span_evidence(meta, parsed, p2.span, "paragrafo_posterior")
+                    )
+                    gap_par_end = p2.span.fim
                 extracao_mode = _try_append_structural_slice(
                     meta,
                     parsed,
@@ -817,6 +1042,10 @@ def analyze_norma_estrutura(
                         q, "paragrafo", ant, post
                     ),
                 )
+                if extracao_mode == "nao_verificada" and _has_gap_counterevidence(
+                    parsed._source_text, "paragrafo", p1.span, p2.span, a, b
+                ):
+                    continue
                 achados.append(
                     Achado(
                         prefixo="salto_par",
@@ -940,27 +1169,23 @@ def analyze_norma_estrutura(
                 )
 
             if not scope_unparsed and not scope_trunc and not parsed.has_truncation:
-                for a, b in _find_bounded_gaps(inc_seq, max_step=10):
+                for i1, i2 in _iter_bounded_gap_pairs(scope_incs, max_step=10):
+                    a, b = i1.desig, i2.desig
                     gap_inc_evs: list[EvidenciaFonte] = []
                     gap_inc_start: int | None = None
                     gap_inc_end: int | None = None
-                    for i1, i2 in zip(scope_incs, scope_incs[1:], strict=False):
-                        if i1.desig == a and i2.desig == b:
-                            if i1.span is not None:
-                                gap_inc_evs.append(
-                                    text_span_evidence(
-                                        meta, parsed, i1.span, "inciso_anterior"
-                                    )
-                                )
-                                gap_inc_start = i1.span.inicio
-                            if i2.span is not None:
-                                gap_inc_evs.append(
-                                    text_span_evidence(
-                                        meta, parsed, i2.span, "inciso_posterior"
-                                    )
-                                )
-                                gap_inc_end = i2.span.fim
-                            break
+                    if i1.span is not None:
+                        gap_inc_evs.append(
+                            text_span_evidence(meta, parsed, i1.span, "inciso_anterior")
+                        )
+                        gap_inc_start = i1.span.inicio
+                    if i2.span is not None:
+                        gap_inc_evs.append(
+                            text_span_evidence(
+                                meta, parsed, i2.span, "inciso_posterior"
+                            )
+                        )
+                        gap_inc_end = i2.span.fim
                     extracao_mode = _try_append_structural_slice(
                         meta,
                         parsed,
@@ -971,6 +1196,10 @@ def analyze_norma_estrutura(
                             q, "inciso", ant, post
                         ),
                     )
+                    if extracao_mode == "nao_verificada" and _has_gap_counterevidence(
+                        parsed._source_text, "inciso", i1.span, i2.span, a, b
+                    ):
+                        continue
                     achados.append(
                         Achado(
                             prefixo="salto_inc",
@@ -1053,27 +1282,25 @@ def analyze_norma_estrutura(
                     and not inc.has_truncation
                     and not parsed.has_truncation
                 ):
-                    for a, b in _find_bounded_gaps(ali_seq, max_step=10):
+                    for a1, a2 in _iter_bounded_gap_pairs(inc.alineas, max_step=10):
+                        a, b = a1.desig, a2.desig
                         gap_ali_evs: list[EvidenciaFonte] = []
                         gap_ali_start: int | None = None
                         gap_ali_end: int | None = None
-                        for a1, a2 in zip(inc.alineas, inc.alineas[1:], strict=False):
-                            if a1.desig == a and a2.desig == b:
-                                if a1.span is not None:
-                                    gap_ali_evs.append(
-                                        text_span_evidence(
-                                            meta, parsed, a1.span, "alinea_anterior"
-                                        )
-                                    )
-                                    gap_ali_start = a1.span.inicio
-                                if a2.span is not None:
-                                    gap_ali_evs.append(
-                                        text_span_evidence(
-                                            meta, parsed, a2.span, "alinea_posterior"
-                                        )
-                                    )
-                                    gap_ali_end = a2.span.fim
-                                break
+                        if a1.span is not None:
+                            gap_ali_evs.append(
+                                text_span_evidence(
+                                    meta, parsed, a1.span, "alinea_anterior"
+                                )
+                            )
+                            gap_ali_start = a1.span.inicio
+                        if a2.span is not None:
+                            gap_ali_evs.append(
+                                text_span_evidence(
+                                    meta, parsed, a2.span, "alinea_posterior"
+                                )
+                            )
+                            gap_ali_end = a2.span.fim
                         extracao_mode = _try_append_structural_slice(
                             meta,
                             parsed,
@@ -1084,6 +1311,13 @@ def analyze_norma_estrutura(
                                 q, "alinea", ant, post
                             ),
                         )
+                        if (
+                            extracao_mode == "nao_verificada"
+                            and _has_gap_counterevidence(
+                                parsed._source_text, "alinea", a1.span, a2.span, a, b
+                            )
+                        ):
+                            continue
                         achados.append(
                             Achado(
                                 prefixo="salto_ali",

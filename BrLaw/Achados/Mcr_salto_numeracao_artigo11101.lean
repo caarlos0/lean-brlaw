@@ -29,8 +29,4 @@ theorem salto_art_4aec2d34e496b029 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_4aec2d34e496b029_fim (by decide +kernel)
 
--- LO 4849/2016 | nao_verificada | Salto na numeração de artigos: Art. 4 seguido de Art. 6
-def salto_art_9b5edaca5e621cb6_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2016-03-30;4849", sourceId := 1938, snapshot := "txt/1938.txt", sha256 := "03ff76e651a5562652cd6d2cd338997cc0116d6518b3479755a8832a75453798", trechoExato := "Art. 4º — À concessão será efetivada através de Termo apropriado, no qual", inicio := 1969, fim := 2042, linhaInicio := 39, linhaFim := 39, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2016-03-30;4849", sourceId := 1938, snapshot := "txt/1938.txt", sha256 := "03ff76e651a5562652cd6d2cd338997cc0116d6518b3479755a8832a75453798", trechoExato := "Art. 6º - Esta Lei entrará em vigor na data de sua publicação, revogadas as", inicio := 2625, fim := 2700, linhaInicio := 57, linhaFim := 57, ponteiroJson := "" }]
-theorem salto_art_9b5edaca5e621cb6 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_9b5edaca5e621cb6_evidencias ((BrLaw.saltos [100, 200, 300, 400, 600]).contains (400, 600) = true) := by decide +kernel
-
 end BrLaw.Achados.Mcr
