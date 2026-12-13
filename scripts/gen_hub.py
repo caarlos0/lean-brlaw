@@ -83,8 +83,6 @@ class ActiveCitySummary:
     normas_com_texto: int
     total_achados: int
     dados_ate: str | None
-    kernel_verified_count: int | None
-    achados_count: int | None
 
 
 @dataclass(frozen=True)
@@ -150,52 +148,13 @@ def _load_active_city_summary(city: CityConfig, repo_root: Path) -> ActiveCitySu
     if not isinstance(dados_ate, str) or not dados_ate.strip():
         dados_ate = None
 
-    kernel_verified_count: int | None = None
-    achados_count: int | None = None
-    achados_path = res_dir / "achados.json"
-    if achados_path.is_file():
-        try:
-            achados = json.loads(achados_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            achados = None
-        if isinstance(achados, list):
-            achados_count = len(achados)
-            kernel_verified_count = sum(
-                1
-                for item in achados
-                if isinstance(item, dict) and item.get("evidencia") == "kernel_verified"
-            )
-
     return ActiveCitySummary(
         city=city,
         normas_no_catalogo=normas_no_catalogo,
         normas_com_texto=normas_com_texto,
         total_achados=total_achados,
         dados_ate=dados_ate,
-        kernel_verified_count=kernel_verified_count,
-        achados_count=achados_count,
     )
-
-
-def _kernel_status_badge(summary: ActiveCitySummary) -> tuple[str, str]:
-    if (
-        summary.achados_count is not None
-        and summary.achados_count != summary.total_achados
-    ):
-        return ("badge-neutral", "Verificação inconsistente nos artefatos")
-    if summary.total_achados == 0:
-        return ("badge-neutral", "Sem achados registrados")
-    if summary.kernel_verified_count is None or summary.achados_count is None:
-        return ("badge-neutral", "Verificação no kernel indisponível")
-    if summary.kernel_verified_count == summary.total_achados:
-        return ("badge-verified", "Verificada no kernel do Lean 4")
-    if summary.kernel_verified_count > 0:
-        return (
-            "badge-partial",
-            f"{_fmt_int(summary.kernel_verified_count)} de "
-            f"{_fmt_int(summary.total_achados)} verificados no kernel",
-        )
-    return ("badge-neutral", "Sem verificação no kernel registrada")
 
 
 def _render_source_line(label: str, url: str) -> str:
@@ -220,24 +179,20 @@ def _render_flag_img(flag_url: str) -> str:
 
 def _render_active_card(summary: ActiveCitySummary, flag_url: str) -> str:
     city = summary.city
-    badge_cls, badge_text = _kernel_status_badge(summary)
     coverage = _fmt_pct(summary.normas_com_texto, summary.normas_no_catalogo)
     dados_ate = _fmt_iso_date_br(summary.dados_ate)
     name = html_escape(city.name, quote=True)
-    uf = html_escape(city.uf, quote=True)
-    hostname = html_escape(city.hostname, quote=True)
     site_url = html_escape(city.site_url, quote=True)
     return (
         f'<article class="city-card city-card-active" data-city="{html_escape(city.slug, quote=True)}">'
-        '<div class="city-card-head">'
         '<div class="city-identity">'
         f"{_render_flag_img(flag_url)}"
-        "<div>"
-        f'<h4 class="city-name">{name} ({uf})</h4>'
-        f'<p class="city-meta">IBGE {city.ibge} · {hostname}</p>'
+        '<div class="city-heading">'
+        '<h4 class="city-name">'
+        f'<a class="city-card-link" href="{site_url}">{name}</a>'
+        "</h4>"
+        f'<p class="city-meta">IBGE {city.ibge}</p>'
         "</div>"
-        "</div>"
-        '<span class="badge badge-active">Ativo</span>'
         "</div>"
         f"{_render_source_line(city.source_label, city.source_url)}"
         '<dl class="city-metrics">'
@@ -258,31 +213,22 @@ def _render_active_card(summary: ActiveCitySummary, flag_url: str) -> str:
         f"<dd>{html_escape(dados_ate, quote=True)}</dd>"
         "</div>"
         "</dl>"
-        '<div class="city-card-footer">'
-        f'<span class="badge {badge_cls}">{html_escape(badge_text, quote=True)}</span>'
-        f'<a class="city-link" href="{site_url}">Abrir painel</a>'
-        "</div>"
         "</article>"
     )
 
 
 def _render_planned_card(city: PlannedCity, flag_url: str) -> str:
     name = html_escape(city.name, quote=True)
-    uf = html_escape(city.uf, quote=True)
     return (
         f'<article class="city-card city-card-planned" data-city="{html_escape(city.slug, quote=True)}">'
-        '<div class="city-card-head">'
         '<div class="city-identity">'
         f"{_render_flag_img(flag_url)}"
-        "<div>"
-        f'<h4 class="city-name">{name} ({uf})</h4>'
+        '<div class="city-heading">'
+        f'<h4 class="city-name">{name}</h4>'
         f'<p class="city-meta">IBGE {city.ibge}</p>'
         "</div>"
         "</div>"
-        '<span class="badge badge-planned">Planejado</span>'
-        "</div>"
         f"{_render_source_line(city.source_label, city.source_url)}"
-        '<p class="city-planned-note">Auditoria planejada; painel ainda não publicado.</p>'
         "</article>"
     )
 

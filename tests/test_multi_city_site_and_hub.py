@@ -1914,16 +1914,29 @@ class TestHubGenerator(unittest.TestCase):
             self.assertIn("99,4%", html)
             self.assertIn("Dados até", html)
             self.assertIn("10/12/2026", html)
-            self.assertIn("Verificada no kernel do Lean 4", html)
-            self.assertIn("1 de 2 verificados no kernel", html)
+            self.assertIn('<p class="city-meta">IBGE 4114609</p>', html)
+            self.assertNotIn("IBGE 4114609 ·", html)
+            self.assertNotIn("Verificada no kernel do Lean 4", html)
+            self.assertNotIn("1 de 2 verificados no kernel", html)
+            self.assertNotIn("Abrir painel", html)
+            self.assertNotIn("Auditoria planejada; painel ainda não publicado.", html)
+            self.assertNotIn("Cidades ativas abrem seu painel dedicado.", html)
 
             # Source-agnostic pipeline copy.
             self.assertIn("Coleta em portais oficiais", html)
             self.assertNotIn("Coleta oficial no SAPL", html)
 
-            # HTML escaping for untrusted/special characters in config.
-            self.assertIn("Cidade &lt;Segura&gt; &amp; Cia (PR)", html)
-            self.assertIn("Nova Santa Rosa &amp; &lt;Oeste&gt; (PR)", html)
+            # HTML escaping for untrusted/special characters in config (no state suffix).
+            self.assertIn(
+                '<a class="city-card-link" href="https://alt.lean.caarlos0.dev/">'
+                "Cidade &lt;Segura&gt; &amp; Cia</a>",
+                html,
+            )
+            self.assertIn(
+                '<h4 class="city-name">Nova Santa Rosa &amp; &lt;Oeste&gt;</h4>',
+                html,
+            )
+            self.assertNotIn("(PR)", html)
             self.assertIn("IPM &lt;Atende&gt; &amp; Portal", html)
             self.assertNotIn("<Segura>", html)
             self.assertNotIn("<Oeste>", html)
@@ -2453,9 +2466,9 @@ assert.equal(absent.docListeners.size, 0);
                 SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
-            # mcr has findings but no achados.json -> unavailable.
+            # mcr has findings but no achados.json.
             self._write_summary(root, "mcr", normas=10, com_texto=10, total_achados=3)
-            # gua, sth, mer, cac, and alt have 0 findings -> no findings.
+            # gua, sth, mer, cac, and alt have 0 findings.
             self._write_summary(root, "gua", normas=10, com_texto=10, total_achados=0)
             self._write_summary(root, "sth", normas=10, com_texto=5, total_achados=0)
             self._write_summary(root, "mer", normas=10, com_texto=10, total_achados=0)
@@ -2463,91 +2476,227 @@ assert.equal(absent.docListeners.size, 0);
             self._write_summary(root, "alt", normas=10, com_texto=0, total_achados=0)
 
             out_dir = root / "build" / "sites" / "hub"
-            gen_hub.generate_hub(
+            summary = gen_hub.generate_hub(
                 out_dir,
                 repo_root=root,
                 registry_path=reg_path,
                 flags_dir=flags_dir,
             )
+            self.assertEqual(summary.total_findings, 3)
             html = (out_dir / "index.html").read_text(encoding="utf-8")
-            self.assertIn("Verificação no kernel indisponível", html)
-            self.assertIn("Sem achados registrados", html)
+            self.assertIn("<dd>3</dd>", html)
+            self.assertIn("<dd>0</dd>", html)
+            self.assertNotIn("Verificação no kernel indisponível", html)
+            self.assertNotIn("Sem achados registrados", html)
             self.assertNotIn("Verificada no kernel do Lean 4", html)
 
-    def test_generate_hub_flags_inconsistent_achados_count(self) -> None:
+    def test_generate_hub_city_cards_are_simplified_and_fully_clickable(self) -> None:
+        class _HubCardsParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=True)
+                self.anchor_depth = 0
+                self.max_anchor_depth = 0
+                self.in_municipios = False
+                self.municipios_depth = 0
+                self.in_municipios_head = False
+                self.municipios_head_depth = 0
+                self.municipios_head_notes = 0
+                self.cards: list[dict[str, object]] = []
+                self._card: dict[str, object] | None = None
+                self._card_depth = 0
+                self._capture: str | None = None
+                self._capture_buf: list[str] = []
+
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
+                attr_map = dict(attrs)
+                classes = set((attr_map.get("class") or "").split())
+
+                if tag == "a":
+                    self.anchor_depth += 1
+                    self.max_anchor_depth = max(
+                        self.max_anchor_depth, self.anchor_depth
+                    )
+
+                if tag == "section" and attr_map.get("id") == "municipios":
+                    self.in_municipios = True
+                    self.municipios_depth = 1
+                elif self.in_municipios:
+                    self.municipios_depth += 1
+
+                if self.in_municipios and tag == "div" and "section-head" in classes:
+                    self.in_municipios_head = True
+                    self.municipios_head_depth = 1
+                elif self.in_municipios_head:
+                    self.municipios_head_depth += 1
+                    if "section-note" in classes:
+                        self.municipios_head_notes += 1
+
+                if tag == "article" and "city-card" in classes:
+                    self._card = {
+                        "slug": attr_map.get("data-city"),
+                        "classes": classes,
+                        "links": [],
+                        "badges": 0,
+                        "footers": 0,
+                        "planned_notes": 0,
+                        "name": "",
+                        "meta": "",
+                        "metric_labels": [],
+                    }
+                    self._card_depth = 1
+                    return
+
+                if self._card is None:
+                    return
+                self._card_depth += 1
+                if "badge" in classes:
+                    self._card["badges"] = int(self._card["badges"]) + 1
+                if "city-card-footer" in classes:
+                    self._card["footers"] = int(self._card["footers"]) + 1
+                if "city-planned-note" in classes:
+                    self._card["planned_notes"] = int(self._card["planned_notes"]) + 1
+                if tag == "a":
+                    self._card["links"].append(
+                        {
+                            "classes": classes,
+                            "href": attr_map.get("href"),
+                            "target": attr_map.get("target"),
+                            "rel": attr_map.get("rel"),
+                        }
+                    )
+                if tag == "h4" and "city-name" in classes:
+                    self._capture = "name"
+                    self._capture_buf = []
+                elif tag == "p" and "city-meta" in classes:
+                    self._capture = "meta"
+                    self._capture_buf = []
+                elif tag == "dt":
+                    self._capture = "dt"
+                    self._capture_buf = []
+
+            def handle_data(self, data: str) -> None:
+                if self._capture is not None:
+                    self._capture_buf.append(data)
+
+            def handle_endtag(self, tag: str) -> None:
+                if tag == "a" and self.anchor_depth > 0:
+                    self.anchor_depth -= 1
+
+                if self._card is not None:
+                    if self._capture == "name" and tag == "h4":
+                        self._card["name"] = "".join(self._capture_buf).strip()
+                        self._capture = None
+                    elif self._capture == "meta" and tag == "p":
+                        self._card["meta"] = "".join(self._capture_buf).strip()
+                        self._capture = None
+                    elif self._capture == "dt" and tag == "dt":
+                        self._card["metric_labels"].append(
+                            "".join(self._capture_buf).strip()
+                        )
+                        self._capture = None
+
+                    self._card_depth -= 1
+                    if self._card_depth == 0:
+                        self.cards.append(self._card)
+                        self._card = None
+
+                if self.in_municipios_head:
+                    self.municipios_head_depth -= 1
+                    if self.municipios_head_depth == 0:
+                        self.in_municipios_head = False
+
+                if self.in_municipios:
+                    self.municipios_depth -= 1
+                    if self.municipios_depth == 0:
+                        self.in_municipios = False
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            reg_path = root / "cities.toml"
-            reg_path.write_text(
-                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
-            )
-            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
-            # mcr: achados has 3 verified rows while resumo says total_achados=2.
-            self._write_summary(
-                root,
-                "mcr",
-                normas=10,
-                com_texto=10,
-                total_achados=2,
-                achados=[
-                    {"id": "1", "evidencia": "kernel_verified"},
-                    {"id": "2", "evidencia": "kernel_verified"},
-                    {"id": "3", "evidencia": "kernel_verified"},
-                ],
-            )
-            # gua, sth, mer, and cac: consistent summaries so only mcr and alt trigger inconsistency.
-            self._write_summary(
-                root,
-                "gua",
-                normas=10,
-                com_texto=10,
-                total_achados=1,
-                achados=[{"id": "1", "evidencia": "kernel_verified"}],
-            )
-            self._write_summary(
-                root,
-                "sth",
-                normas=10,
-                com_texto=10,
-                total_achados=1,
-                achados=[{"id": "1", "evidencia": "kernel_verified"}],
-            )
-            self._write_summary(
-                root,
-                "mer",
-                normas=10,
-                com_texto=10,
-                total_achados=1,
-                achados=[{"id": "1", "evidencia": "structurally_checked"}],
-            )
-            self._write_summary(
-                root,
-                "cac",
-                normas=10,
-                com_texto=10,
-                total_achados=0,
-                achados=[],
-            )
-            # alt: resumo says 0 findings while achados has 1 row.
-            self._write_summary(
-                root,
-                "alt",
-                normas=10,
-                com_texto=10,
-                total_achados=0,
-                achados=[{"id": "1", "evidencia": "structurally_checked"}],
-            )
+            registry = load_registry()
+            for city in registry.active_cities():
+                self._write_summary(
+                    root,
+                    city.slug,
+                    normas=120,
+                    com_texto=114,
+                    total_achados=4,
+                    dados_ate="2026-12-10",
+                )
 
             out_dir = root / "build" / "sites" / "hub"
-            gen_hub.generate_hub(
-                out_dir,
-                repo_root=root,
-                registry_path=reg_path,
-                flags_dir=flags_dir,
-            )
+            gen_hub.generate_hub(out_dir, repo_root=root)
             html = (out_dir / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(html.count("Verificação inconsistente nos artefatos"), 2)
-            self.assertNotIn("3 de 2 verificados", html)
+            css = (out_dir / "assets" / "styles.css").read_text(encoding="utf-8")
+
+            parser = _HubCardsParser()
+            parser.feed(html)
+
+            # Valid accessible HTML: no nested anchors anywhere on the page.
+            self.assertEqual(parser.max_anchor_depth, 1)
+            # No subtitle next to Municípios.
+            self.assertEqual(parser.municipios_head_notes, 0)
+
+            cards_by_slug = {card["slug"]: card for card in parser.cards}
+            self.assertEqual(len(cards_by_slug), len(registry.order))
+
+            for city in registry.active_cities():
+                card = cards_by_slug[city.slug]
+                self.assertIn("city-card-active", card["classes"])
+                self.assertEqual(card["badges"], 0)
+                self.assertEqual(card["footers"], 0)
+                self.assertEqual(card["name"], city.name)
+                self.assertNotIn(f"({city.uf})", card["name"])
+                self.assertEqual(card["meta"], f"IBGE {city.ibge}")
+                self.assertNotIn(city.hostname, card["meta"])
+                self.assertEqual(
+                    card["metric_labels"],
+                    [
+                        "Normas no catálogo",
+                        "Cobertura de texto",
+                        "Achados",
+                        "Dados até",
+                    ],
+                )
+                links = card["links"]
+                self.assertEqual(len(links), 2)
+                self.assertIn("city-card-link", links[0]["classes"])
+                self.assertEqual(links[0]["href"], city.site_url)
+                self.assertIn("city-source-link", links[1]["classes"])
+                self.assertEqual(links[1]["href"], city.source_url)
+                self.assertEqual(links[1]["target"], "_blank")
+                self.assertEqual(links[1]["rel"], "noopener noreferrer")
+
+            for city in registry.planned_cities():
+                card = cards_by_slug[city.slug]
+                self.assertIn("city-card-planned", card["classes"])
+                self.assertEqual(card["badges"], 0)
+                self.assertEqual(card["planned_notes"], 0)
+                self.assertEqual(card["name"], city.name)
+                self.assertNotIn(f"({city.uf})", card["name"])
+                self.assertEqual(card["meta"], f"IBGE {city.ibge}")
+                links = card["links"]
+                self.assertEqual(len(links), 1)
+                self.assertIn("city-source-link", links[0]["classes"])
+                self.assertEqual(links[0]["href"], city.source_url)
+
+            # Stretched-link overlay CSS and elevated source link, with dead card CSS removed.
+            self.assertIn(".city-card-link::after", css)
+            self.assertIn(".city-source-link", css)
+            self.assertIn("z-index: 2;", css)
+            for removed_selector in (
+                ".badge-active",
+                ".badge-planned",
+                ".badge-verified",
+                ".badge-partial",
+                ".badge-neutral",
+                ".city-card-head",
+                ".city-card-footer",
+                ".city-planned-note",
+                ".city-link",
+            ):
+                self.assertNotIn(removed_selector, css)
 
     def test_generate_hub_renders_generalized_animated_pipeline_diagram(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
