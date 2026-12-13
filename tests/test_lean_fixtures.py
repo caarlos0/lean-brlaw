@@ -3603,6 +3603,252 @@ end BrLaw.TestNegRemissaoArtInex
                 neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
             )
 
+    def test_wave2_repeal_clauses_verified_and_counterexamples_under_lean(
+        self,
+    ) -> None:
+        lake = _require_lean_fixture_lake(
+            self, "verify Wave 2 repeal clauses and counterexamples under Lean"
+        )
+
+        t_dated = _make_meta(98101, "LO", "3159", "1998-06-16")
+        t_ementa = _make_meta(
+            98103,
+            "LO",
+            "2070",
+            "1989-09-19",
+            ementa="Institui o Código de Posturas do Município.",
+        )
+        caller = _make_meta(98110, "LO", "4000", "2008-03-01")
+        rev_dated = _make_meta(98120, "LO", "4352", "2011-08-29")
+        rev_ementa = _make_meta(98121, "LO", "5353", "2022-05-25")
+        rev_dup_2 = _make_meta(98122, "LO", "4500", "2013-01-10")
+
+        metas = [t_dated, t_ementa, caller, rev_dated, rev_ementa, rev_dup_2]
+        texts = {
+            t_dated.urn: "Art. 1º Regra 3159.\n",
+            t_ementa.urn: "Art. 1º Código de Posturas.\n",
+            caller.urn: (
+                "Art. 1º Aplica-se a Lei nº 3.159/1998 e a Lei nº 2.070/1989.\n"
+            ),
+            rev_dated.urn: (
+                "Art. 6° ? Esta Lei entra em vigor a partir de 1° de Outubro de 2011, "
+                "revogadas as disposições em contrário, em especial a Lei n° 3.159/98, "
+                "Lei n° 1.066/74 e alterações posteriores.\n"
+            ),
+            rev_ementa.urn: (
+                'Art. 1º Equipamentos denominados "containers" e "stands".\n'
+                "Art. 21. Fica revogada na íntegra a Lei Municipal nº 2.070, de 19 de setembro de 1989, "
+                "que institui o Código de Posturas do Município, "
+                "com as alterações introduzidas a partir da Lei Municipal nº 2.382/1991.\n"
+            ),
+            rev_dup_2.urn: (
+                "Art. 36 - Esta Lei entra em vigor na data de sua publicação, "
+                "revogadas as disposições em contrário, em especial a Lei nº 3.159/98.\n"
+            ),
+        }
+        achados, summary = analyze_corpus(
+            metas, {urn: parse_norma_text(txt) for urn, txt in texts.items()}
+        )
+        wave2_items = [
+            a
+            for a in achados
+            if a.categoria in {"remissao_norma_revogada", "revogacao_duplicada"}
+        ]
+        self.assertEqual(len(wave2_items), 3)
+        for item in wave2_items:
+            self.assertEqual(item.extracao, "verificada_no_kernel")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "resultados"
+            write_results(wave2_items, summary, out_dir)
+            achados_path = out_dir / "achados.json"
+            self.assertEqual(
+                generate_lean(achados_path, root, module_name="Wave2Pos"), 3
+            )
+            pos_lean = root / "BrLaw" / "Achados" / "Wave2Pos.lean"
+            pos_code = pos_lean.read_text(encoding="utf-8")
+            self.assertIn("BrLaw.Evidencia.RemissaoNormaRevogadaConfere", pos_code)
+            self.assertIn("BrLaw.Evidencia.RevogacaoDuplicadaConfere", pos_code)
+            self.assertIn("evEmenta := some", pos_code)
+            self.assertNotIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", pos_code)
+
+            ok = subprocess.run(
+                [lake, "env", "lean", str(pos_lean)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stdout + "\n" + ok.stderr)
+
+            neg_lean = r"""import BrLaw.Evidencia.Remissoes
+
+namespace BrLaw.TestNegWave2Repeal
+
+private def mkCatField (papel urn : String) (sid : Nat) (ptr txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := papel, tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := s!"catalog.json?source_id={sid}",
+  sha256 := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  trechoExato := txt, inicio := 0, fim := 0, linhaInicio := 1, linhaFim := 1, ponteiroJson := ptr
+}
+
+private def mkCat (urn : String) (sid : Nat) (tipo num ano data : String) (ementa : Option String := none) : BrLaw.Evidencia.EvidenciaCatalogo := {
+  evSourceId := mkCatField "cat_source_id" urn sid "/source_id" s!"\"source_id\":{sid}",
+  evUrn := mkCatField "cat_urn" urn sid "/urn" s!"\"urn\":\"{urn}\"",
+  evTipoSigla := mkCatField "cat_tipo_sigla" urn sid "/tipo_sigla" s!"\"tipo_sigla\":\"{tipo}\"",
+  evNumero := mkCatField "cat_numero" urn sid "/numero" s!"\"numero\":\"{num}\"",
+  evAno := mkCatField "cat_ano" urn sid "/ano" s!"\"ano\":{ano}",
+  evData := mkCatField "cat_data" urn sid "/data" s!"\"data\":\"{data}\"",
+  evDataPublicacao := none,
+  evMateriaId := none,
+  evEmenta := ementa.map (fun em => mkCatField "cat_ementa" urn sid "/ementa" s!"\"ementa\":\"{em}\"")
+}
+
+private def mkText (papel urn : String) (sid : Nat) (txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := papel, tipoFonte := .textoExtraido, urn := urn, sourceId := sid, snapshot := s!"txt/{sid}.txt",
+  sha256 := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  trechoExato := txt, inicio := 0, fim := txt.length, linhaInicio := 1, linhaFim := 1, ponteiroJson := ""
+}
+
+private def urnOrigem : String := "urn:lex:br;pr;mcr:municipal:lei:2008-03-01;4000"
+private def urnAlvo : String := "urn:lex:br;pr;mcr:municipal:lei:1989-09-19;2070"
+private def urnAttr : String := "urn:lex:br;pr;mcr:municipal:lei:1991-02-01;2382"
+private def urnSecond : String := "urn:lex:br;pr;mcr:municipal:lei:1974-05-10;1066"
+private def urnRev1 : String := "urn:lex:br;pr;mcr:municipal:lei:2022-05-25;5353"
+private def urnRev2 : String := "urn:lex:br;pr;mcr:municipal:lei:2023-06-01;5400"
+private def urnRevList : String := "urn:lex:br;pr;mcr:municipal:lei:2011-08-29;4352"
+
+private def catOrigem := mkCat urnOrigem 9001 "LO" "4000" "2008" "2008-03-01"
+private def catAlvoNoEmenta := mkCat urnAlvo 9002 "LO" "2070" "1989" "1989-09-19" none
+private def catAlvoWrongEmenta := mkCat urnAlvo 9002 "LO" "2070" "1989" "1989-09-19" (some "Institui o Código Tributário do Município.")
+private def catAlvoPartialEmenta := mkCat urnAlvo 9002 "LO" "2070" "1989" "1989-09-19" (some "Institui o Código de Posturas do Município e dá outras providências.")
+private def catAlvoOkEmenta := mkCat urnAlvo 9002 "LO" "2070" "1989" "1989-09-19" (some "Institui o Código de Posturas do Município.")
+private def catAttr := mkCat urnAttr 9003 "LO" "2382" "1991" "1991-02-01"
+private def catSecond := mkCat urnSecond 9006 "LO" "1066" "1974" "1974-05-10"
+private def catRev1 := mkCat urnRev1 9004 "LO" "5353" "2022" "2022-05-25"
+private def catRev2 := mkCat urnRev2 9005 "LO" "5400" "2023" "2023-06-01"
+private def catRevList := mkCat urnRevList 9007 "LO" "4352" "2011" "2011-08-29"
+
+private def evRemAlvo := mkText "remissao" urnOrigem 9001 "Lei nº 2.070/1989"
+private def evRemAttr := mkText "remissao" urnOrigem 9001 "Lei nº 2.382/1991"
+private def evRemSecond := mkText "remissao" urnOrigem 9001 "Lei nº 1.066/1974"
+private def evRevEmenta := mkText "clausula_revogacao" urnRev1 9004
+  "Fica revogada na íntegra a Lei Municipal nº 2.070, de 19 de setembro de 1989, que institui o Código de Posturas do Município, com as alterações introduzidas a partir da Lei Municipal nº 2.382/1991."
+private def evRevList := mkText "clausula_revogacao" urnRevList 9007
+  "Esta Lei entra em vigor a partir de 1° de Outubro de 2011, revogadas as disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações posteriores."
+private def evRevDupConflict := mkText "clausula_revogacao" urnRev1 9004
+  "Ficam revogadas a Lei nº 2.070, de 19 de setembro de 1989, e a Lei nº 2.070, de 20 de setembro de 1989."
+private def evRevOk2 := mkText "clausula_revogacao" urnRev2 9005
+  "Fica revogada a Lei nº 2.070, de 19 de setembro de 1989."
+private def evRevBadDate := mkText "clausula_revogacao" urnRev2 9005
+  "Fica revogada a Lei nº 2.070, de 17 de setembro de 1989."
+
+private def diaCorte : BrLaw.Dia := 49860604
+private def diaRev1 : BrLaw.Dia := (BrLaw.Evidencia.decodificarIsoData "2022-05-25").getD 0
+private def diaRev2 : BrLaw.Dia := (BrLaw.Evidencia.decodificarIsoData "2023-06-01").getD 0
+
+-- Positive controls proving the harness itself passes when evidence is valid
+theorem pos_control_ementa :
+    BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+      evRemAlvo catOrigem catAlvoOkEmenta evRevEmenta catRev1 .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem pos_control_second_target_in_list :
+    BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+      evRemSecond catOrigem catSecond evRevList catRevList .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem pos_control_revogacao_duplicada :
+    BrLaw.Evidencia.RevogacaoDuplicadaConfere
+      catAlvoOkEmenta evRevEmenta catRev1 evRevOk2 catRev2 .sancaoCatalogo diaRev1 diaRev2 := by
+  decide +kernel
+
+-- Direct grammar rejections
+theorem neg_art_zero :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas "Fica revogado o art. 0 da Lei nº 10/2010." = none := by
+  decide +kernel
+
+theorem neg_invalid_commencement_date :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas
+      "Esta Lei entra em vigor a partir de 31 de fevereiro de 2011, revogada a Lei nº 10/2010." = none := by
+  decide +kernel
+
+theorem neg_conditional_commencement :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas
+      "Esta Lei entra em vigor após regulamentação, revogada a Lei nº 10/2010." = none := by
+  decide +kernel
+
+theorem neg_dangling_separator :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas "Ficam revogadas a Lei nº 10/2010, ." = none := by
+  decide +kernel
+
+theorem neg_double_comma :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas "Ficam revogadas a Lei nº 10/2010,, a Lei nº 20/2011." = none := by
+  decide +kernel
+
+theorem neg_bare_comma_without_modifier :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas "Ficam revogadas, a Lei nº 10/2010." = none := by
+  decide +kernel
+
+theorem neg_commencement_year_zero :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas
+      "Esta Lei entra em vigor em 1º de janeiro de 0000, revogada a Lei nº 10/2010." = none := by
+  decide +kernel
+
+theorem neg_target_year_zero :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas
+      "Fica revogada a Lei nº 10, de 1º de janeiro de 0000." = none := by
+  decide +kernel
+
+theorem neg_mixed_device_list :
+    BrLaw.Evidencia.decodificarClausulaRevogacaoNormas
+      "Ficam revogados o art. 2º da Lei nº 10/2010 e a Lei nº 20/2011." = none := by
+  decide +kernel
+
+-- Kernel checker rejections (each flips exactly one field from the positive control)
+theorem neg_missing_cat_ementa :
+    ¬ BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+        evRemAlvo catOrigem catAlvoNoEmenta evRevEmenta catRev1 .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem neg_wrong_cat_ementa :
+    ¬ BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+        evRemAlvo catOrigem catAlvoWrongEmenta evRevEmenta catRev1 .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem neg_partial_cat_ementa :
+    ¬ BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+        evRemAlvo catOrigem catAlvoPartialEmenta evRevEmenta catRev1 .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem neg_attribution_target_not_repealed :
+    ¬ BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+        evRemAttr catOrigem catAttr evRevEmenta catRev1 .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem neg_duplicate_target_conflicting_dates :
+    ¬ BrLaw.Evidencia.RemissaoNormaRevogadaConfere
+        evRemAlvo catOrigem catAlvoOkEmenta evRevDupConflict catRev1 .sancaoCatalogo diaCorte 0 0 .quebrouEmVida := by
+  decide +kernel
+
+theorem neg_revogacao_duplicada_written_date_conflict :
+    ¬ BrLaw.Evidencia.RevogacaoDuplicadaConfere
+        catAlvoOkEmenta evRevEmenta catRev1 evRevBadDate catRev2 .sancaoCatalogo diaRev1 diaRev2 := by
+  decide +kernel
+
+end BrLaw.TestNegWave2Repeal
+"""
+            neg_file = Path(tmp) / "wave2_repeal_neg.lean"
+            neg_file.write_text(neg_lean, encoding="utf-8")
+            neg_res = subprocess.run(
+                [lake, "env", "lean", str(neg_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
+            )
+
     def test_wave1_feminine_paragraph_heading_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self, "verify Lean kernel decoding of feminine § Nª headings"
