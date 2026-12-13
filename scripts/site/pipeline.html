@@ -21,9 +21,10 @@
         verifica a proposição codificada antes da publicação no painel público,
         sem certificar a fidelidade do PDF, do OCR ou dos dados da fonte
         oficial. Em paralelo, o texto extraído das normas promulgadas alimenta a
-        triagem heurística do TypeSafe JEV, que envia escores ao mesmo painel
-        público; essa triagem é heurística, não constitui prova formal em Lean 4
-        nem comprova autoria por IA.
+        triagem heurística do TypeSafe JEV, que detecta a probabilidade de
+        escrita por IA e envia escores ao mesmo painel público; essa triagem é
+        heurística, não constitui prova formal em Lean 4 nem comprova autoria
+        por IA.
       </desc>
       <defs>
         <marker
@@ -57,9 +58,9 @@
         <rect
           class="hp-triage-zone"
           x="704"
-          y="436"
+          y="452"
           width="244"
-          height="108"
+          height="92"
           rx="14"
         />
       </g>
@@ -333,38 +334,6 @@
           Do Sistema da Prefeitura ao painel público
         </text>
 
-        <g class="hp-legend" aria-hidden="true">
-          <line
-            class="hp-legend-line hp-edge"
-            x1="480"
-            y1="42"
-            x2="502"
-            y2="42"
-          />
-          <text class="hp-legend-text" x="508" y="46">Auditoria formal</text>
-          <line
-            class="hp-legend-line hp-edge hp-edge-bypass"
-            x1="622"
-            y1="42"
-            x2="644"
-            y2="42"
-          />
-          <text class="hp-legend-text" x="650" y="46">Fluxo de metadados</text>
-          <line
-            class="hp-legend-line hp-edge hp-edge-triage"
-            x1="774"
-            y1="42"
-            x2="796"
-            y2="42"
-          />
-          <text class="hp-legend-text" x="802" y="46">Triagem heurística</text>
-        </g>
-
-        <text class="hp-branch-note hp-triage-ink" x="844" y="376">
-          Texto da norma
-        </text>
-        <text class="hp-zone-label" x="716" y="451">FORA DO KERNEL</text>
-
         <g data-stage="sistema">
           <text class="hp-title" x="374" y="127">Sistema da Prefeitura</text>
           <text class="hp-detail" x="374" y="149">
@@ -411,8 +380,11 @@
         </g>
 
         <g data-stage="typesafe">
-          <text class="hp-title" x="732" y="493">TypeSafe JEV</text>
-          <text class="hp-detail" x="732" y="515">Triagem heurística</text>
+          <text class="hp-title" x="732" y="486">TypeSafe JEV</text>
+          <text class="hp-detail" x="732" y="505">
+            <tspan x="732" dy="0">Detecta probabilidade</tspan>
+            <tspan x="732" dy="15">de escrita por IA</tspan>
+          </text>
         </g>
 
         <g data-stage="painel">
@@ -427,9 +399,9 @@
     <svg
       xmlns="http://www.w3.org/2000/svg"
       class="pipeline-svg pipeline-svg-mobile"
-      viewBox="0 0 360 848"
+      viewBox="0 0 360 760"
       width="360"
-      height="848"
+      height="760"
       role="img"
       aria-labelledby="pipeline-mobile-title pipeline-mobile-desc"
       data-figure="pipeline-mobile"
@@ -445,9 +417,10 @@
         verifica a proposição codificada antes da publicação no painel público,
         sem certificar a fidelidade do PDF, do OCR ou dos dados da fonte
         oficial. Em paralelo, o texto extraído das normas promulgadas alimenta a
-        triagem heurística do TypeSafe JEV, que envia escores ao mesmo painel
-        público; essa triagem é heurística, não constitui prova formal em Lean 4
-        nem comprova autoria por IA.
+        triagem heurística do TypeSafe JEV, que detecta a probabilidade de
+        escrita por IA e envia escores ao mesmo painel público; essa triagem é
+        heurística, não constitui prova formal em Lean 4 nem comprova autoria
+        por IA.
       </desc>
       <defs>
         <marker
@@ -721,15 +694,6 @@
           Do Sistema da Prefeitura ao painel público
         </text>
 
-        <text
-          class="hp-branch-note hp-triage-ink"
-          x="344"
-          y="524"
-          text-anchor="end"
-        >
-          Texto da norma
-        </text>
-
         <g data-stage="sistema">
           <text class="hp-title hp-title-mobile" x="82" y="114">
             Sistema da Prefeitura
@@ -790,11 +754,12 @@
         </g>
 
         <g data-stage="typesafe">
-          <text class="hp-title hp-title-mobile" x="206" y="586">
+          <text class="hp-title hp-title-mobile" x="206" y="580">
             TypeSafe JEV
           </text>
-          <text class="hp-detail hp-detail-mobile" x="206" y="605">
-            Triagem heurística
+          <text class="hp-detail hp-detail-mobile" x="206" y="597">
+            <tspan x="206" dy="0">Detecta probabilidade</tspan>
+            <tspan x="206" dy="13">de escrita por IA</tspan>
           </text>
         </g>
 
@@ -804,39 +769,6 @@
           </text>
           <text class="hp-detail hp-detail-mobile" x="82" y="727">
             Catálogo, achados e escores
-          </text>
-        </g>
-
-        <g class="hp-legend" aria-hidden="true">
-          <line
-            class="hp-legend-line hp-edge"
-            x1="14"
-            y1="782"
-            x2="38"
-            y2="782"
-          />
-          <text class="hp-legend-text" x="46" y="786">
-            Auditoria formal (Lean 4)
-          </text>
-          <line
-            class="hp-legend-line hp-edge hp-edge-bypass"
-            x1="14"
-            y1="804"
-            x2="38"
-            y2="804"
-          />
-          <text class="hp-legend-text" x="46" y="808">
-            Metadados direto às regras
-          </text>
-          <line
-            class="hp-legend-line hp-edge hp-edge-triage"
-            x1="14"
-            y1="826"
-            x2="38"
-            y2="826"
-          />
-          <text class="hp-legend-text" x="46" y="830">
-            Triagem heurística (fora do kernel)
           </text>
         </g>
       </g>

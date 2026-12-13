@@ -57,7 +57,7 @@ _SHARED_PIPELINE_EXPECTED_STAGE_LABELS = {
     "parser": ("Python / Parser",),
     "regras": ("Regras",),
     "lean": ("Lean 4", "decide +kernel"),
-    "typesafe": ("TypeSafe JEV", "Triagem heurística"),
+    "typesafe": ("TypeSafe JEV", "Detecta probabilidade de escrita por IA"),
     "painel": ("Painel público",),
 }
 
@@ -109,13 +109,17 @@ def assert_shared_pipeline_diagram(
         test_case.assertNotIn("<style", raw_svg)
         test_case.assertNotRegex(raw_svg, r'class="[^"]*\bpl-')
         test_case.assertNotIn("atalho", raw_svg.lower())
+        test_case.assertNotIn("texto da norma", raw_svg.lower())
+        test_case.assertNotIn("fora do kernel", raw_svg.lower())
+        for removed_cls in ("hp-legend", "hp-zone-label", "hp-branch-note"):
+            test_case.assertNotIn(removed_cls, raw_svg)
 
         root_el = ET.fromstring(raw_svg)
         test_case.assertEqual(root_el.attrib.get("role"), "img")
         figure_id = root_el.attrib.get("data-figure", "")
         seen_figures.append(figure_id)
         layout = "desktop" if figure_id == "pipeline-desktop" else "mobile"
-        expected_viewbox = "0 0 960 668" if layout == "desktop" else "0 0 360 848"
+        expected_viewbox = "0 0 960 668" if layout == "desktop" else "0 0 360 760"
         test_case.assertEqual(root_el.attrib.get("viewBox"), expected_viewbox)
 
         local_ids = [el.attrib["id"] for el in root_el.iter() if el.attrib.get("id")]
@@ -225,6 +229,7 @@ def assert_shared_pipeline_diagram(
                     stage_texts[stage],
                     f"{figure_id} stage {stage!r} missing {label!r}",
                 )
+        test_case.assertNotIn("Triagem heurística", stage_texts["typesafe"])
 
         kicker_texts: list[str] = []
         for text_el in root_el.iter(f"{svg_ns}text"):
@@ -278,6 +283,12 @@ def assert_shared_pipeline_css(
         ".pipeline-toolbar",
         ".pipeline-pause-label",
         ".pipeline-pause-box",
+        ".hp-legend",
+        ".hp-legend-line",
+        ".hp-legend-text",
+        ".hp-zone-label",
+        ".hp-branch-note",
+        ".hp-triage-ink",
     ):
         test_case.assertNotIn(stale_token, css)
 
