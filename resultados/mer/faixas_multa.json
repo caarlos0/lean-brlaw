@@ -1,0 +1,37 @@
+{
+  "total_ranges": 1,
+  "ordered_ranges": 1,
+  "inverted_ranges": 0,
+  "checked_pairs": 0,
+  "compatible_pairs": 0,
+  "incompatible_pairs": 0,
+  "ranges": [
+    {
+      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:2026-09-28;80",
+      "norma": "LC 80/2026",
+      "url": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2026/10/080_SIM_POA_Projeto_Lei_Complementar.pdf",
+      "artigo": 1200,
+      "paragrafo": 100,
+      "inciso": 200,
+      "min_value": 300,
+      "max_value": 3600,
+      "unit": "VR",
+      "raw_min": "3",
+      "raw_max": "36 Valores de Referência",
+      "raw_range": "Multa, que pode variar de 3 a 36 Valores de Referência",
+      "clause_start": 9903,
+      "clause_end": 10057,
+      "range_start": 9908,
+      "range_end": 9962,
+      "start_line": 287,
+      "end_line": 287,
+      "offense_key": null,
+      "liable_party": null,
+      "qualifiers": [],
+      "operative": true,
+      "ordered": true,
+      "snippet": "@mercedes.pr.gov.br – CNPJ 95.719.373/0001-23 www.mercedes.pr.gov.br II - Multa, que pode variar de 3 a 36 Valores de Referência (VR) do Município, vigentes na data da infração, nos casos não compreendidos n"
+    }
+  ],
+  "pairs": []
+}

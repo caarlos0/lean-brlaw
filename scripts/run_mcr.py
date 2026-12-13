@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 import threading
+from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
@@ -52,6 +53,12 @@ from scripts.quorum import (
     evaluate_corpus_quorum,
     load_quorum_config,
     select_materia_ids_for_quorum,
+)
+from scripts.sources.mercedes_prefeitura import (
+    fetch_mercedes_catalog,
+    finalize_mercedes_catalog,
+    load_cached_ementario_dates,
+    save_date_provenance,
 )
 from scripts.sources.sapl import (
     NormaMeta,
@@ -325,6 +332,7 @@ def extract_corpus_texts(
     verified_legal_values: list[str] | None = None,
     report_out: list[dict[str, object]] | None = None,
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
+    finalize_catalog_fn: Callable[[list], list] | None = None,
 ) -> tuple[dict[str, ParsedNorma], set[int], dict[str, int | bool]]:
     parsed_by_urn: dict[str, ParsedNorma] = {}
     counts: dict[str, int | bool] = {
@@ -347,6 +355,7 @@ def extract_corpus_texts(
     }
     report_lock = threading.Lock()
     usable_text_source_ids: set[int] = set()
+    texts_by_sid: dict[int, str] = {}
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         future_to_meta = {}
         for meta in catalog:
@@ -384,17 +393,13 @@ def extract_corpus_texts(
         done = 0
         for fut in as_completed(future_to_meta):
             meta = future_to_meta[fut]
-            urn, text, method = fut.result()
+            _urn, text, method = fut.result()
             counts[method] = int(counts.get(method, 0)) + 1
             if method == "no_pdf" and not meta.url_pdf:
                 counts["no_pdf_sem_url"] = int(counts["no_pdf_sem_url"]) + 1
             if text and text.strip():
                 usable_text_source_ids.add(meta.source_id)
-                if not dry_run:
-                    parsed_by_urn[urn] = parse_norma_text(
-                        text,
-                        norma_data=meta.data,
-                    )
+                texts_by_sid[meta.source_id] = text
             done += 1
             if progress and (done % 100 == 0 or done == len(catalog)):
                 print(
@@ -403,6 +408,20 @@ def extract_corpus_texts(
                     f"none={int(counts['none']) + int(counts['no_pdf'])})",
                     flush=True,
                 )
+    if finalize_catalog_fn is not None and not dry_run:
+        catalog[:] = finalize_catalog_fn(catalog)
+    if not dry_run:
+        urn_counts = Counter(m.urn for m in catalog)
+        for meta in catalog:
+            text = texts_by_sid.get(meta.source_id)
+            if not text:
+                continue
+            if urn_counts[meta.urn] > 1:
+                continue
+            parsed_by_urn[meta.urn] = parse_norma_text(
+                text,
+                norma_data=meta.data,
+            )
     counts["sem_url_pdf"] = sum(1 for m in catalog if not m.url_pdf)
     return parsed_by_urn, usable_text_source_ids, counts
 
@@ -718,8 +737,23 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         except ValueError:
             parser.error("--tipos expects comma-separated SAPL IDs or 'all'")
 
+    ementario_path = data_dir / "ementario.pdf"
     if args.skip_fetch and catalog_path.exists():
         catalog = load_catalog(catalog_path)
+    elif city.adapter == "prefeitura_sapl":
+        assert city.prefeitura is not None
+        print(
+            f"[1/4] Fetching Prefeitura + SAPL catalog (sapl tipos={tipo_ids})...",
+            flush=True,
+        )
+        catalog = fetch_mercedes_catalog(
+            city.prefeitura,
+            city.sapl,
+            sapl_tipo_ids=tipo_ids,
+            limit=args.limit,
+            cache_ementario_path=ementario_path,
+        )
+        save_catalog(catalog, catalog_path)
     else:
         print(f"[1/4] Fetching SAPL catalog for tipos={tipo_ids}...", flush=True)
         catalog = iter_normas(city.sapl, tipo_ids=tipo_ids, limit=args.limit)
@@ -733,6 +767,24 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         if (args.dry_run and target_source_ids)
         else catalog
     )
+
+    finalize_fn: Callable[[list[NormaMeta]], list[NormaMeta]] | None = None
+    if city.adapter == "prefeitura_sapl":
+
+        def _finalize_mer(items: list[NormaMeta]) -> list[NormaMeta]:
+            ementario_dates = load_cached_ementario_dates(ementario_path)
+            updated, provenance = finalize_mercedes_catalog(
+                items,
+                txt_dir,
+                city.sapl,
+                ementario_dates=ementario_dates,
+            )
+            save_catalog(updated, catalog_path)
+            save_date_provenance(provenance, data_dir / "date_provenance.json")
+            return updated
+
+        finalize_fn = _finalize_mer
+
     print(
         f"[2/4] Downloading PDFs and extracting text (workers={args.workers}, ocr={use_ocr})...",
         flush=True,
@@ -782,6 +834,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         verified_legal_values=args.verified_field,
         report_out=report_entries,
         ta_fetcher=ta_fetcher,
+        finalize_catalog_fn=finalize_fn,
     )
 
     if args.dry_run:
