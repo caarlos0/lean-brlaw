@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5290/2021 | nao_verificada | Art. 8 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_014a6fe894dd07e7_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-01;5290", sourceId := 10475, snapshot := "txt/10475.txt", sha256 := "34ceae902c3d6eb9eae305e26fdac38c0711ad13d3b501f46287d57001601c37", trechoExato := "§ 1º A receita será realizada mediante arrecadação de rendas e contribuições", inicio := 12704, fim := 12780, linhaInicio := 289, linhaFim := 289, ponteiroJson := "" }]
-theorem par_isolado_014a6fe894dd07e7 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_014a6fe894dd07e7_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LO 3263/2000 | verificada_no_kernel | Art. 2 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_0bf465bb5c326106_c0 : String := "Artigo 2° - Para os efeitos desta Lei, entende-se por:\nI - Rede Municipal de Ensino o conjunto de instituições e órgãos que reali-\n"
 private def par_isolado_0bf465bb5c326106_c1 : String := "za atividades de educação sob a coordenação da Secretaria Municipal de Edu-\ncação;\nII - Magistério Público Municipal o conjunto de profissionais da educação,.\n"
@@ -123,13 +119,5 @@ theorem par_isolado_4c81a97b095fea66 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
   exact BrLaw.Evidencia.paragrafoUnicoNumeradoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_4c81a97b095fea66_fim (by decide +kernel)
-
--- LO 5341/2022 | nao_verificada | Art. 5 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_6c20c1d61b8ce7c1_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-05-19;5341", sourceId := 10626, snapshot := "txt/10626.txt", sha256 := "5743cfd260efa216bc706ff166f1b514c0f20f712918ce67724a8078f6a74714", trechoExato := "§ 1° Para fins desta Lei, entende-se como acompanhamento familiar o", inicio := 3597, fim := 3664, linhaInicio := 61, linhaFim := 61, ponteiroJson := "" }]
-theorem par_isolado_6c20c1d61b8ce7c1 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_6c20c1d61b8ce7c1_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
--- LO 5061/2018 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_ee8f9343f0f0831c_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-06-29;5061", sourceId := 9497, snapshot := "txt/9497.txt", sha256 := "2d5ad0303a9cf3bdd2947bd6c3510b9148ad55de7c8e08e5732a6cec8bf0c8d6", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 22360, fim := 22427, linhaInicio := 396, linhaFim := 396, ponteiroJson := "" }]
-theorem par_isolado_ee8f9343f0f0831c : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_ee8f9343f0f0831c_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
 end BrLaw.Achados.Mcr

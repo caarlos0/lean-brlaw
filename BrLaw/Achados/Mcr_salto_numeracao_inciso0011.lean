@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5236/2021 | nao_verificada | Salto na numeração de incisos em Art. 5: I seguido de III
-def salto_inc_0fea98ed4e92b0db_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-04-14;5236", sourceId := 10294, snapshot := "txt/10294.txt", sha256 := "920fa502f770768ff953d5f3519fa0d786258639cbc582f33c6c55fe50fd9ada", trechoExato := "I - na imposição, ao sujeito passivo/responsável (legal), da aceitação plena de", inicio := 7565, fim := 7644, linhaInicio := 113, linhaFim := 113, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-04-14;5236", sourceId := 10294, snapshot := "txt/10294.txt", sha256 := "920fa502f770768ff953d5f3519fa0d786258639cbc582f33c6c55fe50fd9ada", trechoExato := "III - na manutenção da dívida, por sua origem, sem configurar novação e na", inicio := 8819, fim := 8893, linhaInicio := 128, linhaFim := 128, ponteiroJson := "" }]
-theorem salto_inc_0fea98ed4e92b0db : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_0fea98ed4e92b0db_evidencias ((BrLaw.saltos [100, 300, 400]).contains (100, 300) = true) := by decide +kernel
-
 -- LO 4351/2011 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: V seguido de VII
 private def salto_inc_4a94d9c0e99837eb_c0 : String := "V - Classe: é a letra indicativa da posição de desenvolvimento do cargo na tabela\nde vencimentos, identificando a formação e o crescimento pessoal dentro do cargo.\n"
 private def salto_inc_4a94d9c0e99837eb_c1 : String := "\x0c                 VI - Nível: refere-se ao número, em algarismo arábico, na tabela de vencimentos,\nque identifica o desenvolvimento funcional do servidor;\n"
@@ -35,10 +31,6 @@ theorem salto_inc_4a94d9c0e99837eb : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_4a94d9c0e99837eb_fim (by decide +kernel)
 
--- LO 5548/2024 | nao_verificada | Salto na numeração de incisos em Art. 1: I seguido de IV
-def salto_inc_531639e1d5c3a91f_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-12-02;5548", sourceId := 11282, snapshot := "txt/11282.txt", sha256 := "1a0b1143bf99f43da350a14f89a363fea45e380d1694d5d51ce5610cf1ed6479", trechoExato := "I- Incentivar a promoção do desenvolvimento sustentável com a valoriza-", inicio := 843, fim := 914, linhaInicio := 28, linhaFim := 28, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-12-02;5548", sourceId := 11282, snapshot := "txt/11282.txt", sha256 := "1a0b1143bf99f43da350a14f89a363fea45e380d1694d5d51ce5610cf1ed6479", trechoExato := "IV - Promover o acesso à alimentação em quantidade, qualidade e regulari-", inicio := 1256, fim := 1329, linhaInicio := 36, linhaFim := 36, ponteiroJson := "" }]
-theorem salto_inc_531639e1d5c3a91f : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_531639e1d5c3a91f_evidencias ((BrLaw.saltos [100, 400, 500, 600, 700, 800]).contains (100, 400) = true) := by decide +kernel
-
 -- LO 4620/2013 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: I seguido de III
 private def salto_inc_7f46c309a6c639ac_c0 : String := "I - estabelecer prioridades de atuação e definir a aplicação dos recursos\npúblicos municipais, estaduais, federais para o atendimento da Criança e do\nAdolescente;\n"
 private def salto_inc_7f46c309a6c639ac_c1 : String := "III - zelar pela execução dessa politica, atendidas as peculiaridades das"
@@ -55,10 +47,6 @@ theorem salto_inc_7f46c309a6c639ac : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_7f46c309a6c639ac_fim (by decide +kernel)
-
--- LO 5725/2026 | nao_verificada | Salto na numeração de incisos em Art. 14: II seguido de IV
-def salto_inc_a72b00c7f4156e59_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-12-03;5725", sourceId := 15982, snapshot := "txt/15982.txt", sha256 := "93c342935a9370e9182bf56fb38a463f412def21984eca2791ee52a6fd75062d", trechoExato := "II - Elaboração do manual do pedestre de Marechal Cândido Rondon;", inicio := 15543, fim := 15608, linhaInicio := 270, linhaFim := 270, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-12-03;5725", sourceId := 15982, snapshot := "txt/15982.txt", sha256 := "93c342935a9370e9182bf56fb38a463f412def21984eca2791ee52a6fd75062d", trechoExato := "IV - Implantação do plano de rotas acessíveis;", inicio := 15756, fim := 15802, linhaInicio := 277, linhaFim := 277, ponteiroJson := "" }]
-theorem salto_inc_a72b00c7f4156e59 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_a72b00c7f4156e59_evidencias ((BrLaw.saltos [100, 200, 400, 500, 600, 700, 800]).contains (200, 400) = true) := by decide +kernel
 
 -- LO 5134/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 13: I seguido de IV
 private def salto_inc_c9f1136c529f11a2_c0 : String := "I - corrigir a irregularidade apurada;\n              11- ressarciro eventual dano causado ao erário;\n              1 1- evitar ocorrências semelhantes;\n"

@@ -44,10 +44,6 @@ theorem salto_art_1ad22ac21149859a : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_1ad22ac21149859a_fim (by decide +kernel)
 
--- LO 4830/2016 | nao_verificada | Salto na numeração de artigos: Art. 6 seguido de Art. 8
-def salto_art_f0fdd045fce90985_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2016-01-13;4830", sourceId := 1921, snapshot := "txt/1921.txt", sha256 := "e6fd7da70638b93d6d6c81c60a95bb35ca608710acd1740a954749dcc770d3c7", trechoExato := "Art. 6° - Os estabelecimentos descritos na presente Lei que desejam promover eventos", inicio := 2669, fim := 2753, linhaInicio := 40, linhaFim := 40, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2016-01-13;4830", sourceId := 1921, snapshot := "txt/1921.txt", sha256 := "e6fd7da70638b93d6d6c81c60a95bb35ca608710acd1740a954749dcc770d3c7", trechoExato := "Art. 8° - O setor competente da Prefeitura Municipal pode solicitar auxílio policial para", inicio := 4044, fim := 4133, linhaInicio := 58, linhaFim := 58, ponteiroJson := "" }]
-theorem salto_art_f0fdd045fce90985 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_f0fdd045fce90985_evidencias ((BrLaw.saltos [100, 200, 300, 500, 600, 800, 900, 1000, 1100, 1200, 1300]).contains (600, 800) = true) := by decide +kernel
-
 -- LC 154/2024 | verificada_no_kernel | Salto na numeração de artigos: Art. 51 seguido de Art. 53
 private def salto_art_fc7ff51577e702c2_c0 : String := "Art. 51. O adicional de auxílio deslocamento não se incorpora aos\nvencimentos ou proventos de aposentadoria, a qualquer título ou pretexto, nem serve de\n"
 private def salto_art_fc7ff51577e702c2_c1 : String := "base de cálculo para outra vantagem ou indenização.\n(Segue / Fls. 15)\n\nMUNICÍPIO DE MARECHAL CÂNDIDO RONDON\nESTADO DO PARANA\n(Lei Complementar n° 154, de 04/04/2024/ Fis. 15)\n"

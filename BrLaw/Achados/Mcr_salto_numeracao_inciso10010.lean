@@ -36,10 +36,6 @@ theorem salto_inc_26c0c708d17e7835 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_26c0c708d17e7835_fim (by decide +kernel)
 
--- LC 129/2021 | nao_verificada | Salto na numeração de incisos em Art. 231-B: I seguido de IV
-def salto_inc_53eb337e20481b04_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129", sourceId := 10353, snapshot := "txt/10353.txt", sha256 := "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0", trechoExato := "I- extinção do usufruto;", inicio := 3749, fim := 3773, linhaInicio := 105, linhaFim := 105, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129", sourceId := 10353, snapshot := "txt/10353.txt", sha256 := "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0", trechoExato := "IV - retrovenda e no retorno dos bens ao domínio do alienante em", inicio := 4141, fim := 4205, linhaInicio := 115, linhaFim := 115, ponteiroJson := "" }]
-theorem salto_inc_53eb337e20481b04 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_53eb337e20481b04_evidencias ((BrLaw.saltos [100, 400, 500, 600, 700, 800, 900, 100]).contains (100, 400) = true) := by decide +kernel
-
 -- LO 4536/2013 | verificada_no_kernel | Salto na numeração de incisos em Art. 7: I seguido de III
 private def salto_inc_79ae8ef64d06593c_c0 : String := "I- 04 conselheiros titulares e 04 conselheiros suplentes, representantes e de livre esc\n                         olha do Executivo Municipal, indicados pelo Secretário Municipal de Educ\n"
 private def salto_inc_79ae8ef64d06593c_c1 : String := "                         ação;\n\x0c                II- 02 conselheiros titulares e 02 conselheiros suplentes, representantes dos Profissi\n"
@@ -62,10 +58,6 @@ theorem salto_inc_79ae8ef64d06593c : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_79ae8ef64d06593c_fim (by decide +kernel)
-
--- LO 4621/2013 | nao_verificada | Salto na numeração de incisos em Art. 9: I seguido de III
-def salto_inc_886dac478862fa6f_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621", sourceId := 1661, snapshot := "txt/1661.txt", sha256 := "c4d7b4021d2d8f634a0752e3339f01c5deafdf00cfc2e287511c47d62425df60", trechoExato := "I - Consolidar a implantação do Sistema Municipal de Cultura, integrado ao", inicio := 9570, fim := 9644, linhaInicio := 167, linhaFim := 167, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621", sourceId := 1661, snapshot := "txt/1661.txt", sha256 := "c4d7b4021d2d8f634a0752e3339f01c5deafdf00cfc2e287511c47d62425df60", trechoExato := "III - Estruturar administrativamente a Secretaria de Cultura de Marechal", inicio := 12528, fim := 12600, linhaInicio := 210, linhaFim := 210, ponteiroJson := "" }]
-theorem salto_inc_886dac478862fa6f : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_886dac478862fa6f_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700, 800, 100, 900, 1000, 1100, 1200, 1300, 100, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600]).contains (100, 300) = true) := by decide +kernel
 
 -- LO 5129/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 1: II seguido de IV
 private def salto_inc_947f79f9d7e139ac_c0 : String := "II - os que tiverem suas contas relativas ao exercício de cargos ou funções\npúblicos rejeitadas por irregularidade insanável que configure ato doloso de improbidade\n"
@@ -90,10 +82,6 @@ theorem salto_inc_947f79f9d7e139ac : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_947f79f9d7e139ac_fim (by decide +kernel)
-
--- LO 5040/2018 | nao_verificada | Salto na numeração de incisos em Art. 4: I seguido de III
-def salto_inc_b6f52efaa2b7ddcd_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-04-20;5040", sourceId := 9422, snapshot := "txt/9422.txt", sha256 := "6d5f9166610e6f33af35f97c22691dca3f28f2a0a7db58848d56d9d4acfd34b1", trechoExato := "I - Mediante renúncia expressa do conselheiro e ou suplente;", inicio := 5249, fim := 5309, linhaInicio := 96, linhaFim := 96, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-04-20;5040", sourceId := 9422, snapshot := "txt/9422.txt", sha256 := "6d5f9166610e6f33af35f97c22691dca3f28f2a0a7db58848d56d9d4acfd34b1", trechoExato := "III - Pelo descumprimento das disposições previstas em Regimento Interno,", inicio := 5404, fim := 5477, linhaInicio := 99, linhaFim := 99, ponteiroJson := "" }]
-theorem salto_inc_b6f52efaa2b7ddcd : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_b6f52efaa2b7ddcd_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
 
 -- LC 138/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 197: I seguido de III
 private def salto_inc_e56c21e5eb1b06bd_c0 : String := "I - Falseamento de medidas, cotos e demais indicações do Projeto - muito \n00 projetista, de 10 (dez) o 100 (cem) vezes o valor de referência - VR; \n"

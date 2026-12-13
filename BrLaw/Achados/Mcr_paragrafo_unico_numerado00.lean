@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 4819/2015 | nao_verificada | Art. 18 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_1220971ef482cbe5_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-11-24;4819", sourceId := 1897, snapshot := "txt/1897.txt", sha256 := "62acbd763d7a6d027027be954021001f7f8c91273a9bf894f9129d66f2807d8d", trechoExato := "§ 1° - Serão estabelecidos em regulamento:", inicio := 26912, fim := 26954, linhaInicio := 405, linhaFim := 405, ponteiroJson := "" }]
-theorem par_isolado_1220971ef482cbe5 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_1220971ef482cbe5_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LC 97/2015 | verificada_no_kernel | Art. 66 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_178015ed3fc9fac7_c0 : String := "Art. 66 - Nos mezaninos e sótãos ou qualquer área privativa de qualquer\nedificação é permitido o uso de escadas em leque, circulares ou\ncaracol desde que:\n"
 private def par_isolado_178015ed3fc9fac7_c1 : String := "1 - A população seja inferior a 20 pessoas:\nII - Seja dotada de corrimão de um lado até a largura de 1.10m (um\nmetro e dez centímetros) e nos dois lados para larguras superiores;\n"
@@ -70,18 +66,6 @@ theorem par_isolado_37380a4f33584036 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_37380a4f33584036_fim (by decide +kernel)
 
--- LO 5273/2021 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_4569ae0b1d20e332_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-10-06;5273", sourceId := 10430, snapshot := "txt/10430.txt", sha256 := "b98bdcd7c321120969798141d094d722bfcee9f33fafd60f18bfc957dfa6be9f", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 21884, fim := 21951, linhaInicio := 375, linhaFim := 375, ponteiroJson := "" }]
-theorem par_isolado_4569ae0b1d20e332 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_4569ae0b1d20e332_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
--- LO 5348/2022 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_4b852c17d5c46618_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-06-13;5348", sourceId := 10668, snapshot := "txt/10668.txt", sha256 := "6ca618047f50ae93fbd697407a4e02c8ba66cdbe845d59c01c2a5e12ac59fa8b", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 22176, fim := 22243, linhaInicio := 385, linhaFim := 385, ponteiroJson := "" }]
-theorem par_isolado_4b852c17d5c46618 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_4b852c17d5c46618_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
--- ELO 20/2013 | nao_verificada | Art. 76 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_6c7be33efdfea9eb_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:emenda.lei.organica:2013-09-17;20", sourceId := 1608, snapshot := "txt/1608.txt", sha256 := "0675d708309d6b9dfcdfc656aed17d87bbd2f28baf5e0bd815c33e80c1c0eb9c", trechoExato := "§ 1° - No mesmo prazo, deverão atender as requisições judiciais se outro não", inicio := 10109, fim := 10185, linhaInicio := 180, linhaFim := 180, ponteiroJson := "" }]
-theorem par_isolado_6c7be33efdfea9eb : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_6c7be33efdfea9eb_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LO 4372/2011 | verificada_no_kernel | Art. 5 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_7f0126bddc3163f7_c0 : String := "Art. 5º ? Fica estabelecido como órgão competente e responsável pela\ngestão das questões do Patrimônio Histórico, Artístico, Cultural e Natural do município,\n"
 private def par_isolado_7f0126bddc3163f7_c1 : String := "a Secretaria Municipal da Cultura. Vinculadas, a Secretaria Municipal de Cultura, as\nSecretarias Municipais de Agricultura e Meio Ambiente, Educação e o Departamento de\n"
@@ -125,9 +109,5 @@ theorem par_isolado_7f0126bddc3163f7 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
   exact BrLaw.Evidencia.paragrafoUnicoNumeradoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_7f0126bddc3163f7_fim (by decide +kernel)
-
--- LO 5429/2023 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_d3a25bca14c44d7a_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-06-28;5429", sourceId := 10928, snapshot := "txt/10928.txt", sha256 := "b9e18da17fdb81b5501e8fe484a132b3444ed72270a856def1aad1c60661f003", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 22066, fim := 22133, linhaInicio := 379, linhaFim := 379, ponteiroJson := "" }]
-theorem par_isolado_d3a25bca14c44d7a : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_d3a25bca14c44d7a_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
 end BrLaw.Achados.Mcr

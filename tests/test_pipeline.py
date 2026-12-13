@@ -1124,6 +1124,260 @@ Art. 2º Esta Lei entra em vigor na data de sua publicação.
                 ]
                 self.assertEqual(lone, expected_arts)
 
+    def test_wave1_feminine_paragraph_heading_and_inline_article_citation(
+        self,
+    ) -> None:
+        from scripts.analyze import _decode_paragraph_heading_strict
+
+        # Positive feminine ordinal headings (§ Nª + horizontal space + ASCII uppercase)
+        self.assertEqual(
+            _decode_paragraph_heading_strict(
+                "§ 2ª A penalidade de multa será aplicada cumulativamente."
+            ),
+            200,
+        )
+        self.assertEqual(
+            _decode_paragraph_heading_strict(
+                "§ 2ª-A Para que as ações possam manter compatibilidade."
+            ),
+            201,
+        )
+        # Negative controls: references and non-sentence continuations must fail closed
+        for rejected in (
+            "§ 3ª da LRF",
+            "§ 3ª DA LRF",
+            "§ 2ª deste artigo",
+            "§ 2ª DESTE artigo",
+            "§ 2ª para fins desta lei",
+            "§ 2ªA penalidade",
+        ):
+            with self.subTest(rejected=rejected):
+                self.assertIsNone(_decode_paragraph_heading_strict(rejected))
+
+        # Parser + verifier parity on § 2ª: parser extracts [100, 200, 400], attaches child
+        # inciso I to § 2ª (not § 1º), and emits the genuine § 2ª -> § 4º gap.
+        fem_gap_text = (
+            "Art. 1º Primeiro artigo.\n"
+            "Art. 2º Caput.\n"
+            "§ 1º Primeiro parágrafo.\n"
+            "§ 2ª A penalidade de multa será aplicada cumulativamente:\n"
+            "I - inciso vinculado ao parágrafo segundo.\n"
+            "§ 4º Quarto parágrafo.\n"
+            "Art. 4º Vigência.\n"
+        )
+        meta_fem = self._mk_meta(721)
+        parsed_fem = parse_norma_text(fem_gap_text)
+        art2_occ = parsed_fem.artigo_ocorrencias[1]
+        self.assertEqual([p.desig for p in art2_occ.paragrafos], [100, 200, 400])
+        self.assertEqual([inc.desig for inc in art2_occ.paragrafos[0].incisos], [])
+        self.assertEqual([inc.desig for inc in art2_occ.paragrafos[1].incisos], [100])
+        self.assertEqual(art2_occ.paragrafos[1].incisos[0].parent_paragrafo, 200)
+        achados_fem, _ = analyze_corpus([meta_fem], {meta_fem.urn: parsed_fem})
+        self.assertEqual(
+            [a for a in achados_fem if a.categoria == "paragrafo_unico_numerado"],
+            [],
+        )
+        par_gaps_fem = [
+            (a.payload["anterior"], a.payload["posterior"], a.extracao)
+            for a in achados_fem
+            if a.categoria == "salto_numeracao_paragrafo"
+        ]
+        self.assertEqual(par_gaps_fem, [(200, 400, "verificada_no_kernel")])
+        art_gaps_fem = [
+            a for a in achados_fem if a.categoria == "salto_numeracao_artigo"
+        ]
+        self.assertEqual(len(art_gaps_fem), 1)
+        self.assertEqual(
+            (art_gaps_fem[0].payload["anterior"], art_gaps_fem[0].payload["posterior"]),
+            (200, 400),
+        )
+        self.assertEqual(art_gaps_fem[0].extracao, "verificada_no_kernel")
+
+        # Inline wrapped citation (LDO Art. 33 pattern) must not create a fake Art. 37,
+        # truncate Art. 3º's body (subsequent § 2º must stay attached to Art. 3º),
+        # or emit a false salto_numeracao_artigo.
+        ldo_text = (
+            "Art. 1º Primeiro artigo.\n"
+            "Art. 2º Segundo artigo.\n"
+            "Art. 3º A revisão geral anual observará o disposto no\n"
+            "Art. 37, X, da Constituição Federal.\n"
+            "§ 1º Primeiro parágrafo do Art. 3º.\n"
+            "§ 2º Segundo parágrafo após citação embrulhada.\n"
+            "Art. 4º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        meta_ldo = self._mk_meta(722)
+        parsed_ldo = parse_norma_text(ldo_text)
+        self.assertEqual([a.desig for a in parsed_ldo.artigos], [100, 200, 300, 400])
+        self.assertEqual(
+            [p.desig for p in parsed_ldo.artigo_ocorrencias[2].paragrafos],
+            [100, 200],
+        )
+        achados_ldo, _ = analyze_corpus([meta_ldo], {meta_ldo.urn: parsed_ldo})
+        self.assertEqual(
+            [a for a in achados_ldo if a.categoria == "salto_numeracao_artigo"],
+            [],
+        )
+
+    def test_wave1_fallback_counterevidence_gating_and_controls(self) -> None:
+        # 1) Baseline-preservation gating: counterevidence screens only nao_verificada
+        # fallbacks, leaving accepted physical-line structural slices (and frozen baseline
+        # IDs) unchanged. An indented starting heading still sees same-line mid-line text.
+        short_midline_art = (
+            "    Art. 1º Primeiro artigo;  Art. 2º Segundo artigo.\n"
+            "Art. 3º Terceiro artigo.\n"
+            "Art. 4º Quarto artigo.\n"
+        )
+        meta_short = self._mk_meta(723)
+        achados_short, _ = analyze_corpus(
+            [meta_short], {meta_short.urn: parse_norma_text(short_midline_art)}
+        )
+        short_gaps = [
+            a for a in achados_short if a.categoria == "salto_numeracao_artigo"
+        ]
+        self.assertEqual(len(short_gaps), 1)
+        self.assertEqual(short_gaps[0].extracao, "verificada_no_kernel")
+
+        filler = (
+            "Texto administrativo extenso para exceder o limite do recorte estrutural. "
+            * 130
+        )
+        long_midline_art = (
+            f"    Art. 1º Primeiro artigo;  Art. 2º Segundo artigo {filler}\n"
+            "Art. 3º Terceiro artigo.\n"
+            "Art. 4º Quarto artigo.\n"
+        )
+        meta_long = self._mk_meta(724)
+        achados_long, _ = analyze_corpus(
+            [meta_long], {meta_long.urn: parse_norma_text(long_midline_art)}
+        )
+        self.assertEqual(
+            [a for a in achados_long if a.categoria == "salto_numeracao_artigo"],
+            [],
+        )
+
+        # 2) Clean over-budget fallback with NO counterevidence must stay live as nao_verificada.
+        long_clean_art = (
+            f"Art. 1º Primeiro artigo {filler}\n"
+            "Art. 3º Terceiro artigo.\n"
+            "Art. 4º Quarto artigo.\n"
+        )
+        meta_clean = self._mk_meta(725)
+        achados_clean, _ = analyze_corpus(
+            [meta_clean], {meta_clean.urn: parse_norma_text(long_clean_art)}
+        )
+        clean_gaps = [
+            a for a in achados_clean if a.categoria == "salto_numeracao_artigo"
+        ]
+        self.assertEqual(len(clean_gaps), 1)
+        self.assertEqual(clean_gaps[0].extracao, "nao_verificada")
+
+        # 3) Negative controls: inline citations (including double-space mid-line "nos termos do  Art. 2º-A desta Lei")
+        # and operative prose in the next article ("documento ilegível") must NOT suppress genuine fallbacks.
+        negative_control_cases = [
+            (
+                "midline_inline_citation_with_double_space",
+                "salto_numeracao_artigo",
+                f"Art. 1º Primeiro artigo nos termos do  Art. 2º-A desta Lei {filler}\n"
+                "Art. 3º Terceiro artigo.\n"
+                "Art. 4º Quarto artigo.\n",
+            ),
+            (
+                "closing_article_operative_prose_ilegivel",
+                "paragrafo_unico_numerado",
+                f"Art. 1º Caput {filler}\n"
+                "§ 1º Único parágrafo.\n"
+                "Art. 2º É vedada a apresentação de documento ilegível.\n",
+            ),
+            (
+                "midline_paragraph_absent_control",
+                "salto_numeracao_paragrafo",
+                "Art. 1º Caput.\n"
+                "§ 1º Primeiro.\n"
+                "§ 2º Segundo.\n"
+                f"§ 3º Terceiro {filler}\n"
+                "§ 5º Quinto.\n",
+            ),
+        ]
+        for idx, (name, cat, text) in enumerate(negative_control_cases, start=726):
+            with self.subTest(control=name):
+                meta_ctrl = self._mk_meta(idx)
+                achados_ctrl, _ = analyze_corpus(
+                    [meta_ctrl], {meta_ctrl.urn: parse_norma_text(text)}
+                )
+                matched = [a for a in achados_ctrl if a.categoria == cat]
+                self.assertEqual(len(matched), 1)
+                self.assertEqual(matched[0].extracao, "nao_verificada")
+
+        # 4) Occurrence-local repeated sibling gap pair: two (II -> IV) pairs in one scope,
+        # both over-budget (nao_verificada); first has OCR counterevidence ("Il -"), second
+        # does not -> only the second stays live.
+        repeated_pair_text = (
+            "Art. 1º Caput:\n"
+            "I - um;\n"
+            f"II - dois A {filler};\n"
+            "Il - três A com OCR;\n"
+            "IV - quatro A;\n"
+            "IV - quatro A bis;\n"
+            "II - dois B pre;\n"
+            f"II - dois B {filler};\n"
+            "IV - quatro B.\n"
+        )
+        meta_rep = self._mk_meta(731)
+        achados_rep, _ = analyze_corpus(
+            [meta_rep], {meta_rep.urn: parse_norma_text(repeated_pair_text)}
+        )
+        rep_gaps = [a for a in achados_rep if a.categoria == "salto_numeracao_inciso"]
+        self.assertEqual(len(rep_gaps), 1)
+        self.assertEqual(
+            (rep_gaps[0].payload["anterior"], rep_gaps[0].payload["posterior"]),
+            (200, 400),
+        )
+        self.assertEqual(rep_gaps[0].extracao, "nao_verificada")
+        self.assertIn("dois B", rep_gaps[0].evidencias[0].trecho_exato)
+
+        # 5) Positive counterevidence patterns on nao_verificada fallbacks:
+        suppressed_cases = [
+            (
+                "ocr_lowercase_l_inciso",
+                "salto_numeracao_inciso",
+                "Art. 1º Caput:\nI - primeiro;\nIl - segundo com OCR;\nIII - terceiro.\n",
+            ),
+            (
+                "midline_paragraph_indented",
+                "salto_numeracao_paragrafo",
+                "Art. 1º Caput.\n"
+                "§ 1º Primeiro.\n"
+                "§ 2º Segundo.\n"
+                f"    § 3º Terceiro;  § 4º Quarto parágrafo {filler}\n"
+                "§ 5º Quinto.\n",
+            ),
+            (
+                "inciso_stroke_merge_iii",
+                "salto_numeracao_inciso",
+                f"Art. 1º Caput:\nI - um;\nII - dois {filler};\nIl - três com fusão OCR;\nIV - quatro.\n",
+            ),
+            (
+                "alinea_paren_dot",
+                "salto_numeracao_alinea",
+                f"Art. 1º Caput:\nI - inciso:\na) um;\nb) dois;\nc) três {filler};\nd). quatro com ponto;\ne) cinco.\n",
+            ),
+            (
+                "closing_boundary_elided_heading_lone_par",
+                "paragrafo_unico_numerado",
+                f"Art. 76. Caput {filler}\n§ 1º Primeiro parágrafo.\nArt. 79 - ...\n",
+            ),
+        ]
+        for idx, (name, cat, text) in enumerate(suppressed_cases, start=732):
+            with self.subTest(name=name):
+                meta_case = self._mk_meta(idx)
+                achados_case, _ = analyze_corpus(
+                    [meta_case], {meta_case.urn: parse_norma_text(text)}
+                )
+                self.assertEqual(
+                    [a for a in achados_case if a.categoria == cat],
+                    [],
+                )
+
     def test_lc95_child_scopes_paragraphs_incisos_alineas_and_orphans(self) -> None:
         # Distinct parents reuse labels without colliding; orphan alíneas do not attach to prior inciso;
         # duplicate article occurrences stay separate; noncanonical Roman incisos rejected.
@@ -1510,6 +1764,222 @@ III - terceiro.
             ),
         )
         self.assertEqual((r3.artigo, r3.paragrafo, r3.inciso), (200, 0, 900))
+
+    def test_wave1_structural_duplicates_positive_and_negative(self) -> None:
+        def _run_cats(
+            text: str, categoria: str, norm_id: int
+        ) -> list[tuple[int, dict, str]]:
+            meta = self._mk_meta(norm_id)
+            achados, _ = analyze_corpus([meta], {meta.urn: parse_norma_text(text)})
+            return [
+                (a.artigo, a.payload, a.extracao)
+                for a in achados
+                if a.categoria == categoria
+            ]
+
+        # 1. alinea_duplicada: OCR inciso boundary 'Il -' / 'Vl -' vs genuine duplicate
+        self.assertEqual(
+            _run_cats(
+                "Art. 1º Lista:\n"
+                "I - primeiro:\n"
+                "a) item a;\n"
+                "b) item b;\n"
+                "Il - segundo (OCR):\n"
+                "a) item a2;\n"
+                "b) item b2.\n",
+                "alinea_duplicada",
+                801,
+            ),
+            [],
+        )
+        ali_pos = _run_cats(
+            "Art. 1º Lista:\nI - primeiro:\na) um;\nb) dois;\nb) dois dup.\n",
+            "alinea_duplicada",
+            802,
+        )
+        self.assertEqual(len(ali_pos), 1)
+        self.assertEqual(ali_pos[0][1]["duplicados"], [200])
+        self.assertEqual(ali_pos[0][2], "verificada_no_kernel")
+
+        # 2. inciso_duplicado: OCR paragraph/article boundaries, ambiguous single-letter ')',
+        # and narrower-claim genuine duplicate X alongside ambiguous 'I)'
+        long_gap = "Linha intermediaria.\n" * 260
+        for idx, text in enumerate(
+            [
+                (
+                    "Art. 1º Caput:\nIV - quarto;\n"
+                    f"{long_gap}"
+                    "8 1º Paragrafo OCR:\nIV - quarto do paragrafo.\n"
+                ),
+                (
+                    "Art. 1º Caput:\nIV - quarto;\n"
+                    f"{long_gap}"
+                    "$ 2º Paragrafo cifrao:\nIV - quarto do paragrafo.\n"
+                ),
+                (
+                    "Art. 167. Caput:\nIV - quarto;\n"
+                    "Ar. 168. Outro artigo OCR:\nIV - quarto de outro artigo.\n"
+                ),
+                (
+                    "Art. 6º Caput:\nI - um;\nII - dois;\n"
+                    "Art. 6ºA Sem hifen:\nI - um;\nII - dois.\n"
+                ),
+                ("Art. 5º Quadro:\nD) opcao 1;\nII - dois;\nD) opcao 2.\n"),
+            ],
+            start=810,
+        ):
+            with self.subTest(inciso_neg=idx):
+                self.assertEqual(_run_cats(text, "inciso_duplicado", idx), [])
+
+        inc_pos = _run_cats(
+            "Art. 54. Competencias:\n"
+            "I - primeiro;\n"
+            "II - segundo:\n"
+            "I) subitem ambiguo;\n"
+            "X - decimo;\n"
+            "X - decimo duplicado.\n",
+            "inciso_duplicado",
+            820,
+        )
+        self.assertEqual(len(inc_pos), 1)
+        self.assertEqual(inc_pos[0][1]["duplicados"], [1000])
+        self.assertEqual(inc_pos[0][2], "verificada_no_kernel")
+
+        # 3. paragrafo_duplicado: mid-line two-column 'Art. 9°' & omissis vs genuine duplicate
+        self.assertEqual(
+            _run_cats(
+                "Art. 8º Primeiro artigo.\n"
+                "§ 1º Primeiro paragrafo.\n"
+                f"{long_gap}"
+                "Texto coluna esquerda.  Art. 9° Segundo artigo em coluna:\n"
+                "§ 1º Primeiro paragrafo do art. 9.\n",
+                "paragrafo_duplicado",
+                830,
+            ),
+            [],
+        )
+        self.assertEqual(
+            _run_cats(
+                "Art. 26. (...)\n§ 4º Texto alterado.\n"
+                "АП. 35 - (...)\n§ 4º Texto de outro artigo.\n",
+                "paragrafo_duplicado",
+                831,
+            ),
+            [],
+        )
+        par_pos = _run_cats(
+            "Art. 1º Caput.\n§ 1º Primeiro.\n§ 1º Primeiro dup.\n",
+            "paragrafo_duplicado",
+            832,
+        )
+        self.assertEqual(len(par_pos), 1)
+        self.assertEqual(par_pos[0][1]["duplicados"], [100])
+        self.assertEqual(par_pos[0][2], "verificada_no_kernel")
+
+        # 4. paragrafo_unico_com_numerado: wrapped citation, two-column/OCR boundary,
+        # plural amendment block, and narrower-claim strict heading decode (§ 1° - A / § 2° - O)
+        for idx, text in enumerate(
+            [
+                (
+                    "Art. 8º O disposto (Art. 8°,\n"
+                    "Parágrafo único e Art. 50 da LRF) aplica-se:\n"
+                    "§ 2º Segundo paragrafo.\n"
+                ),
+                (
+                    "Art. 15. Fica acrescido de\n"
+                    "parágrafo único.\n"
+                    "§ 2º Segundo paragrafo.\n"
+                ),
+                (
+                    "Art. 4º Caput.\n"
+                    "Parágrafo único. Unico do art 4.\n"
+                    f"{long_gap}"
+                    "Coluna esquerda.  Art. 5° Caput do art 5:\n"
+                    "§ 1º Primeiro do art 5.\n"
+                ),
+                (
+                    "Art. 78. Caput.\n"
+                    "Parágrafo único. Unico.\n"
+                    "Art, 79 Outro artigo OCR:\n"
+                    "§ 1º Primeiro do art 79.\n"
+                ),
+                (
+                    "Art. 1º Os dispositivos abaixo passam a vigorar com as seguintes redações:\n"
+                    "Parágrafo único. Unico transcrito.\n"
+                    "§ 1º Primeiro transcrito.\n"
+                ),
+            ],
+            start=840,
+        ):
+            with self.subTest(par_unico_neg=idx):
+                self.assertEqual(
+                    _run_cats(text, "paragrafo_unico_com_numerado", idx), []
+                )
+
+        par_conf_pos = _run_cats(
+            "Art. 32. Caput.\n"
+            "Parágrafo único. Primeiro.\n"
+            "§ 1° - A regra inicial.\n"
+            "§ 2° - O prazo final.\n",
+            "paragrafo_unico_com_numerado",
+            850,
+        )
+        self.assertEqual(len(par_conf_pos), 1)
+        self.assertEqual(par_conf_pos[0][1]["paragrafos"], [1, 100, 200])
+        self.assertEqual(par_conf_pos[0][2], "verificada_no_kernel")
+
+        # 5. numeracao_duplicada: plural amendment, omissis, lowercase OCR suffix,
+        # 2-digit OCR ordinal misread vs genuine duplicate
+        for idx, text in enumerate(
+            [
+                (
+                    "Art. 1º Os dispositivos passam a vigorar com as seguintes redações:\n"
+                    "Art. 9° Redacao A.\n"
+                    "Art. 9° Redacao B.\n"
+                ),
+                (
+                    "Art. 1º Altera a lei.\n"
+                    "Art. 7° - ...\n"
+                    "Art. 2º Disposicao.\n"
+                    "Art. 7° Disposicao real.\n"
+                ),
+                (
+                    "Art. 12-H. Oitavo.\n"
+                    "Art. 12-l. Nono com OCR minusculo.\n"
+                    "Art. 12. Artigo doze real.\n"
+                ),
+                (
+                    "Art. 19 Primeiro OCR.\n"
+                    "Art. 22 Segundo OCR.\n"
+                    "Art. 10. Dez.\nArt. 11. Onze.\nArt. 12. Doze.\n"
+                    "Art. 13. Treze.\nArt. 14. Quatorze.\nArt. 15. Quinze.\n"
+                    "Art. 16. Dezesseis.\nArt. 17. Dezessete.\nArt. 18. Dezoito.\n"
+                    "Art. 19. Dezenove.\nArt. 20. Vinte.\nArt. 21. Vinte e um.\n"
+                    "Art. 22. Vinte e dois.\n"
+                ),
+            ],
+            start=860,
+        ):
+            with self.subTest(num_dup_neg=idx):
+                self.assertEqual(_run_cats(text, "numeracao_duplicada", idx), [])
+
+        num_pos = _run_cats(
+            "Art. 1º Um.\nArt. 2º Dois.\nArt. 2º Dois duplicado.\n",
+            "numeracao_duplicada",
+            870,
+        )
+        self.assertEqual(len(num_pos), 1)
+        self.assertEqual(num_pos[0][1]["duplicados"], [200])
+        self.assertEqual(num_pos[0][2], "verificada_no_kernel")
+
+        num_suffix_pos = _run_cats(
+            "Art. 1º Um.\nArt. 2º-A Dois A.\nArt. 2º-A Dois A duplicado.\n",
+            "numeracao_duplicada",
+            871,
+        )
+        self.assertEqual(len(num_suffix_pos), 1)
+        self.assertEqual(num_suffix_pos[0][1]["duplicados"], [201])
+        self.assertEqual(num_suffix_pos[0][2], "verificada_no_kernel")
 
     def test_generate_site_origin_law_id_and_deeplinks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -2561,7 +3031,9 @@ III - terceiro.
             "recorte_estrutural", [ev.papel for ev in f_lines[0].evidencias]
         )
 
-        # 3. paragrafo_unico_com_numerado split across two occurrences of Art. 1º fails closed
+        # 3. paragrafo_unico_com_numerado split across two occurrences of Art. 1º is not merged;
+        # the strict verifier also rejects the multi-article slice, and an oversize single-occurrence
+        # coexistence still fails closed without recorte_estrutural.
         meta_split = self._mk_meta(7206, data="2024-06-15", ano=2024)
         txt_split = (
             "Art. 1º Primeira.\nParágrafo único. Único.\n"
@@ -2573,10 +3045,27 @@ III - terceiro.
         f_split = [
             a for a in ach_split if a.categoria == "paragrafo_unico_com_numerado"
         ]
-        self.assertEqual(len(f_split), 1)
-        self.assertEqual(f_split[0].extracao, "nao_verificada")
+        self.assertEqual(f_split, [])
+        self.assertFalse(
+            verify_coexistencia_paragrafo_unico_strict(txt_split, [1, 100])
+        )
+
+        meta_par_big = self._mk_meta(7208, data="2024-06-15", ano=2024)
+        txt_par_big = (
+            "Art. 1º Caput.\nParágrafo único. Único.\n"
+            + ("linha intermediaria\n" * 260)
+            + "§ 1º Numerado.\n"
+        )
+        ach_par_big, _ = analyze_corpus(
+            [meta_par_big], {meta_par_big.urn: parse_norma_text(txt_par_big)}
+        )
+        f_par_big = [
+            a for a in ach_par_big if a.categoria == "paragrafo_unico_com_numerado"
+        ]
+        self.assertEqual(len(f_par_big), 1)
+        self.assertEqual(f_par_big[0].extracao, "nao_verificada")
         self.assertNotIn(
-            "recorte_estrutural", [ev.papel for ev in f_split[0].evidencias]
+            "recorte_estrutural", [ev.papel for ev in f_par_big[0].evidencias]
         )
 
         # 3b. Malformed alínea heading (`b)Dois;`) between `a)` and `c)` must fail closed
