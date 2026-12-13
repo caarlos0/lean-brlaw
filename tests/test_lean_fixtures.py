@@ -3130,6 +3130,479 @@ end BrLaw.TestNegMultaFaixas
                 neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
             )
 
+    def test_remissao_artigo_inexistente_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self, "verify Lean kernel proofs for remissao_artigo_inexistente"
+        )
+        from tests.test_invariants import (
+            _extract_theorems,
+            _is_valid_achados_proof,
+        )
+
+        # 1) Short target (out-of-bounds + missing suffix)
+        m_short = _make_meta(
+            8511, "LC", "511", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        t_short = (
+            "A Câmara aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+            "Art. 1º Primeira regra.\n"
+            "Art. 2º Segunda regra.\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        # 2) Chunked multi-KB target with long physical line (>192 UTF-8 bytes) and wrapped closing clause
+        long_line = (
+            "Regulamenta os procedimentos administrativos internos de fiscalização municipal, "
+            "controle documental, tramitação eletrônica e transparência ativa de atos oficiais "
+            "no âmbito do Poder Executivo para exceder 192 bytes UTF-8 numa mesma linha física."
+        )
+        filler_articles = "".join(
+            f"Art. {i}{'º' if i < 10 else '.'} Disposição complementar número {i} relativa à rotina administrativa do município.\n"
+            for i in range(2, 26)
+        )
+        m_chunk = _make_meta(
+            8512, "LO", "512", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        t_chunk = (
+            "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+            f"Art. 1º {long_line}\n"
+            f"{filler_articles}"
+            "Art. 26. Esta Lei entra em\n"
+            "vigor na data de sua publicação.\n"
+            "Art. 27. Revogam-se as disposições em contrário.\n"
+            "Gabinete do Prefeito, em 10 de maio de 2020.\n"
+        )
+        self.assertGreater(len(t_chunk.encode("utf-8")), 2000)
+
+        m_src = _make_meta(
+            8513, "LO", "513", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        t_src = (
+            "Art. 1º Aplica-se o art. 99 da Lei Complementar nº 511/2020.\n"
+            "Art. 2º Observa-se o art. 2º-A da Lei Complementar nº 511/2020.\n"
+            "Art. 3º Incide o § 1º do art. 45 da Lei nº 512/2020.\n"
+        )
+
+        achados, _ = _run_fixture(
+            [(m_short, t_short), (m_chunk, t_chunk), (m_src, t_src)]
+        )
+        items = [
+            asdict(a) for a in achados if a.categoria == "remissao_artigo_inexistente"
+        ]
+        self.assertEqual(len(items), 3)
+        self.assertTrue(all(it["extracao"] == "verificada_no_kernel" for it in items))
+        for idx, it in enumerate(items, 1):
+            it["id"] = f"RI-{idx:05d}"
+            it["teorema"] = f"ri_{idx:05d}"
+
+        content, count = _render_module("RemissaoArtInexKernelCheck", items)
+        self.assertEqual(count, 3)
+        self.assertIn("BrLaw.Evidencia.RemissaoArtigoInexistenteConfere", content)
+        self.assertIn("remissaoArtigoInexistenteConfere_of_partes", content)
+        self.assertIn("BrLaw.Evidencia.escanearParteNormaAlvo_sem_quebra ", content)
+        for lineno, thm_name, proof_body in _extract_theorems(content):
+            self.assertTrue(
+                _is_valid_achados_proof(proof_body),
+                f"Invalid proof shape for {thm_name} at line {lineno}: {proof_body!r}",
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            good_file = Path(tmp) / "remissao_art_inex_good.lean"
+            good_file.write_text(content, encoding="utf-8")
+            ok = subprocess.run(
+                [lake, "env", "lean", "-M", "2048", str(good_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stdout + "\n" + ok.stderr)
+
+            # Direct Lean kernel counterexamples proving ¬ RemissaoArtigoInexistenteConfere
+            neg_lean = """import BrLaw.Evidencia.Remissoes
+
+namespace BrLaw.TestNegRemissaoArtInex
+
+private def mkCatField (papel urn : String) (sid : Nat) (ptr txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := papel, tipoFonte := .catalogoSapl, urn := urn, sourceId := sid,
+  snapshot := s!"catalog.json?source_id={sid}",
+  sha256 := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  trechoExato := txt, inicio := 0, fim := 0, linhaInicio := 0, linhaFim := 0, ponteiroJson := ptr
+}
+
+private def mkCat (urn : String) (sid : Nat) (tipo num ano data : String) :
+    BrLaw.Evidencia.EvidenciaCatalogo := {
+  evSourceId := mkCatField "cat_source_id" urn sid "/source_id" s!"\\"source_id\\":{sid}",
+  evUrn := mkCatField "cat_urn" urn sid "/urn" s!"\\"urn\\":\\"{urn}\\"",
+  evTipoSigla := mkCatField "cat_tipo_sigla" urn sid "/tipo_sigla" s!"\\"tipo_sigla\\":\\"{tipo}\\"",
+  evNumero := mkCatField "cat_numero" urn sid "/numero" s!"\\"numero\\":\\"{num}\\"",
+  evAno := mkCatField "cat_ano" urn sid "/ano" s!"\\"ano\\":{ano}",
+  evData := mkCatField "cat_data" urn sid "/data" s!"\\"data\\":\\"{data}\\"",
+  evDataPublicacao := none
+}
+
+private def countNewlines (s : String) : Nat :=
+  s.toList.foldl (fun acc c => if c == '\\n' then acc + 1 else acc) 0
+
+private def mkFullTarget (urn : String) (sid : Nat) (txt : String) : BrLaw.Evidencia.FonteTrecho :=
+  let nls := countNewlines txt
+  let lf := if txt.endsWith "\\n" then nls else nls + 1
+  {
+    papel := "texto_completo_alvo", tipoFonte := .textoExtraido, urn := urn, sourceId := sid,
+    snapshot := s!"txt/{sid}.txt",
+    sha256 := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    trechoExato := txt, inicio := 0, fim := txt.length, linhaInicio := 1, linhaFim := lf, ponteiroJson := ""
+  }
+
+private def mkCit (urn : String) (sid : Nat) (txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := "remissao_origem", tipoFonte := .textoExtraido, urn := urn, sourceId := sid,
+  snapshot := s!"txt/{sid}.txt",
+  sha256 := "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  trechoExato := txt, inicio := 0, fim := txt.length, linhaInicio := 1, linhaFim := 1, ponteiroJson := ""
+}
+
+private def urnA : String := "urn:lex:br;pr;mcr:municipal:lei:2024-06-15;513"
+private def urnT : String := "urn:lex:br;pr;mcr:municipal:lei.complementar:2020-05-10;511"
+private def urnT2 : String := "urn:lex:br;pr;mcr:municipal:lei.complementar:2020-05-10;999"
+
+private def catA : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnA 8513 "LO" "513" "2024" "2024-06-15"
+private def catT : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnT 8511 "LC" "511" "2020" "2020-05-10"
+private def catT2 : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnT2 8599 "LC" "999" "2020" "2020-05-10"
+
+private def cit99 : BrLaw.Evidencia.FonteTrecho := mkCit urnA 8513 "art. 99 da Lei Complementar nº 511/2020"
+private def cit2 : BrLaw.Evidencia.FonteTrecho := mkCit urnA 8513 "art. 2º da Lei Complementar nº 511/2020"
+private def cit4 : BrLaw.Evidencia.FonteTrecho := mkCit urnA 8513 "art. 4º da Lei Complementar nº 511/2020"
+private def cit2A : BrLaw.Evidencia.FonteTrecho := mkCit urnA 8513 "art. 2º-A da Lei Complementar nº 511/2020"
+private def cit2B : BrLaw.Evidencia.FonteTrecho := mkCit urnA 8513 "art. 2º-B da Lei Complementar nº 511/2020"
+
+private def cleanBody : String :=
+  "Art. 1º Primeira regra.\\nArt. 2º Segunda regra.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n"
+
+-- Positive baseline proving the constructors decode validly (so every neg_* below is non-vacuous)
+theorem pos_baseline :
+    BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT (mkFullTarget urnT 8511 cleanBody) 9900 0 := by
+  decide +kernel
+
+-- Positive wrapped closing clause across lines
+theorem pos_wrapped_closing :
+    BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Primeira regra.\\nArt. 2º Segunda regra.\\nArt. 3º Esta Lei entra\\nem vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 1) Existing article (art. 2º)
+theorem neg_existing_article :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2 catA catT (mkFullTarget urnT 8511 cleanBody) 200 0 := by
+  decide +kernel
+
+-- 2) Revoked article (Art. 2º (Revogado)) evaluates to .artigoRevogado, not .artigoInexistente
+theorem neg_revoked_article :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º (Revogado)\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n")
+        200 0 := by
+  decide +kernel
+
+-- 3) Uppercase heading ART. 4º
+theorem neg_uppercase_heading :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit4 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º B.\\nART. 4º Esta Lei entra em vigor na data de sua publicação.\\n")
+        400 0 := by
+  decide +kernel
+
+-- 4) Spaced suffix `Art. 2º -A`
+theorem neg_spaced_suffix :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2A catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º -A Regra.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n")
+        201 0 := by
+  decide +kernel
+
+-- 5) Article range `Art. 2º a 4º`
+theorem neg_article_range :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit4 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º a 4º (Revogados)\\nArt. 5º Esta Lei entra em vigor na data de sua publicação.\\n")
+        400 0 := by
+  decide +kernel
+
+-- 6) Glued inline article heading `. Art. 2º`
+theorem neg_glued_inline_heading :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Regra. Art. 2º Outra.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n")
+        200 0 := by
+  decide +kernel
+
+-- 7) Empty / prose-only target
+theorem neg_empty_target :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT (mkFullTarget urnT 8511 "Lei sem artigos.\\n") 9900 0 := by
+  decide +kernel
+
+-- 8) Truncated target without closing commencement clause
+theorem neg_truncated_no_closing :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º B.\\n") 9900 0 := by
+  decide +kernel
+
+-- 9) Negated closing clause
+theorem neg_negated_closing :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º Esta Lei não entra em vigor sem regulamento.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 10) Unprovided annex reference
+theorem neg_annex_reference :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Conforme Anexo Único.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 11) Omission / amending / repeal / page continuation markers
+theorem neg_ellipsis_marker :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Regra...\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+theorem neg_amending_redacao_marker :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Passa a vigorar com a seguinte redação:\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+theorem neg_consolidated_repeal_marker :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "(Revogada pela Lei nº 99/2021)\\nArt. 1º A.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 12) Article after signature block (appended statute/annex)
+theorem neg_article_after_signature :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Aprova.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\nGabinete do Prefeito.\\nArt. 1º Estatuto.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 13) Double enacting formula
+theorem neg_double_enacting_formula :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Sanciono a seguinte Lei:\\nArt. 1º A.\\nSanciono a seguinte Lei:\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 14) Out-of-order articles (breaks BST invariant)
+theorem neg_out_of_order_articles :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 3º C.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 15) Catalog target mismatch (citation points to LC 511/2020, catalog is LC 999/2020)
+theorem neg_catalog_mismatch :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT2 (mkFullTarget urnT2 8599 cleanBody) 9900 0 := by
+  decide +kernel
+
+-- 16) Dual paragraph qualifier ambiguity in citation
+theorem neg_dual_paragraph_qualifier :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        (mkCit urnA 8513 "§ 1º do art. 99, § 2º, da Lei Complementar nº 511/2020")
+        catA catT (mkFullTarget urnT 8511 cleanBody) 9900 100 := by
+  decide +kernel
+
+-- 17) Non-article citation (artigoEsperado = 0)
+theorem neg_non_article_citation :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        (mkCit urnA 8513 "Lei Complementar nº 511/2020")
+        catA catT (mkFullTarget urnT 8511 cleanBody) 0 0 := by
+  decide +kernel
+
+-- 18) Self-citation (catOrigem == catAlvo)
+theorem neg_self_citation :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        (mkCit urnT 8511 "art. 99 da Lei Complementar nº 511/2020")
+        catT catT (mkFullTarget urnT 8511 cleanBody) 9900 0 := by
+  decide +kernel
+
+-- 19) Truncated/forged locator (inicio != 0 or wrong linhaFim)
+theorem neg_forged_locator_inicio :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT { mkFullTarget urnT 8511 cleanBody with inicio := 1 } 9900 0 := by
+  decide +kernel
+
+theorem neg_forged_locator_linhafim :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT { mkFullTarget urnT 8511 cleanBody with linhaFim := 99 } 9900 0 := by
+  decide +kernel
+
+-- 20) Signature line with embedded article heading (`Gabinete do Prefeito. Art. 4º Outra regra.`)
+theorem neg_signature_embedded_heading :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit4 catA catT
+        (mkFullTarget urnT 8511 (cleanBody ++ "Gabinete do Prefeito. Art. 4º Outra regra.\\n"))
+        400 0 := by
+  decide +kernel
+
+-- 21) Spaced hyphen + space + single letter suffix (`Art. 2º - B Disposição.`) citing 2-B
+theorem neg_spaced_dash_space_suffix :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2B catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º - B Disposição.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n")
+        202 0 := by
+  decide +kernel
+
+-- 22) Article range with `até` (`Art. 2º até 4º (Revogados)`) citing art. 4º
+theorem neg_article_range_ate :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit4 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º até 4º (Revogados)\\nArt. 5º Esta Lei entra em vigor na data de sua publicação.\\n")
+        400 0 := by
+  decide +kernel
+
+-- 23) `Artigo único` suspicious heading must be rejected
+theorem neg_artigo_unico :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArtigo único Disposição especial.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 24) Truncated closing clause mid-sentence (without or with period)
+theorem neg_truncated_closing_mid_sentence :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º B.\\nArt. 3º Esta Lei entra em vigor na data de")
+        9900 0 := by
+  decide +kernel
+
+theorem neg_truncated_closing_period :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º B.\\nArt. 3º Esta Lei entra em vigor na data de.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 25) Non-operative / negated embedded closing clause
+theorem neg_non_operative_embedded_closing :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º B.\\nArt. 3º Não é verdade que esta lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 26) Duplicate commencement clauses within one article
+theorem neg_duplicate_closing_same_article :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nArt. 2º B.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação. Esta Lei entra em vigor em 2025.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 27) Duplicate enacting formulas on one physical line
+theorem neg_double_enacting_same_line :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Sanciono a seguinte Lei: Sanciono a seguinte Lei:\\nArt. 1º A.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 28) OCR corruption character `¢` in target heading
+theorem neg_ocr_noise_char :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit4 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º A.\\nAr¢. 4º Regra.\\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\\n")
+        400 0 := by
+  decide +kernel
+
+-- 29) Zero paragraph designator + second paragraph qualifier (`§ 0 do art. 99, § 2º, ...`)
+theorem neg_zero_paragraph_dual_qualifier :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        (mkCit urnA 8513 "§ 0 do art. 99, § 2º, da Lei Complementar nº 511/2020")
+        catA catT (mkFullTarget urnT 8511 cleanBody) 9900 200 := by
+  decide +kernel
+
+-- 30) Repeated ordinal marker (`nºº`) rejected by citation decoder
+theorem neg_repeated_ordinal_marker :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        (mkCit urnA 8513 "art. 99 da Lei Complementar nºº 511/2020")
+        catA catT (mkFullTarget urnT 8511 cleanBody) 9900 0 := by
+  decide +kernel
+
+-- 31) Bullet/symbol prefix before article heading (`• Art. 2º-A Regra especial.`)
+theorem neg_bullet_prefixed_heading :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2A catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Primeira regra.\\nArt. 2º Segunda regra.\\n• Art. 2º-A Regra especial.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n")
+        201 0 := by
+  decide +kernel
+
+-- 32) Interrogative non-operative closing clause (`Esta Lei entra em vigor? Não se conhece a data de sua publicação.`)
+theorem neg_interrogative_closing :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Primeira regra.\\nArt. 2º Segunda regra.\\nArt. 3º Esta Lei entra em vigor? Não se conhece a data de sua publicação.\\n")
+        9900 0 := by
+  decide +kernel
+
+-- 33) Second enacting formula hidden on a signature line
+theorem neg_enacting_formula_on_signature_line :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 ("Sanciono a seguinte Lei:\\n" ++ cleanBody ++ "Gabinete do Prefeito. Sanciono a seguinte Lei:\\n"))
+        9900 0 := by
+  decide +kernel
+
+-- 34) Four-digit leading dotted norm number (`0001.234/2020`) rejected in parity with Python
+theorem neg_malformed_dotted_number_citation :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        (mkCit urnA 8513 "art. 99 da Lei Complementar nº 0001.234/2020")
+        catA (mkCat urnT 8511 "LC" "1234" "2020" "2020-05-10")
+        (mkFullTarget urnT 8511 cleanBody) 9900 0 := by
+  decide +kernel
+
+-- 35) Embedded symbol-prefixed heading after sentence punctuation (`• Art. 2º-A`)
+theorem neg_embedded_bullet_heading :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit2A catA catT
+        (mkFullTarget urnT 8511 "Art. 1º Primeira regra.\\nArt. 2º Segunda regra. • Art. 2º-A Regra especial.\\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\\n")
+        201 0 := by
+  decide +kernel
+
+-- 36) Enacting formula wrapped across a signature line (`Gabinete do Prefeito. Sanciono a seguinte\\nLei:`)
+theorem neg_wrapped_enacting_formula_on_signature :
+    ¬ BrLaw.Evidencia.RemissaoArtigoInexistenteConfere
+        cit99 catA catT
+        (mkFullTarget urnT 8511 (cleanBody ++ "Gabinete do Prefeito. Sanciono a seguinte\\nLei:\\n"))
+        9900 0 := by
+  decide +kernel
+
+end BrLaw.TestNegRemissaoArtInex
+"""
+            neg_file = Path(tmp) / "remissao_art_inex_neg.lean"
+            neg_file.write_text(neg_lean, encoding="utf-8")
+            neg_res = subprocess.run(
+                [lake, "env", "lean", "-M", "2048", str(neg_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -918,7 +918,7 @@ def _build_negative_control_cases() -> list[dict]:
         {
             "name": "remissao_artigo_inexistente_out_of_bounds",
             "categoria": "remissao_artigo_inexistente",
-            "lean_token": ".artigoInexistente",
+            "lean_token": "BrLaw.Evidencia.RemissaoArtigoInexistenteConfere",
             "bad": [
                 (lc_well_parsed, text_well_parsed),
                 (
@@ -949,7 +949,7 @@ def _build_negative_control_cases() -> list[dict]:
         {
             "name": "remissao_artigo_inexistente_missing_suffix",
             "categoria": "remissao_artigo_inexistente",
-            "lean_token": ".artigoInexistente",
+            "lean_token": "BrLaw.Evidencia.RemissaoArtigoInexistenteConfere",
             "bad": [
                 (lc_well_parsed, text_well_parsed),
                 (

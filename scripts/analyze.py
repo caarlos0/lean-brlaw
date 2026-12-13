@@ -147,7 +147,7 @@ _STRICT_CITACAO_RE = _compile_lean_strict_re(
     r"(?P<par2_u>par[áa]grafo\s+[úu]nico))\s*,?\s*)?"
     r"d[oa]\s+)?"
     r"(?P<tipo>lei\s+complementar|lei\s+municipal|lei\s+ordin[áa]ria|lei)\s+"
-    r"(?:n[º°o\.]*\s*)?(?P<num>\d{1,5}(?:\.\d{3})?)"
+    r"(?:(?:n\.?\s*[º°o]?\.?|no\.?)\s*)?(?P<num>\d{1,3}\.\d{3}|\d{1,5})"
     r"(?:\s*/\s*(?P<y_slash>\d{2,4})|"
     r"\s*,?\s*de\s+(?P<w_dia>\d{1,2})(?:\s*[º°])?\s+de\s+(?P<w_mes>[A-Za-zçÇáéíóúâêôãõ]+)\s+de\s+(?P<w_ano>\d{4}))"
     r"\s*$"
@@ -162,7 +162,7 @@ _STRICT_TIPO_LEI_PATTERN = (
 
 _STRICT_LEI_REF_PATTERN = (
     rf"(?P<tipo>{_STRICT_TIPO_LEI_PATTERN})\s+"
-    r"(?:(?:n\.?\s*[º°o]?\.?|no\.?)\s*)?(?P<num>\d{1,5}(?:\.\d{3})?)"
+    r"(?:(?:n\.?\s*[º°o]?\.?|no\.?)\s*)?(?P<num>\d{1,3}\.\d{3}|\d{1,5})"
     r"(?:\s*/\s*(?P<y_slash>\d{2,4})|"
     r"\s*,?\s*de\s+(?P<w_dia>\d{1,2})(?:\s*[º°o])?\s+de\s+(?P<w_mes>[A-Za-zçÇáéíóúâêôãõ]+)\s+de\s+(?P<w_ano>\d{4}))"
 )
@@ -248,10 +248,24 @@ def _decode_strict_norm_tipo(raw: str) -> str:
 
 
 def _parse_positive_norm_num(raw: str) -> int | None:
-    cleaned = raw.strip().replace(".", "")
-    if not cleaned or not cleaned.isdigit():
+    stripped = raw.strip()
+    if not stripped:
         return None
-    val = int(cleaned)
+    parts = stripped.split(".")
+    if len(parts) == 1:
+        digits = parts[0]
+        if not (1 <= len(digits) <= 6 and digits.isascii() and digits.isdigit()):
+            return None
+        val = int(digits)
+        return val if val > 0 else None
+    if not (1 <= len(parts[0]) <= 3 and parts[0].isascii() and parts[0].isdigit()):
+        return None
+    if any(not (len(p) == 3 and p.isascii() and p.isdigit()) for p in parts[1:]):
+        return None
+    joined = "".join(parts)
+    if not (1 <= len(joined) <= 6):
+        return None
+    val = int(joined)
     return val if val > 0 else None
 
 
@@ -2403,6 +2417,625 @@ def verify_remissao_dispositivo_duplicado_alvo_strict(
                     return False
 
     return m1 and m2
+
+
+_NORMA_ALVO_INVALID_WORDS = frozenset({"omissis", "ilegivel", "anexo", "anexos"})
+
+_NORMA_ALVO_INVALID_SEQS: tuple[tuple[str, ...], ...] = (
+    ("seguinte", "redacao", ":"),
+    ("revogada", "pela", "lei"),
+    ("revogado", "pela", "lei"),
+    ("revogada", "pelo", "decreto"),
+    ("revogado", "pelo", "decreto"),
+    ("segue", "fls"),
+    ("segue", "fis"),
+    ("segue", "fl"),
+)
+
+_NORMA_ALVO_VIGENCIA_SEQS: tuple[tuple[str, ...], ...] = (
+    ("esta", "lei", "entra", "em", "vigor"),
+    ("esta", "lei", "entrara", "em", "vigor"),
+    ("esta", "lei", "vigora", "a", "partir"),
+    ("esta", "lei", "complementar", "entra", "em", "vigor"),
+    ("esta", "lei", "complementar", "entrara", "em", "vigor"),
+    ("esta", "lei", "complementar", "vigora", "a", "partir"),
+    ("este", "decreto", "entra", "em", "vigor"),
+    ("este", "decreto", "entrara", "em", "vigor"),
+    ("esta", "resolucao", "entra", "em", "vigor"),
+    ("esta", "resolucao", "entrara", "em", "vigor"),
+    ("esta", "emenda", "entra", "em", "vigor"),
+    ("esta", "emenda", "entrara", "em", "vigor"),
+    ("a", "presente", "lei", "entra", "em", "vigor"),
+    ("a", "presente", "lei", "entrara", "em", "vigor"),
+    ("a", "presente", "lei", "complementar", "entra", "em", "vigor"),
+    ("a", "presente", "lei", "complementar", "entrara", "em", "vigor"),
+)
+
+_NORMA_ALVO_REVOGACAO_FINAL_SEQS: tuple[tuple[str, ...], ...] = (
+    ("revogam", "se", "as", "disposicoes"),
+    ("revogadas", "as", "disposicoes"),
+    ("ficam", "revogadas", "as", "disposicoes"),
+)
+
+_NORMA_ALVO_PROMULGACAO_SEQS: tuple[tuple[str, ...], ...] = (
+    ("sanciono", "e", "promulgo", "a", "seguinte", "lei"),
+    ("sanciono", "a", "seguinte", "lei"),
+    ("promulgo", "a", "seguinte", "lei"),
+    ("decreta", "e", "eu", "sanciono"),
+)
+
+_NORMA_ALVO_VIGENCIA_ANCORAS = frozenset(
+    {"publicacao", "efeitos", "exercicio", "dias", "meses"}
+)
+
+_NORMA_ALVO_VIGENCIA_DANGLING = frozenset(
+    {
+        "de",
+        "da",
+        "do",
+        "das",
+        "dos",
+        "em",
+        "na",
+        "no",
+        "nas",
+        "nos",
+        "a",
+        "ao",
+        "aos",
+        "as",
+        "o",
+        "os",
+        "e",
+        "ou",
+        "para",
+        "por",
+        "com",
+        "que",
+        "sua",
+        "seu",
+        "suas",
+        "seus",
+        "partir",
+        "data",
+        "apos",
+        "dia",
+    }
+)
+
+_TRACOS_ALVO = ("-", "\u2013", "\u2014")
+
+
+def _extract_words_norma_alvo_strict(line: str) -> list[str]:
+    words: list[str] = []
+    cur: list[str] = []
+    for ch in line:
+        if _is_latin_letter(ch) or ("0" <= ch <= "9"):
+            cur.append(fold_latin1_lower(ch))
+        elif ch in (":", ".", ";", "?", "!"):
+            if cur:
+                words.append("".join(cur))
+                cur = []
+            words.append(ch)
+        else:
+            if cur:
+                words.append("".join(cur))
+                cur = []
+    if cur:
+        words.append("".join(cur))
+    return words
+
+
+def _ends_with_vigencia_start_alvo(window: list[str]) -> bool:
+    for sv in _NORMA_ALVO_VIGENCIA_SEQS:
+        need = len(sv) + 1
+        if len(window) >= need and window[-need] in ("^", ".", ";"):
+            if tuple(window[-len(sv) :]) == sv:
+                return True
+    return False
+
+
+def _is_year_4_digits_alvo(w: str) -> bool:
+    return len(w) == 4 and all("0" <= c <= "9" for c in w) and w[0] in ("1", "2")
+
+
+def _is_vigencia_anchor_alvo(w: str) -> bool:
+    return w in _NORMA_ALVO_VIGENCIA_ANCORAS or _is_year_4_digits_alvo(w)
+
+
+def _process_vigencia_tokens_alvo(
+    prev_tail: list[str],
+    vig_ag: bool,
+    vig_anc: bool,
+    vig_dang: bool,
+    toks: list[str],
+) -> tuple[list[str], bool, bool, bool, int] | None:
+    win = list(prev_tail[-8:])
+    ag = vig_ag
+    anc = vig_anc
+    dang = vig_dang
+    cnt = 0
+    for tok in toks:
+        win.append(tok)
+        if len(win) > 8:
+            win = win[-8:]
+        if ag:
+            if tok in (".", ";"):
+                if anc and not dang:
+                    ag = False
+                    anc = False
+                    dang = True
+                    cnt += 1
+                else:
+                    return None
+            elif tok in ("?", "!"):
+                return None
+            elif tok == ":":
+                dang = True
+            else:
+                anc = anc or _is_vigencia_anchor_alvo(tok)
+                dang = tok in _NORMA_ALVO_VIGENCIA_DANGLING
+        else:
+            if _ends_with_vigencia_start_alvo(win):
+                ag = True
+                anc = False
+                dang = True
+    return (win, ag, anc, dang, cnt)
+
+
+def _count_enacting_formulas_alvo(prefix_len: int, words: list[str]) -> int:
+    acc = 0
+    i = 0
+    n = len(words)
+    while i < n:
+        matched = 0
+        for seq in _NORMA_ALVO_PROMULGACAO_SEQS:
+            m = len(seq)
+            if i + m <= n and tuple(words[i : i + m]) == seq:
+                matched = m
+                break
+        if matched > 0:
+            if i + matched > prefix_len:
+                acc += 1
+            i += matched
+        else:
+            i += 1
+    return acc
+
+
+def _is_signature_line_norma_alvo_strict(line: str) -> bool:
+    trimmed = line[_skip_hspace(line, 0) :]
+    i = 0
+    while i < len(trimmed) and (_is_hspace(trimmed[i]) or trimmed[i] in "'\".,;:|-`"):
+        i += 1
+    sig = fold_latin1_lower(trimmed[i:])
+    for phrase in ("gabinete do prefeito", "paco municipal", "sala das sessoes"):
+        if sig.startswith(phrase):
+            end = i + len(phrase)
+            if end == len(trimmed) or not _is_latin_letter(trimmed[end]):
+                return True
+    return False
+
+
+def _starts_article_marker_no_accent_alvo(s: str) -> bool:
+    folded = fold_latin1_lower(s)
+    for word, allow_glued in (
+        ("artigos", False),
+        ("artigo", False),
+        ("arts", False),
+        ("art", True),
+    ):
+        if not folded.startswith(word):
+            continue
+        rest = s[len(word) :]
+        if not rest:
+            continue
+        if rest[0] == ".":
+            return True
+        if allow_glued and "0" <= rest[0] <= "9":
+            return True
+        if _is_hspace(rest[0]):
+            j = _skip_hspace(rest, 1)
+            if j < len(rest):
+                if "0" <= rest[j] <= "9":
+                    return True
+                tail_folded = fold_latin1_lower(rest[j:])
+                if tail_folded.startswith("unico"):
+                    after_u = j + 5
+                    if after_u == len(rest) or not _is_latin_letter(rest[after_u]):
+                        return True
+    return False
+
+
+def _is_suspicious_heading_norma_alvo_strict(line: str) -> bool:
+    i = 0
+    while i < len(line) and not (_is_latin_letter(line[i]) or ("0" <= line[i] <= "9")):
+        i += 1
+    return _starts_article_marker_no_accent_alvo(line[i:])
+
+
+def _has_embedded_article_heading_alvo(s: str) -> bool:
+    for idx, ch in enumerate(s):
+        if ch in (".", ";", ":", "!", "?"):
+            if _is_suspicious_heading_norma_alvo_strict(s[idx + 1 :]):
+                return True
+    return False
+
+
+def _decode_article_header_with_rest_alvo(line: str) -> tuple[int, str] | None:
+    trimmed = line[_skip_hspace(line, 0) :]
+    after_prefix: str | None = None
+    for prefix in ("Artigo", "Art"):
+        if trimmed.startswith(prefix):
+            rest = trimmed[len(prefix) :]
+            if rest.startswith("."):
+                after_prefix = rest[1:][_skip_hspace(rest[1:], 0) :]
+                break
+            if rest and _is_hspace(rest[0]):
+                after_prefix = rest[_skip_hspace(rest, 0) :]
+                break
+    if after_prefix is None:
+        return None
+    i = 0
+    while i < len(after_prefix) and i < 4 and "0" <= after_prefix[i] <= "9":
+        i += 1
+    if i == 0 or (i < len(after_prefix) and "0" <= after_prefix[i] <= "9"):
+        return None
+    num = int(after_prefix[:i])
+    if num == 0:
+        return None
+    r_after_num = after_prefix[i:]
+    if r_after_num and _is_hspace(r_after_num[0]):
+        j = _skip_hspace(r_after_num, 1)
+        if r_after_num[j : j + 2] == "O.":
+            return None
+    r_ord_ws = r_after_num[_skip_hspace(r_after_num, 0) :]
+    if r_ord_ws and r_ord_ws[0] in ("º", "°"):
+        r_after_ord = r_ord_ws[1:]
+    else:
+        r_after_ord = r_after_num
+    suf = 0
+    r_after_suf = r_after_ord
+    if len(r_after_ord) >= 2 and r_after_ord[0] == "-":
+        c = r_after_ord[1]
+        if "A" <= c <= "Z":
+            if len(r_after_ord) > 2 and _is_latin_letter(r_after_ord[2]):
+                return None
+            suf = ord(c) - ord("A") + 1
+            r_after_suf = r_after_ord[2:]
+        elif _is_latin_letter(c):
+            return None
+    if r_after_suf and not (
+        r_after_suf[0] in (".", ",", "\r")
+        or r_after_suf[0] in _TRACOS_ALVO
+        or _is_hspace(r_after_suf[0])
+    ):
+        return None
+    # Reject inline citation after comma (`Art. 2º, § / Par / inciso / alínea`)
+    r_cm = r_after_suf[_skip_hspace(r_after_suf, 0) :]
+    if r_cm.startswith(","):
+        r_ac = r_cm[1:][_skip_hspace(r_cm[1:], 0) :]
+        if r_ac.startswith("§") or _leading_word_no_accent(r_ac, 0) in (
+            "par",
+            "inciso",
+            "alinea",
+        ):
+            return None
+    return (num * 100 + suf, r_after_suf)
+
+
+def _is_ambiguous_article_rest_alvo(r_after_suf: str) -> bool:
+    r0 = r_after_suf[_skip_hspace(r_after_suf, 0) :]
+    if len(r0) >= 2 and r0[0] in _TRACOS_ALVO:
+        tail = r0[1:][_skip_hspace(r0[1:], 0) :]
+        if tail and (("A" <= tail[0] <= "Z") or ("a" <= tail[0] <= "z")):
+            if len(tail) == 1 or not _is_latin_letter(tail[1]):
+                return True
+    r1 = r0[1:][_skip_hspace(r0[1:], 0) :] if r0.startswith(".") else r0
+    if not r1:
+        return False
+    if r1[0] in (",", "/") or r1[0] in _TRACOS_ALVO:
+        after_sep = r1[1:][_skip_hspace(r1[1:], 0) :]
+        return bool(
+            after_sep
+            and (
+                ("0" <= after_sep[0] <= "9")
+                or _starts_article_marker_no_accent_alvo(after_sep)
+            )
+        )
+    folded = fold_latin1_lower(r1)
+    for w in ("a", "ao", "ate", "e", "ou"):
+        if folded.startswith(w) and len(r1) > len(w) and _is_hspace(r1[len(w)]):
+            after_sp = r1[len(w) + 1 :][_skip_hspace(r1[len(w) + 1 :], 0) :]
+            if not after_sp:
+                continue
+            if "0" <= after_sp[0] <= "9" or _starts_article_marker_no_accent_alvo(
+                after_sp
+            ):
+                return True
+            if (
+                fold_latin1_lower(after_sp[0]) == "o"
+                and len(after_sp) > 1
+                and _is_hspace(after_sp[1])
+            ):
+                after_o = after_sp[2:][_skip_hspace(after_sp[2:], 0) :]
+                if after_o and _starts_article_marker_no_accent_alvo(after_o):
+                    return True
+    return False
+
+
+def _strip_article_body_separators_alvo(s: str) -> str:
+    i = 0
+    while i < len(s) and (
+        _is_hspace(s[i]) or s[i] in (".", ":") or s[i] in _TRACOS_ALVO
+    ):
+        i += 1
+    return s[i:]
+
+
+NormaAlvoLine = tuple[str, int, bool, int, bool, int]
+NormaAlvoCursor = tuple[list[str], int, int, bool, list[str], bool, bool, bool, bool]
+
+
+def _classify_line_norma_alvo_strict(
+    line: str,
+    prev_ref_art: bool,
+    prev_tail_words: list[str],
+    vig_ag: bool,
+    vig_anc: bool,
+    vig_dang: bool,
+) -> tuple[NormaAlvoLine, list[str], bool, bool, bool] | None:
+    if "..." in line or "\u2026" in line or "¢" in line or "\ufffd" in line:
+        return None
+    words = _extract_words_norma_alvo_strict(line)
+    cross_window = prev_tail_words + words
+    if any(w in _NORMA_ALVO_INVALID_WORDS for w in words):
+        return None
+    if any(_has_token_seq(cross_window, seq) for seq in _NORMA_ALVO_INVALID_SEQS):
+        return None
+    if _is_signature_line_norma_alvo_strict(line):
+        if (
+            vig_ag
+            or _has_embedded_article_heading_alvo(line)
+            or _count_enacting_formulas_alvo(len(prev_tail_words), cross_window) > 0
+            or any(w in ("art", "artigo", "arts", "artigos") for w in words)
+        ):
+            return None
+        return (
+            ("assinatura", 0, False, 0, False, 0),
+            cross_window[-8:],
+            False,
+            False,
+            True,
+        )
+    dec = _decode_article_header_with_rest_alvo(line)
+    if dec is not None:
+        desig, r_after_suf = dec
+        if (
+            vig_ag
+            or prev_ref_art
+            or _is_ambiguous_article_rest_alvo(r_after_suf)
+            or _has_embedded_article_heading_alvo(r_after_suf)
+        ):
+            return None
+        body_words = _extract_words_norma_alvo_strict(
+            _strip_article_body_separators_alvo(r_after_suf)
+        )
+        vig_res = _process_vigencia_tokens_alvo(["^"], False, False, True, body_words)
+        if vig_res is None:
+            return None
+        next_tail, n_ag, n_anc, n_dang, vig_cnt = vig_res
+        rev = _has_revoked_marker_strict(line)
+        tem_rev = any(
+            _has_token_seq(body_words, seq) for seq in _NORMA_ALVO_REVOGACAO_FINAL_SEQS
+        )
+        prom_cnt = _count_enacting_formulas_alvo(0, body_words)
+        return (
+            ("artigo", desig, rev, vig_cnt, tem_rev, prom_cnt),
+            next_tail,
+            n_ag,
+            n_anc,
+            n_dang,
+        )
+    if _is_suspicious_heading_norma_alvo_strict(
+        line
+    ) or _has_embedded_article_heading_alvo(line):
+        return None
+    if not words:
+        return (
+            ("texto", 0, _has_revoked_marker_strict(line), 0, False, 0),
+            prev_tail_words,
+            vig_ag,
+            vig_anc,
+            vig_dang,
+        )
+    vig_res = _process_vigencia_tokens_alvo(
+        prev_tail_words, vig_ag, vig_anc, vig_dang, words
+    )
+    if vig_res is None:
+        return None
+    next_tail, n_ag, n_anc, n_dang, vig_cnt = vig_res
+    tem_rev = any(
+        _has_token_seq(cross_window, seq) for seq in _NORMA_ALVO_REVOGACAO_FINAL_SEQS
+    )
+    tem_marc_rev = _has_revoked_marker_strict(line)
+    prom_cnt = _count_enacting_formulas_alvo(len(prev_tail_words), cross_window)
+    return (
+        ("texto", 0, tem_marc_rev, vig_cnt, tem_rev, prom_cnt),
+        next_tail,
+        n_ag,
+        n_anc,
+        n_dang,
+    )
+
+
+def trace_norma_alvo_partes_strict(
+    partes: list[str],
+) -> (
+    tuple[
+        list[tuple[NormaAlvoCursor, list[NormaAlvoLine]]],
+        NormaAlvoLine | None,
+    ]
+    | None
+):
+    """Mirror BrLaw.Evidencia.escanearPartesNormaAlvo + finalizarScanNormaAlvo across UTF-8 chunks."""
+    if not partes or any(not p for p in partes):
+        return None
+    cur_chars: list[str] = []
+    char_count = 0
+    line_count = 0
+    prev_ref_art = False
+    prev_tail_words: list[str] = ["^"]
+    vig_ag = False
+    vig_anc = False
+    vig_dang = True
+    steps: list[tuple[NormaAlvoCursor, list[NormaAlvoLine]]] = []
+    for p in partes:
+        if "\n" not in p:
+            char_count += len(p)
+            if char_count > MAX_RECORTE_CODEPOINTS:
+                return None
+            cur_chars.extend(p)
+            cursor: NormaAlvoCursor = (
+                list(reversed(p)),
+                char_count,
+                line_count,
+                prev_ref_art,
+                list(prev_tail_words),
+                vig_ag,
+                vig_anc,
+                vig_dang,
+                True,
+            )
+            steps.append((cursor, []))
+            continue
+        emitidas: list[NormaAlvoLine] = []
+        for c in p:
+            char_count += 1
+            if char_count > MAX_RECORTE_CODEPOINTS:
+                return None
+            if c == "\n":
+                line_count += 1
+                if line_count > MAX_RECORTE_LINES:
+                    return None
+                ln = "".join(
+                    cur_chars[:-1] if cur_chars and cur_chars[-1] == "\r" else cur_chars
+                )
+                classified = _classify_line_norma_alvo_strict(
+                    ln, prev_ref_art, prev_tail_words, vig_ag, vig_anc, vig_dang
+                )
+                if classified is None:
+                    return None
+                item, prev_tail_words, vig_ag, vig_anc, vig_dang = classified
+                if _skip_hspace(ln, 0) < len(ln):
+                    prev_ref_art = _prev_line_indicates_wrapped_ref_strict(ln, True)
+                emitidas.append(item)
+                cur_chars = []
+            else:
+                cur_chars.append(c)
+        cursor = (
+            list(reversed(cur_chars)),
+            char_count,
+            line_count,
+            prev_ref_art,
+            list(prev_tail_words),
+            vig_ag,
+            vig_anc,
+            vig_dang,
+            False,
+        )
+        steps.append((cursor, emitidas))
+    if char_count == 0:
+        return None
+    if not cur_chars:
+        if vig_ag:
+            return None
+        return steps, None
+    line_count += 1
+    if line_count > MAX_RECORTE_LINES:
+        return None
+    ln = "".join(cur_chars[:-1] if cur_chars and cur_chars[-1] == "\r" else cur_chars)
+    classified = _classify_line_norma_alvo_strict(
+        ln, prev_ref_art, prev_tail_words, vig_ag, vig_anc, vig_dang
+    )
+    if classified is None or classified[2]:
+        return None
+    return steps, classified[0]
+
+
+def verify_remissao_artigo_inexistente_alvo_strict(
+    full_text: str,
+    artigo_esperado: int,
+    linha_fim: int,
+) -> bool:
+    """Mirror BrLaw.Evidencia.escanearTextoCompletoAlvo + verificarTextoCompletoAlvoLinhas."""
+    if not full_text or artigo_esperado <= 0 or len(full_text) > MAX_RECORTE_CODEPOINTS:
+        return False
+    traced = trace_norma_alvo_partes_strict([full_text])
+    if traced is None:
+        return False
+    steps, ultima = traced
+    last_cursor = steps[-1][0]
+    cur_rev, char_count, line_count, _, _, _, _, _, _ = last_cursor
+    if char_count != len(full_text):
+        return False
+    expected_linha_fim = line_count if not cur_rev else line_count + 1
+    if linha_fim != expected_linha_fim:
+        return False
+    linhas = list(steps[0][1])
+    if ultima is not None:
+        linhas.append(ultima)
+
+    viu_assinatura = False
+    enacting_count = 0
+    atual: list | None = None  # [desig, rev, vig_cnt, tem_rev]
+    artigos: list[tuple[int, bool, int, bool]] = []
+    for kind, desig, rev_or_marc, vig_cnt, tem_rev, prom_cnt in linhas:
+        if kind == "assinatura":
+            if atual is not None:
+                artigos.append((atual[0], atual[1], atual[2], atual[3]))
+                atual = None
+            viu_assinatura = True
+        elif kind == "artigo":
+            enacting_count += prom_cnt
+            if viu_assinatura or enacting_count > 1:
+                return False
+            if atual is not None:
+                artigos.append((atual[0], atual[1], atual[2], atual[3]))
+            atual = [desig, rev_or_marc, vig_cnt, tem_rev]
+        elif kind == "texto":
+            enacting_count += prom_cnt
+            if enacting_count > 1:
+                return False
+            if viu_assinatura:
+                if vig_cnt > 0 or prom_cnt > 0:
+                    return False
+            elif atual is None:
+                if vig_cnt > 0:
+                    return False
+            else:
+                atual[1] = atual[1] or rev_or_marc
+                atual[2] += vig_cnt
+                atual[3] = atual[3] or tem_rev
+        else:
+            return False
+    if enacting_count > 1:
+        return False
+    if atual is not None:
+        artigos.append((atual[0], atual[1], atual[2], atual[3]))
+    if not artigos:
+        return False
+    for idx in range(len(artigos) - 1):
+        if not (artigos[idx][0] < artigos[idx + 1][0]):
+            return False
+    vig_total = sum(vc for _, _, vc, _ in artigos)
+    if vig_total != 1:
+        return False
+    _, _, v_last, rv_last = artigos[-1]
+    if v_last != 1:
+        if not (rv_last and len(artigos) >= 2 and artigos[-2][2] == 1):
+            return False
+    return all(d != artigo_esperado for d, _, _, _ in artigos)
 
 
 def verify_salto_recorte_strict(

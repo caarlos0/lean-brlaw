@@ -266,7 +266,12 @@ def _is_valid_achados_proof(proof_body: str) -> bool:
     if normalized == "by decide +kernel":
         return True
     if (
-        normalized.startswith("BrLaw.Evidencia.escanearParte_sem_quebra ")
+        normalized.startswith(
+            (
+                "BrLaw.Evidencia.escanearParte_sem_quebra ",
+                "BrLaw.Evidencia.escanearParteNormaAlvo_sem_quebra ",
+            )
+        )
         and "(by decide +kernel)" in normalized
     ):
         return True

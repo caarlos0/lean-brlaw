@@ -179,9 +179,7 @@ Art. 3º Esta lei entra em vigor na data de sua publicação.
             self.assertIn("decide +kernel", lean_code)
             self.assertIn("BrLaw.Evidencia.DataExtraidaConfere", lean_code)
             self.assertIn("BrLaw.Evidencia.RemissaoNormaRevogadaConfere", lean_code)
-            self.assertNotIn(
-                "BrLaw.Evidencia.RemissaoArtigoInexistenteConfere", lean_code
-            )
+            self.assertIn("BrLaw.Evidencia.RemissaoArtigoInexistenteConfere", lean_code)
             self.assertIn("RegraSobreDadosExtraidos", lean_code)
 
             out_html = root / "docs" / "index.html"

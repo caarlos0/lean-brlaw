@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from scripts.analyze import trace_recorte_partes_strict
+from scripts.analyze import trace_norma_alvo_partes_strict, trace_recorte_partes_strict
 
 _DUP_CATEGORY_TIPO: dict[str, str] = {
     "numeracao_duplicada": "artigo",
@@ -53,6 +53,7 @@ _MAX_LEAN_STR_CHUNK_BYTES = 192
 _CHUNKABLE_EVIDENCE_ROLES = frozenset(
     {
         "recorte_estrutural",
+        "texto_completo_alvo",
         "bloco_credito",
         "fecho_norma",
         "clausula_multa_1",
@@ -327,6 +328,161 @@ def _emit_recorte_theorem(
     scan_chain = f"(BrLaw.Evidencia.escanearPartes_nil_nonempty {prev_cursor_expr})"
     for idx in range(len(steps) - 1, -1, -1):
         scan_chain = f"(BrLaw.Evidencia.escanearPartes_cons_nonempty {thm}_p{idx} (by decide) {scan_chain})"
+
+    lines.append(
+        f"theorem {thm} : {prop_expr} := by\n"
+        f"  have hScan := {scan_chain}\n"
+        f"  exact BrLaw.Evidencia.{of_partes_lemma}\n"
+        f"    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)\n"
+        f"    hScan.1 {thm}_fim {extra_proof_args}(by decide +kernel)"
+    )
+
+
+def _lean_str_list_lit(words: list[str]) -> str:
+    return "[" + ", ".join(f'"{_escape_lean_str(w)}"' for w in words) + "]"
+
+
+def _lean_cursor_norma_alvo_lit(
+    cursor: tuple[list[str], int, int, bool, list[str], bool, bool, bool, bool],
+) -> str:
+    (
+        cur_rev,
+        char_count,
+        line_count,
+        prev_ref_art,
+        prev_tail_words,
+        vig_ag,
+        vig_anc,
+        vig_dang,
+        _,
+    ) = cursor
+    frags_lit = f"[{_lean_char_list_lit(cur_rev)}]" if cur_rev else "[]"
+    return (
+        f"{{ curFragsRev := {frags_lit}, charCount := {char_count}, lineCount := {line_count}, "
+        f"prevRefArt := {_lean_bool(prev_ref_art)}, "
+        f"prevTailWords := {_lean_str_list_lit(prev_tail_words)}, "
+        f"vigAguardando := {_lean_bool(vig_ag)}, "
+        f"vigTemAncora := {_lean_bool(vig_anc)}, "
+        f"vigUltimaDangling := {_lean_bool(vig_dang)} }}"
+    )
+
+
+def _lean_linha_norma_alvo_lit(
+    item: tuple[str, int, bool, int, bool, int],
+) -> str:
+    kind, desig, rev_or_marc, vig_cnt, tem_rev, prom_cnt = item
+    if kind == "artigo":
+        return (
+            f".artigo {desig} {_lean_bool(rev_or_marc)} "
+            f"{vig_cnt} {_lean_bool(tem_rev)} {prom_cnt}"
+        )
+    if kind == "assinatura":
+        return ".assinatura"
+    if kind == "texto":
+        return (
+            f".texto {vig_cnt} {_lean_bool(tem_rev)} "
+            f"{_lean_bool(rev_or_marc)} {prom_cnt}"
+        )
+    return ".invalida"
+
+
+def _emit_norma_alvo_theorem(
+    lines: list[str],
+    thm: str,
+    ev_alvo: dict,
+    prop_expr: str,
+    of_partes_lemma: str,
+    extra_proof_args: str = "",
+) -> None:
+    trecho = str(ev_alvo["trecho_exato"])
+    if len(trecho.encode("utf-8")) <= _MAX_LEAN_STR_CHUNK_BYTES:
+        ev_lit = _fonte_trecho_lit(ev_alvo)
+        lines.append(f"def {thm}_alvo : BrLaw.Evidencia.FonteTrecho := {ev_lit}")
+        lines.append(f"theorem {thm} : {prop_expr} := by decide +kernel")
+        return
+
+    partes = _chunk_lean_text(trecho)
+    traced = trace_norma_alvo_partes_strict(partes)
+    if traced is None:
+        raise ValueError(f"Failed to trace chunked target-norm text for {thm}")
+    steps, ultima = traced
+    chunk_refs: list[str] = []
+    for idx, chunk in enumerate(partes):
+        ref = f"{thm}_c{idx}"
+        chunk_refs.append(ref)
+        lines.append(f'private def {ref} : String := "{_escape_lean_str(chunk)}"')
+
+    ev_lit = _fonte_trecho_lit(ev_alvo, partes_refs=chunk_refs)
+    lines.append(f"def {thm}_alvo : BrLaw.Evidencia.FonteTrecho := {ev_lit}")
+
+    prev_cursor_expr = "BrLaw.Evidencia.cursorNormaAlvoInicial"
+    for idx, (cursor, emitidas) in enumerate(steps):
+        (
+            frag_rev,
+            char_count,
+            line_count,
+            prev_ref_art,
+            prev_tail_words,
+            vig_ag,
+            vig_anc,
+            vig_dang,
+            is_no_nl,
+        ) = cursor
+        state_ref = f"{thm}_s{idx}"
+        if is_no_nl:
+            frag_ref = f"{thm}_f{idx}"
+            lines.append(
+                f"private def {frag_ref} : List Char := {_lean_char_list_lit(frag_rev)}"
+            )
+            lines.append(
+                f"private def {state_ref} : BrLaw.Evidencia.CursorNormaAlvo := "
+                f"{{ curFragsRev := {frag_ref} :: {prev_cursor_expr}.curFragsRev, "
+                f"charCount := {char_count}, lineCount := {line_count}, "
+                f"prevRefArt := {_lean_bool(prev_ref_art)}, "
+                f"prevTailWords := {_lean_str_list_lit(prev_tail_words)}, "
+                f"vigAguardando := {_lean_bool(vig_ag)}, "
+                f"vigTemAncora := {_lean_bool(vig_anc)}, "
+                f"vigUltimaDangling := {_lean_bool(vig_dang)} }}"
+            )
+            lines.append(
+                f"private theorem {thm}_p{idx} : "
+                f"BrLaw.Evidencia.escanearParteNormaAlvo {prev_cursor_expr} {chunk_refs[idx]} = "
+                f"some ({state_ref}, []) :=\n"
+                f"  BrLaw.Evidencia.escanearParteNormaAlvo_sem_quebra "
+                f"(st := {prev_cursor_expr}) (p := {chunk_refs[idx]}) "
+                f"(frag := {frag_ref}) (n := {len(frag_rev)}) "
+                f"(by decide +kernel) rfl (by decide)"
+            )
+        else:
+            lines.append(
+                f"private def {state_ref} : BrLaw.Evidencia.CursorNormaAlvo := "
+                f"{_lean_cursor_norma_alvo_lit(cursor)}"
+            )
+            emit_lit = ", ".join(_lean_linha_norma_alvo_lit(item) for item in emitidas)
+            lines.append(
+                f"private theorem {thm}_p{idx} : "
+                f"BrLaw.Evidencia.escanearParteNormaAlvo {prev_cursor_expr} {chunk_refs[idx]} = "
+                f"some ({state_ref}, [{emit_lit}]) := by decide +kernel"
+            )
+        prev_cursor_expr = state_ref
+
+    fim_lit = (
+        "none" if ultima is None else f"some ({_lean_linha_norma_alvo_lit(ultima)})"
+    )
+    lines.append(
+        f"private theorem {thm}_fim : "
+        f"BrLaw.Evidencia.finalizarScanNormaAlvo {prev_cursor_expr} = "
+        f"some ({fim_lit}) := by decide +kernel"
+    )
+
+    scan_chain = (
+        f"(BrLaw.Evidencia.escanearPartesNormaAlvo_nil_nonempty {prev_cursor_expr})"
+    )
+    for idx in range(len(steps) - 1, -1, -1):
+        scan_chain = (
+            f"(BrLaw.Evidencia.escanearPartesNormaAlvo_cons_nonempty "
+            f"{thm}_p{idx} (by decide) {scan_chain})"
+        )
 
     lines.append(
         f"theorem {thm} : {prop_expr} := by\n"

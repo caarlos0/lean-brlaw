@@ -57,6 +57,7 @@ _EVIDENCE_FAMILY = {
     "remissao_futura": "Remissoes",
     "revogacao_duplicada": "Remissoes",
     "remissao_artigo_revogado": "Remissoes",
+    "remissao_artigo_inexistente": "Remissoes",
     "remissao_dispositivo_duplicado": "Remissoes",
     "hierarquia_normativa": "Remissoes",
     "colisao_normativa_simultanea": "Remissoes",
@@ -67,7 +68,6 @@ VERIFIED_CATEGORIES = frozenset(_EVIDENCE_FAMILY) | {"quorum_insuficiente"}
 
 _RULE_ONLY_FAMILY = {
     "credito_adicional_sem_fonte_ou_ilimitado": "Valores",
-    "remissao_artigo_inexistente": "Remissoes",
 }
 
 
