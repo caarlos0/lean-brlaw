@@ -741,6 +741,7 @@
     "cached": 5203,
     "pdftotext": 0,
     "pypdf": 0,
+    "sapl_ta": 0,
     "ocr": 0,
     "reocr": 0,
     "reocr_rejected": 0,
