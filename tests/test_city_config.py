@@ -38,7 +38,21 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.slug, "mcr")
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
-        self.assertEqual([c.slug for c in load_active_cities()], ["mcr", "sth"])
+        self.assertEqual([c.slug for c in load_active_cities()], ["mcr", "gua", "sth"])
+        gua = load_city("gua")
+        self.assertEqual(gua.slug, "gua")
+        self.assertEqual(gua.lean_module_prefix, "Gua")
+        self.assertEqual(gua.ibge, 4108809)
+        self.assertEqual(gua.source_label, "SAPL")
+        self.assertEqual(gua.source_url, "https://sapl.guaira.pr.leg.br/")
+        self.assertEqual(gua.sapl.base_url, "https://sapl.guaira.pr.leg.br")
+        self.assertEqual(gua.sapl.municipio, "Guaíra")
+        self.assertEqual(gua.act_type_ids, (1, 2, 6, 8))
+        self.assertEqual(gua.default_act_type_id, 2)
+        self.assertEqual(gua.organic_law_source_id, 1704)
+        self.assertEqual(gua.organic_law_amendment_ids, (1401, 1294, 1293, 1292, 1291))
+        self.assertEqual(len(gua.legislaturas), 18)
+        self.assertEqual(len(gua.prefeitos), 14)
         self.assertEqual(city.ibge, 4114609)
         self.assertEqual(city.source_label, "SAPL")
         self.assertEqual(
@@ -72,7 +86,7 @@ class TestCityConfig(unittest.TestCase):
 
     def test_malformed_registry_is_rejected_before_selection(self) -> None:
         override = REGISTRY.split("[[cities.mcr.date_overrides]]", 1)[1].split(
-            "[cities.sth]", 1
+            "[cities.gua]", 1
         )[0]
         cases = (
             (
@@ -216,7 +230,7 @@ class TestCityConfig(unittest.TestCase):
 
     def test_city_paths_isolate_overlapping_source_ids(self) -> None:
         mcr_section = REGISTRY[
-            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.sth]")
+            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.gua]")
         ]
         other_section = (
             mcr_section.replace("cities.mcr", "cities.alt")

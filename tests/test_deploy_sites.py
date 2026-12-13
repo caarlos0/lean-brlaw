@@ -39,6 +39,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -79,6 +80,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "gua"),
+                        "--project-name=gua-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "sth"),
                         "--project-name=sth-law-lean",
                     ],
@@ -106,6 +115,7 @@ class TestDeploySites(unittest.TestCase):
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -154,6 +164,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             # alt has index.html but is missing laws.json.
             _touch(sites_dir / "alt" / "index.html", "<html></html>")
@@ -178,6 +189,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
 
@@ -209,6 +221,7 @@ class TestDeploySites(unittest.TestCase):
             mock_run.assert_not_called()
             err = stderr.getvalue()
             self.assertIn("Missing catalog bundle for mcr", err)
+            self.assertIn("Missing catalog bundle for gua", err)
             self.assertIn("Missing catalog bundle for sth", err)
             self.assertIn("Missing catalog bundle for alt", err)
             self.assertIn("Missing hub bundle", err)
@@ -218,6 +231,7 @@ class TestDeploySites(unittest.TestCase):
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             stderr = io.StringIO()
@@ -240,6 +254,7 @@ class TestDeploySites(unittest.TestCase):
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             stderr = io.StringIO()
@@ -262,6 +277,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -269,6 +285,7 @@ class TestDeploySites(unittest.TestCase):
             results = [
                 subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=2),
+                subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=0),
                 subprocess.CompletedProcess(args=[], returncode=0),
             ]
@@ -286,7 +303,7 @@ class TestDeploySites(unittest.TestCase):
             self.assertEqual(mock_run.call_count, 2)
             self.assertEqual(
                 [call.args[0][-1] for call in mock_run.call_args_list],
-                ["--project-name=mcr-law-lean", "--project-name=sth-law-lean"],
+                ["--project-name=mcr-law-lean", "--project-name=gua-law-lean"],
             )
             self.assertIn("Wrangler deploy failed with exit code 2", stderr.getvalue())
 
@@ -297,6 +314,7 @@ class TestDeploySites(unittest.TestCase):
             sites_dir = root / "build" / "sites"
 
             _touch(sites_dir / "mcr" / "laws.json")
+            _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
