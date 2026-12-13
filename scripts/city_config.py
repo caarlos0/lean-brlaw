@@ -21,6 +21,7 @@ from scripts.legislaturas import (
     validate_legislaturas,
     validate_prefeitos,
 )
+from scripts.sources.mercedes_prefeitura import PrefeituraConfig
 from scripts.sources.sapl import SaplConfig
 
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "cities.toml"
@@ -109,9 +110,22 @@ class CityConfig:
     quality_place_anchors: frozenset[str]
     quorum_config: Path | None
     repo_url: str = DEFAULT_REPO_URL
+    adapter: str = "sapl"
+    prefeitura: PrefeituraConfig | None = None
 
     def __post_init__(self) -> None:
         _validate_slug(self.slug)
+
+    @property
+    def is_sapl_only(self) -> bool:
+        return self.adapter == "sapl"
+
+    @property
+    def allowed_source_urls(self) -> tuple[str, ...]:
+        urls = [self.sapl.base_url, self.source_url]
+        if self.prefeitura is not None:
+            urls.append(self.prefeitura.base_url)
+        return tuple(urls)
 
     @property
     def site_url(self) -> str:
@@ -268,14 +282,17 @@ def _planned_city(slug: str, raw: dict) -> PlannedCity:
 
 
 def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
-    row = _fields(raw, _ACTIVE, {"quorum_config": str, "repo_url": str}).copy()
+    row = _fields(
+        raw, _ACTIVE, {"prefeitura": dict, "quorum_config": str, "repo_url": str}
+    ).copy()
     if not re.fullmatch(r"[A-Z]{2}", row["uf"]):
         raise ValueError(f"Invalid UF: {row['uf']!r}")
     _url(row["source_url"], "source_url")
     if "repo_url" in row:
         row["repo_url"] = _url(row["repo_url"], "repo_url").rstrip("/")
-    if row.pop("adapter") != "sapl":
-        raise ValueError("Unsupported source adapter; expected sapl")
+    adapter = row["adapter"]
+    if adapter not in {"sapl", "prefeitura_sapl"}:
+        raise ValueError("Unsupported source adapter; expected sapl or prefeitura_sapl")
     if row["hostname"] != f"{slug}.lean.caarlos0.dev":
         raise ValueError(f"Invalid public hostname for {slug}")
     sapl = _fields(
@@ -309,6 +326,38 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         aliases[src_sigla.strip()] = dst_sigla.strip()
     sapl["tipo_sigla_aliases"] = MappingProxyType(aliases)
     row["sapl"] = SaplConfig(**sapl)
+    if adapter == "prefeitura_sapl":
+        if "prefeitura" not in row:
+            raise ValueError(
+                "adapter='prefeitura_sapl' requires [cities.<slug>.prefeitura]"
+            )
+        pref = _fields(
+            row["prefeitura"],
+            {
+                "base_url": str,
+                "catalog_path": str,
+                "category": str,
+                "lc_subcategory_id": int,
+                "delay_seconds": float,
+            },
+            {"lom_subcategory_id": int},
+        )
+        _url(pref["base_url"], "Prefeitura base_url", base=True)
+        if not pref["catalog_path"].startswith("/"):
+            raise ValueError("Prefeitura catalog_path must start with '/'")
+        if pref["lc_subcategory_id"] <= 0:
+            raise ValueError("Invalid Prefeitura lc_subcategory_id")
+        if "lom_subcategory_id" in pref and pref["lom_subcategory_id"] <= 0:
+            raise ValueError("Invalid Prefeitura lom_subcategory_id")
+        if not math.isfinite(pref["delay_seconds"]) or pref["delay_seconds"] < 0:
+            raise ValueError("Invalid Prefeitura delay_seconds")
+        row["prefeitura"] = PrefeituraConfig(**pref)
+    else:
+        if "prefeitura" in row:
+            raise ValueError(
+                "prefeitura config is only valid for adapter='prefeitura_sapl'"
+            )
+        row["prefeitura"] = None
     act_types = _unique_values(row["act_type_ids"], int, "act_type_ids")
     if row["default_act_type_id"] not in act_types:
         raise ValueError("default_act_type_id must be in act_type_ids")
