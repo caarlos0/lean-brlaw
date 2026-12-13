@@ -1765,6 +1765,222 @@ III - terceiro.
         )
         self.assertEqual((r3.artigo, r3.paragrafo, r3.inciso), (200, 0, 900))
 
+    def test_wave1_structural_duplicates_positive_and_negative(self) -> None:
+        def _run_cats(
+            text: str, categoria: str, norm_id: int
+        ) -> list[tuple[int, dict, str]]:
+            meta = self._mk_meta(norm_id)
+            achados, _ = analyze_corpus([meta], {meta.urn: parse_norma_text(text)})
+            return [
+                (a.artigo, a.payload, a.extracao)
+                for a in achados
+                if a.categoria == categoria
+            ]
+
+        # 1. alinea_duplicada: OCR inciso boundary 'Il -' / 'Vl -' vs genuine duplicate
+        self.assertEqual(
+            _run_cats(
+                "Art. 1º Lista:\n"
+                "I - primeiro:\n"
+                "a) item a;\n"
+                "b) item b;\n"
+                "Il - segundo (OCR):\n"
+                "a) item a2;\n"
+                "b) item b2.\n",
+                "alinea_duplicada",
+                801,
+            ),
+            [],
+        )
+        ali_pos = _run_cats(
+            "Art. 1º Lista:\nI - primeiro:\na) um;\nb) dois;\nb) dois dup.\n",
+            "alinea_duplicada",
+            802,
+        )
+        self.assertEqual(len(ali_pos), 1)
+        self.assertEqual(ali_pos[0][1]["duplicados"], [200])
+        self.assertEqual(ali_pos[0][2], "verificada_no_kernel")
+
+        # 2. inciso_duplicado: OCR paragraph/article boundaries, ambiguous single-letter ')',
+        # and narrower-claim genuine duplicate X alongside ambiguous 'I)'
+        long_gap = "Linha intermediaria.\n" * 260
+        for idx, text in enumerate(
+            [
+                (
+                    "Art. 1º Caput:\nIV - quarto;\n"
+                    f"{long_gap}"
+                    "8 1º Paragrafo OCR:\nIV - quarto do paragrafo.\n"
+                ),
+                (
+                    "Art. 1º Caput:\nIV - quarto;\n"
+                    f"{long_gap}"
+                    "$ 2º Paragrafo cifrao:\nIV - quarto do paragrafo.\n"
+                ),
+                (
+                    "Art. 167. Caput:\nIV - quarto;\n"
+                    "Ar. 168. Outro artigo OCR:\nIV - quarto de outro artigo.\n"
+                ),
+                (
+                    "Art. 6º Caput:\nI - um;\nII - dois;\n"
+                    "Art. 6ºA Sem hifen:\nI - um;\nII - dois.\n"
+                ),
+                ("Art. 5º Quadro:\nD) opcao 1;\nII - dois;\nD) opcao 2.\n"),
+            ],
+            start=810,
+        ):
+            with self.subTest(inciso_neg=idx):
+                self.assertEqual(_run_cats(text, "inciso_duplicado", idx), [])
+
+        inc_pos = _run_cats(
+            "Art. 54. Competencias:\n"
+            "I - primeiro;\n"
+            "II - segundo:\n"
+            "I) subitem ambiguo;\n"
+            "X - decimo;\n"
+            "X - decimo duplicado.\n",
+            "inciso_duplicado",
+            820,
+        )
+        self.assertEqual(len(inc_pos), 1)
+        self.assertEqual(inc_pos[0][1]["duplicados"], [1000])
+        self.assertEqual(inc_pos[0][2], "verificada_no_kernel")
+
+        # 3. paragrafo_duplicado: mid-line two-column 'Art. 9°' & omissis vs genuine duplicate
+        self.assertEqual(
+            _run_cats(
+                "Art. 8º Primeiro artigo.\n"
+                "§ 1º Primeiro paragrafo.\n"
+                f"{long_gap}"
+                "Texto coluna esquerda.  Art. 9° Segundo artigo em coluna:\n"
+                "§ 1º Primeiro paragrafo do art. 9.\n",
+                "paragrafo_duplicado",
+                830,
+            ),
+            [],
+        )
+        self.assertEqual(
+            _run_cats(
+                "Art. 26. (...)\n§ 4º Texto alterado.\n"
+                "АП. 35 - (...)\n§ 4º Texto de outro artigo.\n",
+                "paragrafo_duplicado",
+                831,
+            ),
+            [],
+        )
+        par_pos = _run_cats(
+            "Art. 1º Caput.\n§ 1º Primeiro.\n§ 1º Primeiro dup.\n",
+            "paragrafo_duplicado",
+            832,
+        )
+        self.assertEqual(len(par_pos), 1)
+        self.assertEqual(par_pos[0][1]["duplicados"], [100])
+        self.assertEqual(par_pos[0][2], "verificada_no_kernel")
+
+        # 4. paragrafo_unico_com_numerado: wrapped citation, two-column/OCR boundary,
+        # plural amendment block, and narrower-claim strict heading decode (§ 1° - A / § 2° - O)
+        for idx, text in enumerate(
+            [
+                (
+                    "Art. 8º O disposto (Art. 8°,\n"
+                    "Parágrafo único e Art. 50 da LRF) aplica-se:\n"
+                    "§ 2º Segundo paragrafo.\n"
+                ),
+                (
+                    "Art. 15. Fica acrescido de\n"
+                    "parágrafo único.\n"
+                    "§ 2º Segundo paragrafo.\n"
+                ),
+                (
+                    "Art. 4º Caput.\n"
+                    "Parágrafo único. Unico do art 4.\n"
+                    f"{long_gap}"
+                    "Coluna esquerda.  Art. 5° Caput do art 5:\n"
+                    "§ 1º Primeiro do art 5.\n"
+                ),
+                (
+                    "Art. 78. Caput.\n"
+                    "Parágrafo único. Unico.\n"
+                    "Art, 79 Outro artigo OCR:\n"
+                    "§ 1º Primeiro do art 79.\n"
+                ),
+                (
+                    "Art. 1º Os dispositivos abaixo passam a vigorar com as seguintes redações:\n"
+                    "Parágrafo único. Unico transcrito.\n"
+                    "§ 1º Primeiro transcrito.\n"
+                ),
+            ],
+            start=840,
+        ):
+            with self.subTest(par_unico_neg=idx):
+                self.assertEqual(
+                    _run_cats(text, "paragrafo_unico_com_numerado", idx), []
+                )
+
+        par_conf_pos = _run_cats(
+            "Art. 32. Caput.\n"
+            "Parágrafo único. Primeiro.\n"
+            "§ 1° - A regra inicial.\n"
+            "§ 2° - O prazo final.\n",
+            "paragrafo_unico_com_numerado",
+            850,
+        )
+        self.assertEqual(len(par_conf_pos), 1)
+        self.assertEqual(par_conf_pos[0][1]["paragrafos"], [1, 100, 200])
+        self.assertEqual(par_conf_pos[0][2], "verificada_no_kernel")
+
+        # 5. numeracao_duplicada: plural amendment, omissis, lowercase OCR suffix,
+        # 2-digit OCR ordinal misread vs genuine duplicate
+        for idx, text in enumerate(
+            [
+                (
+                    "Art. 1º Os dispositivos passam a vigorar com as seguintes redações:\n"
+                    "Art. 9° Redacao A.\n"
+                    "Art. 9° Redacao B.\n"
+                ),
+                (
+                    "Art. 1º Altera a lei.\n"
+                    "Art. 7° - ...\n"
+                    "Art. 2º Disposicao.\n"
+                    "Art. 7° Disposicao real.\n"
+                ),
+                (
+                    "Art. 12-H. Oitavo.\n"
+                    "Art. 12-l. Nono com OCR minusculo.\n"
+                    "Art. 12. Artigo doze real.\n"
+                ),
+                (
+                    "Art. 19 Primeiro OCR.\n"
+                    "Art. 22 Segundo OCR.\n"
+                    "Art. 10. Dez.\nArt. 11. Onze.\nArt. 12. Doze.\n"
+                    "Art. 13. Treze.\nArt. 14. Quatorze.\nArt. 15. Quinze.\n"
+                    "Art. 16. Dezesseis.\nArt. 17. Dezessete.\nArt. 18. Dezoito.\n"
+                    "Art. 19. Dezenove.\nArt. 20. Vinte.\nArt. 21. Vinte e um.\n"
+                    "Art. 22. Vinte e dois.\n"
+                ),
+            ],
+            start=860,
+        ):
+            with self.subTest(num_dup_neg=idx):
+                self.assertEqual(_run_cats(text, "numeracao_duplicada", idx), [])
+
+        num_pos = _run_cats(
+            "Art. 1º Um.\nArt. 2º Dois.\nArt. 2º Dois duplicado.\n",
+            "numeracao_duplicada",
+            870,
+        )
+        self.assertEqual(len(num_pos), 1)
+        self.assertEqual(num_pos[0][1]["duplicados"], [200])
+        self.assertEqual(num_pos[0][2], "verificada_no_kernel")
+
+        num_suffix_pos = _run_cats(
+            "Art. 1º Um.\nArt. 2º-A Dois A.\nArt. 2º-A Dois A duplicado.\n",
+            "numeracao_duplicada",
+            871,
+        )
+        self.assertEqual(len(num_suffix_pos), 1)
+        self.assertEqual(num_suffix_pos[0][1]["duplicados"], [201])
+        self.assertEqual(num_suffix_pos[0][2], "verificada_no_kernel")
+
     def test_generate_site_origin_law_id_and_deeplinks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -2815,7 +3031,9 @@ III - terceiro.
             "recorte_estrutural", [ev.papel for ev in f_lines[0].evidencias]
         )
 
-        # 3. paragrafo_unico_com_numerado split across two occurrences of Art. 1º fails closed
+        # 3. paragrafo_unico_com_numerado split across two occurrences of Art. 1º is not merged;
+        # the strict verifier also rejects the multi-article slice, and an oversize single-occurrence
+        # coexistence still fails closed without recorte_estrutural.
         meta_split = self._mk_meta(7206, data="2024-06-15", ano=2024)
         txt_split = (
             "Art. 1º Primeira.\nParágrafo único. Único.\n"
@@ -2827,10 +3045,27 @@ III - terceiro.
         f_split = [
             a for a in ach_split if a.categoria == "paragrafo_unico_com_numerado"
         ]
-        self.assertEqual(len(f_split), 1)
-        self.assertEqual(f_split[0].extracao, "nao_verificada")
+        self.assertEqual(f_split, [])
+        self.assertFalse(
+            verify_coexistencia_paragrafo_unico_strict(txt_split, [1, 100])
+        )
+
+        meta_par_big = self._mk_meta(7208, data="2024-06-15", ano=2024)
+        txt_par_big = (
+            "Art. 1º Caput.\nParágrafo único. Único.\n"
+            + ("linha intermediaria\n" * 260)
+            + "§ 1º Numerado.\n"
+        )
+        ach_par_big, _ = analyze_corpus(
+            [meta_par_big], {meta_par_big.urn: parse_norma_text(txt_par_big)}
+        )
+        f_par_big = [
+            a for a in ach_par_big if a.categoria == "paragrafo_unico_com_numerado"
+        ]
+        self.assertEqual(len(f_par_big), 1)
+        self.assertEqual(f_par_big[0].extracao, "nao_verificada")
         self.assertNotIn(
-            "recorte_estrutural", [ev.papel for ev in f_split[0].evidencias]
+            "recorte_estrutural", [ev.papel for ev in f_par_big[0].evidencias]
         )
 
         # 3b. Malformed alínea heading (`b)Dois;`) between `a)` and `c)` must fail closed

@@ -26,10 +26,6 @@ theorem ali_dup_ae925cf8bee74c06 : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 ali_dup_ae925cf8bee74c06_fim (by decide +kernel)
 
--- LO 5457/2023 | nao_verificada | Alínea duplicada em Art. 12-C, parágrafo único, inciso V: b), c), d), e), f)
-def ali_dup_c3774a439f18a90b_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "alinea_duplicada_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457", sourceId := 11032, snapshot := "txt/11032.txt", sha256 := "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186", trechoExato := "b) tenha participado de eventos/competições esportivas oficiais em", inicio := 15759, fim := 15825, linhaInicio := 265, linhaFim := 265, ponteiroJson := "" }, { papel := "alinea_duplicada_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457", sourceId := 11032, snapshot := "txt/11032.txt", sha256 := "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186", trechoExato := "b) tenha integrado a Seleção Nacional de sua modalidade no ano", inicio := 17344, fim := 17406, linhaInicio := 293, linhaFim := 293, ponteiroJson := "" }]
-theorem ali_dup_c3774a439f18a90b : BrLaw.Evidencia.RegraSobreDadosExtraidos ali_dup_c3774a439f18a90b_evidencias (BrLaw.todosDuplicados [100, 200, 300, 400, 500, 600, 200, 300, 400, 500, 600] [200, 300, 400, 500, 600] = true) := by decide +kernel
-
 -- LO 4772/2015 | verificada_no_kernel | Alínea duplicada em Art. 32, inciso I: a)
 private def ali_dup_d9f74ccbf2705356_c0 : String := "a) conceder qualquer tipo de vantagens que aumente a despesa;\nb) conceder gratificação a qualquer título;\nc) aumento salarial, salvo se for em decorrência de sentença judicial,\n"
 private def ali_dup_d9f74ccbf2705356_c1 : String := "de lei ou contrato, ressalvada a revisão geral anual;\na) criar cargo, emprego ou função;"

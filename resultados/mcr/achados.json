@@ -3662,71 +3662,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "7ee075f0da2b5c74",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-06-13;5595",
-    "norma_origem": "LO 5595/2025",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11422",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-06-13;5595",
-    "norma_alvo": "LO 5595/2025",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11422",
-    "artigo": 1200,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 12: IV, V",
-    "trecho": "teresse ao SIM/POA. Art. 12. O infrator que descumprir as disposições previstas nesta Lei será punido em caráter administrativo. $ 1º Sem prejuízo da responsabi",
-    "teorema": "inc_dup_7ee075f0da2b5c74",
-    "payload": {
-      "sequencia": [
-        400,
-        500,
-        200,
-        400,
-        500,
-        600
-      ],
-      "duplicados": [
-        400,
-        500
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-06-13;5595",
-        "source_id": 11422,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11422",
-        "snapshot": "txt/11422.txt",
-        "sha256": "3e827ce4ebad4cfdaf38bbf476e403796e5703a83be3f598d2354aa6671dfdeb",
-        "trecho_exato": "IV - suspensão de atividade que cause risco ou ameaça de natureza",
-        "inicio": 8010,
-        "fim": 8075,
-        "linha_inicio": 187,
-        "linha_fim": 187,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-06-13;5595",
-        "source_id": 11422,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11422",
-        "snapshot": "txt/11422.txt",
-        "sha256": "3e827ce4ebad4cfdaf38bbf476e403796e5703a83be3f598d2354aa6671dfdeb",
-        "trecho_exato": "IV - desacato;",
-        "inicio": 8544,
-        "fim": 8558,
-        "linha_inicio": 198,
-        "linha_fim": 198,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "b739a0bb33d19ab1",
     "categoria": "formatacao_artigo_lc95",
     "grau": "provavel",
@@ -3781,69 +3716,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "f117f1eb8c2af694",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-29;5588",
-    "norma_origem": "LO 5588/2025",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11419",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-29;5588",
-    "norma_alvo": "LO 5588/2025",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11419",
-    "artigo": 200,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 2: IV, V",
-    "trecho": "9/05/2025 / Fls.02) Art. 2º A adesão ao programa REFIS 2025 será realizada mediante requerimento expresso, apresentado ao Município, pelo contribuinte, seu rep",
-    "teorema": "inc_dup_f117f1eb8c2af694",
-    "payload": {
-      "sequencia": [
-        400,
-        500,
-        400,
-        500
-      ],
-      "duplicados": [
-        400,
-        500
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-29;5588",
-        "source_id": 11419,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11419",
-        "snapshot": "txt/11419.txt",
-        "sha256": "b7bfaa7f805298df01fcf79e59241b293cb6cd29e69b19baa9788f8508881bef",
-        "trecho_exato": "IV- Parcelamento em até 24 (vinte e quatro) parcelas com vencimentos",
-        "inicio": 4075,
-        "fim": 4143,
-        "linha_inicio": 85,
-        "linha_fim": 85,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-29;5588",
-        "source_id": 11419,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11419",
-        "snapshot": "txt/11419.txt",
-        "sha256": "b7bfaa7f805298df01fcf79e59241b293cb6cd29e69b19baa9788f8508881bef",
-        "trecho_exato": "IV — A expressa renúncia a qualquer forma de impugnação ou de recurso",
-        "inicio": 8160,
-        "fim": 8229,
-        "linha_inicio": 160,
-        "linha_fim": 160,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -4140,70 +4012,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "03b3b417bd8aa39b",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-    "norma_origem": "LO 5577/2025",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-    "norma_alvo": "LO 5577/2025",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-    "artigo": 16700,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 167: IV",
-    "trecho": "8/05/2025 / Fls.24) Art. 167. Compete ao Departamento de Promoção da Cultura: | — assessorar o Secretário na definição dos planos, programas e projetos setori",
-    "teorema": "inc_dup_03b3b417bd8aa39b",
-    "payload": {
-      "sequencia": [
-        400,
-        600,
-        900,
-        1000,
-        400,
-        500
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-        "source_id": 11397,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-        "snapshot": "txt/11397.txt",
-        "sha256": "dc7dabc3cd25adb7fccad159101b78eb82a711191233a3d9fe9a0366393ba3c1",
-        "trecho_exato": "IV — submeter à aprovação do Secretário(a) a programação de trabalho",
-        "inicio": 63504,
-        "fim": 63572,
-        "linha_inicio": 1520,
-        "linha_fim": 1520,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-        "source_id": 11397,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-        "snapshot": "txt/11397.txt",
-        "sha256": "dc7dabc3cd25adb7fccad159101b78eb82a711191233a3d9fe9a0366393ba3c1",
-        "trecho_exato": "IV - mapear as manifestações culturais e artísticas da comunidade,",
-        "inicio": 64548,
-        "fim": 64614,
-        "linha_inicio": 1549,
-        "linha_fim": 1549,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "7329eba4266a6c59",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
@@ -4288,92 +4096,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "63dd8841a670c3e7",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-    "norma_origem": "LO 5577/2025",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-    "norma_alvo": "LO 5577/2025",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-    "artigo": 16806,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 168-F: IV, V, VI, VII",
-    "trecho": "vidades correlatas. Art. 168-F. Compete ao Departamento do Teatro | - promover, organizar e coordenar as atividades teatrais no município, incentivando a formaç",
-    "teorema": "inc_dup_63dd8841a670c3e7",
-    "payload": {
-      "sequencia": [
-        400,
-        500,
-        400,
-        600,
-        700,
-        400,
-        500,
-        600,
-        700,
-        800
-      ],
-      "duplicados": [
-        400,
-        500,
-        600,
-        700
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-        "source_id": 11397,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-        "snapshot": "txt/11397.txt",
-        "sha256": "dc7dabc3cd25adb7fccad159101b78eb82a711191233a3d9fe9a0366393ba3c1",
-        "trecho_exato": "IV - estimular a formação de artistas e técnicos ligados às artes cênicas;",
-        "inicio": 77091,
-        "fim": 77165,
-        "linha_inicio": 1895,
-        "linha_fim": 1895,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-        "source_id": 11397,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-        "snapshot": "txt/11397.txt",
-        "sha256": "dc7dabc3cd25adb7fccad159101b78eb82a711191233a3d9fe9a0366393ba3c1",
-        "trecho_exato": "IV - supervisionar a logística e a infraestrutura necessária para a realização",
-        "inicio": 77585,
-        "fim": 77663,
-        "linha_inicio": 1904,
-        "linha_fim": 1904,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_3",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-05-08;5577",
-        "source_id": 11397,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11397",
-        "snapshot": "txt/11397.txt",
-        "sha256": "dc7dabc3cd25adb7fccad159101b78eb82a711191233a3d9fe9a0366393ba3c1",
-        "trecho_exato": "IV - coordenar a captação de recursos por meio de editais, parcerias e",
-        "inicio": 78378,
-        "fim": 78448,
-        "linha_inicio": 1918,
-        "linha_fim": 1918,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -6212,238 +5934,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "88120380f10d1f46",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-    "norma_origem": "LO 5457/2023",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-    "norma_alvo": "LO 5457/2023",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-    "artigo": 1203,
-    "paragrafo": 1,
-    "detalhe": "Art. 12-C declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 12-C. A Secretaria Municipal de Esporte e Lazer nomeará uma | Parágrafo único. A Secretaria de Esporte e Lazer poderá se valer do | § 1º Os valores fixados nesta Lei serão corrigidos anualmente pelo INPC.",
-    "teorema": "par_conf_88120380f10d1f46",
-    "payload": {
-      "paragrafos": [
-        1,
-        100,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "Art. 12-C. A Secretaria Municipal de Esporte e Lazer nomeará uma",
-        "inicio": 8345,
-        "fim": 8409,
-        "linha_inicio": 152,
-        "linha_fim": 152,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "Parágrafo único. A Secretaria de Esporte e Lazer poderá se valer do",
-        "inicio": 8693,
-        "fim": 8760,
-        "linha_inicio": 157,
-        "linha_fim": 157,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "§ 1º Os valores fixados nesta Lei serão corrigidos anualmente pelo INPC.",
-        "inicio": 19910,
-        "fim": 19982,
-        "linha_inicio": 333,
-        "linha_fim": 333,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "§ 2° A concessão de Bolsa-Atleta em qualquer de suas categorias à",
-        "inicio": 19983,
-        "fim": 20048,
-        "linha_inicio": 334,
-        "linha_fim": 334,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "4d27c81092de2a7e",
-    "categoria": "numeracao_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-    "norma_origem": "LO 5457/2023",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-    "norma_alvo": "LO 5457/2023",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-    "artigo": 1200,
-    "paragrafo": 0,
-    "detalhe": "Artigo duplicado: Art. 12",
-    "trecho": "Art. 12-l. Como condicionantes para permanência no Programa Boisa- | Art. 12. Esta lei entrará em vigor na data de sua pubiicação, ficando",
-    "teorema": "dup_4d27c81092de2a7e",
-    "payload": {
-      "artigos_ordem": [
-        100,
-        300,
-        1201,
-        1202,
-        1203,
-        1205,
-        1206,
-        1208,
-        1200,
-        1212,
-        1213,
-        1100,
-        1200
-      ],
-      "duplicados": [
-        1200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "Art. 12-l. Como condicionantes para permanência no Programa Boisa-",
-        "inicio": 21648,
-        "fim": 21714,
-        "linha_inicio": 361,
-        "linha_fim": 361,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "Art. 12. Esta lei entrará em vigor na data de sua pubiicação, ficando",
-        "inicio": 26853,
-        "fim": 26922,
-        "linha_inicio": 446,
-        "linha_fim": 446,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "c3774a439f18a90b",
-    "categoria": "alinea_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-    "norma_origem": "LO 5457/2023",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-    "norma_alvo": "LO 5457/2023",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-    "artigo": 1203,
-    "paragrafo": 1,
-    "detalhe": "Alínea duplicada em Art. 12-C, parágrafo único, inciso V: b), c), d), e), f)",
-    "trecho": "crita nesta alínea. V - Bolsa-Atleta Nacional, no valor mensal de até R$ 1.200,00 (um mil e duzentos reais), destinada ao atleta/paratleta com idade mínima de 1",
-    "teorema": "ali_dup_c3774a439f18a90b",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        200,
-        300,
-        400,
-        500,
-        600
-      ],
-      "duplicados": [
-        200,
-        300,
-        400,
-        500,
-        600
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "alinea_duplicada_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "b) tenha participado de eventos/competições esportivas oficiais em",
-        "inicio": 15759,
-        "fim": 15825,
-        "linha_inicio": 265,
-        "linha_fim": 265,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "alinea_duplicada_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457",
-        "source_id": 11032,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11032",
-        "snapshot": "txt/11032.txt",
-        "sha256": "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186",
-        "trecho_exato": "b) tenha integrado a Seleção Nacional de sua modalidade no ano",
-        "inicio": 17344,
-        "fim": 17406,
-        "linha_inicio": 293,
-        "linha_fim": 293,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "19d7c19dfe349a1c",
     "categoria": "delegacao_decreto_reserva_legal",
     "grau": "certo",
@@ -6482,126 +5972,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "b6a6b4ba62353d1b",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-    "norma_origem": "LO 5449/2023",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-    "norma_alvo": "LO 5449/2023",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-    "artigo": 400,
-    "paragrafo": 1,
-    "detalhe": "Art. 4 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 4° A consulta para designação de Diretores para as Unidades de Ensino | Parágrafo único. O processo de consulta será supervisionado e coordenado | §1° A Comissão Consultiva Geral será formada por servidores efetivos",
-    "teorema": "par_conf_b6a6b4ba62353d1b",
-    "payload": {
-      "paragrafos": [
-        1,
-        100,
-        200,
-        400,
-        500
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-        "source_id": 10985,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-        "snapshot": "txt/10985.txt",
-        "sha256": "0adf4cb52258654933670ed5aa1d93df37ffbfaa424f2531cdcef4e104e83f9e",
-        "trecho_exato": "Art. 4° A consulta para designação de Diretores para as Unidades de Ensino",
-        "inicio": 1523,
-        "fim": 1597,
-        "linha_inicio": 24,
-        "linha_fim": 24,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-        "source_id": 10985,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-        "snapshot": "txt/10985.txt",
-        "sha256": "0adf4cb52258654933670ed5aa1d93df37ffbfaa424f2531cdcef4e104e83f9e",
-        "trecho_exato": "Parágrafo único. O processo de consulta será supervisionado e coordenado",
-        "inicio": 1980,
-        "fim": 2052,
-        "linha_inicio": 33,
-        "linha_fim": 33,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-        "source_id": 10985,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-        "snapshot": "txt/10985.txt",
-        "sha256": "0adf4cb52258654933670ed5aa1d93df37ffbfaa424f2531cdcef4e104e83f9e",
-        "trecho_exato": "§1° A Comissão Consultiva Geral será formada por servidores efetivos",
-        "inicio": 2384,
-        "fim": 2452,
-        "linha_inicio": 37,
-        "linha_fim": 37,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-        "source_id": 10985,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-        "snapshot": "txt/10985.txt",
-        "sha256": "0adf4cb52258654933670ed5aa1d93df37ffbfaa424f2531cdcef4e104e83f9e",
-        "trecho_exato": "§2° A Comissão Consultiva Local será composta por representantes dos",
-        "inicio": 2533,
-        "fim": 2601,
-        "linha_inicio": 39,
-        "linha_fim": 39,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-        "source_id": 10985,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-        "snapshot": "txt/10985.txt",
-        "sha256": "0adf4cb52258654933670ed5aa1d93df37ffbfaa424f2531cdcef4e104e83f9e",
-        "trecho_exato": "§4° Nos demais casos omissos, no que diz respeito ao número mínimo de",
-        "inicio": 3284,
-        "fim": 3353,
-        "linha_inicio": 48,
-        "linha_fim": 48,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-09-22;5449",
-        "source_id": 10985,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10985",
-        "snapshot": "txt/10985.txt",
-        "sha256": "0adf4cb52258654933670ed5aa1d93df37ffbfaa424f2531cdcef4e104e83f9e",
-        "trecho_exato": "§5° O Diretor em exercício na Instituição de Ensino encaminhará à Secretaria",
-        "inicio": 3491,
-        "fim": 3567,
-        "linha_inicio": 51,
-        "linha_fim": 51,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -7380,94 +6750,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "daa4e3fd3d17a2bf",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401",
-    "norma_origem": "LO 5401/2023",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10841",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401",
-    "norma_alvo": "LO 5401/2023",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10841",
-    "artigo": 2100,
-    "paragrafo": 1,
-    "detalhe": "Art. 21 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 21. O candidato classificado que, quando da publicação do Edital | Parágrafo único. O candidato poderá solicitar o deslocamento até o dia | § 1°. No estágio não  obrigatório de pós-graduação, além dos",
-    "teorema": "par_conf_daa4e3fd3d17a2bf",
-    "payload": {
-      "paragrafos": [
-        1,
-        100,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401",
-        "source_id": 10841,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10841",
-        "snapshot": "txt/10841.txt",
-        "sha256": "01708d82f93fd5aeea70e87c4ff68c09dd87d4d6e3480d896e99c85c8ca04c5c",
-        "trecho_exato": "Art. 21. O candidato classificado que, quando da publicação do Edital",
-        "inicio": 11576,
-        "fim": 11645,
-        "linha_inicio": 211,
-        "linha_fim": 211,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401",
-        "source_id": 10841,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10841",
-        "snapshot": "txt/10841.txt",
-        "sha256": "01708d82f93fd5aeea70e87c4ff68c09dd87d4d6e3480d896e99c85c8ca04c5c",
-        "trecho_exato": "Parágrafo único. O candidato poderá solicitar o deslocamento até o dia",
-        "inicio": 12167,
-        "fim": 12237,
-        "linha_inicio": 223,
-        "linha_fim": 223,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401",
-        "source_id": 10841,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10841",
-        "snapshot": "txt/10841.txt",
-        "sha256": "01708d82f93fd5aeea70e87c4ff68c09dd87d4d6e3480d896e99c85c8ca04c5c",
-        "trecho_exato": "§ 1°. No estágio não  obrigatório de pós-graduação, além dos",
-        "inicio": 13863,
-        "fim": 13923,
-        "linha_inicio": 247,
-        "linha_fim": 247,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401",
-        "source_id": 10841,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10841",
-        "snapshot": "txt/10841.txt",
-        "sha256": "01708d82f93fd5aeea70e87c4ff68c09dd87d4d6e3480d896e99c85c8ca04c5c",
-        "trecho_exato": "§2° Poderá ser contratado o candidato que completar 16 anos dentro",
-        "inicio": 14123,
-        "fim": 14189,
-        "linha_inicio": 251,
-        "linha_fim": 251,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "4c81a97b095fea66",
     "categoria": "paragrafo_unico_numerado",
     "grau": "provavel",
@@ -7981,94 +7263,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "71b8f8f341dfcabd",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-11-17;5381",
-    "norma_origem": "LO 5381/2022",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10762",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-11-17;5381",
-    "norma_alvo": "LO 5381/2022",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10762",
-    "artigo": 900,
-    "paragrafo": 1,
-    "detalhe": "Art. 9 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 9° As atividades ou encargos especiais não elencadas no art. 8° e no | parágrafo único, desta Lel. | § 1° As gratificações atribuídas com base neste artigo poderão ser",
-    "teorema": "par_conf_71b8f8f341dfcabd",
-    "payload": {
-      "paragrafos": [
-        1,
-        100,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-11-17;5381",
-        "source_id": 10762,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10762",
-        "snapshot": "txt/10762.txt",
-        "sha256": "3b8cac3d261c4d090b7320bcb02043a37bc1f055ec0ea4a074dca65893167714",
-        "trecho_exato": "Art. 9° As atividades ou encargos especiais não elencadas no art. 8° e no",
-        "inicio": 5971,
-        "fim": 6044,
-        "linha_inicio": 108,
-        "linha_fim": 108,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-11-17;5381",
-        "source_id": 10762,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10762",
-        "snapshot": "txt/10762.txt",
-        "sha256": "3b8cac3d261c4d090b7320bcb02043a37bc1f055ec0ea4a074dca65893167714",
-        "trecho_exato": "parágrafo único, desta Lel.",
-        "inicio": 6622,
-        "fim": 6649,
-        "linha_inicio": 117,
-        "linha_fim": 117,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-11-17;5381",
-        "source_id": 10762,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10762",
-        "snapshot": "txt/10762.txt",
-        "sha256": "3b8cac3d261c4d090b7320bcb02043a37bc1f055ec0ea4a074dca65893167714",
-        "trecho_exato": "§ 1° As gratificações atribuídas com base neste artigo poderão ser",
-        "inicio": 6335,
-        "fim": 6401,
-        "linha_inicio": 113,
-        "linha_fim": 113,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-11-17;5381",
-        "source_id": 10762,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10762",
-        "snapshot": "txt/10762.txt",
-        "sha256": "3b8cac3d261c4d090b7320bcb02043a37bc1f055ec0ea4a074dca65893167714",
-        "trecho_exato": "§ 2º A portaria de designação deverá mencionar, com clareza, a atividade",
-        "inicio": 6458,
-        "fim": 6530,
-        "linha_inicio": 115,
-        "linha_fim": 115,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "502fa39b48f78f3d",
     "categoria": "paragrafo_unico_com_numerado",
     "grau": "certo",
@@ -8185,69 +7379,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "4308961d1548b6b3",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-09-28;5372",
-    "norma_origem": "LO 5372/2022",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10737",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-09-28;5372",
-    "norma_alvo": "LO 5372/2022",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10737",
-    "artigo": 500,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 5: D",
-    "trecho": "CAS DO TERRENO (CT) Art. 5° A característica do terreno levará em consideração os seguintes elementos e respectivas siglas: CT = CTp x CTt x CTts x CTo 1 - Pedo",
-    "teorema": "inc_dup_4308961d1548b6b3",
-    "payload": {
-      "sequencia": [
-        50000,
-        200,
-        300,
-        400,
-        50000
-      ],
-      "duplicados": [
-        50000
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-09-28;5372",
-        "source_id": 10737,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10737",
-        "snapshot": "txt/10737.txt",
-        "sha256": "0bd17278e5ebe36991bf5b42ef25c2db1e23e0426cfb93c1e1857c33425cb893",
-        "trecho_exato": "D)  Terreno inundável - 0,60;",
-        "inicio": 1683,
-        "fim": 1712,
-        "linha_inicio": 41,
-        "linha_fim": 41,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-09-28;5372",
-        "source_id": 10737,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10737",
-        "snapshot": "txt/10737.txt",
-        "sha256": "0bd17278e5ebe36991bf5b42ef25c2db1e23e0426cfb93c1e1857c33425cb893",
-        "trecho_exato": "D)  Não edificado 1,0;",
-        "inicio": 2311,
-        "fim": 2333,
-        "linha_inicio": 61,
-        "linha_fim": 61,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -9505,69 +8636,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "f93e1c8dca9134de",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-14;5302",
-    "norma_origem": "LO 5302/2021",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10499",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-14;5302",
-    "norma_alvo": "LO 5302/2021",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10499",
-    "artigo": 4000,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 40: I",
-    "trecho": "istração Municipal. Art. 40. Compete à Divisão de Desenvolvimento e Inovação em TI: I - No setor de Sistema de Informação: a) coordenar o planejamento estratégi",
-    "teorema": "inc_dup_f93e1c8dca9134de",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        100
-      ],
-      "duplicados": [
-        100
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-14;5302",
-        "source_id": 10499,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10499",
-        "snapshot": "txt/10499.txt",
-        "sha256": "99c94f7f2c63b3af71d341b774e6dc5563e4c99be272c613df135d5feacfb0a9",
-        "trecho_exato": "I - No setor de Sistema de Informação:",
-        "inicio": 54228,
-        "fim": 54266,
-        "linha_inicio": 1034,
-        "linha_fim": 1034,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-12-14;5302",
-        "source_id": 10499,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10499",
-        "snapshot": "txt/10499.txt",
-        "sha256": "99c94f7f2c63b3af71d341b774e6dc5563e4c99be272c613df135d5feacfb0a9",
-        "trecho_exato": "I) coordenar a manutenção corretiva e evolutiva dos sistemas de",
-        "inicio": 58780,
-        "fim": 58843,
-        "linha_inicio": 1116,
-        "linha_fim": 1116,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -11146,66 +10214,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "f39bcedc3cbb844e",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-03-24;5231",
-    "norma_origem": "LO 5231/2021",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10270",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-03-24;5231",
-    "norma_alvo": "LO 5231/2021",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10270",
-    "artigo": 300,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 3: IV",
-    "trecho": "do fim do mandato. Art. 3º Os membros do Conselho previstos no Art. 2º, observados os impedimentos dispostos no Art. 4º, serão indicados até 20 (vinte) dias a",
-    "teorema": "inc_dup_f39bcedc3cbb844e",
-    "payload": {
-      "sequencia": [
-        400,
-        400
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-03-24;5231",
-        "source_id": 10270,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10270",
-        "snapshot": "txt/10270.txt",
-        "sha256": "82bd89417e9d9eca2f4a7b9c074b41959883ec58f09933b58a7516df6c5c17cc",
-        "trecho_exato": "IV — nos casos de organizações da sociedade civil, em processo eletivo",
-        "inicio": 3361,
-        "fim": 3431,
-        "linha_inicio": 91,
-        "linha_fim": 91,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-03-24;5231",
-        "source_id": 10270,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10270",
-        "snapshot": "txt/10270.txt",
-        "sha256": "82bd89417e9d9eca2f4a7b9c074b41959883ec58f09933b58a7516df6c5c17cc",
-        "trecho_exato": "IV — desenvolver atividades relacionadas à educação ou ao controle social",
-        "inicio": 4031,
-        "fim": 4104,
-        "linha_inicio": 107,
-        "linha_fim": 107,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "b738ec5e6a676680",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
@@ -11566,157 +10574,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "273b984dfc5a68ad",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-    "norma_origem": "LO 5222/2021",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-    "norma_alvo": "LO 5222/2021",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-    "artigo": 1400,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 14: IV, V, VI",
-    "trecho": "2/02/2021 / Fls.05) Art. 14. Os cargos de Chefia, Direção e Assessoramento, na Administração Direta do Município de Marechal Cândido Rondon, serão assim distrib",
-    "teorema": "inc_dup_273b984dfc5a68ad",
-    "payload": {
-      "sequencia": [
-        400,
-        400,
-        500,
-        400,
-        100,
-        500,
-        400,
-        400,
-        500,
-        600,
-        400,
-        500,
-        600,
-        400,
-        500,
-        500
-      ],
-      "duplicados": [
-        400,
-        500,
-        600
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 02 (dois) cargos de Assessores de Secretaria.",
-        "inicio": 9242,
-        "fim": 9292,
-        "linha_inicio": 222,
-        "linha_fim": 222,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 10 (dez) cargos de Chefe de Coordenação Regional.",
-        "inicio": 9519,
-        "fim": 9573,
-        "linha_inicio": 228,
-        "linha_fim": 228,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_3",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 02 (dois) cargos de Assessor de Secretaria (setor de recursos humanos e",
-        "inicio": 10370,
-        "fim": 10446,
-        "linha_inicio": 243,
-        "linha_fim": 243,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_4",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 02 (dois) cargos de Assessor de Secretaria;",
-        "inicio": 12185,
-        "fim": 12233,
-        "linha_inicio": 282,
-        "linha_fim": 282,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_5",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 02 (dois) cargos de Chefe de Setor (setor de fomento à agricultura e",
-        "inicio": 12706,
-        "fim": 12779,
-        "linha_inicio": 296,
-        "linha_fim": 296,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_6",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 03 (três) cargos de Chefe de Setor (setor de manutenção de máquinas",
-        "inicio": 13747,
-        "fim": 13819,
-        "linha_inicio": 316,
-        "linha_fim": 316,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_7",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-02-02;5222",
-        "source_id": 10239,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10239",
-        "snapshot": "txt/10239.txt",
-        "sha256": "bc308ca470ff965deb95d71fe3f675ed25d125b64e7adafbdb8d7431c192499d",
-        "trecho_exato": "IV — 083 (três) cargos de Chefe de Setor (setor de planejamento e sistema de",
-        "inicio": 14232,
-        "fim": 14308,
-        "linha_inicio": 325,
-        "linha_fim": 325,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -14571,70 +13428,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "a0ec4227b1ef20eb",
-    "categoria": "paragrafo_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-12-21;5103",
-    "norma_origem": "LO 5103/2018",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9662",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-12-21;5103",
-    "norma_alvo": "LO 5103/2018",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9662",
-    "artigo": 800,
-    "paragrafo": 100,
-    "detalhe": "Parágrafo duplicado em Art. 8: § 1º, § 2º",
-    "trecho": "DIDO RONDON - PROEM Art. 8° O orçamento da Fundação Promotora de Eventos de Marechal Cândido Rondon para o exercício de 2019 estima a receita própria em R$ 430.",
-    "teorema": "par_dup_a0ec4227b1ef20eb",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        100,
-        200,
-        300
-      ],
-      "duplicados": [
-        100,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "paragrafo_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-12-21;5103",
-        "source_id": 9662,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9662",
-        "snapshot": "txt/9662.txt",
-        "sha256": "d7e1d4cb0a672ad7df5dcc78f4820b9584551218eaa779e141206a5de8057b84",
-        "trecho_exato": "§ 1° A receita será realizada mediante arrecadação de rendas e",
-        "inicio": 12219,
-        "fim": 12281,
-        "linha_inicio": 286,
-        "linha_fim": 286,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-12-21;5103",
-        "source_id": 9662,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9662",
-        "snapshot": "txt/9662.txt",
-        "sha256": "d7e1d4cb0a672ad7df5dcc78f4820b9584551218eaa779e141206a5de8057b84",
-        "trecho_exato": "§ 1° A utilização dos recursos da Reserva de Contingência será feita por ato",
-        "inicio": 13960,
-        "fim": 14036,
-        "linha_inicio": 329,
-        "linha_fim": 329,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "b8eaf2216a1aea0b",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
@@ -16348,7 +15141,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "72f8a1a6eca7611d",
+    "id": "7a1f4c0d8f732417",
     "categoria": "paragrafo_unico_com_numerado",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-03-16;5023",
@@ -16361,12 +15154,12 @@
     "paragrafo": 1,
     "detalhe": "Art. 32 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
     "trecho": "Art. 32. Compete ao Conselho Tutelar o exercício das atribuições previstas | Parágrafo único - A competência do Conselho Tutelar será determinada: | § 1° - Nos casos de ato infracional praticado por criança, será competente",
-    "teorema": "par_conf_72f8a1a6eca7611d",
+    "teorema": "par_conf_7a1f4c0d8f732417",
     "payload": {
       "paragrafos": [
         1,
         100,
-        215
+        200
       ]
     },
     "evidencia": "kernel_verified",
@@ -16430,9 +15223,24 @@
         "linha_inicio": 527,
         "linha_fim": 527,
         "ponteiro_json": ""
+      },
+      {
+        "papel": "recorte_estrutural",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-03-16;5023",
+        "source_id": 9326,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9326",
+        "snapshot": "txt/9326.txt",
+        "sha256": "1e3e54eb001b90c1edae13da5a30a0c1fcbb67cff661b07400591f627acf8870",
+        "trecho_exato": "Art. 32. Compete ao Conselho Tutelar o exercício das atribuições previstas\nnos artigos 95, 136, 191 e 194, da Lei Federal n° 8.069/90 - Estatuto da Criança e do\nAdolescente, e arts. 18, §2° e 20, inciso IV, da Lei Federal n° 12.594/2012, devendo, em\nqualquer caso, zelar pelo efetivo respeito aos direitos da criança e do adolescente\nprevistos em lei.\nParágrafo único - A competência do Conselho Tutelar será determinada:\n1 - pelo domicílio dos pais ou responsável;\nII - pelo lugar onde se encontra a criança ou adolescente;\n§ 1° - Nos casos de ato infracional praticado por criança, será competente\no Conselho Tutelar do lugar da ação ou da omissão.\n§ 2° - O acompanhamento da execução das medidas de proteção poderá\nser delegada ao Conselho Tutelar do local da residência dos pais ou responsável, ou do\nlocal onde sediar-se a entidade em que a criança ou adolescente estiver acolhido.",
+        "inicio": 31719,
+        "fim": 32605,
+        "linha_inicio": 517,
+        "linha_fim": 529,
+        "ponteiro_json": ""
       }
     ],
-    "extracao": "nao_verificada",
+    "extracao": "verificada_no_kernel",
     "extracao_motivo": ""
   },
   {
@@ -18525,67 +17333,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "6ff5051f5504373b",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-12-06;5000",
-    "norma_origem": "LO 5000/2017",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9253",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-12-06;5000",
-    "norma_alvo": "LO 5000/2017",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9253",
-    "artigo": 200,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 2: IV",
-    "trecho": "utras providências. Art. 2º - Classificam-se como feiras itinerantes as exposições, vendas, bazares ou similares, temporários ou eventuais, destinados à comerc",
-    "teorema": "inc_dup_6ff5051f5504373b",
-    "payload": {
-      "sequencia": [
-        400,
-        400,
-        500
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-12-06;5000",
-        "source_id": 9253,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9253",
-        "snapshot": "txt/9253.txt",
-        "sha256": "d37be1eb26c1d28df15eb583efa68be1ed873e6892172e69351df18ab26936a1",
-        "trecho_exato": "IV - Organizador é a pessoa física ou jurídica responsável por organizar,",
-        "inicio": 1754,
-        "fim": 1827,
-        "linha_inicio": 46,
-        "linha_fim": 46,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-12-06;5000",
-        "source_id": 9253,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9253",
-        "snapshot": "txt/9253.txt",
-        "sha256": "d37be1eb26c1d28df15eb583efa68be1ed873e6892172e69351df18ab26936a1",
-        "trecho_exato": "IV — organizadas por associações de moradores e agricultura familiar,",
-        "inicio": 2786,
-        "fim": 2855,
-        "linha_inicio": 75,
-        "linha_fim": 75,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "d0ac152e10645123",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
@@ -18794,66 +17541,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "c8b733b4d324293e",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-10-02;4980",
-    "norma_origem": "LO 4980/2017",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9169",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-10-02;4980",
-    "norma_alvo": "LO 4980/2017",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9169",
-    "artigo": 100,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 1: IV",
-    "trecho": "ono a seguinte LEI: Art. 1º - Ficam as Unidades de Saúde do Município de Marechal Cândido Rondon obrigadas a afixar em mural, placa ou cartaz, em local de fácil",
-    "teorema": "inc_dup_c8b733b4d324293e",
-    "payload": {
-      "sequencia": [
-        400,
-        400
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-10-02;4980",
-        "source_id": 9169,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9169",
-        "snapshot": "txt/9169.txt",
-        "sha256": "24fd393a6a5d06d2ac9141ebbda30ec0fcc70f32c556d2d456b7964d95f80714",
-        "trecho_exato": "IV - nome e número do registro no referido conselho dos demais profissionais",
-        "inicio": 1094,
-        "fim": 1170,
-        "linha_inicio": 23,
-        "linha_fim": 23,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2017-10-02;4980",
-        "source_id": 9169,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9169",
-        "snapshot": "txt/9169.txt",
-        "sha256": "24fd393a6a5d06d2ac9141ebbda30ec0fcc70f32c556d2d456b7964d95f80714",
-        "trecho_exato": "IV — horário de início e término do plantão de cada profissional.",
-        "inicio": 1525,
-        "fim": 1590,
-        "linha_inicio": 30,
-        "linha_fim": 30,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -22906,7 +21593,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "8c712d83413b9f9f",
+    "id": "8a1d4abffbb9151b",
     "categoria": "paragrafo_unico_com_numerado",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-11-24;4819",
@@ -22919,11 +21606,11 @@
     "paragrafo": 1,
     "detalhe": "Art. 38 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
     "trecho": "Art. 38 - O município poderá fazer a coleta dos resíduos da | Parágrafo Único - A coleta dos resíduos mencionados no caput | § 1° - A coleta dos resíduos mencionados no caput deste artigo será",
-    "teorema": "par_conf_8c712d83413b9f9f",
+    "teorema": "par_conf_8a1d4abffbb9151b",
     "payload": {
       "paragrafos": [
         1,
-        101,
+        100,
         200
       ]
     },
@@ -22988,9 +21675,24 @@
         "linha_inicio": 685,
         "linha_fim": 685,
         "ponteiro_json": ""
+      },
+      {
+        "papel": "recorte_estrutural",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-11-24;4819",
+        "source_id": 1897,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1897",
+        "snapshot": "txt/1897.txt",
+        "sha256": "62acbd763d7a6d027027be954021001f7f8c91273a9bf894f9129d66f2807d8d",
+        "trecho_exato": "Art. 38 - O município poderá fazer a coleta dos resíduos da\nconstrução civil e volumosos de pequenos geradores de residuos, para obras de\naté 70 m', sem custo para o gerador, acima disso o Municipio poderá tazer a\ncoleta mediante cobrança.\n§ 1° - A coleta dos resíduos mencionados no caput deste artigo será\nexecutada de torma diferenciada e de responsabilidade do órgão competente,\nque a fará mediante prévia solicitação e comprovação do municipe e designará\no acondicionamento adequado.\n§ 2° - Os beneficiados deste programa deverão cumprir as seguintes\ncondições:\na) Renda familiar de até dois salários minimos nacional:\nb) Não ser proprietário de qualquer outro imóvel;\nc) Residir no município no mínimo nos últimos vinte quatro meses.\nParágrafo Único - A coleta dos resíduos mencionados no caput\ndeste artigo será executada de forma diferenciada e de responsabilidade do\nórgão competente, que a fará mediante prévia solicitação do municipe e\ndesignará o acondicionamento adequado.\n(Segue fl. 21]\n\nMUNICÍPIO DE MARECHAL CÂNDIDO RONDON\nESTADO DO PARANÁ\n(Lei n° 4.819/2015 - 24/11/2015 - f. 21)\nencaminhar os resíduos Classes A e C segregados entre si, limitada à quantidade  Art. 39 - O pequeno gerador de resíduos da construção civil poderá\ntotal de 2,0mº (dois metros cúbicos) por dia nos locais de recebimento ou  ecopontos que vierém a ser designados pelo Município.\nprioritariamente ser encaminhados pelos geradores para Cooperativas ou  1° - Os resíduos enquadrados como classe B deverão\nassociação de Catadores para reciclagem.\narmazenados, transportados e destinados em conformidade com as normas  2° - Os resíduos enquadrados como classe D deverão ser\ntécnicas específicas e são de responsabilidade dos geradores.\nCAPITULO VI\nDOS INSTRUMENTOS ECONÓMICOS\neducativas e incentivos para atender, prioritariamente, às iniciativas de:  Art. 40 - O poder público poderá instituir medidas indutoras, ações\nprodutivo:  1 - prevenção e redução da geração de residuos sólidos no processo\nII - implantação de infraestrutura física e aquisição de equipamentos\nreutilizáveis e recicláveis formadas por pessoas físicas de baixa renda;  para cooperativas ou outras formas de associação de catadores de materiais\ncaráter intermunicipal ou regional;  III - desenvolvimento de projetos de gestão dos residuos sólidos de\nreversa;  IV - estruturação de sistemas de coleta seletiva e de logistica\nV - descontaminação de áreas contaminadas ou degradadas:\naplicáveis aos resíduos sólidos:  VI - desenvolvimento de pesquisas voltadas para tecnologias limpas\nVII - desenvolvimento de sistemas de gestão ambiental e empresarial\nresiduos.  voltados para a melhoria dos processos produtivos e ao reaproveitamento dos\nnormas com o objetivo de conceder incentivos fiscais e financeiros, respeitadas as  Art. 41 - O Município, no âmbito de sua competência, poderá instituir\nlimitações da Lei Complementar n° 101, de 4 de maio de 2000 (Lei de  Responsabilidade Fiscal), a:\nreciclagem de residuos sólidos produzidos no território municipal:  1 - indústrias e entidades dedicadas à reutilização, ao tratamento e à\n(Segue fl. 22\n\nMUNICÍPIO DE MARECHAL CÂNDIDO RONDON\nESTADO DO PARANÁ\n(Lei n° 4.819/2015 - 24/11/2015 - f1. 22]\nprodutos, prioritariamente em parceria com cooperativas ou outras formas de  Il - projetos relacionados à responsabilidade pelo ciclo de vida dos\nassociação de catadores de materiais reutilizáveis e recicláveis formadas por  pessoas tisicas de baixa renda:\nurbana.  III - empresas dedicadas a atividades relacionadas a limpeza\nCAPÍTULO VII\nDAS PROIBIÇÕES\ndisposição final de resíduos sólidos ou rejeitos:  Art. 42 - São proibidas as seguintes formas de destinação ou\n1 - lançamento em quaisquer corpos hidricos:\nmineração:  Il - lançamento \"in natura\" a céu aberto, excetuados os residuos de\npúblicos ou particulares edificados ou não:  III - queima de residuos a céu aberto ou em recipientes, nos terrenos\npasseios públicos, estradas rurais e terrenos baldios.  IV - depositar quaisquer espécie de resíduos sólidos nas vias e\nrecipientes que não sejam ergonomicamente, ambientalmente ou sanitariamente  V - depositar ou acondicionar o lixo destinado à coleta, em\naprovados pela municipalidade, nem a colocação nesses coletores, de objetos  que não sejam qualificados como resíduos equiparados a resíduos domiciliares.\nVI - outras formas vedadas pelo poder público.\nresíduos a céu aberto pode ser realizada, desde que autorizada e acompanhada  § 1° - Quando decretada emergência sanitária, a queima de\npelo órgão municipal de Vigilância Sanitária.\ndecantação de resíduos ou rejeitos industriais ou de mineração, devidamente  § 2° - Assegurada a devida impermeabilização, as bacias de\nlicenciadas pelo órgão competente do estado, não são consideradas corpos  hidricos para efeitos do disposto no inciso I do \"caput\".\nnas áreas de acondicionamento ou disposição final de resíduos ou rejeitos, as  Art. 43 - São proibidas, sob pena de penalidade conforme art, 46,\nseguintes atividades:\n1 - utilização dos residuos e rejeitos dispostos como alimentação;\nII - catação de residuos passiveis de reciclagem;\n(Segue fl, 23)\n\nMUNICÍPIO DE MARECHAL CÂNDIDO RONDON\nESTADO DO PARANÁ\n(Lei n° 4.819/2015 - 24/11/2015 - fl. 23)\nIII - criação de animais domésticos soltos com acesso a área de\ndisposição final de residuos ou rejeitos:\nIV - fixação de habitações temporárias ou permanentes:\nV - outras atividades vedadas pelo poder público.\nCAPITULO VIII\nDAS PENALIDADES",
+        "inicio": 47101,
+        "fim": 52555,
+        "linha_inicio": 677,
+        "linha_fim": 756,
+        "ponteiro_json": ""
       }
     ],
-    "extracao": "nao_verificada",
+    "extracao": "verificada_no_kernel",
     "extracao_motivo": ""
   },
   {
@@ -25932,86 +24634,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "3a794c85ffc5535d",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761",
-    "norma_origem": "LO 4761/2015",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1836",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761",
-    "norma_alvo": "LO 4761/2015",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1836",
-    "artigo": 700,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 7: IV, VI",
-    "trecho": "entes no município. Art. 7º - As competências do Gabinete da Secretaria e da Diretoria Executiva de que trata esta Lei, serão fixadas mediante Decreto, conform",
-    "teorema": "inc_dup_3a794c85ffc5535d",
-    "payload": {
-      "sequencia": [
-        400,
-        500,
-        600,
-        400,
-        600,
-        400
-      ],
-      "duplicados": [
-        400,
-        600
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761",
-        "source_id": 1836,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1836",
-        "snapshot": "txt/1836.txt",
-        "sha256": "ca94f0cd63358fb3ae7c4369d00f7d73557c31e64666d1b64886b684058aee71",
-        "trecho_exato": "IV — Integrar-se com os diferentes órgãos públicos para estudos sobre o",
-        "inicio": 9430,
-        "fim": 9501,
-        "linha_inicio": 230,
-        "linha_fim": 230,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761",
-        "source_id": 1836,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1836",
-        "snapshot": "txt/1836.txt",
-        "sha256": "ca94f0cd63358fb3ae7c4369d00f7d73557c31e64666d1b64886b684058aee71",
-        "trecho_exato": "IV - Controlar a implantação, manutenção e durabilidade da sinalização;",
-        "inicio": 10209,
-        "fim": 10280,
-        "linha_inicio": 250,
-        "linha_fim": 250,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_3",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761",
-        "source_id": 1836,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1836",
-        "snapshot": "txt/1836.txt",
-        "sha256": "ca94f0cd63358fb3ae7c4369d00f7d73557c31e64666d1b64886b684058aee71",
-        "trecho_exato": "IV — Elaborar estudos sobre eventos e obras que possam perturbar ou",
-        "inicio": 11320,
-        "fim": 11387,
-        "linha_inicio": 274,
-        "linha_fim": 274,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "50cea685f1b8fbd2",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
@@ -27653,86 +26275,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "b3fcc3a38b567492",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2014-07-04;4682",
-    "norma_origem": "LO 4682/2014",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1736",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2014-07-04;4682",
-    "norma_alvo": "LO 4682/2014",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1736",
-    "artigo": 200,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 2: IV, VI",
-    "trecho": "exercício de 2015. Art. 2º - À Proposta Orçamentária, que não conterá dispositivo estranho à previsão da receita e à fixação da despesa, face à Constituição Fe",
-    "teorema": "inc_dup_b3fcc3a38b567492",
-    "payload": {
-      "sequencia": [
-        400,
-        400,
-        500,
-        600,
-        600,
-        400
-      ],
-      "duplicados": [
-        400,
-        600
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2014-07-04;4682",
-        "source_id": 1736,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1736",
-        "snapshot": "txt/1736.txt",
-        "sha256": "fbf90ac8812f0d2552687e206f57668fcfb416314edc13f620d7d25cbf032ede",
-        "trecho_exato": "IV — dos Receitas;",
-        "inicio": 4652,
-        "fim": 4670,
-        "linha_inicio": 88,
-        "linha_fim": 88,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2014-07-04;4682",
-        "source_id": 1736,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1736",
-        "snapshot": "txt/1736.txt",
-        "sha256": "fbf90ac8812f0d2552687e206f57668fcfb416314edc13f620d7d25cbf032ede",
-        "trecho_exato": "IV — quadro Demonstrativo da Despesa por Unidade Orçamentária e sua",
-        "inicio": 6486,
-        "fim": 6553,
-        "linha_inicio": 124,
-        "linha_fim": 124,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_3",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2014-07-04;4682",
-        "source_id": 1736,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1736",
-        "snapshot": "txt/1736.txt",
-        "sha256": "fbf90ac8812f0d2552687e206f57668fcfb416314edc13f620d7d25cbf032ede",
-        "trecho_exato": "IV — as decorrentes de convênios, acordo e ajustes firmados com o Governo",
-        "inicio": 29254,
-        "fim": 29327,
-        "linha_inicio": 576,
-        "linha_fim": 576,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "d3e06c1d713bdf8b",
     "categoria": "formatacao_artigo_lc95",
     "grau": "provavel",
@@ -28908,106 +27450,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "d46c399676624ee2",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621",
-    "norma_origem": "LO 4621/2013",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1661",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621",
-    "norma_alvo": "LO 4621/2013",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1661",
-    "artigo": 900,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 9: I",
-    "trecho": "DISPOSIÇÕES FINAIS Art. 9° O Município de Marechal Cândido Rondon deverá buscar o fortalecimento da ação do governo municipal no campo da cultura, com política",
-    "teorema": "inc_dup_d46c399676624ee2",
-    "payload": {
-      "sequencia": [
-        100,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        100,
-        900,
-        1000,
-        1100,
-        1200,
-        1300,
-        100,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800,
-        1900,
-        2000,
-        2100,
-        2200,
-        2300,
-        2400,
-        2500,
-        2600
-      ],
-      "duplicados": [
-        100
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621",
-        "source_id": 1661,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1661",
-        "snapshot": "txt/1661.txt",
-        "sha256": "c4d7b4021d2d8f634a0752e3339f01c5deafdf00cfc2e287511c47d62425df60",
-        "trecho_exato": "I - Consolidar a implantação do Sistema Municipal de Cultura, integrado ao",
-        "inicio": 9570,
-        "fim": 9644,
-        "linha_inicio": 167,
-        "linha_fim": 167,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621",
-        "source_id": 1661,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1661",
-        "snapshot": "txt/1661.txt",
-        "sha256": "c4d7b4021d2d8f634a0752e3339f01c5deafdf00cfc2e287511c47d62425df60",
-        "trecho_exato": "I) Fomentar e apoiar instituições privadas - Que realizem programas de",
-        "inicio": 22838,
-        "fim": 22908,
-        "linha_inicio": 366,
-        "linha_fim": 366,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_3",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-16;4621",
-        "source_id": 1661,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1661",
-        "snapshot": "txt/1661.txt",
-        "sha256": "c4d7b4021d2d8f634a0752e3339f01c5deafdf00cfc2e287511c47d62425df60",
-        "trecho_exato": "I) Obedecer a critérios técnicos para a construção e reforma - De",
-        "inicio": 30601,
-        "fim": 30666,
-        "linha_inicio": 488,
-        "linha_fim": 488,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "d158989a02739efd",
     "categoria": "salto_numeracao_alinea",
     "grau": "provavel",
@@ -29874,255 +28316,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "b7b172f9232e9b73",
-    "categoria": "numeracao_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-    "norma_origem": "LO 4567/2013",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-    "norma_alvo": "LO 4567/2013",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-    "artigo": 100,
-    "paragrafo": 0,
-    "detalhe": "Artigo duplicado: Art. 1",
-    "trecho": "Art. 1° - Os incisos Ill e V, os Parágrafos 2° e 3°, do Artigo 1°, da Lei Municipal | Art. 1° - ...",
-    "teorema": "dup_b7b172f9232e9b73",
-    "payload": {
-      "artigos_ordem": [
-        100,
-        100,
-        200,
-        900
-      ],
-      "duplicados": [
-        100
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-        "source_id": 1646,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-        "snapshot": "txt/1646.txt",
-        "sha256": "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db",
-        "trecho_exato": "Art. 1° - Os incisos Ill e V, os Parágrafos 2° e 3°, do Artigo 1°, da Lei Municipal",
-        "inicio": 381,
-        "fim": 464,
-        "linha_inicio": 12,
-        "linha_fim": 12,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-        "source_id": 1646,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-        "snapshot": "txt/1646.txt",
-        "sha256": "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db",
-        "trecho_exato": "Art. 1° - ...",
-        "inicio": 629,
-        "fim": 642,
-        "linha_inicio": 15,
-        "linha_fim": 15,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "e40f2be1aaabfcb9",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-    "norma_origem": "LO 4567/2013",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-    "norma_alvo": "LO 4567/2013",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-    "artigo": 600,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 6: I, III, IV, V, VI, VII",
-    "trecho": "7/06/2013 / Fls.02) Art. 6° - À Assessoria de Atendimento ao Usuário, diretamente ligada ao Diretor Executivo, compete: I. Contribuir no gerenciamento de ações",
-    "teorema": "inc_dup_e40f2be1aaabfcb9",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        100,
-        300,
-        400,
-        500,
-        600,
-        700,
-        300,
-        400,
-        500,
-        600,
-        700
-      ],
-      "duplicados": [
-        100,
-        300,
-        400,
-        500,
-        600,
-        700
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-        "source_id": 1646,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-        "snapshot": "txt/1646.txt",
-        "sha256": "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db",
-        "trecho_exato": "I. Contribuir no gerenciamento de ações que visam o relacionamento com o",
-        "inicio": 1615,
-        "fim": 1687,
-        "linha_inicio": 44,
-        "linha_fim": 44,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-        "source_id": 1646,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-        "snapshot": "txt/1646.txt",
-        "sha256": "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db",
-        "trecho_exato": "I. Assessorar o Diretor Executivo nas relações de comunicação com o",
-        "inicio": 2298,
-        "fim": 2365,
-        "linha_inicio": 61,
-        "linha_fim": 61,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "d3f0388f37b2d006",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-    "norma_origem": "LO 4567/2013",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-    "norma_alvo": "LO 4567/2013",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-    "artigo": 900,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 9: II, III, IV, V, VI, VII, VIII, IX, X, XII, XIII, XIV, XV, XVI, XVII, XVIII",
-    "trecho": "rtamento de Técnico Art. 9° - O Departamento Técnico tem por competência: Os exames, análises e pesquisas de água destinada ao abastecimento público, desde o se",
-    "teorema": "inc_dup_d3f0388f37b2d006",
-    "payload": {
-      "sequencia": [
-        200,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        1000,
-        1200,
-        1300,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800,
-        1900,
-        200,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        1000,
-        1100,
-        1200,
-        1300,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800
-      ],
-      "duplicados": [
-        200,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        1000,
-        1200,
-        1300,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-        "source_id": 1646,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-        "snapshot": "txt/1646.txt",
-        "sha256": "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db",
-        "trecho_exato": "II. Inspecionar as dosagens de tratamento químico da água, bem como a",
-        "inicio": 4779,
-        "fim": 4848,
-        "linha_inicio": 111,
-        "linha_fim": 111,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567",
-        "source_id": 1646,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1646",
-        "snapshot": "txt/1646.txt",
-        "sha256": "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db",
-        "trecho_exato": "II. Elaborar planos de manutenção preventiva de redes, efetivando a sua",
-        "inicio": 7086,
-        "fim": 7157,
-        "linha_inicio": 158,
-        "linha_fim": 158,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "03ab1757774c85e6",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
@@ -30174,74 +28367,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "b5151410743f3bb8",
-    "categoria": "numeracao_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4566",
-    "norma_origem": "LO 4566/2013",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1645",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4566",
-    "norma_alvo": "LO 4566/2013",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1645",
-    "artigo": 700,
-    "paragrafo": 0,
-    "detalhe": "Artigo duplicado: Art. 7",
-    "trecho": "Art. 7° - ... | Art. 7° - O Anexo III - Das Funções Gratificadas, passam a vigorar com a",
-    "teorema": "dup_b5151410743f3bb8",
-    "payload": {
-      "artigos_ordem": [
-        100,
-        700,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        1000
-      ],
-      "duplicados": [
-        700
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4566",
-        "source_id": 1645,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1645",
-        "snapshot": "txt/1645.txt",
-        "sha256": "c143fab93bd4f2abf61dd361154099200c23011e52ede719eb508f76a1f62339",
-        "trecho_exato": "Art. 7° - ...",
-        "inicio": 715,
-        "fim": 728,
-        "linha_inicio": 17,
-        "linha_fim": 17,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4566",
-        "source_id": 1645,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1645",
-        "snapshot": "txt/1645.txt",
-        "sha256": "c143fab93bd4f2abf61dd361154099200c23011e52ede719eb508f76a1f62339",
-        "trecho_exato": "Art. 7° - O Anexo III - Das Funções Gratificadas, passam a vigorar com a",
-        "inicio": 5092,
-        "fim": 5164,
-        "linha_inicio": 125,
-        "linha_fim": 125,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -45047,78 +43172,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "9d61a148db78f307",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-07-20;3779",
-    "norma_origem": "LO 3779/2007",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15764",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-07-20;3779",
-    "norma_alvo": "LO 3779/2007",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15764",
-    "artigo": 800,
-    "paragrafo": 1,
-    "detalhe": "Art. 8 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 8° - Os Orçamentos para o exercício de 2008 obedecerão entre ou- | Parágrafo único e Art. 50, Inciso I, da LRF). | § 2° - Na Lei Orçamentária Anual os Orçamentos da Receita e da Des-",
-    "teorema": "par_conf_9d61a148db78f307",
-    "payload": {
-      "paragrafos": [
-        1,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-07-20;3779",
-        "source_id": 15764,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15764",
-        "snapshot": "txt/15764.txt",
-        "sha256": "82c51428bb7e30dd9f4290d3eebbc6d6a611c1bec11fe63f13a8a5e525f68b06",
-        "trecho_exato": "Art. 8° - Os Orçamentos para o exercício de 2008 obedecerão entre ou-",
-        "inicio": 12607,
-        "fim": 12676,
-        "linha_inicio": 286,
-        "linha_fim": 286,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-07-20;3779",
-        "source_id": 15764,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15764",
-        "snapshot": "txt/15764.txt",
-        "sha256": "82c51428bb7e30dd9f4290d3eebbc6d6a611c1bec11fe63f13a8a5e525f68b06",
-        "trecho_exato": "Parágrafo único e Art. 50, Inciso I, da LRF).",
-        "inicio": 19348,
-        "fim": 19393,
-        "linha_inicio": 393,
-        "linha_fim": 393,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-07-20;3779",
-        "source_id": 15764,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15764",
-        "snapshot": "txt/15764.txt",
-        "sha256": "82c51428bb7e30dd9f4290d3eebbc6d6a611c1bec11fe63f13a8a5e525f68b06",
-        "trecho_exato": "§ 2° - Na Lei Orçamentária Anual os Orçamentos da Receita e da Des-",
-        "inicio": 19116,
-        "fim": 19183,
-        "linha_inicio": 390,
-        "linha_fim": 390,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "6b84fdd172ba888e",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
@@ -45927,94 +43980,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "f523da8f90974197",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2006-12-28;3730",
-    "norma_origem": "LO 3730/2006",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15702",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2006-12-28;3730",
-    "norma_alvo": "LO 3730/2006",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15702",
-    "artigo": 1100,
-    "paragrafo": 1,
-    "detalhe": "Art. 11 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 11 - Os Projetos, Atividades ou Operações Especiais priorizados nesta lei | parágrafo único e 50, I da LRF. | § 1° - A apuração do excesso de arrecadação de que trata o art. 43, § 3º da",
-    "teorema": "par_conf_f523da8f90974197",
-    "payload": {
-      "paragrafos": [
-        1,
-        101,
-        215
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2006-12-28;3730",
-        "source_id": 15702,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15702",
-        "snapshot": "txt/15702.txt",
-        "sha256": "3ccb7413bd1947d26f812f031f60757dd87aa73c7f00f24ea1c57e77334dd98d",
-        "trecho_exato": "Art. 11 - Os Projetos, Atividades ou Operações Especiais priorizados nesta lei",
-        "inicio": 12363,
-        "fim": 12441,
-        "linha_inicio": 276,
-        "linha_fim": 276,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2006-12-28;3730",
-        "source_id": 15702,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15702",
-        "snapshot": "txt/15702.txt",
-        "sha256": "3ccb7413bd1947d26f812f031f60757dd87aa73c7f00f24ea1c57e77334dd98d",
-        "trecho_exato": "parágrafo único e 50, I da LRF.",
-        "inicio": 13056,
-        "fim": 13087,
-        "linha_inicio": 286,
-        "linha_fim": 286,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2006-12-28;3730",
-        "source_id": 15702,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15702",
-        "snapshot": "txt/15702.txt",
-        "sha256": "3ccb7413bd1947d26f812f031f60757dd87aa73c7f00f24ea1c57e77334dd98d",
-        "trecho_exato": "§ 1° - A apuração do excesso de arrecadação de que trata o art. 43, § 3º da",
-        "inicio": 12760,
-        "fim": 12835,
-        "linha_inicio": 282,
-        "linha_fim": 282,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2006-12-28;3730",
-        "source_id": 15702,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15702",
-        "snapshot": "txt/15702.txt",
-        "sha256": "3ccb7413bd1947d26f812f031f60757dd87aa73c7f00f24ea1c57e77334dd98d",
-        "trecho_exato": "§ 2° - O controle da execução orçamentária será realizado de forma a",
-        "inicio": 13088,
-        "fim": 13156,
-        "linha_inicio": 287,
-        "linha_fim": 287,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -47091,78 +45056,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "335c52e58459e0c6",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2005-07-22;3630",
-    "norma_origem": "LO 3630/2005",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15597",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2005-07-22;3630",
-    "norma_alvo": "LO 3630/2005",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15597",
-    "artigo": 800,
-    "paragrafo": 1,
-    "detalhe": "Art. 8 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 8° - Os Orçamentos para o exercício de 2006 obedecerão entre ou- | Parágrafo único e Art. 50, Inciso I, da LRF). | § 2° - Na Lei Orçamentária Anual os Orçamentos da Receita e da Des-",
-    "teorema": "par_conf_335c52e58459e0c6",
-    "payload": {
-      "paragrafos": [
-        1,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2005-07-22;3630",
-        "source_id": 15597,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15597",
-        "snapshot": "txt/15597.txt",
-        "sha256": "63da56b9645ec7c0e1a80f22aef8ef01de857a3d489ff083add7c04deb89f86a",
-        "trecho_exato": "Art. 8° - Os Orçamentos para o exercício de 2006 obedecerão entre ou-",
-        "inicio": 9979,
-        "fim": 10048,
-        "linha_inicio": 202,
-        "linha_fim": 202,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2005-07-22;3630",
-        "source_id": 15597,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15597",
-        "snapshot": "txt/15597.txt",
-        "sha256": "63da56b9645ec7c0e1a80f22aef8ef01de857a3d489ff083add7c04deb89f86a",
-        "trecho_exato": "Parágrafo único e Art. 50, Inciso I, da LRF).",
-        "inicio": 16661,
-        "fim": 16706,
-        "linha_inicio": 308,
-        "linha_fim": 308,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2005-07-22;3630",
-        "source_id": 15597,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15597",
-        "snapshot": "txt/15597.txt",
-        "sha256": "63da56b9645ec7c0e1a80f22aef8ef01de857a3d489ff083add7c04deb89f86a",
-        "trecho_exato": "§ 2° - Na Lei Orçamentária Anual os Orçamentos da Receita e da Des-",
-        "inicio": 16429,
-        "fim": 16496,
-        "linha_inicio": 305,
-        "linha_fim": 305,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -63020,75 +60913,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "86fdc97ceebd3cd3",
-    "categoria": "alinea_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-07-10;3494",
-    "norma_origem": "LO 3494/2003",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15443",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-07-10;3494",
-    "norma_alvo": "LO 3494/2003",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15443",
-    "artigo": 3900,
-    "paragrafo": 0,
-    "detalhe": "Alínea duplicada em Art. 39, inciso I: a), b), c), d)",
-    "trecho": "eguintes critérios: I - redução, na mesma proporção entre o previsto e a expectativa de receita, nas despesas de custeio e transferências, excluídas: a) as de p",
-    "teorema": "ali_dup_86fdc97ceebd3cd3",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        100,
-        200,
-        300,
-        400
-      ],
-      "duplicados": [
-        100,
-        200,
-        300,
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "alinea_duplicada_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-07-10;3494",
-        "source_id": 15443,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15443",
-        "snapshot": "txt/15443.txt",
-        "sha256": "ffcc82684f5511e1cc575992542d2e89677fe9e7caed7f4271907f0979dad8d1",
-        "trecho_exato": "a) as de pessoal e seus encargos e serviços da dívida;",
-        "inicio": 17284,
-        "fim": 17338,
-        "linha_inicio": 312,
-        "linha_fim": 312,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "alinea_duplicada_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-07-10;3494",
-        "source_id": 15443,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15443",
-        "snapshot": "txt/15443.txt",
-        "sha256": "ffcc82684f5511e1cc575992542d2e89677fe9e7caed7f4271907f0979dad8d1",
-        "trecho_exato": "a) início de obras e instalações, inclusive as destinadas a conservação",
-        "inicio": 17615,
-        "fim": 17686,
-        "linha_inicio": 319,
-        "linha_fim": 319,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -124538,173 +122362,6 @@
     "extracao_motivo": "clausula_revogacao_nao_decodificavel"
   },
   {
-    "id": "f0edafd285a3b9b1",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-    "norma_origem": "LO 1277/1977",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-    "norma_alvo": "LO 1277/1977",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-    "artigo": 7800,
-    "paragrafo": 1,
-    "detalhe": "Art. 78 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 78 - A ação para e cobrança do crédito | Parágrafo único - A prescrição se interrompes | § 10 - 'onstital falta de exação no cumprimento",
-    "teorema": "par_conf_f0edafd285a3b9b1",
-    "payload": {
-      "paragrafos": [
-        1,
-        1000
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-        "source_id": 14977,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-        "snapshot": "txt/14977.txt",
-        "sha256": "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea",
-        "trecho_exato": "Art. 78 - A ação para e cobrança do crédito",
-        "inicio": 47017,
-        "fim": 47060,
-        "linha_inicio": 1040,
-        "linha_fim": 1040,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-        "source_id": 14977,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-        "snapshot": "txt/14977.txt",
-        "sha256": "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea",
-        "trecho_exato": "Parágrafo único - A prescrição se interrompes",
-        "inicio": 47151,
-        "fim": 47196,
-        "linha_inicio": 1043,
-        "linha_fim": 1043,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-        "source_id": 14977,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-        "snapshot": "txt/14977.txt",
-        "sha256": "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea",
-        "trecho_exato": "§ 10 - 'onstital falta de exação no cumprimento",
-        "inicio": 47773,
-        "fim": 47820,
-        "linha_inicio": 1059,
-        "linha_fim": 1059,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "4a736eec78e3cdf3",
-    "categoria": "numeracao_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-    "norma_origem": "LO 1277/1977",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-    "norma_alvo": "LO 1277/1977",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-    "artigo": 6800,
-    "paragrafo": 0,
-    "detalhe": "Artigo duplicado: Art. 68",
-    "trecho": "Art. 68 - São normas complenentares das leis e de | Art. 68 - Cabe ao sujeito pensivo, por ocaaião da",
-    "teorema": "dup_4a736eec78e3cdf3",
-    "payload": {
-      "artigos_ordem": [
-        5000,
-        6800,
-        8900,
-        1200,
-        1300,
-        1500,
-        1600,
-        1800,
-        1900,
-        2000,
-        2800,
-        3000,
-        3300,
-        3400,
-        3600,
-        3700,
-        4100,
-        4300,
-        4500,
-        4700,
-        5100,
-        5300,
-        5400,
-        5500,
-        5700,
-        5800,
-        5900,
-        6000,
-        6100,
-        6300,
-        6600,
-        6700,
-        6800,
-        7300,
-        7400,
-        7800,
-        8000
-      ],
-      "duplicados": [
-        6800
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-        "source_id": 14977,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-        "snapshot": "txt/14977.txt",
-        "sha256": "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea",
-        "trecho_exato": "Art. 68 - São normas complenentares das leis e de",
-        "inicio": 2707,
-        "fim": 2756,
-        "linha_inicio": 66,
-        "linha_fim": 66,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277",
-        "source_id": 14977,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14977",
-        "snapshot": "txt/14977.txt",
-        "sha256": "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea",
-        "trecho_exato": "Art. 68 - Cabe ao sujeito pensivo, por ocaaião da",
-        "inicio": 42028,
-        "fim": 42077,
-        "linha_inicio": 913,
-        "linha_fim": 913,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "cc6efeed275205b0",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
@@ -124841,112 +122498,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "7e442656e669e5b8",
-    "categoria": "numeracao_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1973-12-24;1051",
-    "norma_origem": "LO 1051/1973",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14272",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1973-12-24;1051",
-    "norma_alvo": "LO 1051/1973",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14272",
-    "artigo": 1900,
-    "paragrafo": 0,
-    "detalhe": "Artigo duplicado: Art. 19, Art. 22",
-    "trecho": "Art. 19 - Pela presente lei, fica instituída no terri- | Art. 22 - Para a fiel execução desta lei, fica criado | Art. 19 - Caberá ao contribuinte o ônus da prova quando in",
-    "teorema": "dup_7e442656e669e5b8",
-    "payload": {
-      "artigos_ordem": [
-        1900,
-        2200,
-        1200,
-        1300,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800,
-        1900,
-        2000,
-        2100,
-        2200,
-        2300,
-        2400,
-        2500,
-        2800
-      ],
-      "duplicados": [
-        1900,
-        2200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1973-12-24;1051",
-        "source_id": 14272,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14272",
-        "snapshot": "txt/14272.txt",
-        "sha256": "d09edae8f2f7b20eed4c84843f894729034af9b353f4979b63f724e7b18fbfdc",
-        "trecho_exato": "Art. 19 - Pela presente lei, fica instituída no terri-",
-        "inicio": 373,
-        "fim": 427,
-        "linha_inicio": 13,
-        "linha_fim": 13,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1973-12-24;1051",
-        "source_id": 14272,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14272",
-        "snapshot": "txt/14272.txt",
-        "sha256": "d09edae8f2f7b20eed4c84843f894729034af9b353f4979b63f724e7b18fbfdc",
-        "trecho_exato": "Art. 22 - Para a fiel execução desta lei, fica criado",
-        "inicio": 547,
-        "fim": 600,
-        "linha_inicio": 16,
-        "linha_fim": 16,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1973-12-24;1051",
-        "source_id": 14272,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14272",
-        "snapshot": "txt/14272.txt",
-        "sha256": "d09edae8f2f7b20eed4c84843f894729034af9b353f4979b63f724e7b18fbfdc",
-        "trecho_exato": "Art. 19 - Caberá ao contribuinte o ônus da prova quando in",
-        "inicio": 12445,
-        "fim": 12503,
-        "linha_inicio": 255,
-        "linha_fim": 255,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1973-12-24;1051",
-        "source_id": 14272,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/14272",
-        "snapshot": "txt/14272.txt",
-        "sha256": "d09edae8f2f7b20eed4c84843f894729034af9b353f4979b63f724e7b18fbfdc",
-        "trecho_exato": "Art. 22 - As obras a que alude o inciso II, letra l'a\", do ar",
-        "inicio": 14917,
-        "fim": 14978,
-        "linha_inicio": 306,
-        "linha_fim": 306,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -127462,66 +125013,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "69a4c7440cc8720c",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;139",
-    "norma_origem": "LC 139/2021",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10486",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;139",
-    "norma_alvo": "LC 139/2021",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10486",
-    "artigo": 13200,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 132: IV",
-    "trecho": "gradouros públicos. Art. 132. A colocação de bancas de jornais e revistas nos logradouros públicos só será permitida se forem satisfeitas as seguintes condiçõe",
-    "teorema": "inc_dup_69a4c7440cc8720c",
-    "payload": {
-      "sequencia": [
-        400,
-        400
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;139",
-        "source_id": 10486,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10486",
-        "snapshot": "txt/10486.txt",
-        "sha256": "4b8086e29d3a70a8a6c050904711d866cd35dc2475f0953dacdfaba07f1773a6",
-        "trecho_exato": "IV — Estruturas e equipamentos serem de fácil remoção.",
-        "inicio": 53961,
-        "fim": 54015,
-        "linha_inicio": 1333,
-        "linha_fim": 1333,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;139",
-        "source_id": 10486,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10486",
-        "snapshot": "txt/10486.txt",
-        "sha256": "4b8086e29d3a70a8a6c050904711d866cd35dc2475f0953dacdfaba07f1773a6",
-        "trecho_exato": "IV — Mudar o local de instalação da banca sem prévia autorização do",
-        "inicio": 54339,
-        "fim": 54406,
-        "linha_inicio": 1345,
-        "linha_fim": 1345,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "4338db18660244ec",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
@@ -129589,7 +127080,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "45d7296da0275b9a",
+    "id": "e4858bd82d4e53e3",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;136",
@@ -129600,14 +127091,13 @@
     "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10482",
     "artigo": 5400,
     "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 54: I, X",
+    "detalhe": "Inciso duplicado em Art. 54: X",
     "trecho": "ade de 01 (um) ano. Art. 54. Após a expedição das diretrizes e cumpridas as etapas da Aprovação do Pré-Projeto, o requerente solicitará Aprovação Definitiva ao",
-    "teorema": "inc_dup_45d7296da0275b9a",
+    "teorema": "inc_dup_e4858bd82d4e53e3",
     "payload": {
       "sequencia": [
         100,
         200,
-        100,
         300,
         400,
         500,
@@ -129618,7 +127108,6 @@
         1000
       ],
       "duplicados": [
-        100,
         1000
       ]
     },
@@ -129632,11 +127121,11 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10482",
         "snapshot": "txt/10482.txt",
         "sha256": "c0a198fbeb44501e511e71f59d5fa18db3c50fbf8cdd4db9d82a357805fb4aae",
-        "trecho_exato": "I - Documentos emitidos pelo município no momento da Anuência Prévia e",
-        "inicio": 58455,
-        "fim": 58525,
-        "linha_inicio": 1003,
-        "linha_fim": 1003,
+        "trecho_exato": "X - Licença de Instalação emitida pelo Instituto Água e Terra - IAT;",
+        "inicio": 63799,
+        "fim": 63867,
+        "linha_inicio": 1096,
+        "linha_fim": 1096,
         "ponteiro_json": ""
       },
       {
@@ -129647,15 +127136,30 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10482",
         "snapshot": "txt/10482.txt",
         "sha256": "c0a198fbeb44501e511e71f59d5fa18db3c50fbf8cdd4db9d82a357805fb4aae",
-        "trecho_exato": "I) A indicação das Áreas Públicas que passarão ao domínio do município no",
-        "inicio": 59965,
-        "fim": 60038,
-        "linha_inicio": 1031,
-        "linha_fim": 1031,
+        "trecho_exato": "X - Cronograma de execução das obras realizadas pelo interessado no",
+        "inicio": 63868,
+        "fim": 63935,
+        "linha_inicio": 1097,
+        "linha_fim": 1097,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "recorte_estrutural",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;136",
+        "source_id": 10482,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10482",
+        "snapshot": "txt/10482.txt",
+        "sha256": "c0a198fbeb44501e511e71f59d5fa18db3c50fbf8cdd4db9d82a357805fb4aae",
+        "trecho_exato": "X - Licença de Instalação emitida pelo Instituto Água e Terra - IAT;\nX - Cronograma de execução das obras realizadas pelo interessado no",
+        "inicio": 63799,
+        "fim": 63935,
+        "linha_inicio": 1096,
+        "linha_fim": 1097,
         "ponteiro_json": ""
       }
     ],
-    "extracao": "nao_verificada",
+    "extracao": "verificada_no_kernel",
     "extracao_motivo": ""
   },
   {
@@ -130365,132 +127869,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "c511f5621dce2611",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-    "norma_origem": "LC 129/2021",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-    "norma_alvo": "LC 129/2021",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-    "artigo": 23102,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 231-B: I",
-    "trecho": "pectivo território. Art. 231-B. O imposto não incide nas seguintes hipóteses: I- extinção do usufruto; Il - desincorporação dos bens ou dos direitos anterior",
-    "teorema": "inc_dup_c511f5621dce2611",
-    "payload": {
-      "sequencia": [
-        100,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        100
-      ],
-      "duplicados": [
-        100
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-        "source_id": 10353,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-        "snapshot": "txt/10353.txt",
-        "sha256": "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0",
-        "trecho_exato": "I- extinção do usufruto;",
-        "inicio": 3749,
-        "fim": 3773,
-        "linha_inicio": 105,
-        "linha_fim": 105,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-        "source_id": 10353,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-        "snapshot": "txt/10353.txt",
-        "sha256": "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0",
-        "trecho_exato": "I - nos 02 (dois) anos anteriores e nos 02 (dois) anos subsequentes à",
-        "inicio": 5690,
-        "fim": 5759,
-        "linha_inicio": 154,
-        "linha_fim": 154,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "fa2a2a957df5b854",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-    "norma_origem": "LC 129/2021",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-    "norma_alvo": "LC 129/2021",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-    "artigo": 23600,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 236: IV",
-    "trecho": "ção Ill DA ALÍQUOTA Art. 236. A alíquota do imposto é: | - nas transmissões efetuadas através de financiamento com prazo mínimo de 60 (sessenta) meses, realiz",
-    "teorema": "inc_dup_fa2a2a957df5b854",
-    "payload": {
-      "sequencia": [
-        400,
-        400
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-        "source_id": 10353,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-        "snapshot": "txt/10353.txt",
-        "sha256": "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0",
-        "trecho_exato": "IV - nas demais transmissões, o correspondente a 2% (dois por cento).",
-        "inicio": 12137,
-        "fim": 12206,
-        "linha_inicio": 303,
-        "linha_fim": 303,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-06-29;129",
-        "source_id": 10353,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10353",
-        "snapshot": "txt/10353.txt",
-        "sha256": "a8722af6d9f4ca7a882da4556b91d40ad5b42c32e8319f6de91f1fd9b9ee5af0",
-        "trecho_exato": "IV - da ciência quanto a decisão da solução de consulta relativa à",
-        "inicio": 13583,
-        "fim": 13649,
-        "linha_inicio": 342,
-        "linha_fim": 342,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "eaa7528d58602d8c",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
@@ -131020,68 +128398,6 @@
     ],
     "extracao": "nao_verificada",
     "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa"
-  },
-  {
-    "id": "84847853ffb58f12",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2017-12-15;111",
-    "norma_origem": "LC 111/2017",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9266",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2017-12-15;111",
-    "norma_alvo": "LC 111/2017",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9266",
-    "artigo": 300,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 3: IV",
-    "trecho": "os ou equipamentos. Art. 3º Toda ação ou omissão que viole as regras jurídicas desta lei é considerada infração administrativa ambiental e será punida com as s",
-    "teorema": "inc_dup_84847853ffb58f12",
-    "payload": {
-      "sequencia": [
-        400,
-        500,
-        600,
-        400
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2017-12-15;111",
-        "source_id": 9266,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9266",
-        "snapshot": "txt/9266.txt",
-        "sha256": "321e0c0614068a8145b98b52ee26fc0e7d7fb4f90503e0e8643695bc8ce437fd",
-        "trecho_exato": "IV — apreensão de instrumentos, apetrechos ou equipamentos de qualquer",
-        "inicio": 4360,
-        "fim": 4430,
-        "linha_inicio": 142,
-        "linha_fim": 142,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2017-12-15;111",
-        "source_id": 9266,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/9266",
-        "snapshot": "txt/9266.txt",
-        "sha256": "321e0c0614068a8145b98b52ee26fc0e7d7fb4f90503e0e8643695bc8ce437fd",
-        "trecho_exato": "IV — deixar de cumprir auto de embargo ou de suspensão de atividade.",
-        "inicio": 5590,
-        "fim": 5658,
-        "linha_inicio": 177,
-        "linha_fim": 177,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
   },
   {
     "id": "78b6117dc9a5b417",
@@ -132382,159 +129698,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "2f74be095130e6b1",
-    "categoria": "numeracao_duplicada",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-    "norma_origem": "LC 97/2015",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-    "norma_alvo": "LC 97/2015",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-    "artigo": 900,
-    "paragrafo": 0,
-    "detalhe": "Artigo duplicado: Art. 9",
-    "trecho": "Art. 9° - (...) | Art. 9° - O projeto arquitetônico deverá ser apresentado em número",
-    "teorema": "dup_2f74be095130e6b1",
-    "payload": {
-      "artigos_ordem": [
-        100,
-        3200,
-        1600,
-        2000,
-        900,
-        1801,
-        1900,
-        2400,
-        400,
-        700,
-        800,
-        900,
-        1000,
-        1600,
-        2400,
-        2500,
-        2700,
-        3200,
-        3300,
-        4300,
-        5800,
-        5900,
-        6600,
-        6700,
-        6900,
-        7000,
-        7100,
-        8600,
-        9100,
-        9700,
-        10100,
-        10200,
-        10700,
-        10900,
-        12400
-      ],
-      "duplicados": [
-        900
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-        "source_id": 1837,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-        "snapshot": "txt/1837.txt",
-        "sha256": "c6b794beae68458beccd269c18ea87cf534a965ae29adf3f31ab8d2ff0373f4f",
-        "trecho_exato": "Art. 9° - (...)",
-        "inicio": 8512,
-        "fim": 8527,
-        "linha_inicio": 180,
-        "linha_fim": 180,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_duplicado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-        "source_id": 1837,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-        "snapshot": "txt/1837.txt",
-        "sha256": "c6b794beae68458beccd269c18ea87cf534a965ae29adf3f31ab8d2ff0373f4f",
-        "trecho_exato": "Art. 9° - O projeto arquitetônico deverá ser apresentado em número",
-        "inicio": 16752,
-        "fim": 16818,
-        "linha_inicio": 340,
-        "linha_fim": 340,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "9677ca7158bec00f",
-    "categoria": "paragrafo_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-    "norma_origem": "LC 97/2015",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-    "norma_alvo": "LC 97/2015",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-    "artigo": 2600,
-    "paragrafo": 400,
-    "detalhe": "Parágrafo duplicado em Art. 26: § 4º",
-    "trecho": "ado dos meios-fios; Art. 26. (...) 1 - planta das diretrizes e/ou modificações indicadas pelo órgão municipal competente, devidamente carimbada com aprovação ex",
-    "teorema": "par_dup_9677ca7158bec00f",
-    "payload": {
-      "sequencia": [
-        400,
-        400
-      ],
-      "duplicados": [
-        400
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "paragrafo_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-        "source_id": 1837,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-        "snapshot": "txt/1837.txt",
-        "sha256": "c6b794beae68458beccd269c18ea87cf534a965ae29adf3f31ab8d2ff0373f4f",
-        "trecho_exato": "§ 4° - (...)",
-        "inicio": 11057,
-        "fim": 11069,
-        "linha_inicio": 240,
-        "linha_fim": 240,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2015-06-11;97",
-        "source_id": 1837,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1837",
-        "snapshot": "txt/1837.txt",
-        "sha256": "c6b794beae68458beccd269c18ea87cf534a965ae29adf3f31ab8d2ff0373f4f",
-        "trecho_exato": "§ 4° - Para os lotes pertencentes aos loteamentos aprovados até",
-        "inicio": 11233,
-        "fim": 11296,
-        "linha_inicio": 247,
-        "linha_fim": 247,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "fdc056056494f1d3",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
@@ -132937,110 +130100,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "935dd64449dc16d3",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-    "norma_origem": "LC 91/2013",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-    "norma_alvo": "LC 91/2013",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-    "artigo": 100,
-    "paragrafo": 1,
-    "detalhe": "Art. 1 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 1° - Ficam alteradas as redações dos artigos 255, 256, 256-A e 256-B, e | Parágrafo Único - Para determinar o valor da carga de incêndio, referência | § 1° - A UCL será obtida da seguinte forma:",
-    "teorema": "par_conf_935dd64449dc16d3",
-    "payload": {
-      "paragrafos": [
-        1,
-        101,
-        200,
-        300
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-        "source_id": 1670,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-        "snapshot": "txt/1670.txt",
-        "sha256": "8d1d75f71aa841df2edd155b18df7be78b17c66fddf9eeb325a30877f7f0807c",
-        "trecho_exato": "Art. 1° - Ficam alteradas as redações dos artigos 255, 256, 256-A e 256-B, e",
-        "inicio": 342,
-        "fim": 418,
-        "linha_inicio": 9,
-        "linha_fim": 9,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-        "source_id": 1670,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-        "snapshot": "txt/1670.txt",
-        "sha256": "8d1d75f71aa841df2edd155b18df7be78b17c66fddf9eeb325a30877f7f0807c",
-        "trecho_exato": "Parágrafo Único - Para determinar o valor da carga de incêndio, referência",
-        "inicio": 848,
-        "fim": 922,
-        "linha_inicio": 20,
-        "linha_fim": 20,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-        "source_id": 1670,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-        "snapshot": "txt/1670.txt",
-        "sha256": "8d1d75f71aa841df2edd155b18df7be78b17c66fddf9eeb325a30877f7f0807c",
-        "trecho_exato": "§ 1° - A UCL será obtida da seguinte forma:",
-        "inicio": 2137,
-        "fim": 2180,
-        "linha_inicio": 46,
-        "linha_fim": 46,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-        "source_id": 1670,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-        "snapshot": "txt/1670.txt",
-        "sha256": "8d1d75f71aa841df2edd155b18df7be78b17c66fddf9eeb325a30877f7f0807c",
-        "trecho_exato": "§ 2° - As alíquotas da taxa são aquelas estabelecidas na Tabela IV-A, Anexo IV",
-        "inicio": 2398,
-        "fim": 2476,
-        "linha_inicio": 51,
-        "linha_fim": 51,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2013-12-20;91",
-        "source_id": 1670,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1670",
-        "snapshot": "txt/1670.txt",
-        "sha256": "8d1d75f71aa841df2edd155b18df7be78b17c66fddf9eeb325a30877f7f0807c",
-        "trecho_exato": "§ 3° - REVOGADO.\"",
-        "inicio": 2502,
-        "fim": 2519,
-        "linha_inicio": 53,
-        "linha_fim": 53,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -135829,78 +132888,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "56a92d47403aa682",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:emenda.lei.organica:2004-06-14;8",
-    "norma_origem": "ELO 8/2004",
-    "url_origem": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15506",
-    "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:emenda.lei.organica:2004-06-14;8",
-    "norma_alvo": "ELO 8/2004",
-    "url_alvo": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15506",
-    "artigo": 1500,
-    "paragrafo": 1,
-    "detalhe": "Art. 15 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 15.. | parágrafo único. | § 2° - Quando o parecer do Tribunal de Contas do Estado for contrário",
-    "teorema": "par_conf_56a92d47403aa682",
-    "payload": {
-      "paragrafos": [
-        1,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:emenda.lei.organica:2004-06-14;8",
-        "source_id": 15506,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15506",
-        "snapshot": "txt/15506.txt",
-        "sha256": "68eab09523a891d46749e0a5f46e7d3dc8f8daf6633dcb8d9a83b4ddaf50059b",
-        "trecho_exato": "Art. 15..",
-        "inicio": 2431,
-        "fim": 2440,
-        "linha_inicio": 58,
-        "linha_fim": 58,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:emenda.lei.organica:2004-06-14;8",
-        "source_id": 15506,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15506",
-        "snapshot": "txt/15506.txt",
-        "sha256": "68eab09523a891d46749e0a5f46e7d3dc8f8daf6633dcb8d9a83b4ddaf50059b",
-        "trecho_exato": "parágrafo único.",
-        "inicio": 6313,
-        "fim": 6329,
-        "linha_inicio": 130,
-        "linha_fim": 130,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:emenda.lei.organica:2004-06-14;8",
-        "source_id": 15506,
-        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15506",
-        "snapshot": "txt/15506.txt",
-        "sha256": "68eab09523a891d46749e0a5f46e7d3dc8f8daf6633dcb8d9a83b4ddaf50059b",
-        "trecho_exato": "§ 2° - Quando o parecer do Tribunal de Contas do Estado for contrário",
-        "inicio": 3121,
-        "fim": 3190,
-        "linha_inicio": 73,
-        "linha_fim": 73,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {

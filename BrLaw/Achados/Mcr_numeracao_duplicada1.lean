@@ -34,14 +34,6 @@ theorem dup_2460e6700882e2bb : BrLaw.Evidencia.DuplicadoExtraidoConfere dup_2460
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 dup_2460e6700882e2bb_fim (by decide +kernel)
 
--- LO 1277/1977 | nao_verificada | Artigo duplicado: Art. 68
-def dup_4a736eec78e3cdf3_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_duplicado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277", sourceId := 14977, snapshot := "txt/14977.txt", sha256 := "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea", trechoExato := "Art. 68 - São normas complenentares das leis e de", inicio := 2707, fim := 2756, linhaInicio := 66, linhaFim := 66, ponteiroJson := "" }, { papel := "artigo_duplicado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1977-12-14;1277", sourceId := 14977, snapshot := "txt/14977.txt", sha256 := "eb8503aa69932cf7abe8a433d47b98bb688c3a8316ef283352027109e8cb3bea", trechoExato := "Art. 68 - Cabe ao sujeito pensivo, por ocaaião da", inicio := 42028, fim := 42077, linhaInicio := 913, linhaFim := 913, ponteiroJson := "" }]
-theorem dup_4a736eec78e3cdf3 : BrLaw.Evidencia.RegraSobreDadosExtraidos dup_4a736eec78e3cdf3_evidencias (BrLaw.todosDuplicados [5000, 6800, 8900, 1200, 1300, 1500, 1600, 1800, 1900, 2000, 2800, 3000, 3300, 3400, 3600, 3700, 4100, 4300, 4500, 4700, 5100, 5300, 5400, 5500, 5700, 5800, 5900, 6000, 6100, 6300, 6600, 6700, 6800, 7300, 7400, 7800, 8000] [6800] = true) := by decide +kernel
-
--- LO 5457/2023 | nao_verificada | Artigo duplicado: Art. 12
-def dup_4d27c81092de2a7e_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_duplicado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457", sourceId := 11032, snapshot := "txt/11032.txt", sha256 := "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186", trechoExato := "Art. 12-l. Como condicionantes para permanência no Programa Boisa-", inicio := 21648, fim := 21714, linhaInicio := 361, linhaFim := 361, ponteiroJson := "" }, { papel := "artigo_duplicado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-16;5457", sourceId := 11032, snapshot := "txt/11032.txt", sha256 := "5474819af812401fa62b535e5ada5b27ae87e2521b0b29f88903e2acbf616186", trechoExato := "Art. 12. Esta lei entrará em vigor na data de sua pubiicação, ficando", inicio := 26853, fim := 26922, linhaInicio := 446, linhaFim := 446, ponteiroJson := "" }]
-theorem dup_4d27c81092de2a7e : BrLaw.Evidencia.RegraSobreDadosExtraidos dup_4d27c81092de2a7e_evidencias (BrLaw.todosDuplicados [100, 300, 1201, 1202, 1203, 1205, 1206, 1208, 1200, 1212, 1213, 1100, 1200] [1200] = true) := by decide +kernel
-
 -- LO 4803/2015 | verificada_no_kernel | Artigo duplicado: Art. 6
 private def dup_9a3eb00bbffcc996_c0 : String := "Art. 6º - O prazo e a forma definitiva de pagamento do principal reajustável,\nacrescidos dos juros e demais encargos incidentes sobre as operações financeiras,\n"
 private def dup_9a3eb00bbffcc996_c1 : String := "obedecidos os limites desta Lei, serão estabelecidos pelo Poder Executivo Municipal com\na entidade financiadora, conforme alongada no contrato de operação de crédito.\n\n"
@@ -64,10 +56,6 @@ theorem dup_9a3eb00bbffcc996 : BrLaw.Evidencia.DuplicadoExtraidoConfere dup_9a3e
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 dup_9a3eb00bbffcc996_fim (by decide +kernel)
-
--- LO 4567/2013 | nao_verificada | Artigo duplicado: Art. 1
-def dup_b7b172f9232e9b73_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_duplicado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567", sourceId := 1646, snapshot := "txt/1646.txt", sha256 := "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db", trechoExato := "Art. 1° - Os incisos Ill e V, os Parágrafos 2° e 3°, do Artigo 1°, da Lei Municipal", inicio := 381, fim := 464, linhaInicio := 12, linhaFim := 12, ponteiroJson := "" }, { papel := "artigo_duplicado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-06-27;4567", sourceId := 1646, snapshot := "txt/1646.txt", sha256 := "1f53a6f4e3418475e04d5312bea9a85b918b5d5d6da60f15b3ba01c7a16f99db", trechoExato := "Art. 1° - ...", inicio := 629, fim := 642, linhaInicio := 15, linhaFim := 15, ponteiroJson := "" }]
-theorem dup_b7b172f9232e9b73 : BrLaw.Evidencia.RegraSobreDadosExtraidos dup_b7b172f9232e9b73_evidencias (BrLaw.todosDuplicados [100, 100, 200, 900] [100] = true) := by decide +kernel
 
 -- LO 3253/2000 | verificada_no_kernel | Artigo duplicado: Art. 3
 private def dup_c53371990a866496_c0 : String := "Artigo 3º - As despesas decorrentes com a execução desta Lei, correrão\npor conta de dotações específicas do Orçamento Municipal em vigor.\n\n"
