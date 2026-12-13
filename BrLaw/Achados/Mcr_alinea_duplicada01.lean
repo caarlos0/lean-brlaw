@@ -28,10 +28,6 @@ theorem ali_dup_5e663fcb7ba7be23 : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 ali_dup_5e663fcb7ba7be23_fim (by decide +kernel)
 
--- LO 3494/2003 | nao_verificada | Alínea duplicada em Art. 39, inciso I: a), b), c), d)
-def ali_dup_86fdc97ceebd3cd3_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "alinea_duplicada_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-07-10;3494", sourceId := 15443, snapshot := "txt/15443.txt", sha256 := "ffcc82684f5511e1cc575992542d2e89677fe9e7caed7f4271907f0979dad8d1", trechoExato := "a) as de pessoal e seus encargos e serviços da dívida;", inicio := 17284, fim := 17338, linhaInicio := 312, linhaFim := 312, ponteiroJson := "" }, { papel := "alinea_duplicada_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-07-10;3494", sourceId := 15443, snapshot := "txt/15443.txt", sha256 := "ffcc82684f5511e1cc575992542d2e89677fe9e7caed7f4271907f0979dad8d1", trechoExato := "a) início de obras e instalações, inclusive as destinadas a conservação", inicio := 17615, fim := 17686, linhaInicio := 319, linhaFim := 319, ponteiroJson := "" }]
-theorem ali_dup_86fdc97ceebd3cd3 : BrLaw.Evidencia.RegraSobreDadosExtraidos ali_dup_86fdc97ceebd3cd3_evidencias (BrLaw.todosDuplicados [100, 200, 300, 400, 100, 200, 300, 400] [100, 200, 300, 400] = true) := by decide +kernel
-
 -- LC 138/2021 | verificada_no_kernel | Alínea duplicada em Art. 28, inciso II: a), b), c), d), e), f), g), h), i), j), k)
 private def ali_dup_d02230f1de1cb5ab_c0 : String := "a) O lote o qual se pretende a construção contendo a projeção da \nedificação ou das edificações dentro do lote, assim como rios, canais, ruas de acesso, \n"
 private def ali_dup_d02230f1de1cb5ab_c1 : String := "passeios, árvores existentes na via e postes de energia elétrica e outros elementos que \npossam orientar a decisão das autoridades municipais: \n"
