@@ -1566,6 +1566,8 @@ class FakeEl {{
   }}
   querySelector(sel) {{
     if (sel === "summary") return this.children.find(c => c.tagName === "SUMMARY") || null;
+    if (sel === ".nav-toggle") return this.children.find(c => c.classList.contains("nav-toggle")) || null;
+    if (sel === ".nav-links") return this.children.find(c => c.classList.contains("nav-links")) || null;
     return null;
   }}
   querySelectorAll() {{ return []; }}
@@ -1586,6 +1588,8 @@ for (const id of ["audit-cat", "audit-sev", "audit-tipo", "audit-ano", "law-tema
 const modal = getEl("law-modal", "DIALOG");
 const yearTooltip = getEl("year-tooltip", "DIV");
 
+const nav = new FakeEl("nav", "NAV");
+nav.classList.add("nav-pill");
 const switcher = new FakeEl("switcher", "DETAILS");
 switcher.classList.add("city-switcher");
 const summary = new FakeEl("summary", "SUMMARY");
@@ -1601,9 +1605,22 @@ switcher.appendChild(currentCityLink);
 const plannedRow = new FakeEl("planned-row", "SPAN");
 switcher.appendChild(plannedRow);
 
-const outsideBtn = new FakeEl("outside", "BUTTON");
-const internalNavLink = new FakeEl("tab-audit", "A");
+const navToggle = new FakeEl("nav-toggle", "BUTTON");
+navToggle.classList.add("nav-toggle");
+navToggle.setAttribute("aria-expanded", "false");
+const navLinks = new FakeEl("nav-links", "DIV");
+navLinks.classList.add("nav-links");
+const internalNavLink = getEl("tab-audit", "A");
 internalNavLink.setAttribute("href", "./auditoria");
+const findingsNavLink = getEl("tab-findings", "A");
+findingsNavLink.setAttribute("href", "./achados");
+navLinks.appendChild(internalNavLink);
+navLinks.appendChild(findingsNavLink);
+nav.appendChild(switcher);
+nav.appendChild(navToggle);
+nav.appendChild(navLinks);
+
+const outsideBtn = new FakeEl("outside", "BUTTON");
 
 const docListeners = new Map();
 let pushStateCalls = 0;
@@ -1656,6 +1673,9 @@ const sandbox = {{
     getElementById(id) {{ return getEl(id); }},
     querySelector(sel) {{
       if (sel === ".city-switcher") return switcher;
+      if (sel === ".nav-pill") return nav;
+      if (sel === ".nav-toggle") return navToggle;
+      if (sel === ".nav-links") return navLinks;
       if (sel === "dialog[open]") return modal.open ? modal : null;
       return null;
     }},
@@ -1751,6 +1771,33 @@ assert.equal(switcher.open, true);
 assert.equal(yearTooltip.hidden, false);
 assert.equal(summary.focusCount, 0);
 assert.equal(modalEscEv.defaultPrevented, false);
+
+// 9. Mobile nav disclosure cooperates with city SPA router, tooltips, and modal.
+switcher.open = false;
+modal.open = false;
+assert.equal(nav.classList.contains("nav-ready"), true);
+navToggle.dispatchEvent("click", {{ target: navToggle }});
+assert.equal(nav.classList.contains("nav-open"), true);
+assert.equal(navToggle.getAttribute("aria-expanded"), "true");
+
+// Clicking an internal SPA nav link closes the mobile disclosure and navigates.
+pushStateCalls = 0;
+findingsNavLink.dispatchEvent("click", {{ target: findingsNavLink, button: 0 }});
+navLinks.dispatchEvent("click", {{ target: findingsNavLink, button: 0 }});
+assert.equal(nav.classList.contains("nav-open"), false);
+assert.equal(navToggle.getAttribute("aria-expanded"), "false");
+assert.equal(pushStateCalls, 1);
+
+// Escape closes open mobile nav disclosure, restores focus to toggle, and does not dismiss tooltips.
+navToggle.dispatchEvent("click", {{ target: navToggle }});
+yearTooltip.hidden = false;
+navToggle.focusCount = 0;
+const navEscEv = dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(nav.classList.contains("nav-open"), false);
+assert.equal(navToggle.getAttribute("aria-expanded"), "false");
+assert.equal(navEscEv.defaultPrevented, true);
+assert.equal(navToggle.focusCount, 1);
+assert.equal(yearTooltip.hidden, false);
 """
             probe = root / "probe_city_switcher.cjs"
             probe.write_text(harness, encoding="utf-8")
@@ -2317,21 +2364,30 @@ const vm = require("vm");
 class FakeEl {{
   constructor(tag = "DIV") {{
     this.tagName = tag;
+    this.attributes = new Map();
     this.listeners = new Map();
     this.children = [];
     this.parent = null;
     this.open = false;
     this.focusCount = 0;
+    this.classList = {{
+      _set: new Set(),
+      add(...xs) {{ xs.forEach(x => this._set.add(x)); }},
+      remove(...xs) {{ xs.forEach(x => this._set.delete(x)); }},
+      contains(x) {{ return this._set.has(x); }},
+    }};
   }}
   addEventListener(type, fn) {{
     if (!this.listeners.has(type)) this.listeners.set(type, []);
     this.listeners.get(type).push(fn);
   }}
   dispatchEvent(type, ev = {{}}) {{
-    const event = Object.assign({{ target: this, currentTarget: this, preventDefault() {{ event.defaultPrevented = true; }} }}, ev);
+    const event = Object.assign({{ target: this, currentTarget: this, defaultPrevented: false, preventDefault() {{ event.defaultPrevented = true; }} }}, ev);
     for (const fn of this.listeners.get(type) || []) fn(event);
     return event;
   }}
+  setAttribute(k, v) {{ this.attributes.set(k, String(v)); }}
+  getAttribute(k) {{ return this.attributes.has(k) ? this.attributes.get(k) : null; }}
   appendChild(c) {{ c.parent = this; this.children.push(c); return c; }}
   contains(node) {{
     let cur = node;
@@ -2343,30 +2399,64 @@ class FakeEl {{
   }}
   querySelector(sel) {{
     if (sel === "summary") return this.children.find(c => c.tagName === "SUMMARY") || null;
+    if (sel === ".nav-toggle") return this.children.find(c => c.classList.contains("nav-toggle")) || null;
+    if (sel === ".nav-links") return this.children.find(c => c.classList.contains("nav-links")) || null;
     return null;
   }}
   focus() {{ this.focusCount += 1; }}
 }}
 
-function runHarness(withSwitcher) {{
-  const switcher = withSwitcher ? new FakeEl("DETAILS") : null;
-  const summary = withSwitcher ? new FakeEl("SUMMARY") : null;
-  const portalLink = withSwitcher ? new FakeEl("A") : null;
-  const plannedRow = withSwitcher ? new FakeEl("SPAN") : null;
-  if (switcher) {{
+function runHarness(withNavChrome) {{
+  const nav = withNavChrome ? new FakeEl("NAV") : null;
+  const switcher = withNavChrome ? new FakeEl("DETAILS") : null;
+  const summary = withNavChrome ? new FakeEl("SUMMARY") : null;
+  const portalLink = withNavChrome ? new FakeEl("A") : null;
+  const plannedRow = withNavChrome ? new FakeEl("SPAN") : null;
+  const navToggle = withNavChrome ? new FakeEl("BUTTON") : null;
+  const navToggleIcon = withNavChrome ? new FakeEl("SVG") : null;
+  const navLinks = withNavChrome ? new FakeEl("DIV") : null;
+  const navLink = withNavChrome ? new FakeEl("A") : null;
+  const navLinkText = withNavChrome ? new FakeEl("SPAN") : null;
+  if (nav && switcher && navToggle && navLinks) {{
+    nav.classList.add("nav-pill");
+    switcher.classList.add("city-switcher");
     switcher.appendChild(summary);
     switcher.appendChild(portalLink);
     switcher.appendChild(plannedRow);
+    navToggle.classList.add("nav-toggle");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.appendChild(navToggleIcon);
+    navLinks.classList.add("nav-links");
+    navLink.setAttribute("href", "#como-funciona");
+    navLink.appendChild(navLinkText);
+    navLinks.appendChild(navLink);
+    nav.appendChild(switcher);
+    nav.appendChild(navToggle);
+    nav.appendChild(navLinks);
   }}
   const outsideBtn = new FakeEl("BUTTON");
   const openDialog = new FakeEl("DIALOG");
   const docListeners = new Map();
+  const mqListeners = [];
 
   const sandbox = {{
+    window: {{
+      matchMedia() {{
+        return {{
+          matches: false,
+          addEventListener(type, fn) {{
+            if (type === "change") mqListeners.push(fn);
+          }},
+        }};
+      }},
+    }},
     document: {{
       getElementById() {{ return null; }},
       querySelector(sel) {{
         if (sel === ".city-switcher") return switcher;
+        if (sel === ".nav-pill") return nav;
+        if (sel === ".nav-toggle") return navToggle;
+        if (sel === ".nav-links") return navLinks;
         if (sel === "dialog[open]") return openDialog.open ? openDialog : null;
         return null;
       }},
@@ -2388,11 +2478,43 @@ function runHarness(withSwitcher) {{
     return event;
   }}
 
-  return {{ switcher, summary, portalLink, plannedRow, outsideBtn, openDialog, docListeners, dispatchDoc }};
+  function clickEl(target) {{
+    let cur = target;
+    let lastEvent = null;
+    while (cur) {{
+      lastEvent = cur.dispatchEvent("click", {{ target }});
+      cur = cur.parent || null;
+    }}
+    return dispatchDoc("click", {{ target, defaultPrevented: !!(lastEvent && lastEvent.defaultPrevented) }});
+  }}
+
+  return {{
+    nav,
+    switcher,
+    summary,
+    portalLink,
+    plannedRow,
+    navToggle,
+    navToggleIcon,
+    navLinks,
+    navLink,
+    navLinkText,
+    outsideBtn,
+    openDialog,
+    docListeners,
+    mqListeners,
+    dispatchDoc,
+    clickEl,
+  }};
 }}
 
-// Standalone hub switcher interactions (no data.js, no app.js).
+// Standalone hub switcher and mobile disclosure interactions (no data.js, no app.js).
 const env = runHarness(true);
+assert.equal(env.nav.classList.contains("nav-ready"), true);
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+
+// Switcher interactions.
 env.switcher.open = true;
 env.dispatchDoc("click", {{ target: env.outsideBtn }});
 assert.equal(env.switcher.open, false);
@@ -2425,8 +2547,89 @@ const dialogEscEv = env.dispatchDoc("keydown", {{ key: "Escape" }});
 assert.equal(env.switcher.open, true);
 assert.equal(dialogEscEv.defaultPrevented, false);
 assert.equal(env.summary.focusCount, 0);
+env.switcher.open = false;
+env.openDialog.open = false;
 
-// Clean no-op when .city-switcher is absent (e.g. 404.html).
+// Mobile hamburger disclosure toggle, mutual exclusion, Escape, outside click, link activation, focusout, resize.
+env.clickEl(env.navToggleIcon);
+assert.equal(env.nav.classList.contains("nav-open"), true);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "true");
+
+// Clicking inside .nav-links padding keeps menu open.
+env.clickEl(env.navLinks);
+assert.equal(env.nav.classList.contains("nav-open"), true);
+
+// Activating a nav link closes the disclosure without calling preventDefault.
+const navLinkEv = env.clickEl(env.navLinkText);
+assert.equal(navLinkEv.defaultPrevented, false);
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+
+// Opening nav disclosure closes open city switcher.
+env.switcher.open = true;
+env.clickEl(env.navToggle);
+assert.equal(env.switcher.open, false);
+assert.equal(env.nav.classList.contains("nav-open"), true);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "true");
+
+// Opening city switcher closes open nav disclosure.
+env.switcher.open = true;
+env.switcher.dispatchEvent("toggle");
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+env.switcher.open = false;
+
+// Clicking toggle twice toggles open then closed.
+env.clickEl(env.navToggle);
+assert.equal(env.nav.classList.contains("nav-open"), true);
+env.clickEl(env.navToggle);
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+
+// Outside click closes nav disclosure without moving focus back to toggle.
+env.clickEl(env.navToggle);
+env.navToggle.focusCount = 0;
+env.clickEl(env.outsideBtn);
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+assert.equal(env.navToggle.focusCount, 0);
+
+// focusout inside nav menu or null relatedTarget stays open; outside closes without stealing focus.
+env.clickEl(env.navToggle);
+env.navToggle.focusCount = 0;
+env.nav.dispatchEvent("focusout", {{ relatedTarget: env.navLink }});
+assert.equal(env.nav.classList.contains("nav-open"), true);
+env.nav.dispatchEvent("focusout", {{ relatedTarget: null }});
+assert.equal(env.nav.classList.contains("nav-open"), true);
+env.nav.dispatchEvent("focusout", {{ relatedTarget: env.outsideBtn }});
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.focusCount, 0);
+
+// Escape closes nav disclosure, prevents default, and restores focus to toggle.
+env.clickEl(env.navToggle);
+env.navToggle.focusCount = 0;
+const navEscEv = env.dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+assert.equal(navEscEv.defaultPrevented, true);
+assert.equal(env.navToggle.focusCount, 1);
+
+// Escape while dialog is open leaves nav disclosure untouched.
+env.clickEl(env.navToggle);
+env.openDialog.open = true;
+env.navToggle.focusCount = 0;
+const navDialogEscEv = env.dispatchDoc("keydown", {{ key: "Escape" }});
+assert.equal(env.nav.classList.contains("nav-open"), true);
+assert.equal(navDialogEscEv.defaultPrevented, false);
+assert.equal(env.navToggle.focusCount, 0);
+env.openDialog.open = false;
+
+// Crossing to desktop width closes open mobile disclosure.
+for (const fn of env.mqListeners) fn({{ matches: true }});
+assert.equal(env.nav.classList.contains("nav-open"), false);
+assert.equal(env.navToggle.getAttribute("aria-expanded"), "false");
+
+// Clean no-op when switcher and nav disclosure are absent.
 const absent = runHarness(false);
 assert.equal(absent.docListeners.size, 0);
 """
@@ -3585,14 +3788,22 @@ assert.equal(customRoot.bodyAppended[0].src, `/${{switcherJsRel}}`);
                         html,
                     )
                     self.assertIn('<details class="city-switcher">', html)
-                    self.assertIn('<div class="nav-links">', html)
+                    self.assertIn('class="nav-toggle"', html)
+                    self.assertIn('type="button"', html)
+                    self.assertIn('aria-label="Menu de navegação"', html)
+                    self.assertIn('aria-expanded="false"', html)
+                    self.assertIn('aria-controls="nav-links"', html)
+                    self.assertIn('class="nav-toggle-icon"', html)
+                    self.assertIn('<div class="nav-links" id="nav-links">', html)
+                    self.assertNotIn('role="menu"', html)
+                    self.assertNotIn('role="menuitem"', html)
                     self.assertEqual(html.count('<main class="content">'), 1)
                     self.assertEqual(html.count("</main>"), 1)
                     self.assertEqual(html.count('<footer class="site-foot">'), 1)
                     self.assertNotIn("site-foot-compact", html)
                     self.assertNotIn("hub-main", html)
 
-            # Both CSS bundles share 1240px .page-shell, .not-found, bundling order, and drop hub alias tokens.
+            # Both CSS bundles share 1240px .page-shell, .not-found, mobile nav disclosure, bundling order, and drop hub alias tokens.
             hub_css = (hub_dir / "assets" / "styles.css").read_text(encoding="utf-8")
             city_css = (city_dir / "assets" / "styles.css").read_text(encoding="utf-8")
             for css_label, css_text, local_marker in (
@@ -3603,6 +3814,14 @@ assert.equal(customRoot.bodyAppended[0].src, `/${{switcherJsRel}}`);
                     self.assertIn("max-width: 1240px;", css_text)
                     self.assertIn(".not-found {", css_text)
                     self.assertIn(".not-found-cta {", css_text)
+                    self.assertIn(".nav-toggle {", css_text)
+                    self.assertIn(".nav-pill.nav-ready > .nav-toggle {", css_text)
+                    self.assertIn(".nav-pill.nav-ready > .nav-links {", css_text)
+                    self.assertIn(
+                        ".nav-pill.nav-ready.nav-open > .nav-links {", css_text
+                    )
+                    self.assertIn("flex-wrap: nowrap;", css_text)
+                    self.assertIn("text-overflow: ellipsis;", css_text)
                     self.assertLess(
                         css_text.index("--paper-noise-opacity"),
                         css_text.index(local_marker),

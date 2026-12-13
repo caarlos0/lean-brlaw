@@ -5352,6 +5352,14 @@ const plain = v => JSON.parse(JSON.stringify(v));
             # Floating pill nav replaces sidebar and stays a single-row pill on mobile
             self.assertIn('class="nav-wrap"', html)
             self.assertIn('class="nav-pill"', html)
+            self.assertIn('class="nav-toggle"', html)
+            self.assertIn('type="button"', html)
+            self.assertIn('aria-label="Menu de navegação"', html)
+            self.assertIn('aria-expanded="false"', html)
+            self.assertIn('aria-controls="nav-links"', html)
+            self.assertIn('<div class="nav-links" id="nav-links">', html)
+            self.assertNotIn('role="menu"', html)
+            self.assertNotIn('role="menuitem"', html)
             self.assertNotIn("nav-brand", html)
             self.assertNotIn('class="sidebar"', html)
             self.assertNotIn('id="audit-nav-cats"', html)
@@ -5359,6 +5367,10 @@ const plain = v => JSON.parse(JSON.stringify(v));
             self.assertNotIn('id="nav-cats"', html)
             self.assertNotIn('id="nav-tipos"', html)
 
+            self.assertRegex(
+                css,
+                r"\.nav-toggle\s*\{[^}]*display:\s*none;[^}]*width:\s*44px;[^}]*height:\s*44px;",
+            )
             mobile_nav_css = _extract_css_block(css, r"@media\s*\(max-width:\s*640px\)")
             self.assertIsNotNone(mobile_nav_css)
             self.assertRegex(
@@ -5366,11 +5378,44 @@ const plain = v => JSON.parse(JSON.stringify(v));
                 r"\.nav-pill\s*\{[^}]*border-radius:\s*var\(--radius-panel\);",
             )
             self.assertRegex(mobile_nav_css, r"\.nav-pill\s*\{[^}]*padding:\s*5px;")
-            self.assertRegex(mobile_nav_css, r"\.nav-links\s*\{[^}]*flex-wrap:\s*wrap;")
             self.assertRegex(
-                mobile_nav_css, r"\.nav-link\s*\{[^}]*flex:\s*1 1 calc\(50% - 4px\);"
+                mobile_nav_css, r"\.nav-pill\s*\{[^}]*flex-wrap:\s*nowrap;"
             )
-            self.assertRegex(mobile_nav_css, r"\.nav-link\s*\{[^}]*min-height:\s*44px;")
+            self.assertRegex(
+                mobile_nav_css, r"\.nav-pill\s*\{[^}]*align-items:\s*center;"
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.city-switcher\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-width:\s*0;",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.city-switcher-trigger\s+\.city-switcher-name\s*\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.nav-pill\.nav-ready\s*>\s*\.nav-toggle\s*\{[^}]*display:\s*inline-flex;",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.nav-pill\.nav-ready\s*>\s*\.nav-links\s*\{[^}]*display:\s*none;[^}]*position:\s*absolute;[^}]*top:\s*calc\(100%\s*\+\s*6px\);",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.nav-pill\.nav-ready\.nav-open\s*>\s*\.nav-links\s*\{[^}]*display:\s*flex;",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.nav-pill\.nav-ready\s*>\s*\.nav-links\s*>\s*\.nav-link\s*\{[^}]*min-height:\s*44px;",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.nav-pill:not\(\.nav-ready\)\s*>\s*\.nav-links\s*\{[^}]*flex-wrap:\s*wrap;",
+            )
+            self.assertRegex(
+                mobile_nav_css,
+                r"\.nav-pill:not\(\.nav-ready\)\s*>\s*\.nav-links\s*>\s*\.nav-link\s*\{[^}]*min-height:\s*44px;",
+            )
             self.assertRegex(
                 mobile_nav_css,
                 r"\.nav-link:focus-visible\s*\{[^}]*outline-offset:\s*-2px;",
