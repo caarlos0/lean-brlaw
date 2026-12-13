@@ -152,13 +152,30 @@ _STRICT_CITACAO_RE = _compile_lean_strict_re(
     r"\s*$"
 )
 
+_STRICT_TIPO_LEI_PATTERN = (
+    r"emenda\s+[àa]\s+lei\s+org[aâ]nica(?:\s+municipal)?"
+    r"|lei\s+org[aâ]nica(?:\s+municipal)?"
+    r"|lei\s+complementar(?:\s+municipal)?"
+    r"|lei\s+municipal|lei\s+ordin[áa]ria|lei"
+)
+
+_STRICT_LEI_REF_PATTERN = (
+    rf"(?P<tipo>{_STRICT_TIPO_LEI_PATTERN})\s+"
+    r"(?:(?:n\.?\s*[º°o]?\.?|no\.?)\s*)?(?P<num>\d{1,5}(?:\.\d{3})?)"
+    r"(?:\s*/\s*(?P<y_slash>\d{2,4})|"
+    r"\s*,?\s*de\s+(?P<w_dia>\d{1,2})(?:\s*[º°o])?\s+de\s+(?P<w_mes>[A-Za-zçÇáéíóúâêôãõ]+)\s+de\s+(?P<w_ano>\d{4}))"
+)
+
+_STRICT_FIM_PASSA_VIGORAR_PATTERN = r"passa(?:m)?\s+a\s+(?:vigorar|ter)\s+(?:com\s+)?a\s+seguinte\s+(?:reda[çc][ãa]o|altera[çc][ãa]o)\s*:"
+
+_STRICT_FIM_ALTERA_PATTERN = (
+    rf"(?:\.|:|,?\s*(?:que\s+)?{_STRICT_FIM_PASSA_VIGORAR_PATTERN})"
+)
+
 _STRICT_REVOGA_ARTIGO_RE = _compile_lean_strict_re(
     r"^\s*(?:ficam?\s+revogad[ao]s?|revogam?-se|revogando-se|revoga)\s+"
     r"(?:(?:o|a)\s+)?art(?:igo)?\.?\s*(?P<art>\d{1,4})(?:\s*[º°o])?(?:\s*-\s*(?P<art_suf>[A-Za-z]))?\s*,?\s+"
-    r"d[oa]\s+(?P<tipo>lei\s+complementar|lei\s+municipal|lei\s+ordin[áa]ria|lei)\s+"
-    r"(?:n[º°o\.]*\s*)?(?P<num>\d{1,5}(?:\.\d{3})?)"
-    r"(?:\s*/\s*(?P<y_slash>\d{2,4})|"
-    r"\s*,?\s*de\s+(?P<w_dia>\d{1,2})(?:\s*[º°])?\s+de\s+(?P<w_mes>[A-Za-zçÇáéíóúâêôãõ]+)\s+de\s+(?P<w_ano>\d{4}))"
+    rf"d[oa]\s+{_STRICT_LEI_REF_PATTERN}"
     r"\s*\.\s*$"
 )
 
@@ -166,12 +183,67 @@ _STRICT_REVOGA_NORMA_RE = _compile_lean_strict_re(
     r"^\s*(?:ficam?\s+revogad[ao]s?|revogam?-se|revogando-se|revoga|"
     r"(?:revogadas?|revogando(?:-se)?)\s+as\s+disposi[çc][õo]es\s+em\s+contr[áa]rio\s*,?\s*(?:em\s+especial|especialmente))\s*"
     r"(?:,?\s*(?:na\s+[íi]ntegra|integralmente|em\s+seu\s+inteiro\s+teor|em\s+sua\s+totalidade|totalmente)\s*,?\s*)?"
-    r"(?:(?:a|o)\s+)?(?P<tipo>lei\s+complementar|lei\s+municipal|lei\s+ordin[áa]ria|lei)\s+"
-    r"(?:n[º°o\.]*\s*)?(?P<num>\d{1,5}(?:\.\d{3})?)"
-    r"(?:\s*/\s*(?P<y_slash>\d{2,4})|"
-    r"\s*,?\s*de\s+(?P<w_dia>\d{1,2})(?:\s*[º°])?\s+de\s+(?P<w_mes>[A-Za-zçÇáéíóúâêôãõ]+)\s+de\s+(?P<w_ano>\d{4}))"
+    rf"(?:(?:a|o)\s+)?{_STRICT_LEI_REF_PATTERN}"
     r"\s*\.\s*$"
 )
+
+_STRICT_DISPOSITIVO_DODA = (
+    r"(?:(?:o|a)\s+)?"
+    r"(?:(?:§\s*(?P<par1>\d{1,3})(?:\s*[º°o])?(?:\s*-\s*(?P<par1_suf>[A-Za-z]))?|"
+    r"(?P<par1_u>par[áa]grafo\s+[úu]nico))\s*,?\s*d[oa]\s+)?"
+    r"art(?:igo)?\.?\s*(?P<art>\d{1,4})(?:\s*[º°o])?(?:\s*-\s*(?P<art_suf>[A-Za-z]))?\s*,?\s*"
+    r"(?:(?:§\s*(?P<par2>\d{1,3})(?:\s*[º°o])?(?:\s*-\s*(?P<par2_suf>[A-Za-z]))?|"
+    r"(?P<par2_u>par[áa]grafo\s+[úu]nico))\s*,?\s*)?"
+    r"d[oa]\s+"
+)
+
+_STRICT_DISPOSITIVO_ACRESCIMO = (
+    r"(?:(?:o|a)\s+)?"
+    r"(?:"
+    r"(?:§\s*(?P<par1>\d{1,3})(?:\s*[º°o])?(?:\s*-\s*(?P<par1_suf>[A-Za-z]))?|"
+    r"(?P<par1_u>par[áa]grafo\s+[úu]nico))\s*,?\s*(?:d[oa]|n[oa]|ao|[àa])\s+"
+    r"art(?:igo)?\.?\s*(?P<art1>\d{1,4})(?:\s*[º°o])?(?:\s*-\s*(?P<art1_suf>[A-Za-z]))?\s*,?\s*d[oa]\s+"
+    r"|"
+    r"art(?:igo)?\.?\s*(?P<art2>\d{1,4})(?:\s*[º°o])?(?:\s*-\s*(?P<art2_suf>[A-Za-z]))?\s*,?\s*"
+    r"(?:(?:§\s*(?P<par2>\d{1,3})(?:\s*[º°o])?(?:\s*-\s*(?P<par2_suf>[A-Za-z]))?|"
+    r"(?P<par2_u>par[áa]grafo\s+[úu]nico))\s*,?\s*)?"
+    r"(?:d[oa]|n[oa]|ao|[àa])\s+"
+    r")"
+)
+
+_STRICT_HIER_REVOGA_DISP_RE = _compile_lean_strict_re(
+    r"^\s*(?:ficam?\s+revogad[ao]s?|revogam?-se|revogando-se|revoga)\s+"
+    rf"{_STRICT_DISPOSITIVO_DODA}{_STRICT_LEI_REF_PATTERN}\s*\.\s*$"
+)
+
+_STRICT_HIER_ALTERA_RE = _compile_lean_strict_re(
+    r"^\s*(?:ficam?\s+(?:alterad[ao]s?|modificad[ao]s?)"
+    r"|altera(?:m)?(?:-se)?|modifica(?:m)?(?:-se)?"
+    r"|d[áa](?:o)?\s+nova\s+reda[çc][ãa]o\s+(?:ao|[àa]))\s+"
+    rf"(?:{_STRICT_DISPOSITIVO_DODA}|(?:(?:a|o)\s+)?)"
+    rf"{_STRICT_LEI_REF_PATTERN}\s*{_STRICT_FIM_ALTERA_PATTERN}\s*$"
+)
+
+_STRICT_HIER_ACRESCENTA_RE = _compile_lean_strict_re(
+    r"^\s*(?:ficam?\s+acrescentad[ao]s?|acrescenta(?:m)?(?:-se)?)\s+"
+    rf"{_STRICT_DISPOSITIVO_ACRESCIMO}{_STRICT_LEI_REF_PATTERN}\s*{_STRICT_FIM_ALTERA_PATTERN}\s*$"
+)
+
+_STRICT_HIER_PASSA_VIGORAR_RE = _compile_lean_strict_re(
+    rf"^\s*{_STRICT_DISPOSITIVO_DODA}{_STRICT_LEI_REF_PATTERN}"
+    rf"\s*,?\s*{_STRICT_FIM_PASSA_VIGORAR_PATTERN}\s*$"
+)
+
+
+def _decode_strict_norm_tipo(raw: str) -> str:
+    norm = normalize_ascii(raw)
+    if "emenda" in norm and "organica" in norm:
+        return "ELO"
+    if "organica" in norm:
+        return "LOM"
+    if "complementar" in norm:
+        return "LC"
+    return "LO"
 
 
 def _parse_positive_norm_num(raw: str) -> int | None:
@@ -414,7 +486,7 @@ def decode_repeal_clause_strict(quote: str) -> dict | None:
         if num is None or yd is None or art_n <= 0:
             return None
         ano, data_escrita = yd
-        tipo = "LC" if "complementar" in normalize_ascii(m.group("tipo")) else "LO"
+        tipo = _decode_strict_norm_tipo(m.group("tipo"))
         art = encode_artigo(
             art_n, m.group("art_suf").upper() if m.group("art_suf") else None
         )
@@ -434,7 +506,7 @@ def decode_repeal_clause_strict(quote: str) -> dict | None:
         if num is None or yd is None:
             return None
         ano, data_escrita = yd
-        tipo = "LC" if "complementar" in normalize_ascii(m.group("tipo")) else "LO"
+        tipo = _decode_strict_norm_tipo(m.group("tipo"))
         return {
             "tipo": tipo,
             "numero": num,
@@ -442,6 +514,84 @@ def decode_repeal_clause_strict(quote: str) -> dict | None:
             "artigo": 0,
             "data_escrita": data_escrita,
         }
+    return None
+
+
+def _decode_hier_match(m: re.Match[str], operacao: str) -> dict | None:
+    gd = m.groupdict()
+    has_par1 = bool(gd.get("par1") or gd.get("par1_u"))
+    has_par2 = bool(gd.get("par2") or gd.get("par2_u"))
+    if has_par1 and has_par2:
+        return None
+    num = _parse_positive_norm_num(gd["num"])
+    yd = _decode_norm_year_and_date(
+        gd.get("y_slash"), gd.get("w_dia"), gd.get("w_mes"), gd.get("w_ano")
+    )
+    if num is None or yd is None:
+        return None
+    ano, data_escrita = yd
+    tipo = _decode_strict_norm_tipo(gd["tipo"])
+
+    art_raw = gd.get("art") or gd.get("art1") or gd.get("art2")
+    art_suf = gd.get("art_suf") or gd.get("art1_suf") or gd.get("art2_suf")
+    art = 0
+    if art_raw:
+        art_n = int(art_raw)
+        if art_n <= 0:
+            return None
+        art = encode_artigo(art_n, art_suf.upper() if art_suf else None)
+
+    par = 0
+    if gd.get("par1_u") or gd.get("par2_u"):
+        par = encode_paragrafo(unico=True)
+    elif gd.get("par1"):
+        par_n = int(gd["par1"])
+        if par_n <= 0:
+            return None
+        par = encode_paragrafo(
+            par_n, gd["par1_suf"].upper() if gd.get("par1_suf") else None
+        )
+    elif gd.get("par2"):
+        par_n = int(gd["par2"])
+        if par_n <= 0:
+            return None
+        par = encode_paragrafo(
+            par_n, gd["par2_suf"].upper() if gd.get("par2_suf") else None
+        )
+
+    return {
+        "operacao": operacao,
+        "tipo": tipo,
+        "numero": num,
+        "ano": ano,
+        "artigo": art,
+        "paragrafo": par,
+        "data_escrita": data_escrita,
+    }
+
+
+def decode_hierarchy_clause_strict(quote: str) -> dict | None:
+    """Decode an operative repeal/amendment clause matching `BrLaw.Evidencia.decodificarClausulaHierarquia`."""
+    dec_rev = decode_repeal_clause_strict(quote)
+    if dec_rev is not None:
+        return {
+            "operacao": "revoga",
+            "tipo": dec_rev["tipo"],
+            "numero": dec_rev["numero"],
+            "ano": dec_rev["ano"],
+            "artigo": dec_rev["artigo"],
+            "paragrafo": 0,
+            "data_escrita": dec_rev["data_escrita"],
+        }
+    for pattern, op in (
+        (_STRICT_HIER_REVOGA_DISP_RE, "revoga"),
+        (_STRICT_HIER_ALTERA_RE, "altera"),
+        (_STRICT_HIER_ACRESCENTA_RE, "altera"),
+        (_STRICT_HIER_PASSA_VIGORAR_RE, "altera"),
+    ):
+        m = pattern.match(quote)
+        if m:
+            return _decode_hier_match(m, op)
     return None
 
 

@@ -2467,6 +2467,210 @@ end BrLaw.TestNegRemissaoDup
                 neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
             )
 
+    def test_hierarquia_normativa_verified_and_counterexamples_under_lean(
+        self,
+    ) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify Lean kernel positive proofs and counterexamples for hierarquia_normativa",
+        )
+        lc_t = _make_meta(710, "LC", "10", "2010-05-10", data_publicacao="2010-05-11")
+        lom_t = _make_meta(711, "LOM", "1", "1990-04-05", data_publicacao="1990-04-06")
+        elo_t = _make_meta(712, "ELO", "4", "2015-03-10", data_publicacao="2015-03-11")
+        fixtures = [
+            (lc_t, "Art. 1º Norma complementar.\nArt. 5º Disposição.\n"),
+            (lom_t, "Art. 1º Lei Orgânica.\nArt. 5º Disposição.\n"),
+            (elo_t, "Art. 1º Emenda.\nArt. 12. Disposição.\n"),
+            (
+                _make_meta(720, "LO", "200", "2020-01-10"),
+                "Art. 1º Fica revogada a Lei Complementar nº 10/2010.\n",
+            ),
+            (
+                _make_meta(721, "LO", "201", "2020-02-10"),
+                "Art. 1º Fica revogado o art. 5º da Lei Complementar nº 10/2010.\n",
+            ),
+            (
+                _make_meta(722, "LO", "202", "2020-03-10"),
+                "Art. 1º O art. 5º da Lei Complementar nº 10/2010 passa a vigorar com a seguinte redação:\n"
+                "“Art. 5º Novo texto.”\n",
+            ),
+            (
+                _make_meta(723, "LO", "203", "2020-04-10"),
+                "Art. 1º Dá nova redação ao art. 5º, parágrafo único, da Lei Orgânica Municipal nº 1/1990:\n"
+                "“Parágrafo único. Texto.”\n",
+            ),
+            (
+                _make_meta(724, "LC", "204", "2020-05-10"),
+                "Art. 1º Acrescenta o § 3º ao art. 12 da Emenda à Lei Orgânica nº 4/2015:\n"
+                "“§ 3º Texto.”\n",
+            ),
+        ]
+        achados, _ = _run_fixture(fixtures)
+        claims = [asdict(a) for a in achados if a.categoria == "hierarquia_normativa"]
+        self.assertEqual(len(claims), 5)
+        for idx, c in enumerate(claims, start=1):
+            self.assertEqual(c["extracao"], "verificada_no_kernel")
+            c["id"] = f"HIER-0000{idx}"
+            c["teorema"] = f"hier_pos_{idx}"
+
+        content, count = _render_module("HierarquiaKernelCheck", claims)
+        self.assertEqual(count, 5)
+        self.assertIn("BrLaw.Evidencia.HierarquiaNormativaConfere", content)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pos_file = Path(tmp) / "hier_pos.lean"
+            pos_file.write_text(content, encoding="utf-8")
+            pos_res = subprocess.run(
+                [lake, "env", "lean", str(pos_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                pos_res.returncode, 0, pos_res.stdout + "\n" + pos_res.stderr
+            )
+
+            # Explicit Lean kernel counterexamples proving ¬ HierarquiaNormativaConfere
+            neg_lean = """import BrLaw.Evidencia.Remissoes
+
+namespace BrLaw.TestNegHierarquia
+
+private def mkCatField (papel urn : String) (sid : Nat) (ptr txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := papel, tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := "catalogo.json",
+  sha256 := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  trechoExato := txt, inicio := 0, fim := 0, linhaInicio := 0, linhaFim := 0, ponteiroJson := ptr
+}
+
+private def mkCat (urn : String) (sid : Nat) (tipo num ano data : String) : BrLaw.Evidencia.EvidenciaCatalogo := {
+  evSourceId := mkCatField "cat_source_id" urn sid "/source_id" s!"\\"source_id\\":{sid}",
+  evUrn := mkCatField "cat_urn" urn sid "/urn" s!"\\"urn\\":\\"{urn}\\"",
+  evTipoSigla := mkCatField "cat_tipo_sigla" urn sid "/tipo_sigla" s!"\\"tipo_sigla\\":\\"{tipo}\\"",
+  evNumero := mkCatField "cat_numero" urn sid "/numero" s!"\\"numero\\":\\"{num}\\"",
+  evAno := mkCatField "cat_ano" urn sid "/ano" s!"\\"ano\\":{ano}",
+  evData := mkCatField "cat_data" urn sid "/data" s!"\\"data\\":\\"{data}\\""
+}
+
+private def mkClause (urn : String) (sid : Nat) (txt : String) : BrLaw.Evidencia.FonteTrecho := {
+  papel := "clausula_revogacao", tipoFonte := .textoExtraido, urn := urn, sourceId := sid, snapshot := s!"txt/{sid}.txt",
+  sha256 := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  trechoExato := txt, inicio := 0, fim := txt.length, linhaInicio := 1, linhaFim := 1, ponteiroJson := ""
+}
+
+private def urnLo : String := "urn:lex:br;pr;mcr:municipal:lei:2020-01-10;200"
+private def urnLc : String := "urn:lex:br;pr;mcr:municipal:lei.complementar:2010-05-10;10"
+private def urnLc2 : String := "urn:lex:br;pr;mcr:municipal:lei.complementar:2020-01-10;201"
+private def urnLom : String := "urn:lex:br;pr;mcr:municipal:lei.organica:1990-04-05;1"
+private def urnDec : String := "urn:lex:br;pr;mcr:municipal:decreto:2020-01-10;300"
+
+private def catLo : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnLo 720 "LO" "200" "2020" "2020-01-10"
+private def catLc : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnLc 710 "LC" "10" "2010" "2010-05-10"
+private def catLc2 : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnLc2 721 "LC" "201" "2020" "2020-01-10"
+private def catLom : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnLom 711 "LOM" "1" "1990" "1990-04-05"
+private def catDec : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnDec 730 "DEC" "300" "2020" "2020-01-10"
+private def catLoAs10 : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnLc 710 "LO" "10" "2010" "2010-05-10"
+private def catLcSameSid : BrLaw.Evidencia.EvidenciaCatalogo := mkCat urnLc 720 "LC" "10" "2010" "2010-05-10"
+
+private def clRevLc : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLo 720 "Fica revogada a Lei Complementar nº 10/2010."
+private def clRevLcFromLc2 : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLc2 721 "Fica revogada a Lei Complementar nº 10/2010."
+private def clRevLcFromLom : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLom 711 "Fica revogada a Lei Complementar nº 10/2010."
+private def clRevLcFromDec : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnDec 730 "Fica revogada a Lei Complementar nº 10/2010."
+private def clWrongSid : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLo 999 "Fica revogada a Lei Complementar nº 10/2010."
+private def clWrongDate : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLo 720 "Fica revogada a Lei Complementar nº 10, de 15 de maio de 2010."
+private def clPassive : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLo 720 "nos termos da Lei Complementar nº 10/2010."
+private def clQuoted : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLo 720 "“Fica revogada a Lei Complementar nº 10/2010.”"
+private def clQualifier : BrLaw.Evidencia.FonteTrecho :=
+  mkClause urnLo 720 "Fica revogada a Lei Complementar nº 10/2010 no que couber."
+
+-- 1) Allowed same-level (LC -> LC) and higher-level (LOM -> LC)
+theorem neg_same_level_lc_lc :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLcFromLc2 catLc2 catLc .revoga 0 0 .leiComplementar .leiComplementar := by
+  decide +kernel
+
+theorem neg_higher_level_lom_lc :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLcFromLom catLom catLc .revoga 0 0 .leiOrganica .leiComplementar := by
+  decide +kernel
+
+-- 2) Non-hierarchy catalog type (DEC)
+theorem neg_non_hierarchy_dec :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLcFromDec catDec catLc .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+-- 3) Mismatched catalog type (clause cites LC 10/2010, catalog is LO 10/2010)
+theorem neg_mismatched_catalog_type :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLc catLo catLoAs10 .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+-- 4) Written-date conflict (15 de maio vs 2010-05-10)
+theorem neg_written_date_conflict :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clWrongDate catLo catLc .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+-- 5) Surrogate / mismatched sourceId on text evidence
+theorem neg_surrogate_source_id :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clWrongSid catLo catLc .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+-- 6) Same sourceId across origin and target catalog records
+theorem neg_same_source_id :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLc catLo catLcSameSid .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+-- 7) Non-operative passive, quoted, and qualified mentions
+theorem neg_passive_mention :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clPassive catLo catLc .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+theorem neg_quoted_mention :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clQuoted catLo catLc .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+theorem neg_qualified_mention :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clQualifier catLo catLc .revoga 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+-- 8) Mismatched operation (.altera on repeal clause) and mismatched article
+theorem neg_wrong_operation :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLc catLo catLc .altera 0 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+theorem neg_wrong_article :
+    ¬ BrLaw.Evidencia.HierarquiaNormativaConfere
+        clRevLc catLo catLc .revoga 500 0 .leiOrdinaria .leiComplementar := by
+  decide +kernel
+
+end BrLaw.TestNegHierarquia
+"""
+            neg_file = Path(tmp) / "hier_neg.lean"
+            neg_file.write_text(neg_lean, encoding="utf-8")
+            neg_res = subprocess.run(
+                [lake, "env", "lean", str(neg_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

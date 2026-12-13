@@ -316,13 +316,25 @@ _QUALIFIER_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 # "Fica revogada a Lei Complementar nº 12/2001"
 # "Fica revogada, na íntegra, a Lei Municipal nº 5.471/2023"
 # "revogadas as disposições em contrário, especialmente a Lei Complementar nº 10 de 23 de julho de 1996"
+_RE_TIPO_LEI = (
+    r"Emenda\s+[àa]\s+Lei\s+Org[aâ]nica(?:\s+Municipal)?"
+    r"|Lei\s+Org[aâ]nica(?:\s+Municipal)?"
+    r"|Lei\s+Complementar(?:\s+Municipal)?"
+    r"|Lei\s+Municipal|Lei\s+Ordin[áa]ria|Lei"
+)
+_RE_TIPO_SUPERIOR = (
+    r"Emenda\s+[àa]\s+Lei\s+Org[aâ]nica(?:\s+Municipal)?"
+    r"|Lei\s+Org[aâ]nica(?:\s+Municipal)?"
+    r"|Lei\s+Complementar(?:\s+Municipal)?"
+)
+
 RE_REVOGA_NORMA = re.compile(
     r"\b(?:ficam?\s+revogad[ao]s?|revogam?-se|revogando-se|revoga|"
     r"(?:revogadas?|revogando(?:-se)?)\s+as\s+disposi[çc][õo]es\s+em\s+contr[áa]rio\s*,?\s*(?:em\s+especial|especialmente))\s*"
     r"(?:,?\s*(?:na\s+[íi]ntegra|integralmente|em\s+seu\s+inteiro\s+teor|em\s+sua\s+totalidade|totalmente)\s*,?\s*)?"
-    r"(?:a\s+|o\s+)?(Lei\s+Complementar|Lei\s+Municipal|Lei\s+Ordin[áa]ria|Lei)\s+"
+    rf"(?:a\s+|o\s+)?({_RE_TIPO_LEI})\s+"
     r"(?:n[º°o\.]*\s*)?(\d{1,5}(?:\.\d{3})?)"
-    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+\d{1,2}\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(\d{4}))",
+    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+\d{1,2}(?:\s*[º°])?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(\d{4}))",
     re.IGNORECASE,
 )
 
@@ -331,9 +343,9 @@ RE_REVOGA_NORMA = re.compile(
 RE_REVOGA_ARTIGO = re.compile(
     r"\b(?:ficam?\s+revogad[ao]s?|revogam?-se|revogando-se|revoga)\s+"
     r"(?:o\s+|a\s+)?art(?:igo)?\.?\s*(\d{1,4})(?:\s*[º°o])?(?:\s*-\s*([A-Z]))?\s*,?\s+"
-    r"da\s+(Lei\s+Complementar|Lei\s+Municipal|Lei\s+Ordin[áa]ria|Lei)\s+"
+    rf"da\s+({_RE_TIPO_LEI})\s+"
     r"(?:n[º°o\.]*\s*)?(\d{1,5}(?:\.\d{3})?)"
-    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+\d{1,2}\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(\d{4}))",
+    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+\d{1,2}(?:\s*[º°])?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(\d{4}))",
     re.IGNORECASE,
 )
 
@@ -391,12 +403,21 @@ _RE_REM_DISP_CLAUSE_EXCL = re.compile(
     re.IGNORECASE,
 )
 
-# Explicit active amendment clause targeting a Lei Complementar (for hierarchy checking)
+# Explicit active amendment clause targeting a higher-hierarchy norm (LC / LOM / ELO)
 RE_ALTERA_NORMA = re.compile(
-    r"\b(?:altera(?:m)?|d[áa]\s+nova\s+reda[çc][ãa]o|acrescenta(?:m)?|modifica(?:m)?)\b"
-    r"(?![^.;\n]{0,120}?\bpel[oa]\s+Lei\s+Complementar)[^.;\n]{0,120}?"
-    r"\b(Lei\s+Complementar)\s+(?:n[º°o\.]*\s*)?(\d{1,5}(?:\.\d{3})?)"
-    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+\d{1,2}\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(\d{4}))",
+    r"(?:\b(?:ficam?\s+(?:alterad[ao]s?|modificad[ao]s?|acrescentad[ao]s?)"
+    r"|altera(?:m)?(?:-se)?|d[áa](?:o)?\s+nova\s+reda[çc][ãa]o"
+    r"|acrescenta(?:m)?(?:-se)?|modifica(?:m)?(?:-se)?)\b"
+    rf"(?!(?:[^.;:\n]|\b(?:art|n)\.){{0,120}}?\bpel[oa]\s+(?:{_RE_TIPO_SUPERIOR}))(?:[^.;:\n]|\b(?:art|n)\.){{0,120}}?"
+    rf"\b(?P<tipo1>{_RE_TIPO_SUPERIOR})\s+(?:n[º°o\.]*\s*)?(?P<num1>\d{{1,5}}(?:\.\d{{3}})?)"
+    r"(?:\s*/\s*(?P<y1a>\d{2,4})|\s*,?\s*de\s+\d{1,2}(?:\s*[º°])?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(?P<y1b>\d{4}))"
+    r"|(?<![A-Za-zÀ-ÖØ-öø-ÿ0-9])(?:(?:o|a)\s+)?"
+    r"(?:(?:§\s*\d{1,3}(?:\s*[º°o])?(?:\s*-\s*[A-Z])?|par[áa]grafo\s+[úu]nico)\s*,?\s*d[oa]\s+)?"
+    r"art(?:igo)?\.?\s*\d{1,4}(?:\s*[º°o])?(?:\s*-\s*[A-Z])?\s*,?\s*"
+    r"(?:(?:§\s*\d{1,3}(?:\s*[º°o])?(?:\s*-\s*[A-Z])?|par[áa]grafo\s+[úu]nico)\s*,?\s*)?"
+    rf"d[oa]\s+(?P<tipo2>{_RE_TIPO_SUPERIOR})\s+(?:n[º°o\.]*\s*)?(?P<num2>\d{{1,5}}(?:\.\d{{3}})?)"
+    r"(?:\s*/\s*(?P<y2a>\d{2,4})|\s*,?\s*de\s+\d{1,2}(?:\s*[º°])?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+(?P<y2b>\d{4}))"
+    r"\s*,?\s*passa(?:m)?\s+a\s+(?:vigorar|ter)\s+(?:com\s+)?a\s+seguinte\s+(?:reda[çc][ãa]o|altera[çc][ãa]o)\s*:)",
     re.IGNORECASE,
 )
 
@@ -704,6 +725,10 @@ REPEAT_CANDIDATES = {
 
 def _norm_tipo(label: str) -> str:
     low = _strip_accents(label)
+    if "emenda" in low and "organica" in low:
+        return "ELO"
+    if "organica" in low:
+        return "LOM"
     if "complementar" in low:
         return "LC"
     return "LO"
@@ -929,6 +954,7 @@ class ParsedAlteracao:
     target_ano: int
     snippet: str
     span: TextSpan | None = None
+    clausula_inicio_provado: bool = False
 
 
 @dataclass
@@ -1261,13 +1287,19 @@ def _find_operative_clause_start(
     return start, False
 
 
-def _extend_operative_clause_end(text: str, match_end: int, max_scan: int = 400) -> int:
-    """Extend a repeal match end to the end of its operative clause so qualifiers are never clipped."""
+def _extend_operative_clause_end(
+    text: str, match_end: int, max_scan: int = 400, *, stop_at_colon: bool = False
+) -> int:
+    """Extend an operative match end to the end of its clause so qualifiers are never clipped."""
+    if stop_at_colon and match_end > 0 and text[match_end - 1] == ":":
+        return match_end
     limit = min(len(text), match_end + max_scan)
     pos = match_end
     while pos < limit:
         ch = text[pos]
         if ch == ";":
+            return pos + 1
+        if stop_at_colon and ch == ":":
             return pos + 1
         if ch == "." and _is_sentence_dot(text, pos):
             return pos + 1
@@ -1893,7 +1925,7 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
                 )
             )
 
-    # 6. Explicit amendment clauses targeting Lei Complementar
+    # 6. Explicit amendment clauses targeting higher-hierarchy norms (LC / LOM / ELO)
     for m in RE_ALTERA_NORMA.finditer(body_text):
         pre = body_text[max(0, m.start() - 25) : m.start()].lower()
         post = body_text[m.end() : min(len(body_text), m.end() + 25)].lower()
@@ -1904,16 +1936,30 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
             or "estadual" in post
         ):
             continue
-        ano = _norm_year(m.group(3), m.group(4))
-        if ano is None:
+        t_label = m.group("tipo1") or m.group("tipo2")
+        t_num = m.group("num1") or m.group("num2")
+        ano = _norm_year(
+            m.group("y1a") or m.group("y2a"),
+            m.group("y1b") or m.group("y2b"),
+        )
+        if not t_label or not t_num or ano is None:
             continue
+        clause_start, clause_start_proven = _find_operative_clause_start(
+            body_text, m.start()
+        )
+        clause_end = _extend_operative_clause_end(
+            body_text, m.end(), stop_at_colon=True
+        )
+        if clause_end < len(body_text) and body_text[clause_end] in _CLOSING_QUOTES:
+            clause_start_proven = False
         parsed.alteracoes.append(
             ParsedAlteracao(
-                target_tipo=_norm_tipo(m.group(1)),
-                target_numero=_norm_num(m.group(2)),
+                target_tipo=_norm_tipo(t_label),
+                target_numero=_norm_num(t_num),
                 target_ano=ano,
-                snippet=_snippet(body_text, m.start(), m.end()),
-                span=_make_span(text, line_starts, m.start(), m.end()),
+                snippet=_snippet(body_text, clause_start, clause_end),
+                span=_make_span(text, line_starts, clause_start, clause_end),
+                clausula_inicio_provado=clause_start_proven,
             )
         )
 

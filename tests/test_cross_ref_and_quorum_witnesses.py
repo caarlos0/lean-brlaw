@@ -17,6 +17,7 @@ from scripts.analyze import (
     decode_brl_value_strict,
     decode_delegation_clause_strict,
     decode_fixed_vigencia_clause_strict,
+    decode_hierarchy_clause_strict,
     decode_signature_date_strict,
     decode_sm_multiplier_bps_strict,
     decode_written_date_dia_strict,
@@ -4639,6 +4640,275 @@ for (const [hostname, pathname, expectedTarget] of [
         self.assertEqual(fb_count, 1)
         self.assertIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", fb_content)
         self.assertIn("comandoDivergente", fb_content)
+
+    def test_hierarquia_normativa_verified_extraction_and_fail_closed_controls(
+        self,
+    ) -> None:
+        # 1. Strict hierarchy clause decoder: positive forms
+        valid_clauses = [
+            (
+                "Fica revogada a Lei Complementar nº 10/2010.",
+                ("revoga", "LC", 10, 2010, 0, 0, None),
+            ),
+            (
+                "Revoga o art. 5º da Lei Complementar nº 10/2010.",
+                ("revoga", "LC", 10, 2010, 500, 0, None),
+            ),
+            (
+                "Fica revogado o § 2º do art. 5º da Lei Complementar nº 10/2010.",
+                ("revoga", "LC", 10, 2010, 500, 200, None),
+            ),
+            (
+                "Altera a Lei Complementar nº 10/2010.",
+                ("altera", "LC", 10, 2010, 0, 0, None),
+            ),
+            (
+                "Altera o art. 3º da Lei Complementar Municipal nº 10, de 10 de maio de 2010.",
+                ("altera", "LC", 10, 2010, 300, 0, 20100510),
+            ),
+            (
+                "Dá nova redação ao art. 5º, parágrafo único, da Lei Orgânica Municipal nº 1/1990:",
+                ("altera", "LOM", 1, 1990, 500, 1, None),
+            ),
+            (
+                "Acrescenta o § 3º ao art. 12 da Emenda à Lei Orgânica nº 4/2015:",
+                ("altera", "ELO", 4, 2015, 1200, 300, None),
+            ),
+            (
+                "O art. 7º da Lei Complementar nº 10/2010 passa a vigorar com a seguinte redação:",
+                ("altera", "LC", 10, 2010, 700, 0, None),
+            ),
+        ]
+        for clause, exp in valid_clauses:
+            with self.subTest(valid_clause=clause):
+                dec = decode_hierarchy_clause_strict(clause)
+                self.assertIsNotNone(dec)
+                assert dec is not None
+                self.assertEqual(
+                    (
+                        dec["operacao"],
+                        dec["tipo"],
+                        dec["numero"],
+                        dec["ano"],
+                        dec["artigo"],
+                        dec["paragrafo"],
+                        dec["data_escrita"],
+                    ),
+                    exp,
+                )
+
+        # 2. Strict hierarchy clause decoder: rejected non-operative / adversarial strings
+        invalid_clauses = [
+            "",
+            "conforme a Lei Complementar nº 10/2010.",
+            "nos termos da Lei Complementar nº 10/2010.",
+            "“Fica revogada a Lei Complementar nº 10/2010.”",
+            "Não fica revogada a Lei Complementar nº 10/2010.",
+            "Se houver recurso, altera a Lei Complementar nº 10/2010.",
+            "Fica revogada a Lei Complementar nº 10/2010 no que couber.",
+            "Altera a Lei Complementar nº 10/2010",
+            "Acrescenta a Lei Complementar nº 10/2010.",
+            "O art. 7º da Lei Complementar nº 10/2010 passa a vigorar.",
+        ]
+        for bad in invalid_clauses:
+            with self.subTest(invalid_clause=bad):
+                self.assertIsNone(decode_hierarchy_clause_strict(bad))
+
+        # 3. End-to-end positive hierarchy crossings (LO->LC, LO->LOM, LC->LOM, LC->ELO)
+        lc_t = _make_meta(710, "LC", "10", "2010-05-10", data_publicacao="2010-05-11")
+        lom_t = _make_meta(711, "LOM", "1", "1990-04-05", data_publicacao="1990-04-06")
+        elo_t = _make_meta(712, "ELO", "4", "2015-03-10", data_publicacao="2015-03-11")
+        fixtures_pos = [
+            (lc_t, "Art. 1º Norma complementar.\nArt. 5º Disposição.\n"),
+            (lom_t, "Art. 1º Lei Orgânica.\nArt. 5º Disposição.\n"),
+            (elo_t, "Art. 1º Emenda à Lei Orgânica.\nArt. 12. Disposição.\n"),
+            (
+                _make_meta(720, "LO", "200", "2020-01-10"),
+                "Art. 1º Fica revogado o art. 5º da Lei Complementar nº 10/2010.\n",
+            ),
+            (
+                _make_meta(721, "LO", "201", "2020-02-10"),
+                "Art. 1º O art. 5º da Lei Complementar nº 10/2010 passa a vigorar com a seguinte redação:\n"
+                "“Art. 5º Novo texto.”\n",
+            ),
+            (
+                _make_meta(722, "LO", "202", "2020-03-10"),
+                "Art. 1º Dá nova redação ao art. 5º, parágrafo único, da Lei Orgânica Municipal nº 1/1990:\n"
+                "“Parágrafo único. Texto.”\n",
+            ),
+            (
+                _make_meta(723, "LC", "203", "2020-04-10"),
+                "Art. 1º Acrescenta o § 3º ao art. 12 da Emenda à Lei Orgânica nº 4/2015:\n"
+                "“§ 3º Texto.”\n",
+            ),
+        ]
+        ach_pos, _ = _run_fixture(fixtures_pos)
+        hier_pos = [a for a in ach_pos if a.categoria == "hierarquia_normativa"]
+        self.assertEqual(len(hier_pos), 4, f"Expected 4 findings, got {hier_pos}")
+        by_src = {a.norma_origem: a for a in hier_pos}
+        self.assertEqual(by_src["LO 200/2020"].artigo, 500)
+        self.assertEqual(by_src["LO 200/2020"].payload["operacao"], "revoga")
+        self.assertEqual(by_src["LO 201/2020"].artigo, 500)
+        self.assertEqual(by_src["LO 201/2020"].payload["operacao"], "altera")
+        self.assertEqual(by_src["LO 202/2020"].artigo, 500)
+        self.assertEqual(by_src["LO 202/2020"].paragrafo, 1)
+        self.assertEqual(by_src["LO 202/2020"].payload["alvo"], "leiOrganica")
+        self.assertEqual(by_src["LC 203/2020"].artigo, 1200)
+        self.assertEqual(by_src["LC 203/2020"].paragrafo, 300)
+        self.assertEqual(
+            by_src["LC 203/2020"].payload,
+            {"origem": "leiComplementar", "alvo": "leiOrganica", "operacao": "altera"},
+        )
+        for finding in hier_pos:
+            self.assertEqual(finding.extracao, "verificada_no_kernel")
+            content, count = _render_module("HierPosCheck", [asdict(finding)])
+            self.assertEqual(count, 1)
+            self.assertIn("BrLaw.Evidencia.HierarquiaNormativaConfere", content)
+            self.assertNotIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", content)
+
+        # 4. Allowed same/higher-level amendments & passive references emit zero findings
+        lo_t = _make_meta(713, "LO", "15", "2010-05-10")
+        ach_clean, _ = _run_fixture(
+            [
+                (lc_t, "Art. 1º LC.\n"),
+                (lo_t, "Art. 1º LO.\n"),
+                (lom_t, "Art. 1º LOM.\n"),
+                (
+                    _make_meta(730, "LC", "300", "2020-05-10"),
+                    "Art. 1º Fica revogada a Lei Complementar nº 10/2010.\n"
+                    "Art. 2º Altera a Lei nº 15/2010.\n",
+                ),
+                (
+                    _make_meta(731, "LOM", "301", "2020-05-10"),
+                    "Art. 1º Altera a Lei Complementar nº 10/2010.\n",
+                ),
+                (
+                    _make_meta(732, "ELO", "302", "2020-05-10"),
+                    "Art. 1º Altera o art. 1º da Lei Orgânica nº 1/1990.\n",
+                ),
+                (
+                    _make_meta(733, "LO", "303", "2020-05-10"),
+                    "Art. 1º Aplicam-se as regras nos termos da Lei Complementar nº 10/2010.\n",
+                ),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_clean if a.categoria == "hierarquia_normativa"], []
+        )
+
+        # 5. Adversarial fail-closed controls: never promote to verificada_no_kernel
+        # 5a. Quoted, negated, conditional, or qualified clauses
+        for label, body in (
+            (
+                "quoted_proposal",
+                "Art. 1º Fica rejeitada a proposta: “Altera a Lei Complementar nº 10/2010.”\n",
+            ),
+            (
+                "negated_altera",
+                "Art. 1º Não fica alterada a Lei Complementar nº 10/2010.\n",
+            ),
+            (
+                "qualifier_tail",
+                "Art. 1º Altera a Lei Complementar nº 10/2010 no que couber.\n",
+            ),
+            (
+                "written_date_conflict",
+                "Art. 1º Altera a Lei Complementar nº 10, de 15 de maio de 2010.\n",
+            ),
+        ):
+            with self.subTest(adversarial_clause=label):
+                ach_adv, _ = _run_fixture(
+                    [
+                        (lc_t, "Art. 1º LC.\n"),
+                        (_make_meta(740, "LO", "400", "2020-06-10"), body),
+                    ]
+                )
+                for h in (a for a in ach_adv if a.categoria == "hierarquia_normativa"):
+                    self.assertEqual(h.extracao, "nao_verificada")
+                    self.assertEqual(
+                        h.extracao_motivo, "clausula_hierarquia_nao_decodificavel"
+                    )
+
+        # 5b. Ambiguous target catalog key
+        lc_dup1 = _make_meta(750, "LC", "10", "2010-05-10")
+        lc_dup2 = _make_meta(751, "LC", "10", "2010-05-11")
+        lo_ref_dup = _make_meta(752, "LO", "500", "2020-06-10")
+        ach_dup, _ = _run_fixture(
+            [
+                (lc_dup1, "Art. 1º A.\n"),
+                (lc_dup2, "Art. 1º B.\n"),
+                (lo_ref_dup, "Art. 1º Fica revogada a Lei Complementar nº 10/2010.\n"),
+            ]
+        )
+        hier_dup = [a for a in ach_dup if a.categoria == "hierarquia_normativa"]
+        self.assertEqual(len(hier_dup), 1)
+        self.assertEqual(hier_dup[0].extracao, "nao_verificada")
+        self.assertEqual(hier_dup[0].extracao_motivo, "chave_catalogo_ambigua")
+
+        # 5c. Incomplete catalog (missing target date)
+        lc_nodate = _make_meta(760, "LC", "10", "2010-05-10")
+        lc_nodate.data = ""
+        lo_ref_nd = _make_meta(761, "LO", "501", "2020-06-10")
+        ach_nd, _ = _run_fixture(
+            [
+                (lc_nodate, "Art. 1º A.\n"),
+                (lo_ref_nd, "Art. 1º Fica revogada a Lei Complementar nº 10/2010.\n"),
+            ]
+        )
+        hier_nd = [a for a in ach_nd if a.categoria == "hierarquia_normativa"]
+        self.assertEqual(len(hier_nd), 1)
+        self.assertEqual(hier_nd[0].extracao, "nao_verificada")
+        self.assertEqual(hier_nd[0].extracao_motivo, "catalogo_incompleto_ou_invalido")
+
+        # 5d. Same source_id across origin and target
+        lc_same_sid = _make_meta(770, "LC", "10", "2010-05-10")
+        lo_same_sid = _make_meta(770, "LO", "502", "2020-06-10")
+        ach_sid, _ = _run_fixture(
+            [
+                (lc_same_sid, "Art. 1º A.\n"),
+                (lo_same_sid, "Art. 1º Fica revogada a Lei Complementar nº 10/2010.\n"),
+            ]
+        )
+        hier_sid = [a for a in ach_sid if a.categoria == "hierarquia_normativa"]
+        self.assertEqual(len(hier_sid), 1)
+        self.assertEqual(hier_sid[0].extracao, "nao_verificada")
+        self.assertEqual(hier_sid[0].extracao_motivo, "emissor_invalido")
+
+        # 6. Python gen_lean validation rejects forged verified claims
+        base_dict = asdict(by_src["LO 200/2020"])
+
+        forged_same_level = json.loads(json.dumps(base_dict))
+        forged_same_level["payload"]["origem"] = "leiComplementar"
+        with self.assertRaises(ValueError):
+            _render_module("HierBadLevel", [forged_same_level])
+
+        forged_op = json.loads(json.dumps(base_dict))
+        forged_op["payload"]["operacao"] = "altera"
+        with self.assertRaises(ValueError):
+            _render_module("HierBadOp", [forged_op])
+
+        forged_sid = json.loads(json.dumps(base_dict))
+        forged_sid["evidencias"][0]["source_id"] = 99999
+        with self.assertRaises(ValueError):
+            _render_module("HierBadSid", [forged_sid])
+
+        forged_quote = json.loads(json.dumps(base_dict))
+        forged_quote["evidencias"][0]["trecho_exato"] = (
+            "nos termos da Lei Complementar nº 10/2010."
+        )
+        forged_quote["evidencias"][0]["fim"] = forged_quote["evidencias"][0][
+            "inicio"
+        ] + len(forged_quote["evidencias"][0]["trecho_exato"])
+        with self.assertRaises(ValueError):
+            _render_module("HierBadQuote", [forged_quote])
+
+        # Fallback nao_verificada rendering still uses RegraSobreDadosExtraidos + podeAlterar
+        fallback_h = json.loads(json.dumps(base_dict))
+        fallback_h["extracao"] = "nao_verificada"
+        fb_h, fb_h_count = _render_module("HierFallback", [fallback_h])
+        self.assertEqual(fb_h_count, 1)
+        self.assertIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", fb_h)
+        self.assertIn("BrLaw.Regras.podeAlterar", fb_h)
 
 
 if __name__ == "__main__":

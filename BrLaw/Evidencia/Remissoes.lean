@@ -81,6 +81,15 @@ def TipoNormaSigla.paraSigla : TipoNormaSigla → String
   | .res => "RES"
   | .dl => "DL"
 
+/-- Mapeia a espécie normativa canônica do catálogo para a hierarquia configurada
+    (`LO < LC < LOM/ELO`). Espécies fora desta escada (`DEC`, `RES`, `DL`) falham fechado. -/
+def TipoNormaSigla.hierarquia? : TipoNormaSigla → Option BrLaw.Regras.Hierarquia
+  | .lo => some .leiOrdinaria
+  | .lc => some .leiComplementar
+  | .lom => some .leiOrganica
+  | .elo => some .leiOrganica
+  | .dec | .res | .dl => none
+
 /-- Chave normalizada de uma norma (`tipo_sigla`, `numero` como `Nat`, `ano`). -/
 structure ChaveNorma where
   tipo : TipoNormaSigla
@@ -173,7 +182,13 @@ private def consumirPreposicaoDoDa : List Tok → Option (List Tok)
   | _ => none
 
 private def consumirTipoLei : List Tok → Option (TipoNormaSigla × List Tok)
+  | .word "emenda" :: .word "a" :: .word "lei" :: .word "organica" :: .word "municipal" :: rest =>
+    some (.elo, rest)
+  | .word "emenda" :: .word "a" :: .word "lei" :: .word "organica" :: rest => some (.elo, rest)
+  | .word "lei" :: .word "complementar" :: .word "municipal" :: rest => some (.lc, rest)
   | .word "lei" :: .word "complementar" :: rest => some (.lc, rest)
+  | .word "lei" :: .word "organica" :: .word "municipal" :: rest => some (.lom, rest)
+  | .word "lei" :: .word "organica" :: rest => some (.lom, rest)
   | .word "lei" :: .word "municipal" :: rest => some (.lo, rest)
   | .word "lei" :: .word "ordinaria" :: rest => some (.lo, rest)
   | .word "lei" :: rest => some (.lo, rest)
@@ -379,6 +394,188 @@ def decodificarClausulaEmenda (s : String) : Option (ChaveNorma × Desig) :=
       | none => none
     | none => none
   | none => none
+
+/-- Cláusula operativa de revogação ou alteração decodificada para checagem de hierarquia normativa. -/
+structure ClausulaHierarquiaDecodificada where
+  operacao : BrLaw.Regras.OpNormativa
+  alvo : ChaveNorma
+  artigo : Desig
+  paragrafo : Desig
+  dataEscrita : Option Dia
+deriving Repr, DecidableEq
+
+private def consumirPreposicaoAcrescimoLei : List Tok → Option (List Tok)
+  | .word "da" :: rest => some rest
+  | .word "do" :: rest => some rest
+  | .word "na" :: rest => some rest
+  | .word "no" :: rest => some rest
+  | .word "a" :: rest => some rest
+  | .word "ao" :: rest => some rest
+  | _ => none
+
+private def consumirVerboAlteracao : List Tok → Option (List Tok)
+  | .word "fica" :: .word w :: rest =>
+    if w == "alterada" || w == "alterado" || w == "alteradas" || w == "alterados" ||
+       w == "modificada" || w == "modificado" || w == "modificadas" || w == "modificados" then
+      some rest
+    else none
+  | .word "ficam" :: .word w :: rest =>
+    if w == "alteradas" || w == "alterados" || w == "alterada" || w == "alterado" ||
+       w == "modificadas" || w == "modificados" || w == "modificada" || w == "modificado" then
+      some rest
+    else none
+  | .word w :: .sym '-' :: .word "se" :: rest =>
+    if w == "altera" || w == "alteram" || w == "modifica" || w == "modificam" then
+      some rest
+    else none
+  | .word "altera" :: rest | .word "alteram" :: rest | .word "modifica" :: rest | .word "modificam" :: rest =>
+    some rest
+  | .word v :: .word "nova" :: .word "redacao" :: .word "ao" :: rest =>
+    if v == "da" || v == "dao" then some rest else none
+  | .word v :: .word "nova" :: .word "redacao" :: .word "a" :: rest =>
+    if v == "da" || v == "dao" then some rest else none
+  | _ => none
+
+private def consumirVerboAcrescimo : List Tok → Option (List Tok)
+  | .word "fica" :: .word w :: rest =>
+    if w == "acrescentado" || w == "acrescentada" || w == "acrescentados" || w == "acrescentadas" then
+      some rest
+    else none
+  | .word "ficam" :: .word w :: rest =>
+    if w == "acrescentados" || w == "acrescentadas" || w == "acrescentado" || w == "acrescentada" then
+      some rest
+    else none
+  | .word w :: .sym '-' :: .word "se" :: rest =>
+    if w == "acrescenta" || w == "acrescentam" then some rest else none
+  | .word "acrescenta" :: rest | .word "acrescentam" :: rest => some rest
+  | _ => none
+
+private def fimPassaAVigorar : List Tok → Bool
+  | ts =>
+    match ts with
+    | .word v :: .word "a" :: .word inf :: rest =>
+      if (v == "passa" || v == "passam") && (inf == "vigorar" || inf == "ter") then
+        let rest1 :=
+          match rest with
+          | .word "com" :: r => r
+          | r => r
+        match rest1 with
+        | .word "a" :: .word "seguinte" :: .word "redacao" :: [.sym ':'] => true
+        | .word "a" :: .word "seguinte" :: .word "alteracao" :: [.sym ':'] => true
+        | _ => false
+      else false
+    | _ => false
+
+private def fimClausulaAlteracao : List Tok → Bool
+  | [.sym '.'] => true
+  | [.sym ':'] => true
+  | ts =>
+    let ts1 := pularVirgula ts
+    let ts2 :=
+      match ts1 with
+      | .word "que" :: r => r
+      | r => r
+    fimPassaAVigorar ts2
+
+private def consumirDispositivoAlvo
+    (consumirPrepArt : List Tok → Option (List Tok))
+    (consumirPrepLei : List Tok → Option (List Tok))
+    (ts : List Tok) : Option (ChaveNorma × Desig × Desig × Option Dia × List Tok) :=
+  let ts0 := pularArtigoDefinido ts
+  match consumirParagrafo ts0 with
+  | some (par, r1) =>
+    match consumirPrepArt (pularVirgula r1) with
+    | some r2 =>
+      match consumirArtigo r2 with
+      | some (art, r3) =>
+        match consumirPreposicaoDoDa (pularVirgula r3) with
+        | some r4 =>
+          match consumirRefLei r4 with
+          | some (chave, dataEsc, tail) => some (chave, art, par, dataEsc, tail)
+          | none => none
+        | none => none
+      | none => none
+    | none => none
+  | none =>
+    match consumirArtigo ts0 with
+    | some (art, r1) =>
+      let r1' := pularVirgula r1
+      let (par, r2) :=
+        match consumirParagrafo r1' with
+        | some (p, rPar) => (p, pularVirgula rPar)
+        | none => (0, r1')
+      match consumirPrepLei r2 with
+      | some r3 =>
+        match consumirRefLei r3 with
+        | some (chave, dataEsc, tail) => some (chave, art, par, dataEsc, tail)
+        | none => none
+      | none => none
+    | none => none
+
+private def consumirAlvoOperativo (ts : List Tok) :
+    Option (ChaveNorma × Desig × Desig × Option Dia × List Tok) :=
+  match consumirDispositivoAlvo consumirPreposicaoDoDa consumirPreposicaoDoDa ts with
+  | some res => some res
+  | none =>
+    match consumirRefLei (pularArtigoDefinido ts) with
+    | some (chave, dataEsc, tail) => some (chave, 0, 0, dataEsc, tail)
+    | none => none
+
+/-- Decodifica estritamente uma cláusula operativa de revogação ou alteração normativa para
+    checagem de hierarquia normativa. Rejeita menções passivas (`pela Lei ...`), trechos
+    citados/negados, cláusulas truncadas sem pontuação terminal (`.` ou `:`) e caudas não
+    operativas ou condicionais. -/
+def decodificarClausulaHierarquia (s : String) : Option ClausulaHierarquiaDecodificada :=
+  match decodificarClausulaRevogacao s with
+  | some evRev =>
+    if evRev.origem == .clausulaOperativa then
+      some {
+        operacao := .revoga
+        alvo := evRev.alvo
+        artigo := evRev.artigo
+        paragrafo := 0
+        dataEscrita := evRev.dataEscrita
+      }
+    else none
+  | none =>
+    let ts0 := tokenizarTexto s
+    -- Revogação operativa de parágrafo/artigo
+    match consumirVerboRevogacao ts0 with
+    | some r1 =>
+      match consumirDispositivoAlvo consumirPreposicaoDoDa consumirPreposicaoDoDa r1 with
+      | some (chave, art, par, dataEsc, tail) =>
+        if fimClausulaOperativa tail then
+          some { operacao := .revoga, alvo := chave, artigo := art, paragrafo := par, dataEscrita := dataEsc }
+        else none
+      | none => none
+    | none =>
+      -- Alteração operativa por verbo direto (norma inteira, artigo ou parágrafo)
+      match consumirVerboAlteracao ts0 with
+      | some r1 =>
+        match consumirAlvoOperativo r1 with
+        | some (chave, art, par, dataEsc, tail) =>
+          if fimClausulaAlteracao tail then
+            some { operacao := .altera, alvo := chave, artigo := art, paragrafo := par, dataEscrita := dataEsc }
+          else none
+        | none => none
+      | none =>
+        -- Acréscimo operativo de dispositivo (`acrescenta o art. X à Lei ...` / `§ Y ao art. X da Lei ...`)
+        match consumirVerboAcrescimo ts0 with
+        | some r1 =>
+          match consumirDispositivoAlvo consumirPreposicaoAcrescimoLei consumirPreposicaoAcrescimoLei r1 with
+          | some (chave, art, par, dataEsc, tail) =>
+            if fimClausulaAlteracao tail then
+              some { operacao := .altera, alvo := chave, artigo := art, paragrafo := par, dataEscrita := dataEsc }
+            else none
+          | none => none
+        | none =>
+          -- Alteração operativa sujeito-primeiro (`O art. X da Lei ... passa a vigorar com a seguinte redação:`)
+          match consumirDispositivoAlvo consumirPreposicaoDoDa consumirPreposicaoDoDa ts0 with
+          | some (chave, art, par, dataEsc, tail) =>
+            if fimPassaAVigorar (pularVirgula tail) then
+              some { operacao := .altera, alvo := chave, artigo := art, paragrafo := par, dataEscrita := dataEsc }
+            else none
+          | none => none
 
 /-- Decodifica estritamente um cabeçalho isolado de artigo (`Art. 1º`, `Art. 14-A.`, `Artigo 10.`). -/
 def decodificarCabecalhoArtigoEstrito (s : String) : Option Desig :=
@@ -807,6 +1004,57 @@ instance (evRemissao : FonteTrecho) (catOrigem catAlvo : EvidenciaCatalogo)
     (artigoEsperado paragrafoEsperado : Desig) (dataOrigemEsperada dataAlvoEsperada : Dia) :
     Decidable (RemissaoFuturaConfere evRemissao catOrigem catAlvo artigoEsperado paragrafoEsperado
       dataOrigemEsperada dataAlvoEsperada) :=
+  inferInstanceAs (Decidable (_ = true))
+
+/-- Verifica `hierarquia_normativa` diretamente a partir da cláusula operativa de revogação ou
+    alteração no texto extraído e dos registros canônicos de catálogo de origem e alvo.
+    Comprova a tentativa textual de norma de hierarquia inferior alterar ou revogar norma de
+    hierarquia superior na escada configurada (`LO < LC < LOM/ELO`), sem inferir reserva
+    material de lei complementar ou inconstitucionalidade apenas pelos rótulos de espécie. -/
+def checkHierarquiaNormativa
+    (evClausula : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (operacaoEsperada : BrLaw.Regras.OpNormativa)
+    (artigoEsperado paragrafoEsperado : Desig)
+    (origemEsperada alvoEsperada : BrLaw.Regras.Hierarquia) : Bool :=
+  if BrLaw.Regras.podeAlterar origemEsperada alvoEsperada then false
+  else
+    match evClausula.partesTexto with
+    | some [clausulaTxt] =>
+      match decodificarRegistroCatalogo catOrigem,
+            decodificarRegistroCatalogo catAlvo,
+            decodificarClausulaHierarquia clausulaTxt with
+      | some orig, some alvo, some cl =>
+        if !trechoPertenceAoRegistro evClausula orig then false
+        else if orig.urn == alvo.urn || orig.sourceId == alvo.sourceId then false
+        else if cl.operacao != operacaoEsperada then false
+        else if cl.alvo != alvo.chave || cl.artigo != artigoEsperado || cl.paragrafo != paragrafoEsperado then false
+        else if !dataEscritaConfereComCatalogo cl.dataEscrita alvo then false
+        else
+          match orig.chave.tipo.hierarquia?, alvo.chave.tipo.hierarquia? with
+          | some hOrig, some hAlvo =>
+            hOrig == origemEsperada &&
+            hAlvo == alvoEsperada &&
+            !BrLaw.Regras.podeAlterar hOrig hAlvo
+          | _, _ => false
+      | _, _, _ => false
+    | _ => false
+
+def HierarquiaNormativaConfere
+    (evClausula : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (operacaoEsperada : BrLaw.Regras.OpNormativa)
+    (artigoEsperado paragrafoEsperado : Desig)
+    (origemEsperada alvoEsperada : BrLaw.Regras.Hierarquia) : Prop :=
+  checkHierarquiaNormativa evClausula catOrigem catAlvo operacaoEsperada
+    artigoEsperado paragrafoEsperado origemEsperada alvoEsperada = true
+
+instance (evClausula : FonteTrecho) (catOrigem catAlvo : EvidenciaCatalogo)
+    (operacaoEsperada : BrLaw.Regras.OpNormativa)
+    (artigoEsperado paragrafoEsperado : Desig)
+    (origemEsperada alvoEsperada : BrLaw.Regras.Hierarquia) :
+    Decidable (HierarquiaNormativaConfere evClausula catOrigem catAlvo operacaoEsperada
+      artigoEsperado paragrafoEsperado origemEsperada alvoEsperada) :=
   inferInstanceAs (Decidable (_ = true))
 
 /-- Verifica `revogacao_duplicada` a partir de duas cláusulas operativas de emissores distintos

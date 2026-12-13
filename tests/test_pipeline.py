@@ -372,7 +372,7 @@ Art. 4º Revogam-se as disposições em contrário.
             lean_code = (root / "BrLaw" / "Achados" / "Mcr.lean").read_text(
                 encoding="utf-8"
             )
-            self.assertIn("BrLaw.Regras.podeAlterar", lean_code)
+            self.assertIn("BrLaw.Evidencia.HierarquiaNormativaConfere", lean_code)
             self.assertIn(
                 "BrLaw.Evidencia.CoexistenciaParagrafoUnicoConfere", lean_code
             )
