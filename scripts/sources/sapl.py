@@ -23,7 +23,7 @@ from typing import Any
 
 from scripts.urn import build_urn
 
-USER_AGENT = "mcr-law-lean/0.1 (+https://github.com/caarlos0/mcr-law-lean)"
+USER_AGENT = "lean-brlaw/0.1 (+https://github.com/caarlos0/lean-brlaw)"
 DEFAULT_MAX_PDF_BYTES = 50 * 1024 * 1024  # 50 MB
 
 

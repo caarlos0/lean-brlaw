@@ -23,7 +23,7 @@ from typing import Any
 from scripts.sources.sapl import NormaMeta, normalize_https
 from scripts.urn import build_urn
 
-DEFAULT_USER_AGENT = "mcr-law-lean/0.1"
+DEFAULT_USER_AGENT = "lean-brlaw/0.1"
 _MAX_SOURCE_ID = 2_147_483_646
 _RETRYABLE_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
 _RE_TRAILING_NUMBER = re.compile(r"([0-9][0-9A-Za-z./-]*)$")

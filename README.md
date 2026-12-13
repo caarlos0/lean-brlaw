@@ -1,6 +1,8 @@
-# mcr-law-lean
+# lean-brlaw
 
-Lean 4 formal verification for the municipal laws of Marechal Cândido Rondon (PR, Brazil). Uses LexML URNs and LC 95/1998 rules so the same core extends to Paraná and Brazil.
+Formal verification of Brazilian municipal legislation in Lean 4. The project started in Marechal Cândido Rondon (PR) and now audits several municipalities. It uses LexML URNs and rules from Brazil's Complementary Law 95/1998.
+
+Browse the municipal audits at [lean.caarlos0.dev](https://lean.caarlos0.dev/).
 
 Adapts the approach of [`dg996/dvns-law`](https://github.com/dg996/dvns-law) and [`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law).
 
