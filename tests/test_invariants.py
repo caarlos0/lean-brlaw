@@ -9,7 +9,8 @@ import unittest
 from pathlib import Path
 
 from scripts.city_config import is_city_lean_module, load_active_cities
-from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY
+from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
+from scripts.lean_handlers import CATEGORY_HANDLERS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BRLAW_DIR = REPO_ROOT / "BrLaw"
@@ -36,6 +37,11 @@ _TOPLEVEL_DECL_RE = re.compile(
     rf"^{_DECL_MODIFIERS}"
     r"(?:theorem|lemma|def|abbrev|structure|inductive|class|instance|axiom|example|namespace|end|section|import|open|variable|set_option)\b"
 )
+_UMBRELLA_FORBIDDEN_DECL_RE = re.compile(
+    rf"^{_DECL_MODIFIERS}(?:def|abbrev|theorem|lemma|structure|inductive|class|instance)\b",
+    re.MULTILINE,
+)
+_NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z0-9_.]+)\b", re.MULTILINE)
 _IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)\b", re.MULTILINE)
 _FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
 _INLINE_BRLAW_CODE_RE = re.compile(r"`BrLaw[./][^`]*`")
@@ -496,9 +502,84 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
                 )
         self.assertEqual(violations, [], "\n".join(violations))
 
+    def test_regras_and_evidencia_umbrellas_have_no_declarations(self) -> None:
+        violations: list[str] = []
+        for rel in ("BrLaw/Regras.lean", "BrLaw/Evidencia.lean"):
+            stripped = _strip_lean_comments_and_strings(
+                (REPO_ROOT / rel).read_text(encoding="utf-8")
+            )
+            for match in _UMBRELLA_FORBIDDEN_DECL_RE.finditer(stripped):
+                lineno = stripped.count("\n", 0, match.start()) + 1
+                violations.append(
+                    f"{rel}:{lineno}: add definitions to a family file, not the umbrella ({match.group(0).strip()})"
+                )
+        self.assertEqual(violations, [], "\n".join(violations))
+
+    def test_achados_shards_layout_namespaces_and_narrow_imports(self) -> None:
+        achados_dir = BRLAW_DIR / "Achados"
+        subdirs = sorted(
+            str(p.relative_to(REPO_ROOT)) for p in achados_dir.iterdir() if p.is_dir()
+        )
+        self.assertEqual(
+            subdirs, [], f"BrLaw/Achados must stay flat; found dirs: {subdirs}"
+        )
+
+        prefixes = [city.lean_module_prefix for city in load_active_cities()]
+        umbrella_imports = {"BrLaw.Regras", "BrLaw.Evidencia", "BrLaw.Achados"}
+        violations: list[str] = []
+        for shard in sorted(achados_dir.glob("*.lean")):
+            if shard.stem.endswith("Root"):
+                continue
+            rel = shard.relative_to(REPO_ROOT)
+            stripped = _strip_lean_comments_and_strings(
+                shard.read_text(encoding="utf-8")
+            )
+            owners = [p for p in prefixes if is_city_lean_module(shard.stem, p)]
+            self.assertEqual(len(owners), 1, f"{rel}: expected 1 owner, got {owners}")
+            prefix = owners[0]
+            expected_ns = (
+                f"BrLaw.Achados.{prefix}Faixas"
+                if shard.stem == f"{prefix}Faixas"
+                else f"BrLaw.Achados.{prefix}"
+            )
+            namespaces = _NAMESPACE_RE.findall(stripped)
+            if namespaces != [expected_ns]:
+                violations.append(
+                    f"{rel}: expected namespace [{expected_ns}], got {namespaces}"
+                )
+            for dep in _IMPORT_RE.findall(stripped):
+                if dep in umbrella_imports:
+                    violations.append(f"{rel}: forbidden umbrella import {dep}")
+        self.assertEqual(violations, [], "\n".join(violations[:20]))
+
+    def test_no_direct_achados_shard_imports_outside_umbrellas(self) -> None:
+        allowed = {
+            BRLAW_DIR / "Achados.lean",
+            *(BRLAW_DIR / "Achados").glob("*Root.lean"),
+        }
+        lean_files = [REPO_ROOT / "BrLaw.lean", *sorted(BRLAW_DIR.rglob("*.lean"))]
+        violations: list[str] = []
+        for path in lean_files:
+            if path in allowed:
+                continue
+            stripped = _strip_lean_comments_and_strings(
+                path.read_text(encoding="utf-8")
+            )
+            for dep in _IMPORT_RE.findall(stripped):
+                if dep.startswith("BrLaw.Achados."):
+                    violations.append(
+                        f"{path.relative_to(REPO_ROOT)}: import BrLaw.Achados instead of {dep}"
+                    )
+        self.assertEqual(violations, [], "\n".join(violations))
+
     def test_gen_lean_family_mappings_exist(self) -> None:
         evidencia_families = {p.stem for p in (BRLAW_DIR / "Evidencia").glob("*.lean")}
         regras_families = {p.stem for p in (BRLAW_DIR / "Regras").glob("*.lean")}
+        self.assertEqual(
+            set(CATEGORY_HANDLERS),
+            set(VERIFIED_CATEGORIES) | set(_RULE_ONLY_FAMILY),
+            "Every CATEGORY_HANDLERS key must be mapped in _EVIDENCE_FAMILY or _RULE_ONLY_FAMILY",
+        )
         for cat, family in _EVIDENCE_FAMILY.items():
             self.assertIn(
                 family,
