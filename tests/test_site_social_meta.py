@@ -25,6 +25,7 @@ from scripts.gen_site import (
     _fnv1a32,
     compose_site_styles,
     generate_site,
+    write_site_static_assets,
 )
 from tests._fixtures import (
     EXPECTED_CATEGORIES,
@@ -156,26 +157,32 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             self.assertNotIn("→", value)
 
     def test_social_card_png_and_favicon_svg_assets(self) -> None:
-        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "docs"
+            write_site_static_assets(
+                out_dir,
+                aria_label="Legislação Municipal de Marechal Cândido Rondon",
+                slug="mcr",
+            )
 
-        png_path = repo_root / "docs" / "social-card.png"
-        self.assertTrue(png_path.is_file(), f"missing {png_path}")
-        raw = png_path.read_bytes()
-        self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
-        self.assertEqual(raw[12:16], b"IHDR")
-        width, height = struct.unpack(">II", raw[16:24])
-        self.assertEqual(
-            (width, height), (SITE_SOCIAL_IMAGE_WIDTH, SITE_SOCIAL_IMAGE_HEIGHT)
-        )
-        self.assertEqual((width, height), (1200, 630))
+            png_path = out_dir / "social-card.png"
+            self.assertTrue(png_path.is_file(), f"missing {png_path}")
+            raw = png_path.read_bytes()
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(raw[12:16], b"IHDR")
+            width, height = struct.unpack(">II", raw[16:24])
+            self.assertEqual(
+                (width, height), (SITE_SOCIAL_IMAGE_WIDTH, SITE_SOCIAL_IMAGE_HEIGHT)
+            )
+            self.assertEqual((width, height), (1200, 630))
 
-        svg_path = repo_root / "docs" / "favicon.svg"
-        self.assertTrue(svg_path.is_file(), f"missing {svg_path}")
-        svg_text = svg_path.read_text(encoding="utf-8")
-        self.assertNotIn("↗", svg_text)
-        self.assertNotIn("→", svg_text)
-        root_el = ET.fromstring(svg_text)
-        self.assertTrue(root_el.tag.endswith("}svg") or root_el.tag == "svg")
+            svg_path = out_dir / "favicon.svg"
+            self.assertTrue(svg_path.is_file(), f"missing {svg_path}")
+            svg_text = svg_path.read_text(encoding="utf-8")
+            self.assertNotIn("↗", svg_text)
+            self.assertNotIn("→", svg_text)
+            root_el = ET.fromstring(svg_text)
+            self.assertTrue(root_el.tag.endswith("}svg") or root_el.tag == "svg")
 
     def test_hub_head_social_icons_and_manifest_assets(self) -> None:
         from scripts import city_config, gen_hub
