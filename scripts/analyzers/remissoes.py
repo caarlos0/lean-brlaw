@@ -15,9 +15,12 @@ from scripts.analyze import (
     catalog_record_evidence,
     decode_article_header_strict,
     decode_citation_strict,
+    decode_consolidated_repeal_header_strict,
     decode_device_citation_strict,
     decode_repeal_clause_strict,
     format_caminho_dispositivo,
+    header_gender_matches_tipo,
+    header_prefix_has_no_device_marker,
     text_span_evidence,
     verify_remissao_artigo_inexistente_alvo_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
@@ -35,6 +38,12 @@ _RE_AMENDING_OR_ADDING_CLAUSE = re.compile(
     r"|suprimid[oa]s?|suprime(?:m)?(?:-se)?|revogam?-se"
     r"|passa(?:m)?\s+a\s+(?:vigorar|ter)|d[áa](?:o)?\s+nova\s+reda[çc][ãa]o"
     r"|seguinte\s+(?:reda[çc][ãa]o|altera[çc][ãa]o)|modifica(?:m|d[oa]s?)?(?:-se)?|renumerad[oa]s?)\b",
+    re.IGNORECASE,
+)
+
+
+_TRAILING_WRITTEN_DATE_RE = re.compile(
+    r"^\s*,?\s*de\s+\d{1,2}(?:\s*[º°o])?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+\d{4}\b",
     re.IGNORECASE,
 )
 
@@ -256,6 +265,10 @@ def analyze_norma_remissoes(
             extracao_motivo = ""
             resultado_temporal = "dataDesconhecida"
             rev_date_chosen = 0
+            has_unconsumed_written_date = bool(
+                rem.span is not None
+                and _TRAILING_WRITTEN_DATE_RE.match(parsed._source_text[rem.span.fim :])
+            )
 
             if operative_evs:
                 rev_date_chosen, rev_meta, rev_span, rev_proven = operative_evs[0]
@@ -300,7 +313,8 @@ def analyze_norma_remissoes(
                 elif resultado_temporal not in ("jaQuebradaNaOrigem", "quebrouEmVida"):
                     extracao_motivo = "data_desconhecida"
                 elif (
-                    dec_cit is None
+                    has_unconsumed_written_date
+                    or dec_cit is None
                     or dec_cit["artigo"] != rem.artigo
                     or dec_cit["paragrafo"] != rem.paragrafo
                     or not _decoded_key_matches_meta(dec_cit, target)
@@ -315,13 +329,140 @@ def analyze_norma_remissoes(
                 else:
                     extracao_mode = "verificada_no_kernel"
             else:
-                extracao_motivo = "cabecalho_consolidado_sem_clausula_operativa"
-                if target_parsed and target_parsed.self_revogada_span is not None:
+                hdr_span = target_parsed.self_revogada_span if target_parsed else None
+                prefix_span = (
+                    target_parsed.slice_span(0, hdr_span.fim)
+                    if target_parsed is not None
+                    and hdr_span is not None
+                    and 0 <= hdr_span.inicio < hdr_span.fim <= 800
+                    else None
+                )
+                dec_cit = (
+                    decode_citation_strict(rem.span.trecho_exato) if rem.span else None
+                )
+                dec_hdr = (
+                    decode_consolidated_repeal_header_strict(hdr_span.trecho_exato)
+                    if hdr_span is not None
+                    else None
+                )
+                orig_key = _norm_key(meta.tipo_sigla, meta.numero, meta.ano)
+                target_key = _norm_key(target.tipo_sigla, target.numero, target.ano)
+                hdr_rev_key = (
+                    (dec_hdr["tipo"], str(dec_hdr["numero"]), dec_hdr["ano"])
+                    if dec_hdr is not None
+                    else None
+                )
+                hdr_prefix_ok = (
+                    prefix_span is not None
+                    and hdr_span is not None
+                    and prefix_span.linha_inicio == 1
+                    and prefix_span.trecho_exato[hdr_span.inicio :]
+                    == hdr_span.trecho_exato
+                    and header_prefix_has_no_device_marker(
+                        prefix_span.trecho_exato[: hdr_span.inicio]
+                    )
+                    and header_gender_matches_tipo(
+                        target.tipo_sigla, hdr_span.trecho_exato
+                    )
+                )
+                if not ctx.is_unique_key(target):
+                    extracao_motivo = "chave_catalogo_ambigua"
+                elif not (
+                    ctx.catalog_meta_verifiable(meta)
+                    and ctx.catalog_meta_verifiable(target)
+                ):
+                    extracao_motivo = "catalogo_incompleto_ou_invalido"
+                elif (
+                    has_unconsumed_written_date
+                    or dec_cit is None
+                    or dec_cit["artigo"] != rem.artigo
+                    or dec_cit["paragrafo"] != rem.paragrafo
+                    or not _decoded_key_matches_meta(dec_cit, target)
+                ):
+                    extracao_motivo = "citacao_nao_decodificavel_ou_conflito_data"
+                elif (
+                    hdr_span is None
+                    or prefix_span is None
+                    or dec_hdr is None
+                    or dec_hdr["data_escrita"] is not None
+                    or hdr_rev_key is None
+                    or hdr_rev_key == target_key
+                    or hdr_rev_key == orig_key
+                    or orig_key == target_key
+                    or meta.source_id == target.source_id
+                    or not hdr_prefix_ok
+                ):
+                    extracao_motivo = "cabecalho_consolidado_sem_clausula_operativa"
+                else:
+                    extracao_mode = "verificada_no_kernel"
+                    evidencias.extend(catalog_record_evidence(meta, "cat_origem"))
+                    evidencias.extend(catalog_record_evidence(target, "cat_alvo"))
                     evidencias.append(
                         text_span_evidence(
                             target,
                             target_parsed,
-                            target_parsed.self_revogada_span,
+                            prefix_span,
+                            "cabecalho_alvo_prefixo",
+                        )
+                    )
+                    evidencias.append(
+                        text_span_evidence(
+                            target,
+                            target_parsed,
+                            hdr_span,
+                            "revogacao_alvo",
+                        )
+                    )
+                    label_rev_hdr = (
+                        f"{dec_hdr['tipo']} {dec_hdr['numero']}/{dec_hdr['ano']}"
+                    )
+                    achados.append(
+                        Achado(
+                            prefixo="rem_norma_rev",
+                            categoria="remissao_norma_revogada",
+                            grau="provavel",
+                            urn_origem=meta.urn,
+                            norma_origem=label_origem,
+                            url_origem=meta.url_norma,
+                            urn_alvo=target.urn,
+                            norma_alvo=label_alvo,
+                            url_alvo=target.url_norma,
+                            artigo=rem.artigo,
+                            paragrafo=rem.paragrafo,
+                            detalhe=(
+                                f"Remissão à {label_alvo}, cujo cabeçalho consolidado "
+                                f"informa revogação pela {label_rev_hdr} (sem cláusula "
+                                "operativa comprovada neste achado nem data de "
+                                "revogação certificada)"
+                            ),
+                            trecho=rem.snippet,
+                            payload={
+                                "modo": "cabecalho_consolidado",
+                                "remissao": {
+                                    "artigo": rem.artigo,
+                                    "paragrafo": rem.paragrafo,
+                                    "inciso": 0,
+                                },
+                                "revogadora_reportada": {
+                                    "tipo": dec_hdr["tipo"],
+                                    "numero": dec_hdr["numero"],
+                                    "ano": dec_hdr["ano"],
+                                },
+                                "esperado": "cabecalhoRevogacao",
+                            },
+                            evidencias=evidencias,
+                            extracao=extracao_mode,
+                            extracao_motivo="",
+                        )
+                    )
+                    continue
+
+                if hdr_span is not None and target_parsed is not None:
+                    evidencias.append(
+                        text_span_evidence(
+                            target,
+                            target_parsed,
+                            hdr_span,
                             "revogacao_alvo",
                         )
                     )

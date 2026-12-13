@@ -1677,7 +1677,7 @@ function runDashboard(htmlPath, initialHash = "#auditoria") {{
   assert.equal(catSegs.length, 6);
   assert.equal(catTargets.length, 6);
   assert.equal(catTargets[0].tagName, "A");
-  assert.match(catTargets[0].getAttribute("aria-label"), /Norma revogada: 3 \(30,0%\)/);
+  assert.match(catTargets[0].getAttribute("aria-label"), /Remissão e revogação: 3 \(30,0%\)/);
   assert.ok(catTargets[0].getAttribute("aria-description"));
 
   // Pointer hover shows floating tooltip +14px right and 12px above, flips left at right edge
@@ -1688,7 +1688,7 @@ function runDashboard(htmlPath, initialHash = "#auditoria") {{
   assert.equal(seg0.classList.contains("is-active"), true);
   assert.equal(donutTip.hidden, false);
   assert.equal(donutTip.getAttribute("data-active-key"), "remissao_norma_revogada");
-  assert.match(donutTip.innerHTML, /Norma revogada/);
+  assert.match(donutTip.innerHTML, /Remissão e revogação/);
   assert.match(donutTip.innerHTML, /30,0%/);
   assert.match(donutTip.innerHTML, /chart-tooltip-desc/);
   assert.equal(donutTip.style.left, "314px");

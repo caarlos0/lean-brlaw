@@ -3188,4 +3188,180 @@ theorem remissaoArtigoInexistenteConfere_of_partes
     simp [RemissaoArtigoInexistenteConfere, checkRemissaoArtigoInexistente,
           escanearTextoCompletoAlvo, hPartes, hScan, hFim, hCit, hAlvo]
 
+private def dividirLinhasCabecalho (cs : List Char) : List (List Char) :=
+  let rec go (rem cur : List Char) (acc : List (List Char)) : List (List Char) :=
+    match rem with
+    | [] => (cur.reverse :: acc).reverse
+    | '\n' :: rest => go rest [] (cur.reverse :: acc)
+    | '\r' :: rest => go rest cur acc
+    | c :: rest => go rest (c :: cur) acc
+  go cs [] []
+
+private def ehDigitoRomanoMaiusculoCabecalho (c : Char) : Bool :=
+  c == 'I' || c == 'V' || c == 'X' || c == 'L' || c == 'C' || c == 'D' || c == 'M'
+
+private def iniciaMarcadorSubdispositivoCabecalho (cs : List Char) : Bool :=
+  let semEsp := pularEspacosHAlvo cs
+  let bareAlinea :=
+    match semEsp with
+    | c :: ')' :: _ => 'a' <= c && c <= 'z'
+    | _ => false
+  let bareRomano :=
+    let roms := semEsp.takeWhile ehDigitoRomanoMaiusculoCabecalho
+    if roms.isEmpty then false
+    else
+      match pularEspacosHAlvo (semEsp.drop roms.length) with
+      | '-' :: _ | '–' :: _ | '—' :: _ => true
+      | _ => false
+  if bareAlinea || bareRomano then true
+  else
+    let semSim := semEsp.dropWhile (fun c =>
+      c != '§' && !(BrLaw.Texto.ehLetraLatina c || BrLaw.Texto.ehDigitoAscii c))
+    match semSim with
+    | '§' :: _ => true
+    | _ =>
+      match consumirPrefixoSemAcentoAlvo ['p', 'a', 'r', 'a', 'g', 'r', 'a', 'f', 'o'] semSim with
+      | some (sp :: rest) =>
+        if !ehEspacoHAlvo sp then false
+        else
+          let r := pularEspacosHAlvo rest
+          match r with
+          | d :: _ =>
+            if BrLaw.Texto.ehDigitoAscii d then true
+            else
+              match consumirPrefixoSemAcentoAlvo ['u', 'n', 'i', 'c', 'o'] r with
+              | some (nxt :: _) => !BrLaw.Texto.ehLetraLatina nxt
+              | some [] => true
+              | none => false
+          | [] => false
+      | _ =>
+        match consumirPrefixoSemAcentoAlvo ['i', 'n', 'c', 'i', 's', 'o'] semSim with
+        | some (sp :: rest) =>
+          if !ehEspacoHAlvo sp then false
+          else
+            match pularEspacosHAlvo rest with
+            | c :: _ => BrLaw.Texto.ehDigitoAscii c || BrLaw.Texto.ehLetraLatina c
+            | [] => false
+        | _ =>
+          match consumirPrefixoSemAcentoAlvo ['a', 'l', 'i', 'n', 'e', 'a'] semSim with
+          | some (sp :: rest) =>
+            if !ehEspacoHAlvo sp then false
+            else
+              match pularEspacosHAlvo rest with
+              | '"' :: _ | '\'' :: _ | '“' :: _ | '‘' :: _ => true
+              | c :: _ => BrLaw.Texto.ehLetraLatina c
+              | [] => false
+          | _ => false
+
+private def cabecalhoEmLinhaPropria (antesCabecalho : List Char) : Bool :=
+  match (dividirLinhasCabecalho antesCabecalho).reverse with
+  | [] => true
+  | ultima :: _ => ultima.all ehEspacoHAlvo
+
+private def contemSubdispositivoEmbutidoCabecalho (cs : List Char) : Bool :=
+  let rec go : List Char → Bool
+    | [] => false
+    | c :: rest =>
+      if c == '.' || c == ';' || c == ':' || c == '!' || c == '?' then
+        if iniciaMarcadorSubdispositivoCabecalho rest then true
+        else go rest
+      else
+        go rest
+  go cs
+
+private def contemClausulaPromulgacaoCabecalho (toks : List Tok) : Bool :=
+  match toks with
+  | [] => false
+  | .word "sanciono" :: .word "a" :: .word "seguinte" :: _ => true
+  | .word "sanciono" :: .word "a" :: .word "presente" :: _ => true
+  | .word "promulgo" :: .word "a" :: .word "seguinte" :: _ => true
+  | .word "promulgo" :: .word "a" :: .word "presente" :: _ => true
+  | .word "aprovou" :: .word "a" :: .word "seguinte" :: _ => true
+  | .word "faco" :: .word "saber" :: _ => true
+  | .word "decreta" :: .sym ':' :: _ => true
+  | .word "resolve" :: .sym ':' :: _ => true
+  | _ :: rest => contemClausulaPromulgacaoCabecalho rest
+
+private def generoCabecalhoCompativel (tipo : TipoNormaSigla) (s : String) : Bool :=
+  match tokenizarTexto s with
+  | .sym '(' :: .word rev :: _ =>
+    match tipo with
+    | .dec | .dl => rev == "revogado"
+    | .lo | .lc | .lom | .elo | .res => rev == "revogada"
+  | _ => false
+
+private def prefixoAntesCabecalhoSemDispositivo (cs : List Char) : Bool :=
+  cabecalhoEmLinhaPropria cs &&
+  !contemClausulaPromulgacaoCabecalho (tokenizarTexto (String.ofList cs)) &&
+  (dividirLinhasCabecalho cs).all (fun ln =>
+    !ehCabecalhoSuspeitoAlvo ln &&
+    !contemCabecalhoArtigoEmbutidoAlvo ln &&
+    !iniciaMarcadorSubdispositivoCabecalho ln &&
+    !contemSubdispositivoEmbutidoCabecalho ln)
+
+/-- Verifica o fato mais estrito de que a norma de origem cita a norma-alvo (com acordo
+    estrito de data escrita vs. catálogo) e o prefixo pré-artigo do cabeçalho consolidado
+    da norma-alvo informa revogação pela chave `revogadoraEsperada`. Não comprova cláusula
+    operativa de revogação, data de revogação nem vigência na data de corte. -/
+def checkRemissaoCabecalhoRevogacao
+    (evRemissao : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (evPrefixoAlvo evCabecalho : FonteTrecho)
+    (artigoEsperado paragrafoEsperado : Desig)
+    (revogadoraEsperada : ChaveNorma) : Bool :=
+  if revogadoraEsperada.numero == 0 || revogadoraEsperada.ano < 1800 || revogadoraEsperada.ano > 2999 then
+    false
+  else
+    match decodificarRegistroCatalogo catOrigem,
+          decodificarRegistroCatalogo catAlvo with
+    | some orig, some alvo =>
+      if orig.urn == alvo.urn || orig.sourceId == alvo.sourceId || orig.chave == alvo.chave then false
+      else if evRemissao.snapshot != "txt/" ++ toString orig.sourceId ++ ".txt" then false
+      else if evCabecalho.snapshot != "txt/" ++ toString alvo.sourceId ++ ".txt" then false
+      else if !mesmoTexto evPrefixoAlvo evCabecalho then false
+      else if evPrefixoAlvo.inicio != 0 || evPrefixoAlvo.linhaInicio != 1 then false
+      else if evPrefixoAlvo.fim != evCabecalho.fim || evCabecalho.fim > 800 then false
+      else
+        match trechoTextoEstritoPertenceAoRegistro evRemissao orig,
+              trechoTextoEstritoPertenceAoRegistro evPrefixoAlvo alvo,
+              trechoTextoEstritoPertenceAoRegistro evCabecalho alvo with
+        | some txtCit, some txtPref, some txtCab =>
+          let prefChars := BrLaw.Texto.stringToChars txtPref
+          let cabChars := BrLaw.Texto.stringToChars txtCab
+          if prefChars.drop evCabecalho.inicio != cabChars then false
+          else if !prefixoAntesCabecalhoSemDispositivo (prefChars.take evCabecalho.inicio) then false
+          else if !generoCabecalhoCompativel alvo.chave.tipo txtCab then false
+          else
+            match decodificarCitacao txtCit, decodificarCabecalhoRevogacao txtCab with
+            | some cit, some evCab =>
+              cit.alvo == alvo.chave &&
+              cit.artigo == artigoEsperado &&
+              cit.paragrafo == paragrafoEsperado &&
+              dataEscritaConfereComCatalogo cit.dataEscrita alvo &&
+              evCab.origem == .cabecalhoConsolidado &&
+              evCab.artigo == 0 &&
+              evCab.dataEscrita == none &&
+              evCab.alvo == revogadoraEsperada &&
+              evCab.alvo != alvo.chave &&
+              evCab.alvo != orig.chave
+            | _, _ => false
+        | _, _, _ => false
+    | _, _ => false
+
+def RemissaoCabecalhoRevogacaoConfere
+    (evRemissao : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (evPrefixoAlvo evCabecalho : FonteTrecho)
+    (artigoEsperado paragrafoEsperado : Desig)
+    (revogadoraEsperada : ChaveNorma) : Prop :=
+  checkRemissaoCabecalhoRevogacao evRemissao catOrigem catAlvo evPrefixoAlvo evCabecalho
+    artigoEsperado paragrafoEsperado revogadoraEsperada = true
+
+instance (evRemissao : FonteTrecho) (catOrigem catAlvo : EvidenciaCatalogo)
+    (evPrefixoAlvo evCabecalho : FonteTrecho)
+    (artigoEsperado paragrafoEsperado : Desig) (revogadoraEsperada : ChaveNorma) :
+    Decidable (RemissaoCabecalhoRevogacaoConfere evRemissao catOrigem catAlvo
+      evPrefixoAlvo evCabecalho artigoEsperado paragrafoEsperado revogadoraEsperada) :=
+  inferInstanceAs (Decidable (_ = true))
+
 end BrLaw.Evidencia

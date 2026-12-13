@@ -65,6 +65,14 @@ RE_SELF_REVOGADA_FULL = re.compile(
     r"[^()\n]{0,80}\)",
     re.IGNORECASE,
 )
+RE_HEADER_BODY_BOUNDARY = re.compile(
+    r"(?:sanciono\s+a\s+(?:seguinte|presente)|"
+    r"promulgo\s+a\s+(?:seguinte|presente)|"
+    r"aprovou\s+a\s+seguinte|"
+    r"fa[çc]o\s+saber|\b(?:decreta|resolve)\s*:)",
+    re.IGNORECASE,
+)
+
 RE_CLOSING_CLAUSE = re.compile(
     r"(?:entra(?:r[áa])?\s+em\s+vigor|"
     r"revog(?:am-se|adas?)\s+as\s+disposi[çc][õo]es\s+em\s+contr[áa]rio|"
@@ -1365,9 +1373,26 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
     parsed.anexos_opacos = bool(anexo_match)
     body_text = text[: anexo_match.start()] if anexo_match else text
 
-    # Check header (first 800 chars) for explicit consolidated repeal notice
-    self_rev_full_m = RE_SELF_REVOGADA_FULL.search(body_text[:800])
-    self_rev_m = self_rev_full_m or RE_SELF_REVOGADA.search(body_text[:800])
+    # Check header (first 800 chars, strictly before enacting clause or first article/paragraph,
+    # and starting on its own line so inline mentions of another law in the ementa are skipped).
+    header_window = body_text[:800]
+    boundary_positions = [
+        m.start()
+        for pat in (RE_HEADER_BODY_BOUNDARY, RE_ARTIGO_HEAD, RE_PARAGRAFO_HEAD)
+        if (m := pat.search(header_window)) is not None
+    ]
+    if boundary_positions:
+        header_window = header_window[: min(boundary_positions)]
+
+    def _first_own_line_match(pat: re.Pattern[str]) -> re.Match[str] | None:
+        for cand in pat.finditer(header_window):
+            line_start = header_window.rfind("\n", 0, cand.start()) + 1
+            if header_window[line_start : cand.start()].strip(" \t\u00a0\r") == "":
+                return cand
+        return None
+
+    self_rev_full_m = _first_own_line_match(RE_SELF_REVOGADA_FULL)
+    self_rev_m = self_rev_full_m or _first_own_line_match(RE_SELF_REVOGADA)
     parsed.self_revogada = bool(self_rev_m)
     if self_rev_m:
         parsed.self_revogada_span = _make_span(

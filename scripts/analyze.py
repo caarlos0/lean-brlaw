@@ -188,6 +188,10 @@ _STRICT_REVOGA_NORMA_RE = _compile_lean_strict_re(
     r"\s*\.\s*$"
 )
 
+_STRICT_CABECALHO_REVOGACAO_RE = _compile_lean_strict_re(
+    rf"^\s*\(\s*revogad[ao]\s+pel[ao]\s+{_STRICT_LEI_REF_PATTERN}\s*\)\s*$"
+)
+
 _STRICT_DISPOSITIVO_DODA = (
     r"(?:(?:o|a)\s+)?"
     r"(?:(?:§\s*(?P<par1>\d{1,3})(?:\s*[º°o])?(?:\s*-\s*(?P<par1_suf>[A-Za-z]))?|"
@@ -530,6 +534,28 @@ def decode_repeal_clause_strict(quote: str) -> dict | None:
             "data_escrita": data_escrita,
         }
     return None
+
+
+def decode_consolidated_repeal_header_strict(quote: str) -> dict | None:
+    """Decode a parenthesized consolidated repeal header matching
+    `BrLaw.Evidencia.decodificarCabecalhoRevogacao`."""
+    m = _STRICT_CABECALHO_REVOGACAO_RE.match(quote)
+    if not m:
+        return None
+    num = _parse_positive_norm_num(m.group("num"))
+    yd = _decode_norm_year_and_date(
+        m.group("y_slash"), m.group("w_dia"), m.group("w_mes"), m.group("w_ano")
+    )
+    if num is None or yd is None:
+        return None
+    ano, data_escrita = yd
+    tipo = _decode_strict_norm_tipo(m.group("tipo"))
+    return {
+        "tipo": tipo,
+        "numero": num,
+        "ano": ano,
+        "data_escrita": data_escrita,
+    }
 
 
 def _decode_hier_match(m: re.Match[str], operacao: str) -> dict | None:
@@ -2660,6 +2686,105 @@ def _has_embedded_article_heading_alvo(s: str) -> bool:
             if _is_suspicious_heading_norma_alvo_strict(s[idx + 1 :]):
                 return True
     return False
+
+
+_ROMAN_UPPER_DIGITS = frozenset("IVXLCDM")
+
+
+def _starts_subdevice_marker_header(s: str) -> bool:
+    i0 = _skip_hspace(s, 0)
+    if i0 + 1 < len(s) and "a" <= s[i0] <= "z" and s[i0 + 1] == ")":
+        return True
+    r_end = i0
+    while r_end < len(s) and s[r_end] in _ROMAN_UPPER_DIGITS:
+        r_end += 1
+    if r_end > i0:
+        dash_i = _skip_hspace(s, r_end)
+        if dash_i < len(s) and s[dash_i] in ("-", "–", "—"):
+            return True
+    i = i0
+    while (
+        i < len(s)
+        and s[i] != "§"
+        and not (_is_latin_letter(s[i]) or ("0" <= s[i] <= "9"))
+    ):
+        i += 1
+    if i >= len(s):
+        return False
+    if s[i] == "§":
+        return True
+    rest_s = s[i:]
+    folded = fold_latin1_lower(rest_s)
+    if folded.startswith("paragrafo") and len(rest_s) > 9 and _is_hspace(rest_s[9]):
+        j = _skip_hspace(rest_s, 10)
+        if j < len(rest_s):
+            if "0" <= rest_s[j] <= "9":
+                return True
+            if fold_latin1_lower(rest_s[j:]).startswith("unico"):
+                end_u = j + 5
+                if end_u == len(rest_s) or not _is_latin_letter(rest_s[end_u]):
+                    return True
+    if folded.startswith("inciso") and len(rest_s) > 6 and _is_hspace(rest_s[6]):
+        j = _skip_hspace(rest_s, 7)
+        if j < len(rest_s) and (
+            ("0" <= rest_s[j] <= "9") or _is_latin_letter(rest_s[j])
+        ):
+            return True
+    if folded.startswith("alinea") and len(rest_s) > 6 and _is_hspace(rest_s[6]):
+        j = _skip_hspace(rest_s, 7)
+        if j < len(rest_s) and (
+            rest_s[j] in ('"', "'", "“", "‘") or _is_latin_letter(rest_s[j])
+        ):
+            return True
+    return False
+
+
+def _has_embedded_subdevice_marker_header(s: str) -> bool:
+    for idx, ch in enumerate(s):
+        if ch in (".", ";", ":", "!", "?"):
+            if _starts_subdevice_marker_header(s[idx + 1 :]):
+                return True
+    return False
+
+
+_ENACTING_CLAUSE_HEADER_RE = re.compile(
+    r"\b(?:sanciono\s+a\s+(?:seguinte|presente)|"
+    r"promulgo\s+a\s+(?:seguinte|presente)|"
+    r"aprovou\s+a\s+seguinte|"
+    r"faco\s+saber)\b|\b(?:decreta|resolve)\s*:"
+)
+
+_MASCULINE_NORM_TIPOS = frozenset({"DEC", "DL"})
+
+
+def header_gender_matches_tipo(tipo_sigla: str, texto: str) -> bool:
+    """Mirror `BrLaw.Evidencia.generoCabecalhoCompativel`."""
+    folded = fold_latin1_lower(texto).strip()
+    if not folded.startswith("("):
+        return False
+    inner = folded[1:].lstrip()
+    expected = "revogado" if tipo_sigla in _MASCULINE_NORM_TIPOS else "revogada"
+    return inner.startswith(expected) and (
+        len(inner) == len(expected) or not _is_latin_letter(inner[len(expected)])
+    )
+
+
+def header_prefix_has_no_device_marker(prefix_text: str) -> bool:
+    """Mirror `BrLaw.Evidencia.prefixoAntesCabecalhoSemDispositivo`."""
+    lines = [raw_line.replace("\r", "") for raw_line in prefix_text.split("\n")]
+    if lines and _skip_hspace(lines[-1], 0) != len(lines[-1]):
+        return False
+    if _ENACTING_CLAUSE_HEADER_RE.search(fold_latin1_lower(prefix_text)):
+        return False
+    for line in lines:
+        if (
+            _is_suspicious_heading_norma_alvo_strict(line)
+            or _has_embedded_article_heading_alvo(line)
+            or _starts_subdevice_marker_header(line)
+            or _has_embedded_subdevice_marker_header(line)
+        ):
+            return False
+    return True
 
 
 def _decode_article_header_with_rest_alvo(line: str) -> tuple[int, str] | None:
