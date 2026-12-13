@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import re
+
 from scripts.analyze import (
     Achado,
     _article_header_span,
@@ -16,12 +19,77 @@ from scripts.analyze import (
     decode_repeal_clause_strict,
     format_caminho_dispositivo,
     text_span_evidence,
+    verify_remissao_artigo_inexistente_alvo_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
 )
 from scripts.analyzers.context import CorpusContext
 from scripts.desig import decode_artigo
-from scripts.parse_norma import ParsedArtigo, ParsedNorma, TextSpan
+from scripts.parse_norma import RE_ARTIGO_HEAD, ParsedArtigo, ParsedNorma, TextSpan
 from scripts.sources.sapl import NormaMeta
+
+_RE_AMENDING_OR_ADDING_CLAUSE = re.compile(
+    r"\b(?:altera(?:m|d[oa]s?)?(?:-se)?|acrescenta(?:m|d[oa]s?)?(?:-se)?"
+    r"|acresce(?:m)?(?:-se)?|acrescid[oa]s?|acr[eé]scimos?"
+    r"|inclu[íi]d[oa]s?|inclui(?:m)?|incluem?-se|adiciona(?:m|d[oa]s?)?"
+    r"|insere(?:m)?(?:-se)?|inserid[oa]s?|cria(?:m|d[oa]s?)?(?:-se)?"
+    r"|suprimid[oa]s?|suprime(?:m)?(?:-se)?|revogam?-se"
+    r"|passa(?:m)?\s+a\s+(?:vigorar|ter)|d[áa](?:o)?\s+nova\s+reda[çc][ãa]o"
+    r"|seguinte\s+(?:reda[çc][ãa]o|altera[çc][ãa]o)|modifica(?:m|d[oa]s?)?(?:-se)?|renumerad[oa]s?)\b",
+    re.IGNORECASE,
+)
+
+
+def _citation_has_clean_token_boundaries(parsed: ParsedNorma, span: TextSpan) -> bool:
+    if span.inicio > 0:
+        prev_sp = parsed.slice_span(span.inicio - 1, span.inicio)
+        if prev_sp is None or (
+            prev_sp.trecho_exato and prev_sp.trecho_exato[0].isalnum()
+        ):
+            return False
+    if span.fim < parsed.source_length:
+        next_sp = parsed.slice_span(span.fim, span.fim + 1)
+        if next_sp is None or (
+            next_sp.trecho_exato and next_sp.trecho_exato[0].isalnum()
+        ):
+            return False
+    return True
+
+
+def _is_amending_or_adding_clause(
+    parsed: ParsedNorma,
+    span: TextSpan | None,
+    snippet: str,
+    target: NormaMeta | None = None,
+    artigo: int | None = None,
+) -> bool:
+    if span is not None:
+        for acao in parsed.acoes_dispositivo:
+            if acao.span.inicio < span.fim and span.inicio < acao.span.fim:
+                return True
+            if (
+                target is not None
+                and artigo is not None
+                and acao.target_tipo == target.tipo_sigla
+                and acao.target_numero == target.numero
+                and acao.target_ano == target.ano
+                and acao.artigo == artigo
+            ):
+                return True
+    clause = snippet
+    if span is not None and parsed.source_length > 0:
+        win_start = max(0, span.inicio - 400)
+        win_end = min(parsed.source_length, span.fim + 100)
+        win_span = parsed.slice_span(win_start, win_end)
+        if win_span is not None:
+            win = win_span.trecho_exato
+            rel_start = span.inicio - win_start
+            rel_end = span.fim - win_start
+            last_art = list(RE_ARTIGO_HEAD.finditer(win[:rel_start]))
+            c_start = last_art[-1].start() if last_art else 0
+            next_art = RE_ARTIGO_HEAD.search(win[rel_end:])
+            c_end = rel_end + next_art.start() if next_art else len(win)
+            clause = win[c_start:c_end]
+    return bool(_RE_AMENDING_OR_ADDING_CLAUSE.search(clause))
 
 
 def analyze_norma_remissoes(
@@ -341,13 +409,90 @@ def analyze_norma_remissoes(
             and (is_out_of_bounds or is_missing_suffix)
         ):
             evidencias = [text_span_evidence(meta, parsed, rem.span, "remissao_origem")]
-            last_art = max(target_parsed.artigos, key=lambda a: a.desig)
-            if last_art.span is not None:
+            extracao_mode = "nao_verificada"
+            extracao_motivo = "ausencia_sem_cobertura_integral_no_kernel"
+
+            target_full_span = target_parsed.slice_span(0, target_parsed.source_length)
+            dec_cit = decode_citation_strict(rem.span.trecho_exato)
+            alvo_date_int = _iso_to_int(target.data)
+            cit_bounds_ok = _citation_has_clean_token_boundaries(parsed, rem.span)
+            cit_date_ok = (
+                cit_bounds_ok
+                and dec_cit is not None
+                and _decoded_key_matches_meta(dec_cit, target)
+                and dec_cit["artigo"] == rem.artigo
+                and dec_cit["paragrafo"] == rem.paragrafo
+                and (
+                    dec_cit["data_escrita"] is None
+                    or dec_cit["data_escrita"] == alvo_date_int
+                )
+            )
+            cat_ok = (
+                ctx.is_unique_key(target)
+                and ctx.catalog_meta_verifiable(meta)
+                and ctx.catalog_meta_verifiable(target)
+                and meta.urn != target.urn
+                and meta.source_id != target.source_id
+                and _valid_iso_date_int(meta.data) is not None
+                and _valid_iso_date_int(target.data) is not None
+            )
+            full_text_sha_ok = (
+                target_full_span is not None
+                and hashlib.sha256(
+                    target_full_span.trecho_exato.encode("utf-8")
+                ).hexdigest()
+                == target_parsed.source_sha256
+            )
+            is_amending = _is_amending_or_adding_clause(
+                parsed, rem.span, rem.snippet, target=target, artigo=rem.artigo
+            )
+            alvo_ok = (
+                not art_revoked
+                and not is_amending
+                and not target_parsed.has_ocr_noise
+                and target_full_span is not None
+                and full_text_sha_ok
+                and verify_remissao_artigo_inexistente_alvo_strict(
+                    target_full_span.trecho_exato,
+                    rem.artigo,
+                    target_full_span.linha_fim,
+                )
+            )
+            if art_revoked:
+                extracao_motivo = "artigo_consta_revogado_por_outra_norma"
+            elif is_amending:
+                extracao_motivo = "clausula_alteracao_ou_acrescimo"
+            elif target_parsed.has_ocr_noise:
+                extracao_motivo = "ruido_ocr_no_texto_alvo"
+            elif not ctx.is_unique_key(target):
+                extracao_motivo = "chave_catalogo_ambigua"
+            elif not alvo_ok:
+                extracao_motivo = "ausencia_sem_cobertura_integral_no_kernel"
+            elif not cit_bounds_ok:
+                extracao_motivo = "citacao_sem_fronteira_de_token"
+            elif not cit_date_ok:
+                extracao_motivo = "citacao_nao_decodificavel_ou_conflito_data"
+            elif not cat_ok:
+                extracao_motivo = "catalogo_incompleto_ou_invalido"
+            else:
+                extracao_mode = "verificada_no_kernel"
+                extracao_motivo = ""
+                evidencias.extend(catalog_record_evidence(meta, "cat_origem"))
+                evidencias.extend(catalog_record_evidence(target, "cat_alvo"))
                 evidencias.append(
                     text_span_evidence(
-                        target, target_parsed, last_art.span, "ultimo_artigo_alvo"
+                        target, target_parsed, target_full_span, "texto_completo_alvo"
                     )
                 )
+
+            if extracao_mode != "verificada_no_kernel":
+                last_art = max(target_parsed.artigos, key=lambda a: a.desig)
+                if last_art.span is not None:
+                    evidencias.append(
+                        text_span_evidence(
+                            target, target_parsed, last_art.span, "ultimo_artigo_alvo"
+                        )
+                    )
             achados.append(
                 Achado(
                     prefixo="rem_art_inex",
@@ -376,8 +521,8 @@ def analyze_norma_remissoes(
                         "esperado": "artigoInexistente",
                     },
                     evidencias=evidencias,
-                    extracao="nao_verificada",
-                    extracao_motivo="ausencia_sem_cobertura_integral_no_kernel",
+                    extracao=extracao_mode,
+                    extracao_motivo=extracao_motivo,
                 )
             )
         elif target_art is not None and art_revoked:

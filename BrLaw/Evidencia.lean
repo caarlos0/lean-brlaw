@@ -53,9 +53,11 @@ Fronteira explícita de verificação:
   ligadas aos seus registros de catálogo que decodificam faixas de multa ordenadas disjuntas
   na mesma unidade para descritores explícitos coincidentes (infração, sujeito e qualificadores).
 * `RemissaoNormaRevogadaConfere`, `RemissaoFuturaConfere`, `RevogacaoDuplicadaConfere`,
-  `RemissaoArtigoRevogadoConfere`, `HierarquiaNormativaConfere`, `ColisaoMesmaDataConfere` e
+  `RemissaoArtigoRevogadoConfere`, `RemissaoArtigoInexistenteConfere`,
+  `HierarquiaNormativaConfere`, `ColisaoMesmaDataConfere` e
   `AutocontradicaoMesmoAtoConfere` decodificam os trechos-fonte e campos de catálogo diretamente
-  no kernel antes de avaliar a regra.
+  no kernel antes de avaliar a regra; `RemissaoArtigoInexistenteConfere` varre ainda o snapshot
+  textual completo da norma-alvo para provar ausência sob `BrLaw.avaliar ... = .artigoInexistente`.
 * `RegraSobreDadosExtraidos` explicita que o kernel verificou apenas a regra formal
   sobre os dados extraídos, sem prova formal da extração textual.
 -/
@@ -231,5 +233,31 @@ example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor decorridos
 example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação; exceto o art. 1º." = none := by decide +kernel
 example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação, produzindo efeitos em 1º de janeiro." = none := by decide +kernel
 example : decodificarClausulaVigenciaColisao "Esta Lei entra em vigor na data de sua publicação" = none := by decide +kernel
+
+example : decodificarCitacao "§ 1º do art. 99, § 2º, da Lei nº 100/2020" = none := by decide +kernel
+
+example :
+    let evAlvo : FonteTrecho := {
+      papel := "texto_completo_alvo", tipoFonte := .textoExtraido,
+      urn := "urn:lex:br;pr;marechal.candido.rondon:municipal:lei.complementar:2020-05-10;40",
+      sourceId := 40, snapshot := "txt/40.txt",
+      sha256 := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      trechoExato := "Lei Complementar nº 40/2020\nArt. 1º Primeira disposição.\nArt. 2º Segunda disposição.\nArt. 3º Esta lei entra em vigor na data de sua publicação.\n",
+      inicio := 0, fim := 144, linhaInicio := 1, linhaFim := 4, ponteiroJson := ""
+    }
+    (match escanearTextoCompletoAlvo evAlvo with
+     | some (st, linhas) => verificarTextoCompletoAlvoLinhas st linhas evAlvo 9900 0
+     | none => false) = true := by decide +kernel
+
+example :
+    let evAlvo : FonteTrecho := {
+      papel := "texto_completo_alvo", tipoFonte := .textoExtraido,
+      urn := "urn:lex:br;pr;marechal.candido.rondon:municipal:lei:2010-05-10;40",
+      sourceId := 40, snapshot := "txt/40.txt",
+      sha256 := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      trechoExato := "Lei nº 40/2010\nArt. 1º Primeira.\nArt. 2º Segunda.\nArt. 3º Terceira.\nART. 4º Esta Lei entra em vigor na data de sua publicação.\n",
+      inicio := 0, fim := 127, linhaInicio := 1, linhaFim := 5, ponteiroJson := ""
+    }
+    escanearTextoCompletoAlvo evAlvo = none := by decide +kernel
 
 end BrLaw.Evidencia

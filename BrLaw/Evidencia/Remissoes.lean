@@ -155,9 +155,11 @@ private def consumirParagrafo : List Tok → Option (Desig × List Tok)
     match decodificarNatDigitos nStr 1 3 with
     | none => none
     | some n =>
-      let rest1 := pularOrdinal rest
-      let (suf, rest2) := consumirSufixoLetra rest1
-      some (n * 100 + suf, rest2)
+      if n == 0 then none
+      else
+        let rest1 := pularOrdinal rest
+        let (suf, rest2) := consumirSufixoLetra rest1
+        some (n * 100 + suf, rest2)
   | _ => none
 
 private def consumirArtigo : List Tok → Option (Desig × List Tok)
@@ -169,9 +171,11 @@ private def consumirArtigo : List Tok → Option (Desig × List Tok)
         match decodificarNatDigitos nStr 1 4 with
         | none => none
         | some n =>
-          let rest2 := pularOrdinal rest1
-          let (suf, rest3) := consumirSufixoLetra rest2
-          some (n * 100 + suf, rest3)
+          if n == 0 then none
+          else
+            let rest2 := pularOrdinal rest1
+            let (suf, rest3) := consumirSufixoLetra rest2
+            some (n * 100 + suf, rest3)
       | _ => none
     else none
   | _ => none
@@ -242,26 +246,30 @@ private def consumirRefLei (ts : List Tok) : Option (ChaveNorma × Option Dia ×
 /-- Decodifica estritamente uma citação normativa completa (sem ignorar texto excedente). -/
 def decodificarCitacao (s : String) : Option CitacaoNorma :=
   let ts0 := tokenizarTexto s
-  let (parAntes, ts1) :=
+  let (temParAntes, parAntes, ts1) :=
     match consumirParagrafo ts0 with
     | some (p, rest) =>
       match consumirPreposicaoDoDa (pularVirgula rest) with
-      | some rest2 => (p, rest2)
-      | none => (0, ts0)
-    | none => (0, ts0)
+      | some rest2 => (true, p, rest2)
+      | none => (false, 0, ts0)
+    | none => (false, 0, ts0)
   let (art, parFinal, ts2) :=
     match consumirArtigo ts1 with
     | some (a, rest) =>
       let rest1 := pularVirgula rest
-      let (parDep, rest2) :=
+      let (parOk, parDep, rest2) :=
         match consumirParagrafo rest1 with
-        | some (p2, r2) => (if parAntes == 0 then p2 else parAntes, pularVirgula r2)
-        | none => (parAntes, rest1)
-      match consumirPreposicaoDoDa rest2 with
-      | some rest3 => (a, parDep, rest3)
-      | none => (0, 0, [])
+        | some (p2, r2) =>
+          if !temParAntes then (true, p2, pularVirgula r2)
+          else (false, 0, [])
+        | none => (true, parAntes, rest1)
+      if !parOk then (0, 0, [])
+      else
+        match consumirPreposicaoDoDa rest2 with
+        | some rest3 => (a, parDep, rest3)
+        | none => (0, 0, [])
     | none =>
-      if parAntes != 0 then (0, 0, []) else (0, 0, ts1)
+      if temParAntes then (0, 0, []) else (0, 0, ts1)
   match consumirRefLei ts2 with
   | some (chave, dataEsc, []) =>
     some { alvo := chave, artigo := art, paragrafo := parFinal, dataEscrita := dataEsc }
@@ -2288,5 +2296,896 @@ instance (evAltera evRevoga : FonteTrecho) (catOrigem catAlvo : EvidenciaCatalog
     (dispositivoEsperado : String) :
     Decidable (AutocontradicaoMesmoAtoConfere evAltera evRevoga catOrigem catAlvo dispositivoEsperado) :=
   inferInstanceAs (Decidable (_ = true))
+
+/-! ## Remissão a artigo inexistente sobre varredura integral da norma-alvo -/
+
+private def ehEspacoHAlvo (c : Char) : Bool :=
+  c == ' ' || c == '\t' || c == Char.ofNat 0xA0
+
+private def pularEspacosHAlvo : List Char → List Char
+  | c :: rest => if ehEspacoHAlvo c then pularEspacosHAlvo rest else c :: rest
+  | [] => []
+
+private def apararDireitaAlvo (cs : List Char) : List Char :=
+  let rec dropTrail : List Char → List Char
+    | c :: rest => if ehEspacoHAlvo c || c == '\r' then dropTrail rest else c :: rest
+    | [] => []
+  (dropTrail cs.reverse).reverse
+
+private def ehLetraMaiusculaAsciiAlvo (c : Char) : Bool :=
+  'A' ≤ c && c ≤ 'Z'
+
+private def ehLetraAsciiAlvo (c : Char) : Bool :=
+  ('A' ≤ c && c ≤ 'Z') || ('a' ≤ c && c ≤ 'z')
+
+private def consumirPrefixoExatoAlvo : List Char → List Char → Option (List Char)
+  | [], cs => some cs
+  | p :: ps, c :: cs => if p == c then consumirPrefixoExatoAlvo ps cs else none
+  | _ :: _, [] => none
+
+private def consumirPrefixoSemAcentoAlvo : List Char → List Char → Option (List Char)
+  | [], cs => some cs
+  | p :: ps, c :: cs =>
+    if BrLaw.Texto.minusculaSemAcento c == p then consumirPrefixoSemAcentoAlvo ps cs else none
+  | _ :: _, [] => none
+
+private def lerDigitosAlvo (cs : List Char) (maxDigits : Nat) : Option (Nat × List Char) :=
+  let rec go (rest : List Char) (acc count : Nat) : Option (Nat × List Char) :=
+    match rest with
+    | c :: tail =>
+      match BrLaw.Texto.digitoNat c with
+      | some d =>
+        if count ≥ maxDigits then none
+        else go tail (acc * 10 + d) (count + 1)
+      | none =>
+        if count == 0 then none else some (acc, c :: tail)
+    | [] =>
+      if count == 0 then none else some (acc, [])
+  go cs 0 0
+
+private def temOcrOComPontoAlvo : List Char → Bool
+  | c :: rest =>
+    if ehEspacoHAlvo c then
+      match pularEspacosHAlvo rest with
+      | 'O' :: '.' :: _ => true
+      | _ => false
+    else false
+  | [] => false
+
+private def lerSufixoAcopladoAlvo : List Char → Option (Nat × List Char)
+  | '-' :: c :: rest =>
+    if ehLetraMaiusculaAsciiAlvo c then
+      match rest with
+      | nxt :: _ =>
+        if BrLaw.Texto.ehLetraLatina nxt then none
+        else some (c.toNat - 'A'.toNat + 1, rest)
+      | [] => some (c.toNat - 'A'.toNat + 1, [])
+    else if BrLaw.Texto.ehLetraLatina c then
+      none
+    else
+      some (0, '-' :: c :: rest)
+  | cs => some (0, cs)
+
+private def ehDelimitadorPosCabecalhoAlvo : List Char → Bool
+  | [] => true
+  | c :: _ =>
+    c == '.' || c == ',' || c == '-' || c == '–' || c == '—' ||
+    c == '\r' || ehEspacoHAlvo c
+
+private def palavraInicialSemAcentoAlvo (cs : List Char) : List Char :=
+  let rec go : List Char → List Char → List Char
+    | c :: rest, acc =>
+      if BrLaw.Texto.ehLetraLatina c then go rest (BrLaw.Texto.minusculaSemAcento c :: acc)
+      else acc.reverse
+    | [], acc => acc.reverse
+  go cs []
+
+private def ehCitacaoArtigoAposVirgulaAlvo (cs : List Char) : Bool :=
+  match pularEspacosHAlvo cs with
+  | ',' :: rest =>
+    let r := pularEspacosHAlvo rest
+    match r with
+    | '§' :: _ => true
+    | _ =>
+      let w := palavraInicialSemAcentoAlvo r
+      w == ['p', 'a', 'r'] || w == ['i', 'n', 'c', 'i', 's', 'o'] || w == ['a', 'l', 'i', 'n', 'e', 'a']
+  | _ => false
+
+/-- Decodifica estritamente um cabeçalho de artigo canônico e retorna `(desig, resto)` para
+    verificações adicionais de ambiguidade na norma-alvo. -/
+private def decodificarCabecalhoArtigoAlvoChars (cs : List Char) : Option (Desig × List Char) :=
+  let trimmed := pularEspacosHAlvo cs
+  let afterPrefix : Option (List Char) :=
+    match consumirPrefixoExatoAlvo ['A', 'r', 't', 'i', 'g', 'o'] trimmed with
+    | some ('.' :: r) => some (pularEspacosHAlvo r)
+    | some (c :: r) => if ehEspacoHAlvo c then some (pularEspacosHAlvo r) else none
+    | _ =>
+      match consumirPrefixoExatoAlvo ['A', 'r', 't'] trimmed with
+      | some ('.' :: r) => some (pularEspacosHAlvo r)
+      | some (c :: r) => if ehEspacoHAlvo c then some (pularEspacosHAlvo r) else none
+      | _ => none
+  match afterPrefix with
+  | none => none
+  | some rDigits =>
+    match lerDigitosAlvo rDigits 4 with
+    | none => none
+    | some (num, rAfterNum) =>
+      if num == 0 then none
+      else if temOcrOComPontoAlvo rAfterNum then none
+      else
+        let rAfterOrd :=
+          match pularEspacosHAlvo rAfterNum with
+          | 'º' :: t => t
+          | '°' :: t => t
+          | _ => rAfterNum
+        match lerSufixoAcopladoAlvo rAfterOrd with
+        | none => none
+        | some (suf, rAfterSuf) =>
+          if !ehDelimitadorPosCabecalhoAlvo rAfterSuf then none
+          else if ehCitacaoArtigoAposVirgulaAlvo rAfterSuf then none
+          else some (num * 100 + suf, rAfterSuf)
+
+private def ehTracoAlvo (c : Char) : Bool :=
+  c == '-' || c == '–' || c == '—'
+
+private def iniciaMarcadorArtigoSemAcentoAlvo (cs : List Char) : Bool :=
+  let checkWord (w : List Char) (allowGluedDigit : Bool) : Bool :=
+    match consumirPrefixoSemAcentoAlvo w cs with
+    | some ('.' :: _) => true
+    | some (c :: rest) =>
+      if allowGluedDigit && BrLaw.Texto.ehDigitoAscii c then true
+      else if ehEspacoHAlvo c then
+        let afterSp := pularEspacosHAlvo rest
+        match afterSp with
+        | d :: _ =>
+          if BrLaw.Texto.ehDigitoAscii d then true
+          else
+            match consumirPrefixoSemAcentoAlvo ['u', 'n', 'i', 'c', 'o'] afterSp with
+            | some (nxt :: _) => !BrLaw.Texto.ehLetraLatina nxt
+            | some [] => true
+            | none => false
+        | [] => false
+      else false
+    | _ => false
+  checkWord ['a', 'r', 't', 'i', 'g', 'o', 's'] false ||
+  checkWord ['a', 'r', 't', 'i', 'g', 'o'] false ||
+  checkWord ['a', 'r', 't', 's'] false ||
+  checkWord ['a', 'r', 't'] true
+
+private def ehRestoArtigoAmbiguoAlvo (rAfterSuf : List Char) : Bool :=
+  let r0 := pularEspacosHAlvo rAfterSuf
+  let spacedSuffix :=
+    match r0 with
+    | d :: tail =>
+      if ehTracoAlvo d then
+        match pularEspacosHAlvo tail with
+        | l :: afterL =>
+          if ehLetraAsciiAlvo l then
+            match afterL with
+            | nxt :: _ => !BrLaw.Texto.ehLetraLatina nxt
+            | [] => true
+          else false
+        | [] => false
+      else false
+    | [] => false
+  if spacedSuffix then true
+  else
+    let r1 :=
+      match r0 with
+      | '.' :: tail => pularEspacosHAlvo tail
+      | _ => r0
+    match r1 with
+    | sep :: tail =>
+      if sep == ',' || sep == '/' || ehTracoAlvo sep then
+        let afterSep := pularEspacosHAlvo tail
+        match afterSep with
+        | d :: _ =>
+          BrLaw.Texto.ehDigitoAscii d || iniciaMarcadorArtigoSemAcentoAlvo afterSep
+        | [] => false
+      else
+        let checkRangeWord (w : List Char) : Bool :=
+          match consumirPrefixoSemAcentoAlvo w r1 with
+          | some (sp :: afterSp) =>
+            if ehEspacoHAlvo sp then
+              let afterSpTrim := pularEspacosHAlvo afterSp
+              match afterSpTrim with
+              | d :: _ =>
+                BrLaw.Texto.ehDigitoAscii d ||
+                iniciaMarcadorArtigoSemAcentoAlvo afterSpTrim ||
+                (match consumirPrefixoSemAcentoAlvo ['o'] afterSpTrim with
+                 | some (sp2 :: afterO) =>
+                   ehEspacoHAlvo sp2 &&
+                   iniciaMarcadorArtigoSemAcentoAlvo (pularEspacosHAlvo afterO)
+                 | _ => false)
+              | [] => false
+            else false
+          | _ => false
+        checkRangeWord ['a'] || checkRangeWord ['a', 'o'] ||
+        checkRangeWord ['a', 't', 'e'] || checkRangeWord ['e'] ||
+        checkRangeWord ['o', 'u']
+    | [] => false
+
+private def ehCabecalhoSuspeitoAlvo (cs : List Char) : Bool :=
+  let semPrefixoSimbolo := cs.dropWhile (fun c =>
+    !(BrLaw.Texto.ehLetraLatina c || BrLaw.Texto.ehDigitoAscii c))
+  iniciaMarcadorArtigoSemAcentoAlvo semPrefixoSimbolo
+
+private def contemCabecalhoArtigoEmbutidoAlvo (cs : List Char) : Bool :=
+  let rec go : List Char → Bool
+    | [] => false
+    | c :: rest =>
+      if c == '.' || c == ';' || c == ':' || c == '!' || c == '?' then
+        if ehCabecalhoSuspeitoAlvo rest then true
+        else go rest
+      else
+        go rest
+  go cs
+
+private def contemReticenciasAlvo : List Char → Bool
+  | '.' :: '.' :: '.' :: _ => true
+  | '…' :: _ => true
+  | _ :: rest => contemReticenciasAlvo rest
+  | [] => false
+
+private def contemCaracterOcrAlvo : List Char → Bool
+  | c :: rest => if c == '¢' || c == '\ufffd' then true else contemCaracterOcrAlvo rest
+  | [] => false
+
+private def contemMarcadorRevogadoAlvo (cs : List Char) : Bool :=
+  let rec go : List Char → Bool
+    | [] => false
+    | '(' :: rest =>
+      let w := palavraInicialSemAcentoAlvo (pularEspacosHAlvo rest)
+      if w == ['r', 'e', 'v', 'o', 'g', 'a', 'd', 'o'] ||
+         w == ['r', 'e', 'v', 'o', 'g', 'a', 'd', 'a'] ||
+         w == ['v', 'e', 't', 'a', 'd', 'o'] ||
+         w == ['v', 'e', 't', 'a', 'd', 'a'] ||
+         w == ['s', 'u', 'p', 'r', 'i', 'm', 'i', 'd', 'o'] ||
+         w == ['s', 'u', 'p', 'r', 'i', 'm', 'i', 'd', 'a'] then
+        true
+      else
+        go rest
+    | _ :: rest => go rest
+  go cs
+
+private def ehPontuacaoAssinaturaAlvo (c : Char) : Bool :=
+  ehEspacoHAlvo c || c == '\'' || c == '"' || c == '.' || c == ',' ||
+  c == ';' || c == ':' || c == '|' || c == '-' || c == '`'
+
+private def pularPontuacaoAssinaturaAlvo : List Char → List Char
+  | c :: rest => if ehPontuacaoAssinaturaAlvo c then pularPontuacaoAssinaturaAlvo rest else c :: rest
+  | [] => []
+
+private def iniciaFraseAssinaturaAlvo (alvo : List Char) (cs : List Char) : Bool :=
+  match consumirPrefixoSemAcentoAlvo alvo cs with
+  | some (nxt :: _) => !BrLaw.Texto.ehLetraLatina nxt
+  | some [] => true
+  | none => false
+
+private def ehLinhaAssinaturaAlvo (cs : List Char) : Bool :=
+  let sig := pularPontuacaoAssinaturaAlvo (pularEspacosHAlvo cs)
+  iniciaFraseAssinaturaAlvo ['g', 'a', 'b', 'i', 'n', 'e', 't', 'e', ' ', 'd', 'o', ' ', 'p', 'r', 'e', 'f', 'e', 'i', 't', 'o'] sig ||
+  iniciaFraseAssinaturaAlvo ['p', 'a', 'c', 'o', ' ', 'm', 'u', 'n', 'i', 'c', 'i', 'p', 'a', 'l'] sig ||
+  iniciaFraseAssinaturaAlvo ['s', 'a', 'l', 'a', ' ', 'd', 'a', 's', ' ', 's', 'e', 's', 's', 'o', 'e', 's'] sig
+
+private def ultimaPalavraSemAcentoAlvo (cs : List Char) : List Char :=
+  let rev := (apararDireitaAlvo cs).reverse
+  let rec go : List Char → List Char → List Char
+    | c :: rest, acc =>
+      if BrLaw.Texto.ehLetraLatina c then go rest (BrLaw.Texto.minusculaSemAcento c :: acc)
+      else acc
+    | [], acc => acc
+  go rev []
+
+private def linhaAnteriorIndicaRefArtAlvo (prev : List Char) : Bool :=
+  let trimmed := apararDireitaAlvo prev
+  match trimmed.reverse with
+  | [] => false
+  | ',' :: _ => true
+  | _ =>
+    let w := ultimaPalavraSemAcentoAlvo trimmed
+    w == ['d', 'o'] || w == ['d', 'a'] || w == ['n', 'o'] || w == ['n', 'a'] ||
+    w == ['a', 'o'] || w == ['p', 'e', 'l', 'o'] || w == ['p', 'e', 'l', 'a'] ||
+    w == ['o'] || w == ['a'] || w == ['e']
+
+private def extrairPalavrasLinhaAlvo (cs : List Char) : List String :=
+  let flush (curRev : List Char) (acc : List String) : List String :=
+    if curRev.isEmpty then acc else String.ofList curRev.reverse :: acc
+  let rec go (rest curRev : List Char) (acc : List String) : List String :=
+    match rest with
+    | [] => (flush curRev acc).reverse
+    | c :: tail =>
+      if BrLaw.Texto.ehLetraLatina c || BrLaw.Texto.ehDigitoAscii c then
+        go tail (BrLaw.Texto.minusculaSemAcento c :: curRev) acc
+      else if c == ':' then
+        go tail [] (":" :: flush curRev acc)
+      else if c == '.' then
+        go tail [] ("." :: flush curRev acc)
+      else if c == ';' then
+        go tail [] (";" :: flush curRev acc)
+      else if c == '?' then
+        go tail [] ("?" :: flush curRev acc)
+      else if c == '!' then
+        go tail [] ("!" :: flush curRev acc)
+      else
+        go tail [] (flush curRev acc)
+  go cs [] []
+
+private def prefixoListaStr : List String → List String → Bool
+  | [], _ => true
+  | p :: ps, x :: xs => if p == x then prefixoListaStr ps xs else false
+  | _ :: _, [] => false
+
+private def contemSequenciaPalavras (alvo : List String) (ws : List String) : Bool :=
+  let rec go : List String → Bool
+    | [] => alvo.isEmpty
+    | x :: xs => if prefixoListaStr alvo (x :: xs) then true else go xs
+  go ws
+
+private def ultimasNPalavras (n : Nat) (ws : List String) : List String :=
+  let len := ws.length
+  if len ≤ n then ws else ws.drop (len - n)
+
+private def terminaComListaStr (suf ws : List String) : Bool :=
+  let ls := suf.length
+  let lw := ws.length
+  if lw < ls then false
+  else prefixoListaStr suf (ws.drop (lw - ls))
+
+private def linhaInvalidaPalavrasAlvo (words crossWindow : List String) : Bool :=
+  words.any (fun w => w == "omissis" || w == "ilegivel" || w == "anexo" || w == "anexos") ||
+  contemSequenciaPalavras ["seguinte", "redacao", ":"] crossWindow ||
+  contemSequenciaPalavras ["revogada", "pela", "lei"] crossWindow ||
+  contemSequenciaPalavras ["revogado", "pela", "lei"] crossWindow ||
+  contemSequenciaPalavras ["revogada", "pelo", "decreto"] crossWindow ||
+  contemSequenciaPalavras ["revogado", "pelo", "decreto"] crossWindow ||
+  contemSequenciaPalavras ["segue", "fls"] crossWindow ||
+  contemSequenciaPalavras ["segue", "fis"] crossWindow ||
+  contemSequenciaPalavras ["segue", "fl"] crossWindow
+
+private def terminaInicioVigenciaAlvo (window : List String) : Bool :=
+  let check (sv : List String) : Bool :=
+    terminaComListaStr ("^" :: sv) window ||
+    terminaComListaStr ("." :: sv) window ||
+    terminaComListaStr (";" :: sv) window
+  check ["esta", "lei", "entra", "em", "vigor"] ||
+  check ["esta", "lei", "entrara", "em", "vigor"] ||
+  check ["esta", "lei", "vigora", "a", "partir"] ||
+  check ["esta", "lei", "complementar", "entra", "em", "vigor"] ||
+  check ["esta", "lei", "complementar", "entrara", "em", "vigor"] ||
+  check ["esta", "lei", "complementar", "vigora", "a", "partir"] ||
+  check ["este", "decreto", "entra", "em", "vigor"] ||
+  check ["este", "decreto", "entrara", "em", "vigor"] ||
+  check ["esta", "resolucao", "entra", "em", "vigor"] ||
+  check ["esta", "resolucao", "entrara", "em", "vigor"] ||
+  check ["esta", "emenda", "entra", "em", "vigor"] ||
+  check ["esta", "emenda", "entrara", "em", "vigor"] ||
+  check ["a", "presente", "lei", "entra", "em", "vigor"] ||
+  check ["a", "presente", "lei", "entrara", "em", "vigor"] ||
+  check ["a", "presente", "lei", "complementar", "entra", "em", "vigor"] ||
+  check ["a", "presente", "lei", "complementar", "entrara", "em", "vigor"]
+
+private def ehAno4DigitosAlvo (s : String) : Bool :=
+  match s.toList with
+  | [d1, d2, d3, d4] =>
+    BrLaw.Texto.ehDigitoAscii d1 && BrLaw.Texto.ehDigitoAscii d2 &&
+    BrLaw.Texto.ehDigitoAscii d3 && BrLaw.Texto.ehDigitoAscii d4 &&
+    (d1 == '1' || d1 == '2')
+  | _ => false
+
+private def ehAncoraVigenciaAlvo (w : String) : Bool :=
+  w == "publicacao" || w == "efeitos" || w == "exercicio" ||
+  w == "dias" || w == "meses" || ehAno4DigitosAlvo w
+
+private def ehPalavraIncompletaVigenciaAlvo (w : String) : Bool :=
+  w == "de" || w == "da" || w == "do" || w == "das" || w == "dos" ||
+  w == "em" || w == "na" || w == "no" || w == "nas" || w == "nos" ||
+  w == "a" || w == "ao" || w == "aos" || w == "as" || w == "o" || w == "os" ||
+  w == "e" || w == "ou" || w == "para" || w == "por" || w == "com" ||
+  w == "que" || w == "sua" || w == "seu" || w == "suas" || w == "seus" ||
+  w == "partir" || w == "data" || w == "apos" || w == "dia"
+
+private def processarVigenciaTokens
+    (prevTail : List String)
+    (vigAg vigAnc vigDang : Bool)
+    (toks : List String) :
+    Option (List String × Bool × Bool × Bool × Nat) :=
+  let rec go
+      (win : List String)
+      (ag anc dang : Bool)
+      (cnt : Nat)
+      (rest : List String) :
+      Option (List String × Bool × Bool × Bool × Nat) :=
+    match rest with
+    | [] => some (win, ag, anc, dang, cnt)
+    | tok :: tail =>
+      let win' := ultimasNPalavras 8 (win ++ [tok])
+      if ag then
+        if tok == "." || tok == ";" then
+          if anc && !dang then
+            go win' false false true (cnt + 1) tail
+          else
+            none
+        else if tok == "?" || tok == "!" then
+          none
+        else if tok == ":" then
+          go win' true anc true cnt tail
+        else
+          go win' true (anc || ehAncoraVigenciaAlvo tok) (ehPalavraIncompletaVigenciaAlvo tok) cnt tail
+      else
+        if terminaInicioVigenciaAlvo win' then
+          go win' true false true cnt tail
+        else
+          go win' false false true cnt tail
+  go (ultimasNPalavras 8 prevTail) vigAg vigAnc vigDang 0 toks
+
+private def temClausulaRevogacaoFinalAlvo (ws : List String) : Bool :=
+  contemSequenciaPalavras ["revogam", "se", "as", "disposicoes"] ws ||
+  contemSequenciaPalavras ["revogadas", "as", "disposicoes"] ws ||
+  contemSequenciaPalavras ["ficam", "revogadas", "as", "disposicoes"] ws
+
+private def comprimentoFormulaPromulgacaoAlvo (ws : List String) : Nat :=
+  if prefixoListaStr ["sanciono", "e", "promulgo", "a", "seguinte", "lei"] ws then 6
+  else if prefixoListaStr ["sanciono", "a", "seguinte", "lei"] ws then 4
+  else if prefixoListaStr ["promulgo", "a", "seguinte", "lei"] ws then 4
+  else if prefixoListaStr ["decreta", "e", "eu", "sanciono"] ws then 4
+  else 0
+
+private def contarFormulasPromulgacaoAlvo (prefixLen : Nat) (ws : List String) : Nat :=
+  let rec go (fuel idx acc : Nat) (rest : List String) : Nat :=
+    match fuel, rest with
+    | 0, _ => acc
+    | _, [] => acc
+    | fuel + 1, _ :: tail =>
+      let m := comprimentoFormulaPromulgacaoAlvo rest
+      if m > 0 then
+        let nextAcc := if idx + m > prefixLen then acc + 1 else acc
+        go fuel (idx + m) nextAcc (rest.drop m)
+      else
+        go fuel (idx + 1) acc tail
+  go ws.length 0 0 ws
+
+private def pularSeparadoresCorpoArtigoAlvo : List Char → List Char
+  | c :: rest =>
+    if ehEspacoHAlvo c || c == '.' || ehTracoAlvo c || c == ':' then
+      pularSeparadoresCorpoArtigoAlvo rest
+    else
+      c :: rest
+  | [] => []
+
+/-- Linha classificada na varredura integral da norma-alvo para `remissao_artigo_inexistente`. -/
+inductive LinhaNormaAlvo where
+  | artigo (desig : Desig) (revogado : Bool) (vigCount : Nat) (temFechoRevogacao : Bool) (promulgacoes : Nat)
+  | assinatura
+  | texto (vigCount : Nat) (temFechoRevogacao : Bool) (temMarcadorRevogado : Bool) (promulgacoes : Nat)
+  | invalida
+deriving Repr, DecidableEq
+
+/-- Estado compacto propagado entre partes UTF-8 contíguas da norma-alvo. -/
+structure CursorNormaAlvo where
+  curFragsRev : List (List Char)
+  charCount : Nat
+  lineCount : Nat
+  prevRefArt : Bool
+  prevTailWords : List String
+  vigAguardando : Bool
+  vigTemAncora : Bool
+  vigUltimaDangling : Bool
+deriving Repr, DecidableEq
+
+/-- Estado inicial da varredura integral da norma-alvo. -/
+def cursorNormaAlvoInicial : CursorNormaAlvo :=
+  { curFragsRev := [], charCount := 0, lineCount := 0, prevRefArt := false,
+    prevTailWords := ["^"], vigAguardando := false, vigTemAncora := false,
+    vigUltimaDangling := true }
+
+private def classificarLinhaNormaAlvo
+    (prevRefArt : Bool)
+    (prevTailWords : List String)
+    (vigAg vigAnc vigDang : Bool)
+    (cs : List Char) :
+    LinhaNormaAlvo × List String × Bool × Bool × Bool :=
+  if contemReticenciasAlvo cs || contemCaracterOcrAlvo cs then
+    (.invalida, [], false, false, true)
+  else
+    let words := extrairPalavrasLinhaAlvo cs
+    let crossWindow := prevTailWords ++ words
+    if linhaInvalidaPalavrasAlvo words crossWindow then
+      (.invalida, [], false, false, true)
+    else if ehLinhaAssinaturaAlvo cs then
+      if vigAg || contemCabecalhoArtigoEmbutidoAlvo cs ||
+         contarFormulasPromulgacaoAlvo prevTailWords.length crossWindow > 0 ||
+         words.any (fun w => w == "art" || w == "artigo" || w == "arts" || w == "artigos") then
+        (.invalida, [], false, false, true)
+      else
+        (.assinatura, ultimasNPalavras 8 crossWindow, false, false, true)
+    else
+      match decodificarCabecalhoArtigoAlvoChars cs with
+      | some (d, rAfterSuf) =>
+        if vigAg || prevRefArt || ehRestoArtigoAmbiguoAlvo rAfterSuf ||
+           contemCabecalhoArtigoEmbutidoAlvo rAfterSuf then
+          (.invalida, [], false, false, true)
+        else
+          let bodyWords := extrairPalavrasLinhaAlvo (pularSeparadoresCorpoArtigoAlvo rAfterSuf)
+          match processarVigenciaTokens ["^"] false false true bodyWords with
+          | none => (.invalida, [], false, false, true)
+          | some (nextTail, nAg, nAnc, nDang, vigCnt) =>
+            let item := LinhaNormaAlvo.artigo
+              d
+              (contemMarcadorRevogadoAlvo cs)
+              vigCnt
+              (temClausulaRevogacaoFinalAlvo bodyWords)
+              (contarFormulasPromulgacaoAlvo 0 bodyWords)
+            (item, nextTail, nAg, nAnc, nDang)
+      | none =>
+        if ehCabecalhoSuspeitoAlvo cs || contemCabecalhoArtigoEmbutidoAlvo cs then
+          (.invalida, [], false, false, true)
+        else if words.isEmpty then
+          let item := LinhaNormaAlvo.texto 0 false (contemMarcadorRevogadoAlvo cs) 0
+          (item, prevTailWords, vigAg, vigAnc, vigDang)
+        else
+          match processarVigenciaTokens prevTailWords vigAg vigAnc vigDang words with
+          | none => (.invalida, [], false, false, true)
+          | some (nextTail, nAg, nAnc, nDang, vigCnt) =>
+            let item := LinhaNormaAlvo.texto
+              vigCnt
+              (temClausulaRevogacaoFinalAlvo crossWindow)
+              (contemMarcadorRevogadoAlvo cs)
+              (contarFormulasPromulgacaoAlvo prevTailWords.length crossWindow)
+            (item, nextTail, nAg, nAnc, nDang)
+
+private def removerCRFinalFragsAlvo : List (List Char) → List (List Char)
+  | [] => []
+  | [] :: rest => removerCRFinalFragsAlvo rest
+  | ('\r' :: cs) :: rest => cs :: rest
+  | frags => frags
+
+private def achatarLinhaFragsAlvo (fragsRev : List (List Char)) : List Char :=
+  fragsRev.foldl (fun acc frag => frag.reverseAux acc) []
+
+private def finalizarLinhaNormaAlvo
+    (curFragsRev : List (List Char))
+    (prevRefArt : Bool)
+    (prevTailWords : List String)
+    (vigAg vigAnc vigDang : Bool)
+    (lineCount : Nat)
+    (acc : List LinhaNormaAlvo) :
+    Option (Bool × List String × Bool × Bool × Bool × Nat × List LinhaNormaAlvo) :=
+  let nextLineCount := lineCount + 1
+  if nextLineCount > maxLinhasRecorte then none
+  else
+    let ln := achatarLinhaFragsAlvo (removerCRFinalFragsAlvo curFragsRev)
+    match classificarLinhaNormaAlvo prevRefArt prevTailWords vigAg vigAnc vigDang ln with
+    | (.invalida, _, _, _, _) => none
+    | (item, nextTail, nAg, nAnc, nDang) =>
+      let nextRefArt :=
+        if (pularEspacosHAlvo ln).isEmpty then prevRefArt
+        else linhaAnteriorIndicaRefArtAlvo ln
+      some (nextRefArt, nextTail, nAg, nAnc, nDang, nextLineCount, item :: acc)
+
+private def avancarCharNormaAlvo
+    (acc : Option (CursorNormaAlvo × List Char × List LinhaNormaAlvo))
+    (c : Char) :
+    Option (CursorNormaAlvo × List Char × List LinhaNormaAlvo) :=
+  match acc with
+  | none => none
+  | some (st, curRev, emitRev) =>
+    let nextCharCount := st.charCount + 1
+    if nextCharCount > maxCodepointsRecorte then none
+    else if c == '\n' then
+      let frags := if curRev.isEmpty then st.curFragsRev else curRev :: st.curFragsRev
+      match finalizarLinhaNormaAlvo frags st.prevRefArt st.prevTailWords
+              st.vigAguardando st.vigTemAncora st.vigUltimaDangling st.lineCount emitRev with
+      | none => none
+      | some (nRefArt, nTail, nAg, nAnc, nDang, nLines, nEmitRev) =>
+        some ({ curFragsRev := [], charCount := nextCharCount, lineCount := nLines,
+                prevRefArt := nRefArt, prevTailWords := nTail,
+                vigAguardando := nAg, vigTemAncora := nAnc, vigUltimaDangling := nDang }, [], nEmitRev)
+    else
+      some ({ st with charCount := nextCharCount }, c :: curRev, emitRev)
+
+/-- Processa uma parte UTF-8 contígua da norma-alvo a partir de `st`. -/
+def escanearParteNormaAlvo
+    (st : CursorNormaAlvo) (p : String) :
+    Option (CursorNormaAlvo × List LinhaNormaAlvo) :=
+  match parteSemQuebra p with
+  | some (frag, n) =>
+    let nextCharCount := st.charCount + n
+    if nextCharCount > maxCodepointsRecorte then none
+    else
+      let nextFrags := if frag.isEmpty then st.curFragsRev else frag :: st.curFragsRev
+      some ({ st with curFragsRev := nextFrags, charCount := nextCharCount }, [])
+  | none =>
+    match (BrLaw.Texto.stringToChars p).foldl avancarCharNormaAlvo (some (st, [], [])) with
+    | none => none
+    | some (st', curRev, emitRev) =>
+      let nextFrags := if curRev.isEmpty then st'.curFragsRev else curRev :: st'.curFragsRev
+      some ({ st' with curFragsRev := nextFrags }, emitRev.reverse)
+
+/-- Compõe `escanearParteNormaAlvo` sobre partes UTF-8 contíguas da norma-alvo. -/
+def escanearPartesNormaAlvo
+    (st : CursorNormaAlvo) :
+    List String → Option (CursorNormaAlvo × List LinhaNormaAlvo)
+  | [] => some (st, [])
+  | p :: ps =>
+    match escanearParteNormaAlvo st p with
+    | none => none
+    | some (st', emitidas) =>
+      match escanearPartesNormaAlvo st' ps with
+      | none => none
+      | some (stFinal, resto) => some (stFinal, emitidas ++ resto)
+
+/-- Finaliza eventual linha pendente ao término do texto completo da norma-alvo. -/
+def finalizarScanNormaAlvo (st : CursorNormaAlvo) : Option (Option LinhaNormaAlvo) :=
+  if st.charCount == 0 then none
+  else if st.curFragsRev.isEmpty then
+    if st.vigAguardando then none else some none
+  else
+    match finalizarLinhaNormaAlvo st.curFragsRev st.prevRefArt st.prevTailWords
+            st.vigAguardando st.vigTemAncora st.vigUltimaDangling st.lineCount [] with
+    | none => none
+    | some (_, _, nAg, _, _, _, [ultima]) =>
+      if nAg then none else some (some ultima)
+    | some _ => none
+
+/-- Escaneia integralmente o snapshot textual da norma-alvo. -/
+def escanearTextoCompletoAlvo (ev : FonteTrecho) : Option (CursorNormaAlvo × List LinhaNormaAlvo) :=
+  match ev.partesTexto with
+  | none => none
+  | some partes =>
+    match escanearPartesNormaAlvo cursorNormaAlvoInicial partes with
+    | none => none
+    | some (stFinal, emitidas) =>
+      match finalizarScanNormaAlvo stFinal with
+      | none => none
+      | some none => some (stFinal, emitidas)
+      | some (some ultima) => some (stFinal, emitidas ++ [ultima])
+
+theorem escanearParteNormaAlvo_sem_quebra
+    {st : CursorNormaAlvo} {p : String} {frag : List Char} {n : Nat}
+    (hParte : parteSemQuebra p = some (frag, n))
+    (hNonEmpty : frag.isEmpty = false)
+    (hLim : (st.charCount + n > maxCodepointsRecorte) = false) :
+    escanearParteNormaAlvo st p =
+      some ({ st with curFragsRev := frag :: st.curFragsRev, charCount := st.charCount + n }, []) := by
+  simp [escanearParteNormaAlvo, hParte, hNonEmpty, hLim]
+
+theorem escanearParteNormaAlvo_nonempty
+    {st st' : CursorNormaAlvo} {p : String} {emitidas : List LinhaNormaAlvo}
+    (hScan : escanearParteNormaAlvo st p = some (st', emitidas))
+    (hChar : st.charCount ≠ st'.charCount) :
+    (!p.isEmpty) = true := by
+  cases hp : p.isEmpty with
+  | false => rfl
+  | true =>
+    have hEmpty : p = "" := String.isEmpty_iff.mp hp
+    subst hEmpty
+    simp [escanearParteNormaAlvo, parteSemQuebra, parteSemQuebra.go,
+          BrLaw.Texto.stringToChars, BrLaw.Texto.stringToChars.go] at hScan
+    exact absurd (congrArg CursorNormaAlvo.charCount hScan.2.1) hChar
+
+theorem escanearPartesNormaAlvo_nil_nonempty (st : CursorNormaAlvo) :
+    escanearPartesNormaAlvo st [] = some (st, []) ∧
+    ([] : List String).all (fun p => !p.isEmpty) = true :=
+  ⟨rfl, rfl⟩
+
+theorem escanearPartesNormaAlvo_cons_nonempty
+    {st st1 stFinal : CursorNormaAlvo} {p : String} {ps : List String}
+    {emitidas resto : List LinhaNormaAlvo}
+    (hHead : escanearParteNormaAlvo st p = some (st1, emitidas))
+    (hChar : st.charCount ≠ st1.charCount)
+    (hTail : escanearPartesNormaAlvo st1 ps = some (stFinal, resto) ∧
+             ps.all (fun q => !q.isEmpty) = true) :
+    escanearPartesNormaAlvo st (p :: ps) = some (stFinal, emitidas ++ resto) ∧
+    (p :: ps).all (fun q => !q.isEmpty) = true := by
+  refine ⟨?_, ?_⟩
+  · simp [escanearPartesNormaAlvo, hHead, hTail.1]
+  · simp [List.all, escanearParteNormaAlvo_nonempty hHead hChar, hTail.2]
+
+private def estritamenteCrescenteDesig : List (Desig × Bool × Nat × Bool) → Bool
+  | [] => true
+  | [_] => true
+  | (d1, _, _, _) :: (d2, r2, v2, rv2) :: rest =>
+    d1 < d2 && estritamenteCrescenteDesig ((d2, r2, v2, rv2) :: rest)
+
+private def atreeDeArtigosOrdenados (xs : List (Desig × Bool)) : BrLaw.ATree :=
+  let rec go (fuel : Nat) (ys : List (Desig × Bool)) : BrLaw.ATree :=
+    match fuel, ys with
+    | _, [] => .leaf
+    | 0, _ => .leaf
+    | fuel + 1, _ =>
+      let mid := ys.length / 2
+      let esq := ys.take mid
+      match ys.drop mid with
+      | [] => .leaf
+      | (d, rev) :: dir =>
+        let art : BrLaw.Artigo := {
+          num := d
+          revogado := rev
+          paragrafosEnumerados := false
+          paragrafos := .leaf
+          paragrafosRevogados := .leaf
+          incisosEnumerados := false
+          incisos := .leaf
+          incisosRevogados := .leaf
+        }
+        .node (go fuel esq) art (go fuel dir)
+  go (xs.length + 1) xs
+
+private def agregarArtigosNormaAlvo (linhas : List LinhaNormaAlvo) :
+    Option (List (Desig × Bool × Nat × Bool)) :=
+  let rec go
+      (rest : List LinhaNormaAlvo)
+      (viuAssinatura : Bool)
+      (enactingCount : Nat)
+      (atual : Option (Desig × Bool × Nat × Bool))
+      (accRev : List (Desig × Bool × Nat × Bool)) :
+      Option (List (Desig × Bool × Nat × Bool)) :=
+    match rest with
+    | [] =>
+      if enactingCount > 1 then none
+      else
+        let finalRev := match atual with | some a => a :: accRev | none => accRev
+        some finalRev.reverse
+    | .invalida :: _ => none
+    | .assinatura :: tail =>
+      let accNext := match atual with | some a => a :: accRev | none => accRev
+      go tail true enactingCount none accNext
+    | .artigo d rev vigCnt temRev promCnt :: tail =>
+      let nextEnacting := enactingCount + promCnt
+      if viuAssinatura || nextEnacting > 1 then none
+      else
+        let accNext := match atual with | some a => a :: accRev | none => accRev
+        go tail false nextEnacting (some (d, rev, vigCnt, temRev)) accNext
+    | .texto vigCnt temRev temMarcRev promCnt :: tail =>
+      let nextEnacting := enactingCount + promCnt
+      if nextEnacting > 1 then none
+      else if viuAssinatura then
+        if vigCnt > 0 || promCnt > 0 then none
+        else go tail true nextEnacting none accRev
+      else
+        match atual with
+        | none =>
+          if vigCnt > 0 then none
+          else go tail false nextEnacting none accRev
+        | some (d, rev, v, rv) =>
+          go tail false nextEnacting (some (d, rev || temMarcRev, v + vigCnt, rv || temRev)) accRev
+  go linhas false 0 none []
+
+private def fechoTerminalValido (artigos : List (Desig × Bool × Nat × Bool)) : Bool :=
+  let vigTotal := artigos.foldl (fun acc (_, _, vc, _) => acc + vc) 0
+  if vigTotal != 1 then false
+  else
+    match artigos.reverse with
+    | [] => false
+    | (_, _, vLast, rvLast) :: rest =>
+      if vLast == 1 then true
+      else if rvLast then
+        match rest with
+        | (_, _, vPrev, _) :: _ => vPrev == 1
+        | [] => false
+      else false
+
+/-- Verifica cobertura integral, fecho terminal, ordem estrita e ausência do artigo citado
+    na norma-alvo por meio de `BrLaw.avaliar ... = .artigoInexistente`. -/
+def verificarTextoCompletoAlvoLinhas
+    (stFinal : CursorNormaAlvo)
+    (linhas : List LinhaNormaAlvo)
+    (evTextoAlvo : FonteTrecho)
+    (artigoEsperado paragrafoEsperado : Desig) : Bool :=
+  if stFinal.charCount == 0 then false
+  else
+    let expectedLinhaFim :=
+      if stFinal.curFragsRev.isEmpty then stFinal.lineCount
+      else stFinal.lineCount + 1
+    if evTextoAlvo.inicio != 0 || evTextoAlvo.linhaInicio != 1 ||
+       evTextoAlvo.fim != stFinal.charCount || evTextoAlvo.linhaFim != expectedLinhaFim then
+      false
+    else
+      match agregarArtigosNormaAlvo linhas with
+      | none => false
+      | some artigos =>
+        if artigos.isEmpty || !estritamenteCrescenteDesig artigos || !fechoTerminalValido artigos then
+          false
+        else
+          let pares := artigos.map (fun (d, rev, _, _) => (d, rev))
+          if pares.any (fun (d, _) => d == artigoEsperado) then false
+          else
+            let norma : BrLaw.Norma := {
+              revogada := false
+              artigos := atreeDeArtigosOrdenados pares
+              somenteOriginal := .leaf
+              anexos := .leaf
+              verificavel := true
+              anexosOpacos := false
+            }
+            let rem : BrLaw.Remissao := {
+              id := 1
+              artigo := artigoEsperado
+              paragrafo := paragrafoEsperado
+              inciso := 0
+            }
+            BrLaw.avaliar norma rem == .artigoInexistente
+
+/-- Verifica o vínculo de catálogo e a decodificação estrita da citação para
+    `remissao_artigo_inexistente`. -/
+def verificarCitacaoRemissaoArtigoInexistente
+    (evCit evTextoAlvo : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (artigoEsperado paragrafoEsperado : Desig) : Bool :=
+  if artigoEsperado == 0 then false
+  else
+    match decodificarRegistroCatalogo catOrigem,
+          decodificarRegistroCatalogo catAlvo with
+    | some orig, some alvo =>
+      if orig.urn == alvo.urn || orig.sourceId == alvo.sourceId then false
+      else if evCit.snapshot != "txt/" ++ toString orig.sourceId ++ ".txt" then false
+      else if !trechoPertenceAoRegistro evTextoAlvo alvo || evTextoAlvo.ponteiroJson != "" then false
+      else if evTextoAlvo.inicio != 0 || evTextoAlvo.linhaInicio != 1 then false
+      else if evTextoAlvo.snapshot != "txt/" ++ toString alvo.sourceId ++ ".txt" then false
+      else
+        match trechoTextoEstritoPertenceAoRegistro evCit orig with
+        | none => false
+        | some txtCit =>
+          match decodificarCitacao txtCit with
+          | some cit =>
+            cit.alvo == alvo.chave &&
+            cit.artigo == artigoEsperado &&
+            cit.paragrafo == paragrafoEsperado &&
+            dataEscritaConfereComCatalogo cit.dataEscrita alvo
+          | none => false
+    | _, _ => false
+
+/-- Verifica `remissao_artigo_inexistente` diretamente no kernel sobre a citação explícita,
+    os registros de catálogo de origem/alvo e a varredura integral do snapshot textual da
+    norma-alvo (com cobertura estruturada não vazia, fecho terminal e ausência de truncamento,
+    anexos ou cabeçalhos ambíguos), avaliando `BrLaw.avaliar ... = .artigoInexistente`. -/
+def checkRemissaoArtigoInexistente
+    (evCit : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (evTextoAlvo : FonteTrecho)
+    (artigoEsperado paragrafoEsperado : Desig) : Bool :=
+  if !verificarCitacaoRemissaoArtigoInexistente evCit evTextoAlvo catOrigem catAlvo artigoEsperado paragrafoEsperado then
+    false
+  else
+    match escanearTextoCompletoAlvo evTextoAlvo with
+    | none => false
+    | some (stFinal, linhas) =>
+      verificarTextoCompletoAlvoLinhas stFinal linhas evTextoAlvo artigoEsperado paragrafoEsperado
+
+def RemissaoArtigoInexistenteConfere
+    (evCit : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (evTextoAlvo : FonteTrecho)
+    (artigoEsperado paragrafoEsperado : Desig) : Prop :=
+  checkRemissaoArtigoInexistente evCit catOrigem catAlvo evTextoAlvo artigoEsperado paragrafoEsperado = true
+
+instance (evCit : FonteTrecho) (catOrigem catAlvo : EvidenciaCatalogo)
+    (evTextoAlvo : FonteTrecho) (artigoEsperado paragrafoEsperado : Desig) :
+    Decidable (RemissaoArtigoInexistenteConfere evCit catOrigem catAlvo evTextoAlvo artigoEsperado paragrafoEsperado) :=
+  inferInstanceAs (Decidable (_ = true))
+
+theorem remissaoArtigoInexistenteConfere_of_partes
+    {evCit evTextoAlvo : FonteTrecho} {partes : List String}
+    {catOrigem catAlvo : EvidenciaCatalogo}
+    {stFinal : CursorNormaAlvo}
+    {emitidas : List LinhaNormaAlvo}
+    {ultima? : Option LinhaNormaAlvo}
+    {artigoEsperado paragrafoEsperado : Desig}
+    (hPartes : evTextoAlvo.partesTexto = some partes)
+    (hScan : escanearPartesNormaAlvo cursorNormaAlvoInicial partes = some (stFinal, emitidas))
+    (hFim : finalizarScanNormaAlvo stFinal = some ultima?)
+    (hCit : verificarCitacaoRemissaoArtigoInexistente evCit evTextoAlvo catOrigem catAlvo artigoEsperado paragrafoEsperado = true)
+    (hAlvo : verificarTextoCompletoAlvoLinhas stFinal
+      (match ultima? with | none => emitidas | some u => emitidas ++ [u])
+      evTextoAlvo artigoEsperado paragrafoEsperado = true) :
+    RemissaoArtigoInexistenteConfere evCit catOrigem catAlvo evTextoAlvo artigoEsperado paragrafoEsperado := by
+  cases ultima? with
+  | none =>
+    simp [RemissaoArtigoInexistenteConfere, checkRemissaoArtigoInexistente,
+          escanearTextoCompletoAlvo, hPartes, hScan, hFim, hCit, hAlvo]
+  | some u =>
+    simp [RemissaoArtigoInexistenteConfere, checkRemissaoArtigoInexistente,
+          escanearTextoCompletoAlvo, hPartes, hScan, hFim, hCit, hAlvo]
 
 end BrLaw.Evidencia

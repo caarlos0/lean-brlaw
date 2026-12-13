@@ -15,6 +15,7 @@ from scripts.analyze import (
     analyze_corpus,
     catalog_record_evidence,
     decode_brl_value_strict,
+    decode_citation_strict,
     decode_delegation_clause_strict,
     decode_fixed_vigencia_clause_strict,
     decode_hierarchy_clause_strict,
@@ -28,6 +29,7 @@ from scripts.analyze import (
     municipal_executive_mandate,
     resolve_catalog_evidence,
     resolve_quorum_config_evidence,
+    verify_remissao_artigo_inexistente_alvo_strict,
     violates_lrf_art21,
 )
 from scripts.analyzers.lrf import (
@@ -4909,6 +4911,621 @@ for (const [hostname, pathname, expectedTarget] of [
         self.assertEqual(fb_h_count, 1)
         self.assertIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", fb_h)
         self.assertIn("BrLaw.Regras.podeAlterar", fb_h)
+
+    def test_remissao_artigo_inexistente_verified_extraction_and_guardrails(
+        self,
+    ) -> None:
+        from tests.test_invariants import (
+            _extract_theorems,
+            _is_valid_achados_proof,
+        )
+
+        clean_target = (
+            "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+            "Art. 1º Primeira disposição geral.\n"
+            "Art. 2º Segunda disposição complementar.\n"
+            "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+
+        def _expected_lf(text: str) -> int:
+            nls = text.count("\n")
+            return nls if text.endswith("\n") else nls + 1
+
+        # 1. Direct Python mirror positive + fail-closed adversarial checks
+        self.assertTrue(
+            verify_remissao_artigo_inexistente_alvo_strict(
+                clean_target, 9900, _expected_lf(clean_target)
+            )
+        )
+        self.assertTrue(
+            verify_remissao_artigo_inexistente_alvo_strict(
+                clean_target, 201, _expected_lf(clean_target)
+            )
+        )
+        self.assertFalse(
+            verify_remissao_artigo_inexistente_alvo_strict(
+                clean_target, 9900, _expected_lf(clean_target) + 1
+            )
+        )
+        wrapped_and_repeal = (
+            "Art. 1º Primeira disposição.\n"
+            "Art. 2º Segunda disposição.\n"
+            "Art. 3º Esta Lei entra em\n"
+            "vigor na data de sua publicação.\n"
+            "Art. 4º Revogam-se as disposições em contrário.\n"
+            "Gabinete do Prefeito, em 10 de maio de 2020.\n"
+        )
+        self.assertTrue(
+            verify_remissao_artigo_inexistente_alvo_strict(
+                wrapped_and_repeal, 9900, _expected_lf(wrapped_and_repeal)
+            )
+        )
+
+        # Target adversarial counterexamples that must fail closed
+        for label, bad_text, art_code in (
+            ("existing_article", clean_target, 200),
+            (
+                "revoked_article",
+                "Art. 1º A.\nArt. 2º (Revogado)\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                200,
+            ),
+            (
+                "uppercase_heading",
+                "Art. 1º A.\nArt. 2º B.\nART. 4º Esta Lei entra em vigor na data de sua publicação.\n",
+                400,
+            ),
+            (
+                "spaced_suffix",
+                "Art. 1º A.\nArt. 2º -A Regra.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                201,
+            ),
+            (
+                "spaced_dash_space_suffix",
+                "Art. 1º A.\nArt. 2º - B Disposição.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                202,
+            ),
+            (
+                "article_range",
+                "Art. 1º A.\nArt. 2º a 4º (Revogados)\nArt. 5º Esta Lei entra em vigor na data de sua publicação.\n",
+                300,
+            ),
+            (
+                "article_range_ate",
+                "Art. 1º A.\nArt. 2º até 4º (Revogados)\nArt. 5º Esta Lei entra em vigor na data de sua publicação.\n",
+                400,
+            ),
+            (
+                "artigo_unico",
+                "Art. 1º A.\nArtigo único Disposição.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "signature_embedded_heading",
+                clean_target + "Gabinete do Prefeito. Art. 4º Outra regra.\n",
+                400,
+            ),
+            (
+                "truncated_closing_mid_sentence",
+                "Art. 1º A.\nArt. 2º B.\nArt. 3º Esta Lei entra em vigor na data de",
+                9900,
+            ),
+            (
+                "truncated_closing_period",
+                "Art. 1º A.\nArt. 2º B.\nArt. 3º Esta Lei entra em vigor na data de.\n",
+                9900,
+            ),
+            (
+                "non_operative_embedded_closing",
+                "Art. 1º A.\nArt. 2º B.\nArt. 3º Não é verdade que esta lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "duplicate_closing_same_article",
+                "Art. 1º A.\nArt. 2º B.\nArt. 3º Esta Lei entra em vigor na data de sua publicação. Esta Lei entra em vigor em 2025.\n",
+                9900,
+            ),
+            (
+                "double_enacting_same_line",
+                "Sanciono a seguinte Lei: Sanciono a seguinte Lei:\nArt. 1º A.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "ocr_noise_char",
+                "Art. 1º A.\nAr¢. 4º Regra.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                400,
+            ),
+            (
+                "bullet_prefixed_heading",
+                "Art. 1º Primeira regra.\nArt. 2º Segunda regra.\n• Art. 2º-A Regra especial.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                201,
+            ),
+            (
+                "interrogative_closing",
+                "Art. 1º Primeira regra.\nArt. 2º Segunda regra.\nArt. 3º Esta Lei entra em vigor? Não se conhece a data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "enacting_formula_on_signature_line",
+                clean_target + "Gabinete do Prefeito. Sanciono a seguinte Lei:\n",
+                9900,
+            ),
+            (
+                "glued_inline_heading",
+                "Art. 1º Regra. Art. 2º Outra.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                200,
+            ),
+            ("empty_text", "", 100),
+            ("prose_only", "Lei sem artigos estruturados.\n", 100),
+            (
+                "truncated_no_closing",
+                "Art. 1º Primeira.\nArt. 2º Segunda.\n",
+                9900,
+            ),
+            (
+                "negated_closing",
+                "Art. 1º Primeira.\nArt. 2º Esta Lei não entra em vigor sem decreto.\n",
+                9900,
+            ),
+            (
+                "annex_heading_or_mention",
+                "Art. 1º Conforme Anexo Único.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "ellipsis_omissis",
+                "Art. 1º Primeira...\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "word_omissis",
+                "Art. 1º Texto omissis.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "word_ilegivel",
+                "Art. 1º Texto ilegível.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "amending_redacao",
+                "Art. 1º Passa a vigorar com a seguinte redação:\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "page_continuation",
+                "Art. 1º Primeira.\nSegue / Fls. 02\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "consolidated_repeal",
+                "(Revogada pela Lei nº 99/2021)\nArt. 1º Primeira.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "article_after_signature",
+                "Art. 1º Aprova estatuto.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\nGabinete do Prefeito, em 10 de maio de 2020.\nArt. 1º Do Estatuto.\n",
+                9900,
+            ),
+            (
+                "double_enacting_formula",
+                "Sanciono a seguinte Lei:\nArt. 1º A.\nSanciono a seguinte Lei:\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "out_of_order_articles",
+                "Art. 1º A.\nArt. 3º C.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "duplicate_articles",
+                "Art. 1º A.\nArt. 2º B.\nArt. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                9900,
+            ),
+            (
+                "embedded_bullet_heading",
+                "Art. 1º Primeira regra.\nArt. 2º Segunda regra. • Art. 2º-A Regra especial.\nArt. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                201,
+            ),
+            (
+                "wrapped_enacting_on_signature",
+                clean_target + "Gabinete do Prefeito. Sanciono a seguinte\nLei:\n",
+                9900,
+            ),
+            ("zero_expected_article", clean_target, 0),
+        ):
+            with self.subTest(strict_target_reject=label):
+                self.assertFalse(
+                    verify_remissao_artigo_inexistente_alvo_strict(
+                        bad_text, art_code, _expected_lf(bad_text)
+                    )
+                )
+
+        # 2. End-to-end verified promotion: out-of-bounds, missing suffix, paragraph-qualified, chunked long target
+        long_line = (
+            "Disposição normativa extensa sobre organização administrativa municipal e controle interno "
+            "das secretarias para ultrapassar o limite de 192 bytes UTF-8 em uma única linha física sem quebra."
+        )
+        self.assertGreater(len(long_line.encode("utf-8")), 192)
+        chunked_target = (
+            "A Câmara Municipal aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI:\n"
+            f"Art. 1º {long_line}\n"
+            "Art. 2º Segunda disposição complementar com redação integral preservada.\n"
+            "Art. 3º Esta Lei entra em\n"
+            "vigor na data de sua publicação.\n"
+            "Art. 4º Revogam-se as disposições em contrário.\n"
+            "Gabinete do Prefeito, em 10 de maio de 2020.\n"
+        )
+        m_tgt = _make_meta(
+            8501, "LC", "501", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_chunk_tgt = _make_meta(
+            8502, "LO", "502", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_src = _make_meta(
+            8503, "LO", "503", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        src_text = (
+            "Art. 1º Aplica-se o art. 99 da Lei Complementar nº 501/2020.\n"
+            "Art. 2º Observa-se o art. 2º-A da Lei Complementar nº 501/2020.\n"
+            "Art. 3º Incide o § 1º do art. 99 da Lei nº 502/2020.\n"
+        )
+        achados, _ = _run_fixture(
+            [
+                (m_tgt, clean_target),
+                (m_chunk_tgt, chunked_target),
+                (m_src, src_text),
+            ]
+        )
+        hits = [a for a in achados if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(hits), 3)
+        self.assertTrue(all(h.extracao == "verificada_no_kernel" for h in hits))
+        self.assertTrue(all(h.extracao_motivo == "" for h in hits))
+
+        chunk_hit = next(h for h in hits if h.norma_alvo == "LO 502/2020")
+        ev_full = next(
+            e for e in chunk_hit.evidencias if e.papel == "texto_completo_alvo"
+        )
+        self.assertEqual(ev_full.inicio, 0)
+        self.assertEqual(ev_full.fim, len(chunked_target))
+        self.assertEqual(ev_full.linha_inicio, 1)
+        self.assertEqual(ev_full.trecho_exato, chunked_target)
+        self.assertEqual(ev_full.sha256, parse_norma_text(chunked_target).source_sha256)
+
+        rendered, count = _render_module("RemInexVerified", [asdict(h) for h in hits])
+        self.assertEqual(count, 3)
+        self.assertIn("BrLaw.Evidencia.RemissaoArtigoInexistenteConfere", rendered)
+        self.assertIn("remissaoArtigoInexistenteConfere_of_partes", rendered)
+        self.assertIn("BrLaw.Evidencia.escanearParteNormaAlvo_sem_quebra ", rendered)
+        self.assertNotIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", rendered)
+        for lineno, thm_name, proof_body in _extract_theorems(rendered):
+            self.assertTrue(
+                _is_valid_achados_proof(proof_body),
+                f"Invalid proof shape for {thm_name} at line {lineno}: {proof_body!r}",
+            )
+
+        # 3. Decoder parity guardrails: dual qualifiers, § 0, and repeated ordinal `nºº`
+        self.assertIsNone(
+            decode_citation_strict(
+                "§ 0 do art. 99, § 2º, da Lei Complementar nº 511/2020"
+            )
+        )
+        self.assertIsNone(
+            decode_citation_strict("art. 99 da Lei Complementar nºº 511/2020")
+        )
+        self.assertIsNone(
+            decode_citation_strict("art. 99 da Lei Complementar nº 0001.234/2020")
+        )
+        m_mal_dot_tgt = _make_meta(
+            8515, "LO", "1234", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_mal_dot_src = _make_meta(
+            8516, "LO", "1235", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_mal_dot, _ = _run_fixture(
+            [
+                (m_mal_dot_tgt, clean_target),
+                (
+                    m_mal_dot_src,
+                    "Art. 1º Aplica-se o art. 99 da Lei nº 0001.234/2020.\n",
+                ),
+            ]
+        )
+        for h in [
+            a for a in ach_mal_dot if a.categoria == "remissao_artigo_inexistente"
+        ]:
+            self.assertEqual(h.extracao, "nao_verificada")
+
+        m_add_src = _make_meta(
+            8517, "LO", "1236", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_add, _ = _run_fixture(
+            [
+                (m_tgt, clean_target),
+                (
+                    m_add_src,
+                    "Art. 1º Fica acrescentado o art. 2º-A da Lei Complementar nº 501/2020.\n",
+                ),
+            ]
+        )
+        add_hits = [a for a in ach_add if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(add_hits), 1)
+        self.assertEqual(add_hits[0].extracao, "nao_verificada")
+        self.assertEqual(add_hits[0].extracao_motivo, "clausula_alteracao_ou_acrescimo")
+
+        m_acresce_src = _make_meta(
+            8518, "LO", "1237", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_acresce, _ = _run_fixture(
+            [
+                (m_tgt, clean_target),
+                (
+                    m_acresce_src,
+                    "Art. 1º Acresce-se o art. 2º-A da Lei Complementar nº 501/2020.\n",
+                ),
+            ]
+        )
+        acresce_hits = [
+            a for a in ach_acresce if a.categoria == "remissao_artigo_inexistente"
+        ]
+        self.assertEqual(len(acresce_hits), 1)
+        self.assertEqual(acresce_hits[0].extracao, "nao_verificada")
+        self.assertEqual(
+            acresce_hits[0].extracao_motivo, "clausula_alteracao_ou_acrescimo"
+        )
+
+        m_trunc_yr_src = _make_meta(
+            8519, "LO", "1238", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_trunc_yr, _ = _run_fixture(
+            [
+                (m_tgt, clean_target),
+                (
+                    m_trunc_yr_src,
+                    "Art. 1º Aplica-se o art. 99 da Lei Complementar nº 501/20201.\n",
+                ),
+            ]
+        )
+        trunc_yr_hits = [
+            a for a in ach_trunc_yr if a.categoria == "remissao_artigo_inexistente"
+        ]
+        for h in trunc_yr_hits:
+            self.assertEqual(h.extracao, "nao_verificada")
+            self.assertEqual(h.extracao_motivo, "citacao_sem_fronteira_de_token")
+
+        m_dl_src = _make_meta(
+            8520, "DL", "1239", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_dl, _ = _run_fixture(
+            [
+                (m_tgt, clean_target),
+                (
+                    m_dl_src,
+                    "Art. 1º Aplica-se o art. 99 da Lei Complementar nº 501/2020.\n",
+                ),
+            ]
+        )
+        dl_hits = [a for a in ach_dl if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(dl_hits), 1)
+        self.assertEqual(dl_hits[0].extracao, "verificada_no_kernel")
+        dl_code, dl_count = _render_module("RemInexDlOrigin", [asdict(dl_hits[0])])
+        self.assertEqual(dl_count, 1)
+        self.assertIn("BrLaw.Evidencia.RemissaoArtigoInexistenteConfere", dl_code)
+        m_dual = _make_meta(
+            8504, "LO", "504", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_dual, _ = _run_fixture(
+            [
+                (m_tgt, clean_target),
+                (
+                    m_dual,
+                    "Art. 1º Aplica-se o § 1º do art. 99, § 2º, da Lei Complementar nº 501/2020.\n",
+                ),
+            ]
+        )
+        dual_hits = [
+            a for a in ach_dual if a.categoria == "remissao_artigo_inexistente"
+        ]
+        for h in dual_hits:
+            self.assertEqual(h.extracao, "nao_verificada")
+
+        # 3b. Promotion guardrails: non-unique catalog key, art_revoked, OCR noise, and formatted catalog number "4.351"
+        m_dup1 = _make_meta(
+            8505, "LO", "601", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_dup2 = _make_meta(
+            8506, "LO", "601", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_dup_src = _make_meta(
+            8507, "LO", "602", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_dup, _ = _run_fixture(
+            [
+                (m_dup1, clean_target),
+                (m_dup2, clean_target),
+                (m_dup_src, "Art. 1º Aplica-se o art. 99 da Lei nº 601/2020.\n"),
+            ]
+        )
+        dup_hits = [a for a in ach_dup if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(dup_hits), 1)
+        self.assertEqual(dup_hits[0].extracao, "nao_verificada")
+        self.assertEqual(dup_hits[0].extracao_motivo, "chave_catalogo_ambigua")
+
+        m_rev_tgt = _make_meta(
+            8508, "LO", "603", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_rev_by = _make_meta(
+            8509, "LO", "604", "2021-05-10", data_publicacao="2021-05-11"
+        )
+        m_rev_src = _make_meta(
+            8510, "LO", "605", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_rev, _ = _run_fixture(
+            [
+                (m_rev_tgt, clean_target),
+                (
+                    m_rev_by,
+                    "Art. 1º Fica revogado o art. 99 da Lei nº 603/2020.\n"
+                    "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n",
+                ),
+                (m_rev_src, "Art. 1º Aplica-se o art. 99 da Lei nº 603/2020.\n"),
+            ]
+        )
+        rev_hits = [a for a in ach_rev if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(rev_hits), 1)
+        self.assertEqual(rev_hits[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rev_hits[0].extracao_motivo, "artigo_consta_revogado_por_outra_norma"
+        )
+
+        m_ocr_tgt = _make_meta(
+            8511, "LO", "606", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_ocr_src = _make_meta(
+            8512, "LO", "607", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_ocr, _ = _run_fixture(
+            [
+                (
+                    m_ocr_tgt,
+                    "Art. 1º Primeira regra.\n"
+                    "Art. 2º Segunda regra.\n"
+                    "Ar¢. 4º Regra corrompida.\n"
+                    "Art. 3º Esta Lei entra em vigor na data de sua publicação.\n",
+                ),
+                (m_ocr_src, "Art. 1º Aplica-se o art. 4º da Lei nº 606/2020.\n"),
+            ]
+        )
+        ocr_hits = [a for a in ach_ocr if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(ocr_hits), 1)
+        self.assertEqual(ocr_hits[0].extracao, "nao_verificada")
+        self.assertEqual(ocr_hits[0].extracao_motivo, "ruido_ocr_no_texto_alvo")
+
+        m_dot_tgt = _make_meta(
+            8513, "LO", "4.351", "2020-05-10", data_publicacao="2020-05-11"
+        )
+        m_dot_src = _make_meta(
+            8514, "LO", "4.352", "2024-06-15", data_publicacao="2024-06-16"
+        )
+        ach_dot, _ = _run_fixture(
+            [
+                (m_dot_tgt, clean_target),
+                (
+                    m_dot_src,
+                    "Art. 1º Aplica-se o art. 99 da Lei nº 4.351, de 10 de maio de 2020.\n",
+                ),
+            ]
+        )
+        dot_hits = [a for a in ach_dot if a.categoria == "remissao_artigo_inexistente"]
+        self.assertEqual(len(dot_hits), 1)
+        self.assertEqual(dot_hits[0].extracao, "verificada_no_kernel")
+        dot_code, dot_count = _render_module("RemInexDotNum", [asdict(dot_hits[0])])
+        self.assertEqual(dot_count, 1)
+        self.assertIn("BrLaw.Evidencia.RemissaoArtigoInexistenteConfere", dot_code)
+
+        # 4. Python gen_lean validation rejects one-field mutations of verified claims
+        base_dict = asdict(hits[0])
+
+        forged_day = json.loads(json.dumps(asdict(dot_hits[0])))
+        forged_day["evidencias"][0]["trecho_exato"] = (
+            "art. 99 da Lei nº 4.351, de 11 de maio de 2020"
+        )
+        forged_day["evidencias"][0]["fim"] = forged_day["evidencias"][0][
+            "inicio"
+        ] + len(forged_day["evidencias"][0]["trecho_exato"])
+        with self.assertRaises(ValueError):
+            _render_module("RemInexBadWrittenDay", [forged_day])
+
+        for label, field, bad_val in (
+            ("bad_item_artigo", "artigo", 8800),
+            (
+                "bad_item_urn_origem",
+                "urn_origem",
+                "urn:lex:br;pr;mcr:municipal:lei:2024-06-15;9999",
+            ),
+            (
+                "bad_item_urn_alvo",
+                "urn_alvo",
+                "urn:lex:br;pr;mcr:municipal:lei.complementar:2020-05-10;9999",
+            ),
+        ):
+            mut = json.loads(json.dumps(base_dict))
+            mut[field] = bad_val
+            with self.subTest(handler_reject=label):
+                with self.assertRaises(ValueError):
+                    _render_module(f"RemInex_{label}", [mut])
+
+        forged_ptr = json.loads(json.dumps(base_dict))
+        ev_ptr = next(
+            e for e in forged_ptr["evidencias"] if e["papel"] == "cat_origem_numero"
+        )
+        ev_ptr["ponteiro_json"] = "/ano"
+        with self.assertRaises(ValueError):
+            _render_module("RemInexBadCatPtr", [forged_ptr])
+
+        forged_dup_key = json.loads(json.dumps(base_dict))
+        ev_dup = next(
+            e for e in forged_dup_key["evidencias"] if e["papel"] == "cat_alvo_numero"
+        )
+        ev_dup["trecho_exato"] = '"numero":"501","numero":"501"'
+        with self.assertRaises(ValueError):
+            _render_module("RemInexDupJsonKey", [forged_dup_key])
+
+        forged_inc_float = json.loads(json.dumps(base_dict))
+        forged_inc_float["payload"]["remissao"]["inciso"] = 0.5
+        with self.assertRaises(ValueError):
+            _render_module("RemInexFloatInciso", [forged_inc_float])
+
+        forged_trunc = json.loads(json.dumps(base_dict))
+        ev_t = next(
+            e for e in forged_trunc["evidencias"] if e["papel"] == "texto_completo_alvo"
+        )
+        ev_t["inicio"] = 1
+        with self.assertRaises(ValueError):
+            _render_module("RemInexBadInicio", [forged_trunc])
+
+        forged_fim = json.loads(json.dumps(base_dict))
+        ev_f = next(
+            e for e in forged_fim["evidencias"] if e["papel"] == "texto_completo_alvo"
+        )
+        ev_f["fim"] = ev_f["fim"] - 1
+        with self.assertRaises(ValueError):
+            _render_module("RemInexBadFim", [forged_fim])
+
+        forged_lfn = json.loads(json.dumps(base_dict))
+        ev_lf = next(
+            e for e in forged_lfn["evidencias"] if e["papel"] == "texto_completo_alvo"
+        )
+        ev_lf["linha_fim"] = ev_lf["linha_fim"] + 1
+        with self.assertRaises(ValueError):
+            _render_module("RemInexBadLinhaFim", [forged_lfn])
+
+        forged_existing = json.loads(json.dumps(base_dict))
+        forged_existing["artigo"] = 200
+        forged_existing["evidencias"][0]["trecho_exato"] = (
+            "art. 2º da Lei Complementar nº 501/2020"
+        )
+        forged_existing["evidencias"][0]["fim"] = forged_existing["evidencias"][0][
+            "inicio"
+        ] + len(forged_existing["evidencias"][0]["trecho_exato"])
+        with self.assertRaises(ValueError):
+            _render_module("RemInexExisting", [forged_existing])
+
+        forged_sha = json.loads(json.dumps(base_dict))
+        ev_s = next(
+            e for e in forged_sha["evidencias"] if e["papel"] == "texto_completo_alvo"
+        )
+        ev_s["sha256"] = "0" * 64
+        with self.assertRaises(ValueError):
+            _render_module("RemInexBadSha", [forged_sha])
+
+        # Fallback nao_verificada rendering still uses RegraSobreDadosExtraidos + avaliar
+        fb_item = json.loads(json.dumps(base_dict))
+        fb_item["extracao"] = "nao_verificada"
+        fb_code, fb_count = _render_module("RemInexFallback", [fb_item])
+        self.assertEqual(fb_count, 1)
+        self.assertIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", fb_code)
+        self.assertIn("BrLaw.avaliar", fb_code)
+        self.assertIn(".artigoInexistente", fb_code)
 
 
 if __name__ == "__main__":

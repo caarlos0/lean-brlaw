@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 from scripts.analyze import (
+    SUPPORTED_TIPO_SIGLA,
+    _parse_positive_norm_num,
     decode_article_header_strict,
     decode_citation_strict,
     decode_collision_action_clause_strict,
@@ -12,7 +15,9 @@ from scripts.analyze import (
     decode_device_citation_strict,
     decode_hierarchy_clause_strict,
     decode_repeal_clause_strict,
+    is_valid_ymd,
     resolve_collision_effective_date_strict,
+    verify_remissao_artigo_inexistente_alvo_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
 )
 from scripts.lean_handlers.common import (
@@ -20,6 +25,7 @@ from scripts.lean_handlers.common import (
     _atree,
     _base_data_lean,
     _check_ev_kind,
+    _emit_norma_alvo_theorem,
     _emit_recorte_theorem,
     _escape_lean_str,
     _evidencia_catalogo_lit,
@@ -858,6 +864,296 @@ def _render_unverified_colisao_normativa_simultanea(
     return f"{pred} {a_lit} {b_lit} = true"
 
 
+def _is_strict_int(val: object) -> bool:
+    return type(val) is int
+
+
+def _decode_catalog_iso_date(raw: str | None) -> int | None:
+    if not raw or len(raw) != 10 or raw[4] != "-" or raw[7] != "-":
+        return None
+    ys, ms, ds = raw[:4], raw[5:7], raw[8:10]
+    if not (
+        ys.isascii()
+        and ys.isdigit()
+        and ms.isascii()
+        and ms.isdigit()
+        and ds.isascii()
+        and ds.isdigit()
+    ):
+        return None
+    y, m, d = int(ys), int(ms), int(ds)
+    if not (1800 <= y <= 2999 and is_valid_ymd(y, m, d)):
+        return None
+    return y * 10000 + m * 100 + d
+
+
+def _validate_catalog_record_strict(
+    by_papel: dict[str, dict], prefix: str, item_id: str
+) -> dict[str, object]:
+    _require_catalog_group(by_papel, prefix, item_id)
+    base = by_papel[f"{prefix}_source_id"]
+    sid = base.get("source_id")
+    urn = base.get("urn")
+    snap = base.get("snapshot")
+    sha = base.get("sha256")
+    if (
+        not _is_strict_int(sid)
+        or sid <= 0
+        or not isinstance(urn, str)
+        or not urn
+        or not isinstance(snap, str)
+        or snap != f"catalog.json?source_id={sid}"
+        or not isinstance(sha, str)
+        or not sha
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} has invalid {prefix} base catalog identity"
+        )
+
+    fields_to_check = [
+        "source_id",
+        "urn",
+        "tipo_sigla",
+        "numero",
+        "ano",
+        "data",
+    ]
+    for opt in ("data_publicacao", "materia_id"):
+        if f"{prefix}_{opt}" in by_papel:
+            fields_to_check.append(opt)
+
+    parsed_vals: dict[str, object] = {}
+    for field_name in fields_to_check:
+        ev = by_papel[f"{prefix}_{field_name}"]
+        if (
+            ev.get("tipo_fonte") != "catalogo_sapl"
+            or ev.get("source_id") != sid
+            or not _is_strict_int(ev.get("source_id"))
+            or ev.get("urn") != urn
+            or ev.get("snapshot") != snap
+            or ev.get("sha256") != sha
+            or ev.get("ponteiro_json") != f"/{field_name}"
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} has inconsistent catalog metadata on {prefix}_{field_name}"
+            )
+        raw = str(ev.get("trecho_exato") or "")
+        try:
+            pairs = json.loads("{" + raw + "}", object_pairs_hook=list)
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"Verified claim {item_id} has invalid JSON field on {prefix}_{field_name}"
+            ) from exc
+        if not isinstance(pairs, list) or len(pairs) != 1 or pairs[0][0] != field_name:
+            raise ValueError(
+                f"Verified claim {item_id} has mismatched JSON key on {prefix}_{field_name}"
+            )
+        parsed_vals[field_name] = pairs[0][1]
+
+    if parsed_vals["source_id"] != sid or not _is_strict_int(parsed_vals["source_id"]):
+        raise ValueError(f"Verified claim {item_id} {prefix}_source_id value mismatch")
+    if parsed_vals["urn"] != urn:
+        raise ValueError(f"Verified claim {item_id} {prefix}_urn value mismatch")
+    tipo = parsed_vals["tipo_sigla"]
+    if tipo not in SUPPORTED_TIPO_SIGLA:
+        raise ValueError(
+            f"Verified claim {item_id} {prefix}_tipo_sigla invalid: {tipo!r}"
+        )
+    num_raw = parsed_vals["numero"]
+    num_val = _parse_positive_norm_num(num_raw) if isinstance(num_raw, str) else None
+    if num_val is None:
+        raise ValueError(
+            f"Verified claim {item_id} {prefix}_numero invalid: {num_raw!r}"
+        )
+    ano = parsed_vals["ano"]
+    if not _is_strict_int(ano) or ano <= 0:
+        raise ValueError(f"Verified claim {item_id} {prefix}_ano invalid: {ano!r}")
+    data_raw = parsed_vals["data"]
+    data_int = _decode_catalog_iso_date(data_raw) if isinstance(data_raw, str) else None
+    if data_int is None:
+        raise ValueError(
+            f"Verified claim {item_id} {prefix}_data ISO date invalid: {data_raw!r}"
+        )
+    if "data_publicacao" in parsed_vals and parsed_vals["data_publicacao"] is not None:
+        pub_raw = parsed_vals["data_publicacao"]
+        if not isinstance(pub_raw, str) or _decode_catalog_iso_date(pub_raw) is None:
+            raise ValueError(
+                f"Verified claim {item_id} {prefix}_data_publicacao invalid: {pub_raw!r}"
+            )
+    if "materia_id" in parsed_vals and parsed_vals["materia_id"] is not None:
+        mat_val = parsed_vals["materia_id"]
+        if not _is_strict_int(mat_val) or mat_val <= 0:
+            raise ValueError(
+                f"Verified claim {item_id} {prefix}_materia_id invalid: {mat_val!r}"
+            )
+    return {
+        "source_id": sid,
+        "urn": urn,
+        "tipo_sigla": tipo,
+        "numero": num_val,
+        "ano": ano,
+        "data_int": data_int,
+    }
+
+
+def _validate_remissao_artigo_inexistente(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    by_papel = _index_verified_evidences(evidencias, item_id)
+    cat_fields = (
+        "source_id",
+        "urn",
+        "tipo_sigla",
+        "numero",
+        "ano",
+        "data",
+        "data_publicacao",
+        "materia_id",
+    )
+    allowed = {
+        "remissao_origem",
+        "texto_completo_alvo",
+        *(f"{p}_{f}" for p in ("cat_origem", "cat_alvo") for f in cat_fields),
+    }
+    extra = set(by_papel) - allowed
+    if extra:
+        raise ValueError(
+            f"Verified claim {item_id} has unexpected evidence roles: {sorted(extra)}"
+        )
+    cit_ev = _require_role(by_papel, "remissao_origem", item_id)
+    alvo_ev = _require_role(by_papel, "texto_completo_alvo", item_id)
+    orig_cat = _validate_catalog_record_strict(by_papel, "cat_origem", item_id)
+    alvo_cat = _validate_catalog_record_strict(by_papel, "cat_alvo", item_id)
+
+    orig_urn = str(orig_cat["urn"])
+    orig_sid = int(orig_cat["source_id"])
+    alvo_urn = str(alvo_cat["urn"])
+    alvo_sid = int(alvo_cat["source_id"])
+    if orig_urn == alvo_urn or orig_sid == alvo_sid:
+        raise ValueError(
+            f"Verified claim {item_id} origin and target catalog records must be distinct"
+        )
+
+    _validate_colisao_text_span(cit_ev, orig_urn, orig_sid, item_id, "remissao_origem")
+    _validate_colisao_text_span(
+        alvo_ev, alvo_urn, alvo_sid, item_id, "texto_completo_alvo"
+    )
+    if (
+        not _is_strict_int(alvo_ev.get("inicio"))
+        or alvo_ev["inicio"] != 0
+        or not _is_strict_int(alvo_ev.get("linha_inicio"))
+        or alvo_ev["linha_inicio"] != 1
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} texto_completo_alvo must start at offset 0, line 1"
+        )
+    alvo_quote = str(alvo_ev["trecho_exato"])
+    if hashlib.sha256(alvo_quote.encode("utf-8")).hexdigest() != str(alvo_ev["sha256"]):
+        raise ValueError(
+            f"Verified claim {item_id} texto_completo_alvo sha256 does not match full text"
+        )
+
+    rem = payload.get("remissao")
+    if not isinstance(rem, dict):
+        raise ValueError(f"Verified claim {item_id} is missing payload.remissao")
+    art_exp = rem.get("artigo")
+    par_exp = rem.get("paragrafo")
+    inc_exp = rem.get("inciso")
+    if (
+        not _is_strict_int(art_exp)
+        or art_exp <= 0
+        or not _is_strict_int(par_exp)
+        or par_exp < 0
+        or not _is_strict_int(inc_exp)
+        or inc_exp != 0
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} must cite a positive int article with int inciso 0"
+        )
+    if (
+        payload.get("revogada") is not False
+        or payload.get("verificavel") is not True
+        or payload.get("anexos_opacos") is not False
+        or payload.get("esperado") != "artigoInexistente"
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} payload flags disagree with verified absence claim"
+        )
+    if (
+        str(item.get("urn_origem") or "") != orig_urn
+        or str(item.get("urn_alvo") or "") != alvo_urn
+        or not _is_strict_int(item.get("artigo"))
+        or item["artigo"] != art_exp
+        or not _is_strict_int(item.get("paragrafo"))
+        or item["paragrafo"] != par_exp
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} metadata disagrees with payload/evidence"
+        )
+
+    dec_cit = decode_citation_strict(str(cit_ev["trecho_exato"]))
+    if (
+        dec_cit is None
+        or dec_cit["artigo"] != art_exp
+        or dec_cit["paragrafo"] != par_exp
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} citation quote does not decode to expected target"
+        )
+    if (
+        dec_cit["tipo"] != alvo_cat["tipo_sigla"]
+        or dec_cit["numero"] != alvo_cat["numero"]
+        or dec_cit["ano"] != alvo_cat["ano"]
+        or (
+            dec_cit["data_escrita"] is not None
+            and dec_cit["data_escrita"] != alvo_cat["data_int"]
+        )
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} citation target does not match cat_alvo"
+        )
+    if not verify_remissao_artigo_inexistente_alvo_strict(
+        alvo_quote, art_exp, int(alvo_ev["linha_fim"])
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} target full text failed strict completeness/absence verification"
+        )
+
+
+def _render_verified_remissao_artigo_inexistente(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    rem = payload["remissao"]
+    art_val = int(rem["artigo"])
+    par_val = int(rem["paragrafo"])
+    lines.append(
+        f"def {thm}_citacao : BrLaw.Evidencia.FonteTrecho := "
+        f"{_fonte_trecho_lit(by_papel['remissao_origem'])}"
+    )
+    lines.append(
+        f"def {thm}_cat_orig : BrLaw.Evidencia.EvidenciaCatalogo := "
+        f"{_evidencia_catalogo_lit(by_papel, 'cat_origem')}"
+    )
+    lines.append(
+        f"def {thm}_cat_alvo : BrLaw.Evidencia.EvidenciaCatalogo := "
+        f"{_evidencia_catalogo_lit(by_papel, 'cat_alvo')}"
+    )
+    _emit_norma_alvo_theorem(
+        lines,
+        thm,
+        by_papel["texto_completo_alvo"],
+        f"BrLaw.Evidencia.RemissaoArtigoInexistenteConfere "
+        f"{thm}_citacao {thm}_cat_orig {thm}_cat_alvo {thm}_alvo {art_val} {par_val}",
+        "remissaoArtigoInexistenteConfere_of_partes",
+        extra_proof_args="(by decide +kernel) ",
+    )
+
+
 HANDLERS: dict[str, CategoryHandler] = {
     "remissao_norma_revogada": CategoryHandler(
         validate_verified=_validate_remissao_norma_revogada,
@@ -880,6 +1176,8 @@ HANDLERS: dict[str, CategoryHandler] = {
         render_unverified=_render_unverified_avaliar_remissao,
     ),
     "remissao_artigo_inexistente": CategoryHandler(
+        validate_verified=_validate_remissao_artigo_inexistente,
+        render_verified=_render_verified_remissao_artigo_inexistente,
         render_unverified=_render_unverified_avaliar_remissao,
     ),
     "remissao_dispositivo_duplicado": CategoryHandler(
