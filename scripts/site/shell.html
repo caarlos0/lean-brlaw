@@ -11,7 +11,48 @@
       <header class="nav-wrap">
         <nav class="nav-pill" aria-label="Navegação principal">
           ${city_switcher_html}
-          <div class="nav-links">${nav_links_html}</div>
+          <button
+            class="nav-toggle"
+            type="button"
+            aria-label="Menu de navegação"
+            aria-expanded="false"
+            aria-controls="nav-links"
+          >
+            <svg
+              class="nav-toggle-icon"
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect
+                class="nav-toggle-bar nav-toggle-bar-top"
+                x="3"
+                y="4.75"
+                width="14"
+                height="1.75"
+                rx="0.875"
+              />
+              <rect
+                class="nav-toggle-bar nav-toggle-bar-mid"
+                x="3"
+                y="9.125"
+                width="14"
+                height="1.75"
+                rx="0.875"
+              />
+              <rect
+                class="nav-toggle-bar nav-toggle-bar-bot"
+                x="3"
+                y="13.5"
+                width="14"
+                height="1.75"
+                rx="0.875"
+              />
+            </svg>
+          </button>
+          <div class="nav-links" id="nav-links">${nav_links_html}</div>
         </nav>
       </header>
       <main class="content">${main_html}</main>
