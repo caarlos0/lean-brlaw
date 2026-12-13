@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 
 from scripts.city_config import is_city_lean_module, load_active_cities
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
+from scripts.gen_site import write_site_static_assets
 from scripts.lean_handlers import CATEGORY_HANDLERS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -669,6 +672,31 @@ class TestDocsAndUiInvariants(unittest.TestCase):
         self.assertEqual(
             _markdown_link_arrow_hits("[SAPL ↗](https://example.com)"),
             ["[SAPL ↗](https://example.com)"],
+        )
+
+    def test_generated_site_static_assets_are_not_git_tracked_in_docs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            write_site_static_assets(out_dir, aria_label="Test", slug="mcr")
+            emitted = sorted(
+                f"docs/{path.relative_to(out_dir).as_posix()}"
+                for path in out_dir.rglob("*")
+                if path.is_file()
+            )
+        self.assertGreater(len(emitted), 0)
+
+        res = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "--", "docs/"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        tracked_docs = {entry for entry in res.stdout.split("\0") if entry}
+        tracked_generated = sorted(path for path in emitted if path in tracked_docs)
+        self.assertEqual(
+            tracked_generated,
+            [],
+            f"Generated site static assets must not be tracked under docs/: {tracked_generated}",
         )
 
 
