@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import shutil
@@ -671,23 +672,262 @@ for (const [hostname, pathname, expectedTarget] of [
         self.assertEqual(len(rem_fut), 1)
         self.assertEqual(rem_fut[0].extracao, "nao_verificada")
 
-        # 3. Consolidated-header-only repeal without operative repealer stays nao_verificada
+        # 3. Consolidated-header-only repeal: strict pre-article header upgrades to narrow
+        # RemissaoCabecalhoRevogacaoConfere witness without claiming operative repeal or date,
+        # while bare/inline/date-conflicting headers fail closed as nao_verificada.
         lc_hdr = _make_meta(60, "LC", "60", "2010-05-10")
         lc_ref_hdr = _make_meta(61, "LC", "61", "2020-08-10")
         ach_hdr, _ = _run_fixture(
             [
                 (
                     lc_hdr,
-                    "(Revogada pela Lei Complementar nº 99/2015)\nArt. 1º Base.\n",
+                    "LEI COMPLEMENTAR Nº 60/2010.\n"
+                    "(Revogada pela Lei Complementar nº 99/2015)\n"
+                    "Art. 1º Base.\n",
                 ),
                 (lc_ref_hdr, "Art. 1º Aplica-se a Lei Complementar nº 60/2010.\n"),
             ]
         )
         rem_hdr = [a for a in ach_hdr if a.categoria == "remissao_norma_revogada"]
         self.assertEqual(len(rem_hdr), 1)
-        self.assertEqual(rem_hdr[0].extracao, "nao_verificada")
+        self.assertEqual(rem_hdr[0].extracao, "verificada_no_kernel")
+        self.assertEqual(rem_hdr[0].payload.get("modo"), "cabecalho_consolidado")
         self.assertEqual(
-            rem_hdr[0].extracao_motivo, "cabecalho_consolidado_sem_clausula_operativa"
+            rem_hdr[0].payload.get("revogadora_reportada"),
+            {"tipo": "LC", "numero": 99, "ano": 2015},
+        )
+        for forbidden_key in (
+            "revogada",
+            "base_data",
+            "data_corte",
+            "resultado_temporal",
+            "data_revogacao",
+        ):
+            self.assertNotIn(forbidden_key, rem_hdr[0].payload)
+        self.assertIn("cabeçalho consolidado", rem_hdr[0].detalhe)
+        self.assertIn("LC 99/2015", rem_hdr[0].detalhe)
+
+        # 3b. Inline notice inside Art. 1º or after enacting clause (even when OCR drops Art. 1º)
+        # must not trigger whole-norm self_revogada or any false-positive finding
+        lc_inline_art = _make_meta(62, "LC", "62", "2010-05-10")
+        lc_ref_inline = _make_meta(63, "LC", "63", "2020-08-10")
+        ach_inline_hdr, _ = _run_fixture(
+            [
+                (
+                    lc_inline_art,
+                    "LEI COMPLEMENTAR Nº 62/2010.\n"
+                    "Art. 1º Base. (Revogado pela Lei Complementar nº 99/2015)\n",
+                ),
+                (lc_ref_inline, "Art. 1º Aplica-se a Lei Complementar nº 62/2010.\n"),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_inline_hdr if a.categoria == "remissao_norma_revogada"], []
+        )
+
+        lo_post_enacting = _make_meta(162, "LO", "3671", "2006-04-20")
+        lo_ref_post = _make_meta(163, "LO", "4535", "2013-04-30")
+        ach_post_enacting, _ = _run_fixture(
+            [
+                (
+                    lo_post_enacting,
+                    "LEI Nº 3671, DE 20 DE ABRIL DE 2006.\n"
+                    "A CÂMARA MUNICIPAL APROVOU E EU, PREFEITO, SANCIONO A SEGUINTE LEI:\n"
+                    "Fica instituído o Programa.\n"
+                    "(Revogado pela Lei nº 5138/2019)\n",
+                ),
+                (
+                    lo_ref_post,
+                    "Art. 1º Aplica-se a Lei nº 3.671, de 20 de abril de 2006.\n",
+                ),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_post_enacting if a.categoria == "remissao_norma_revogada"],
+            [],
+        )
+
+        # 3b2. Masculine (Revogado ...) before enacting clause on a feminine LO fails closed
+        lo_bad_gender = _make_meta(164, "LO", "164", "2010-05-10")
+        lo_ref_bg = _make_meta(165, "LO", "165", "2020-08-10")
+        ach_bad_gender, _ = _run_fixture(
+            [
+                (
+                    lo_bad_gender,
+                    "LEI Nº 164/2010.\n(Revogado pela Lei nº 200/2015)\nArt. 1º Base.\n",
+                ),
+                (lo_ref_bg, "Art. 1º Aplica-se a Lei nº 164/2010.\n"),
+            ]
+        )
+        rem_bg = [a for a in ach_bad_gender if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_bg), 1)
+        self.assertEqual(rem_bg[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_bg[0].extracao_motivo,
+            "cabecalho_consolidado_sem_clausula_operativa",
+        )
+
+        # 3c. Bare/trailing-text consolidated header must fail closed
+        lc_bare = _make_meta(64, "LC", "64", "2010-05-10")
+        lc_ref_bare = _make_meta(65, "LC", "65", "2020-08-10")
+        ach_bare, _ = _run_fixture(
+            [
+                (
+                    lc_bare,
+                    "(Revogada pela Lei Complementar nº 99/2015 - parcialmente)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (lc_ref_bare, "Art. 1º Aplica-se a Lei Complementar nº 64/2010.\n"),
+            ]
+        )
+        rem_bare = [a for a in ach_bare if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_bare), 1)
+        self.assertEqual(rem_bare[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_bare[0].extracao_motivo,
+            "cabecalho_consolidado_sem_clausula_operativa",
+        )
+
+        # 3d. Written citation date conflicting with target catalog date on header target must fail closed
+        lo_hdr_dc = _make_meta(66, "LO", "3428", "2002-09-02")
+        lo_ref_dc = _make_meta(67, "LO", "3805", "2007-05-10")
+        ach_hdr_dc, _ = _run_fixture(
+            [
+                (
+                    lo_hdr_dc,
+                    "LEI Nº 3.428/2002.\n(Revogada pela Lei nº 4620/2013)\nArt. 1º Base.\n",
+                ),
+                (
+                    lo_ref_dc,
+                    "Art. 1º Aplica-se a Lei nº 3428, de 03 de setembro de 2002.\n",
+                ),
+            ]
+        )
+        rem_hdr_dc = [a for a in ach_hdr_dc if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_hdr_dc), 1)
+        self.assertEqual(rem_hdr_dc[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_hdr_dc[0].extracao_motivo,
+            "citacao_nao_decodificavel_ou_conflito_data",
+        )
+
+        # 3e. Self-revoking consolidated header (names target itself) must fail closed
+        lo_self_hdr = _make_meta(68, "LO", "68", "2010-05-10")
+        lo_ref_self = _make_meta(69, "LO", "69", "2020-08-10")
+        ach_self_hdr, _ = _run_fixture(
+            [
+                (
+                    lo_self_hdr,
+                    "(Revogada pela Lei nº 68/2010)\nArt. 1º Base.\n",
+                ),
+                (lo_ref_self, "Art. 1º Aplica-se a Lei nº 68/2010.\n"),
+            ]
+        )
+        rem_self_hdr = [
+            a for a in ach_self_hdr if a.categoria == "remissao_norma_revogada"
+        ]
+        self.assertEqual(len(rem_self_hdr), 1)
+        self.assertEqual(rem_self_hdr[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_self_hdr[0].extracao_motivo,
+            "cabecalho_consolidado_sem_clausula_operativa",
+        )
+
+        # 3f. Lean renderer rejects consolidated-header payload carrying operative/date fields or unknown modo
+        valid_hdr_dict = asdict(rem_hdr[0])
+        valid_hdr_dict["id"] = "HDR-VAL-001"
+        valid_hdr_dict["teorema"] = "hdr_val_ok"
+        rendered_hdr, rendered_hdr_count = _render_module("HdrValOk", [valid_hdr_dict])
+        self.assertEqual(rendered_hdr_count, 1)
+        self.assertIn("RemissaoCabecalhoRevogacaoConfere", rendered_hdr)
+
+        for bad_key, bad_val in (
+            ("revogada", True),
+            ("base_data", "publicacao"),
+            ("data_corte", "2026-04-12"),
+            ("resultado_temporal", "revogadaAteCorte"),
+            ("data_revogacao", "2015-01-01"),
+        ):
+            forged_hdr = copy.deepcopy(valid_hdr_dict)
+            forged_hdr["payload"][bad_key] = bad_val
+            with self.assertRaises(ValueError):
+                _render_module("HdrValForbidden", [forged_hdr])
+
+        forged_modo = copy.deepcopy(valid_hdr_dict)
+        forged_modo["payload"]["modo"] = "desconhecido"
+        with self.assertRaises(ValueError):
+            _render_module("HdrValBadModo", [forged_modo])
+
+        forged_esperado = copy.deepcopy(valid_hdr_dict)
+        forged_esperado["payload"]["esperado"] = "normaRevogada"
+        with self.assertRaises(ValueError):
+            _render_module("HdrValBadEsperado", [forged_esperado])
+
+        # 3g. Inline notice inside ementa (describing another law) must not be treated as target header
+        lo_ementa_t = _make_meta(73, "LO", "73", "2010-05-10")
+        lo_ementa_s = _make_meta(74, "LO", "74", "2020-08-10")
+        ach_ementa, _ = _run_fixture(
+            [
+                (
+                    lo_ementa_t,
+                    "LEI Nº 73/2010.\n"
+                    "Súmula: altera a Lei nº 7/2000 (Revogada pela Lei nº 99/2015)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (lo_ementa_s, "Art. 1º Aplica-se a Lei nº 73/2010.\n"),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_ementa if a.categoria == "remissao_norma_revogada"],
+            [],
+        )
+
+        # 3h. Slash-year citation immediately followed by an unconsumed written date must fail closed
+        # on BOTH the consolidated-header path and the operative repeal path.
+        lc_sd_t = _make_meta(75, "LC", "75", "2010-05-10")
+        lc_sd_s = _make_meta(76, "LC", "76", "2020-08-10")
+        ach_sd_hdr, _ = _run_fixture(
+            [
+                (
+                    lc_sd_t,
+                    "LEI COMPLEMENTAR Nº 75, DE 10 DE MAIO DE 2010.\n"
+                    "(Revogada pela Lei Complementar nº 99/2015)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (
+                    lc_sd_s,
+                    "Art. 1º Aplica-se a Lei Complementar nº 75/2010, de 11 de maio de 2010.\n",
+                ),
+            ]
+        )
+        rem_sd_hdr = [a for a in ach_sd_hdr if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_sd_hdr), 1)
+        self.assertEqual(rem_sd_hdr[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_sd_hdr[0].extracao_motivo,
+            "citacao_nao_decodificavel_ou_conflito_data",
+        )
+
+        lc_sd_rev = _make_meta(77, "LC", "77", "2015-03-01")
+        ach_sd_op, _ = _run_fixture(
+            [
+                (lc_sd_t, "Art. 1º Base.\n"),
+                (
+                    lc_sd_rev,
+                    "Art. 1º Fica revogada a Lei Complementar nº 75/2010.\n",
+                ),
+                (
+                    lc_sd_s,
+                    "Art. 1º Aplica-se a Lei Complementar nº 75/2010, de 11 de maio de 2010.\n",
+                ),
+            ]
+        )
+        rem_sd_op = [a for a in ach_sd_op if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_sd_op), 1)
+        self.assertEqual(rem_sd_op[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_sd_op[0].extracao_motivo,
+            "citacao_nao_decodificavel_ou_conflito_data",
         )
 
         # 4. Fixed as_of_date before repeal date -> revogadaAposCorte, does not promote

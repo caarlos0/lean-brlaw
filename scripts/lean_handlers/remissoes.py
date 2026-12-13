@@ -12,17 +12,21 @@ from scripts.analyze import (
     decode_citation_strict,
     decode_collision_action_clause_strict,
     decode_collision_vigencia_clause_strict,
+    decode_consolidated_repeal_header_strict,
     decode_device_citation_strict,
     decode_hierarchy_clause_strict,
     decode_repeal_clause_norms_strict,
     decode_repeal_clause_strict,
     ementa_citada_matches_catalog_text,
+    header_gender_matches_tipo,
+    header_prefix_has_no_device_marker,
     is_valid_ymd,
     resolve_collision_effective_date_strict,
     verify_remissao_artigo_inexistente_alvo_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
 )
 from scripts.lean_handlers.common import (
+    _TIPO_SIGLA_LEAN,
     CategoryHandler,
     _atree,
     _base_data_lean,
@@ -39,6 +43,117 @@ from scripts.lean_handlers.common import (
     _resultado_temporal_lean,
     _validate_text_source_locator,
 )
+
+_FORBIDDEN_HEADER_PAYLOAD_KEYS = frozenset(
+    {"revogada", "base_data", "data_corte", "resultado_temporal", "data_revogacao"}
+)
+
+
+def _validate_remissao_cabecalho_revogacao(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    forbidden = _FORBIDDEN_HEADER_PAYLOAD_KEYS.intersection(payload.keys())
+    if forbidden:
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} cannot carry operative fields: "
+            f"{sorted(forbidden)}"
+        )
+    if payload.get("esperado") != "cabecalhoRevogacao":
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} must set esperado='cabecalhoRevogacao'"
+        )
+    by_papel = _index_verified_evidences(evidencias, item_id)
+    cit_ev = _require_role(by_papel, "remissao_origem", item_id)
+    pref_ev = _require_role(by_papel, "cabecalho_alvo_prefixo", item_id)
+    rev_ev = _require_role(by_papel, "revogacao_alvo", item_id)
+    cat_orig = _validate_catalog_record_strict(by_papel, "cat_origem", item_id)
+    cat_alvo = _validate_catalog_record_strict(by_papel, "cat_alvo", item_id)
+    orig_key = (cat_orig["tipo_sigla"], cat_orig["numero"], cat_orig["ano"])
+    alvo_key = (cat_alvo["tipo_sigla"], cat_alvo["numero"], cat_alvo["ano"])
+    if (
+        cat_orig["urn"] == cat_alvo["urn"]
+        or cat_orig["source_id"] == cat_alvo["source_id"]
+        or orig_key == alvo_key
+    ):
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} origin and target must be distinct"
+        )
+    _validate_text_source_locator(cit_ev, item, item_id, "remissao_origem")
+    alvo_ref = {"urn_origem": item.get("urn_alvo")}
+    _validate_text_source_locator(pref_ev, alvo_ref, item_id, "cabecalho_alvo_prefixo")
+    _validate_text_source_locator(rev_ev, alvo_ref, item_id, "revogacao_alvo")
+    if (
+        pref_ev["urn"] != rev_ev["urn"]
+        or int(pref_ev["source_id"]) != int(rev_ev["source_id"])
+        or pref_ev["snapshot"] != rev_ev["snapshot"]
+        or pref_ev["sha256"] != rev_ev["sha256"]
+        or int(pref_ev["inicio"]) != 0
+        or int(pref_ev["linha_inicio"]) != 1
+        or int(rev_ev["inicio"]) >= int(rev_ev["fim"])
+        or int(pref_ev["fim"]) != int(rev_ev["fim"])
+        or int(rev_ev["fim"]) > 800
+    ):
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} has invalid header prefix bounds"
+        )
+    pref_txt = str(pref_ev["trecho_exato"])
+    rev_txt = str(rev_ev["trecho_exato"])
+    rev_ini = int(rev_ev["inicio"])
+    rev_fim = int(rev_ev["fim"])
+    if (
+        len(pref_txt) != rev_fim
+        or len(rev_txt) != rev_fim - rev_ini
+        or pref_txt[rev_ini:] != rev_txt
+    ):
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} prefix does not bind header span"
+        )
+    if not header_prefix_has_no_device_marker(pref_txt[:rev_ini]):
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} header prefix contains device marker"
+        )
+    if not header_gender_matches_tipo(str(cat_alvo["tipo_sigla"]), rev_txt):
+        raise ValueError(
+            f"Verified consolidated-header claim {item_id} header gender disagrees with target type {cat_alvo['tipo_sigla']!r}"
+        )
+    rem = payload["remissao"]
+    dec_cit = decode_citation_strict(str(cit_ev["trecho_exato"]))
+    if (
+        dec_cit is None
+        or dec_cit["artigo"] != int(rem["artigo"])
+        or dec_cit["paragrafo"] != int(rem["paragrafo"])
+        or (dec_cit["tipo"], dec_cit["numero"], dec_cit["ano"]) != alvo_key
+        or (
+            dec_cit["data_escrita"] is not None
+            and dec_cit["data_escrita"] != cat_alvo["data_int"]
+        )
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} citation quote does not decode to expected target"
+        )
+    dec_hdr = decode_consolidated_repeal_header_strict(rev_txt)
+    rep = payload.get("revogadora_reportada")
+    rep_key = (
+        (
+            str(rep.get("tipo") or ""),
+            int(rep.get("numero") or 0),
+            int(rep.get("ano") or 0),
+        )
+        if isinstance(rep, dict)
+        else None
+    )
+    if (
+        dec_hdr is None
+        or dec_hdr["data_escrita"] is not None
+        or rep_key is None
+        or rep_key[0] not in _TIPO_SIGLA_LEAN
+        or (dec_hdr["tipo"], dec_hdr["numero"], dec_hdr["ano"]) != rep_key
+        or rep_key == alvo_key
+        or rep_key == orig_key
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} consolidated header does not match revogadora_reportada"
+        )
 
 
 def _require_matching_cat_alvo_ementa(
@@ -91,6 +206,14 @@ def _require_matching_cat_alvo_ementa(
 def _validate_remissao_norma_revogada(
     item: dict, payload: dict, evidencias: list[dict], item_id: str
 ) -> None:
+    modo = payload.get("modo")
+    if modo == "cabecalho_consolidado":
+        _validate_remissao_cabecalho_revogacao(item, payload, evidencias, item_id)
+        return
+    if modo is not None:
+        raise ValueError(
+            f"Verified claim {item_id} has unsupported remissao_norma_revogada modo={modo!r}"
+        )
     by_papel = _index_verified_evidences(evidencias, item_id)
     cit_ev = _require_role(by_papel, "remissao_origem", item_id)
     rev_ev = _require_role(by_papel, "revogacao_alvo", item_id)
@@ -119,6 +242,41 @@ def _validate_remissao_norma_revogada(
     _require_matching_cat_alvo_ementa(by_papel, dec_revs, item_id)
 
 
+def _render_verified_remissao_cabecalho_revogacao(
+    lines: list[str],
+    thm: str,
+    payload: dict,
+    by_papel: dict[str, dict],
+) -> None:
+    rem = payload["remissao"]
+    rep = payload["revogadora_reportada"]
+    tipo_lean = _TIPO_SIGLA_LEAN[str(rep["tipo"])]
+    rev_key_lit = (
+        f"{{ tipo := {tipo_lean}, numero := {int(rep['numero'])}, "
+        f"ano := {int(rep['ano'])} }}"
+    )
+    lines.append(
+        f"def {thm}_citacao : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['remissao_origem'])}"
+    )
+    lines.append(
+        f"def {thm}_cat_orig : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_origem')}"
+    )
+    lines.append(
+        f"def {thm}_cat_alvo : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_alvo')}"
+    )
+    lines.append(
+        f"def {thm}_prefixo_alvo : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['cabecalho_alvo_prefixo'])}"
+    )
+    lines.append(
+        f"def {thm}_cabecalho : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['revogacao_alvo'])}"
+    )
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.RemissaoCabecalhoRevogacaoConfere "
+        f"{thm}_citacao {thm}_cat_orig {thm}_cat_alvo {thm}_prefixo_alvo {thm}_cabecalho "
+        f"{int(rem['artigo'])} {int(rem['paragrafo'])} {rev_key_lit} := by decide +kernel"
+    )
+
+
 def _render_verified_remissao_norma_revogada(
     lines: list[str],
     item: dict,
@@ -127,6 +285,14 @@ def _render_verified_remissao_norma_revogada(
     evidencias: list[dict],
     by_papel: dict[str, dict],
 ) -> None:
+    modo = payload.get("modo")
+    if modo == "cabecalho_consolidado":
+        _render_verified_remissao_cabecalho_revogacao(lines, thm, payload, by_papel)
+        return
+    if modo is not None:
+        raise ValueError(
+            f"Verified claim {item['id']} has unsupported remissao_norma_revogada modo={modo!r}"
+        )
     rem = payload["remissao"]
     base_lean = _base_data_lean(str(payload["base_data"]), item["id"])
     res_lean = _resultado_temporal_lean(str(payload["resultado_temporal"]), item["id"])

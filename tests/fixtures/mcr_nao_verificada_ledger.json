@@ -4058,10 +4058,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "1a9f5901220bb4d9",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LC 10/1996, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "ccd4bc1390c9f0a0"
+      },
       "norma_origem": "LO 2796/1993",
       "paragrafo": 0,
       "payload": {
@@ -4187,10 +4191,10 @@
     },
     {
       "artigo": 0,
-      "blocked_source": null,
+      "blocked_source": "Written citation date conflict: LO 3805/2007 (txt/15820.txt) cites 'Lei nº 3428, de 03 de setembro de 2002' (2002-09-03), whereas LO 3428/2002 (txt/15281.txt epígrafe and SAPL catalog source_id 15281) records 02 de setembro de 2002 (2002-09-02). Kept fail-closed under strict date agreement.",
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "blocked_on_source",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "24f597029f612449",
       "narrower_claim_mapping": null,
@@ -4388,10 +4392,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "396c2eda1a667fd3",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LC 139/2021, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "274e6f4f84fabcad"
+      },
       "norma_origem": "LC 117/2018",
       "paragrafo": 0,
       "payload": {
@@ -4454,10 +4462,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "3afb95cc30d9db37",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 3428/2002, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "2eacf47dda130d65"
+      },
       "norma_origem": "LO 3075/1996",
       "paragrafo": 0,
       "payload": {
@@ -4784,10 +4796,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "50cea685f1b8fbd2",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 5302/2021, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "241311a65a10d0f4"
+      },
       "norma_origem": "LO 4761/2015",
       "paragrafo": 0,
       "payload": {
@@ -5048,10 +5064,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "69a2e69231e93e6c",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 5655/2025, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "0960f0848a3347b9"
+      },
       "norma_origem": "LO 4349/2011",
       "paragrafo": 0,
       "payload": {
@@ -5213,10 +5233,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "78b6117dc9a5b417",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LC 139/2021, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "a34f68646e1e0bbf"
+      },
       "norma_origem": "LC 111/2017",
       "paragrafo": 0,
       "payload": {
@@ -5378,10 +5402,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "82880a679e4a69d0",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 4009/2008, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "86a241f7c23dbf32"
+      },
       "norma_origem": "LO 3452/2002",
       "paragrafo": 0,
       "payload": {
@@ -5477,10 +5505,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "94768f26e7297dd2",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 4009/2008, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "68f0c0dffabaa9c7"
+      },
       "norma_origem": "LO 4544/2013",
       "paragrafo": 0,
       "payload": {
@@ -5708,10 +5740,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "9dec0df5b4882e65",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 5594/2025, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "662d77cfe30b8da4"
+      },
       "norma_origem": "LO 4529/2013",
       "paragrafo": 0,
       "payload": {
@@ -6005,10 +6041,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "be05a2b8a6decf89",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 3901/2008, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "d732315cca81d1ee"
+      },
       "norma_origem": "LO 3473/2003",
       "paragrafo": 0,
       "payload": {
@@ -6236,10 +6276,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "cc6efeed275205b0",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LC 11/1996, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "0607e9a325945caa"
+      },
       "norma_origem": "LO 1126/1975",
       "paragrafo": 0,
       "payload": {
@@ -6431,10 +6475,10 @@
     },
     {
       "artigo": 0,
-      "blocked_source": null,
+      "blocked_source": "Written citation date vs catalog/source conflict: LO 4521/2013 (txt/1321.txt) cites 'Lei Municipal nº 4.511, de 19 de dezembro de 2012' (2012-12-19), whereas SAPL catalog source_id 1553 records 2012-12-21 and txt/1553.txt contains the bill text 'PROJETO DE LEI nº 101/2012, DE 04 DE DEZEMBRO DE 2012' rather than the published law. Kept fail-closed under strict date agreement.",
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "blocked_on_source",
       "extracao_motivo": "citacao_nao_decodificavel_ou_conflito_data",
       "id": "d9cbd499a781001e",
       "narrower_claim_mapping": null,
@@ -6466,8 +6510,8 @@
       "artigo": 100,
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
-      "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "correction_reason": "False positive in LO 3671/2006 (txt/15679.txt): the masculine inline notice '(Revogado pela Lei nº 5138/2019)' appears after the enacting clause 'SANCIONO A SEGUINTE LEI:' where OCR dropped 'Art. 1º' and '§ 1º'. LO 5138/2019 Art. 4º (txt/9886.txt) repeals only § 1º do Art. 1º of LO 3671/2006, not the whole law; LO 4535/2013 cites § 2º do Art. 1º.",
+      "disposition": "corrected_false_positive",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "db9a2f475dc3880c",
       "narrower_claim_mapping": null,
@@ -6566,10 +6610,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "e112a8a96238c90a",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 4009/2008, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "6d3e5211122db6df"
+      },
       "norma_origem": "LO 3101/1997",
       "paragrafo": 0,
       "payload": {
@@ -6632,10 +6680,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "e6afe15e9b4f0ab2",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 5172/2020, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "0e39d62804b092da"
+      },
       "norma_origem": "LO 4819/2015",
       "paragrafo": 0,
       "payload": {
@@ -6698,10 +6750,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "f4a9f36e2c5282c4",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 3428/2002, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "39e2a2ef9cb576ee"
+      },
       "norma_origem": "LO 3111/1997",
       "paragrafo": 0,
       "payload": {
@@ -6797,10 +6853,14 @@
       "blocked_source": null,
       "categoria": "remissao_norma_revogada",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "cabecalho_consolidado_sem_clausula_operativa",
       "id": "fc90e2a18a9e3a79",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Narrowed from unverified operative repeal claim to kernel-checked consolidated repeal header (RemissaoCabecalhoRevogacaoConfere): proves explicit citation and pre-enacting-clause, pre-article, gender-agreeing consolidated repeal header reporting LO 5594/2025, without proving operative repeal, effective date, or status at cutoff.",
+        "new_categoria": "remissao_norma_revogada",
+        "new_id": "ff15bc12ecc38793"
+      },
       "norma_origem": "LO 4529/2013",
       "paragrafo": 0,
       "payload": {

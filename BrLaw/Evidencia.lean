@@ -52,12 +52,14 @@ Fronteira explícita de verificação:
 * `FaixasMultaIncompativeisExtraidasConfere` verifica no kernel duas cláusulas distintas
   ligadas aos seus registros de catálogo que decodificam faixas de multa ordenadas disjuntas
   na mesma unidade para descritores explícitos coincidentes (infração, sujeito e qualificadores).
-* `RemissaoNormaRevogadaConfere`, `RemissaoFuturaConfere`, `RevogacaoDuplicadaConfere`,
-  `RemissaoArtigoRevogadoConfere`, `RemissaoArtigoInexistenteConfere`,
-  `HierarquiaNormativaConfere`, `ColisaoMesmaDataConfere` e
+* `RemissaoNormaRevogadaConfere`, `RemissaoCabecalhoRevogacaoConfere`, `RemissaoFuturaConfere`,
+  `RevogacaoDuplicadaConfere`, `RemissaoArtigoRevogadoConfere`,
+  `RemissaoArtigoInexistenteConfere`, `HierarquiaNormativaConfere`, `ColisaoMesmaDataConfere` e
   `AutocontradicaoMesmoAtoConfere` decodificam os trechos-fonte e campos de catálogo diretamente
-  no kernel antes de avaliar a regra; `RemissaoArtigoInexistenteConfere` varre ainda o snapshot
-  textual completo da norma-alvo para provar ausência sob `BrLaw.avaliar ... = .artigoInexistente`.
+  no kernel antes de avaliar a regra; `RemissaoCabecalhoRevogacaoConfere` limita-se a certificar
+  o aviso pré-artigo no cabeçalho consolidado da norma-alvo sem alegar revogação operativa nem
+  data; `RemissaoArtigoInexistenteConfere` varre ainda o snapshot textual completo da norma-alvo
+  para provar ausência sob `BrLaw.avaliar ... = .artigoInexistente`.
 * `RegraSobreDadosExtraidos` explicita que o kernel verificou apenas a regra formal
   sobre os dados extraídos, sem prova formal da extração textual.
 -/

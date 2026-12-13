@@ -855,6 +855,197 @@ class TestLeanKernelFixtures(unittest.TestCase):
                         f"Expected kernel to prove ¬(tampered {name}):\n{neg_ok.stdout}\n{neg_ok.stderr}",
                     )
 
+    def test_remissao_cabecalho_revogacao_witness_and_adversarial_negatives_under_lean(
+        self,
+    ) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify RemissaoCabecalhoRevogacaoConfere positive and adversarial negative witnesses under Lean kernel",
+        )
+        # Positive 1: short pre-article header
+        lc_hdr = _make_meta(130, "LC", "60", "2010-05-10")
+        lc_ref = _make_meta(131, "LC", "61", "2020-08-10")
+        ach_pos, _ = _run_fixture(
+            [
+                (
+                    lc_hdr,
+                    "LEI COMPLEMENTAR Nº 60, DE 10 DE MAIO DE 2010.\n"
+                    "(Revogada pela Lei Complementar nº 99/2015)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (lc_ref, "Art. 1º Aplica-se a Lei Complementar nº 60/2010.\n"),
+            ]
+        )
+        rem_pos = [a for a in ach_pos if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_pos), 1)
+        self.assertEqual(rem_pos[0].extracao, "verificada_no_kernel")
+        self.assertEqual(rem_pos[0].payload.get("modo"), "cabecalho_consolidado")
+        rem_pos[0].id = "HDR-00001"
+        rem_pos[0].teorema = "hdr_pos_short"
+
+        # Positive 2: pre-article ementa > 192 UTF-8 bytes exercising trechoPartes chunking
+        long_ementa = (
+            "LEI Nº 2.463, DE 08 DE JULHO DE 1991.\n"
+            "Súmula: Dispõe sobre o regime jurídico dos servidores públicos municipais "
+            "da administração direta, das autarquias e das fundações públicas, "
+            "estabelecendo diretrizes administrativas gerais para o município.\n\n"
+            "(Revogada pela Lei nº 4009/2008)\n"
+            "Art. 1º Fica instituído o estatuto.\n"
+        )
+        lo_long = _make_meta(132, "LO", "2463", "1991-07-08")
+        lo_ref_long = _make_meta(133, "LO", "3452", "2002-05-10")
+        ach_long, _ = _run_fixture(
+            [
+                (lo_long, long_ementa),
+                (
+                    lo_ref_long,
+                    "Art. 1º Aplica-se a Lei nº 2.463, de 08 de julho de 1991.\n",
+                ),
+            ]
+        )
+        rem_long = [a for a in ach_long if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_long), 1)
+        self.assertEqual(rem_long[0].extracao, "verificada_no_kernel")
+        rem_long[0].id = "HDR-00002"
+        rem_long[0].teorema = "hdr_pos_chunked"
+
+        pos_lean, pos_count = _render_module(
+            "HdrPosCheck", [asdict(rem_pos[0]), asdict(rem_long[0])]
+        )
+        self.assertEqual(pos_count, 2)
+        self.assertIn("BrLaw.Evidencia.RemissaoCabecalhoRevogacaoConfere", pos_lean)
+        self.assertIn("trechoPartes := [", pos_lean)
+
+        # Build adversarial Lean negations directly from the positive defs
+        def _lean_esc(s: str) -> str:
+            return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+        def _mk_neg_hdr(
+            name: str,
+            pref_str: str,
+            hdr_str: str,
+            rev_num: int = 99,
+            rev_ano: int = 2015,
+        ) -> str:
+            ini = pref_str.index(hdr_str)
+            fim = len(pref_str)
+            self.assertEqual(pref_str[ini:fim], hdr_str)
+            total_lines = pref_str.count("\n") + 1
+            cab_line = pref_str[:ini].count("\n") + 1
+            return (
+                f"def {name}_prefix : BrLaw.Evidencia.FonteTrecho :=\n"
+                f"  {{ hdr_pos_short_prefixo_alvo with\n"
+                f'    trechoExato := "{_lean_esc(pref_str)}",\n'
+                f"    inicio := 0, fim := {fim}, linhaInicio := 1, linhaFim := {total_lines} }}\n"
+                f"def {name}_cab : BrLaw.Evidencia.FonteTrecho :=\n"
+                f"  {{ hdr_pos_short_cabecalho with\n"
+                f'    trechoExato := "{_lean_esc(hdr_str)}",\n'
+                f"    inicio := {ini}, fim := {fim}, linhaInicio := {cab_line}, linhaFim := {total_lines} }}\n"
+                f"theorem {name} : ¬ (BrLaw.Evidencia.RemissaoCabecalhoRevogacaoConfere\n"
+                f"    hdr_pos_short_citacao hdr_pos_short_cat_orig hdr_pos_short_cat_alvo\n"
+                f"    {name}_prefix {name}_cab 0 0\n"
+                f"    {{ tipo := .lc, numero := {rev_num}, ano := {rev_ano} }}) := by decide +kernel\n"
+            )
+
+        hdr_lc99 = "(Revogada pela Lei Complementar nº 99/2015)"
+        hdr_lc99_masc = "(Revogado pela Lei Complementar nº 99/2015)"
+        hdr_lc60 = "(Revogada pela Lei Complementar nº 60/2010)"
+        neg_extra = "\n".join(
+            [
+                "",
+                "-- Adversarial 1: tampered expected revoker number (98 instead of 99)",
+                "theorem hdr_neg_wrong_revoker : ¬ (BrLaw.Evidencia.RemissaoCabecalhoRevogacaoConfere",
+                "    hdr_pos_short_citacao hdr_pos_short_cat_orig hdr_pos_short_cat_alvo",
+                "    hdr_pos_short_prefixo_alvo hdr_pos_short_cabecalho 0 0",
+                "    { tipo := .lc, numero := 98, ano := 2015 }) := by decide +kernel",
+                "",
+                "-- Adversarial 2: notice inside Art. 1º within 800 chars must be rejected by kernel",
+                _mk_neg_hdr(
+                    "hdr_neg_inline_art",
+                    f"LEI COMPLEMENTAR Nº 60/2010.\nArt. 1º Base. {hdr_lc99}",
+                    hdr_lc99,
+                ),
+                "-- Adversarial 3: notice on line after § 1º within 800 chars must be rejected by kernel",
+                _mk_neg_hdr(
+                    "hdr_neg_inline_par",
+                    f"LEI COMPLEMENTAR Nº 60/2010.\n§ 1º Base.\n{hdr_lc99}",
+                    hdr_lc99,
+                ),
+                "-- Adversarial 4: written citation date mismatch (2010-05-11 vs catalog 2010-05-10)",
+                "def hdr_bad_date_cit : BrLaw.Evidencia.FonteTrecho :=",
+                "  { hdr_pos_short_citacao with",
+                '    trechoExato := "Lei Complementar nº 60, de 11 de maio de 2010",',
+                "    inicio := 19, fim := 64 }",
+                "theorem hdr_neg_date_conflict : ¬ (BrLaw.Evidencia.RemissaoCabecalhoRevogacaoConfere",
+                "    hdr_bad_date_cit hdr_pos_short_cat_orig hdr_pos_short_cat_alvo",
+                "    hdr_pos_short_prefixo_alvo hdr_pos_short_cabecalho 0 0",
+                "    { tipo := .lc, numero := 99, ano := 2015 }) := by decide +kernel",
+                "",
+                "-- Adversarial 5: tampered prefix not starting at offset 0",
+                "def hdr_bad_prefix_start : BrLaw.Evidencia.FonteTrecho :=",
+                "  { hdr_pos_short_prefixo_alvo with",
+                '    trechoExato := "'
+                + _lean_esc(
+                    "EI COMPLEMENTAR Nº 60, DE 10 DE MAIO DE 2010.\n" + hdr_lc99
+                )
+                + '",',
+                "    inicio := 1, fim := 90 }",
+                "theorem hdr_neg_prefix_start : ¬ (BrLaw.Evidencia.RemissaoCabecalhoRevogacaoConfere",
+                "    hdr_pos_short_citacao hdr_pos_short_cat_orig hdr_pos_short_cat_alvo",
+                "    hdr_bad_prefix_start hdr_pos_short_cabecalho 0 0",
+                "    { tipo := .lc, numero := 99, ano := 2015 }) := by decide +kernel",
+                "",
+                "-- Adversarial 6: self-revoking header (names target LC 60/2010 itself)",
+                _mk_neg_hdr(
+                    "hdr_neg_self_revoker",
+                    hdr_lc60,
+                    hdr_lc60,
+                    rev_num=60,
+                    rev_ano=2010,
+                ),
+                "-- Adversarial 7: notice after enacting clause (even when OCR drops Art. 1º) must be rejected",
+                _mk_neg_hdr(
+                    "hdr_neg_enacting_clause",
+                    f"LEI COMPLEMENTAR Nº 60/2010.\nA Câmara aprovou e eu sanciono a seguinte Lei:\n{hdr_lc99}",
+                    hdr_lc99,
+                ),
+                "-- Adversarial 8: masculine (Revogado ...) on feminine LC target must be rejected",
+                _mk_neg_hdr(
+                    "hdr_neg_gender_mismatch",
+                    f"LEI COMPLEMENTAR Nº 60/2010.\n{hdr_lc99_masc}",
+                    hdr_lc99_masc,
+                ),
+                "-- Adversarial 9: inline notice on same line as ementa (describing another law) must be rejected",
+                _mk_neg_hdr(
+                    "hdr_neg_inline_ementa",
+                    f"LEI COMPLEMENTAR Nº 60/2010.\nSúmula: altera a Lei nº 7/2000 {hdr_lc99}",
+                    hdr_lc99,
+                ),
+                "-- Adversarial 10: notice after bare alínea heading must be rejected",
+                _mk_neg_hdr(
+                    "hdr_neg_bare_alinea",
+                    f"LEI COMPLEMENTAR Nº 60/2010.\na) Base.\n{hdr_lc99}",
+                    hdr_lc99,
+                ),
+            ]
+        )
+        full_lean = pos_lean.replace(
+            "end BrLaw.Achados.HdrPosCheck",
+            neg_extra + "\nend BrLaw.Achados.HdrPosCheck",
+            1,
+        )
+        self.assertNotEqual(full_lean, pos_lean)
+        with tempfile.TemporaryDirectory() as tmp:
+            hdr_file = Path(tmp) / "hdr_witness.lean"
+            hdr_file.write_text(full_lean, encoding="utf-8")
+            res = subprocess.run(
+                [lake, "env", "lean", str(hdr_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + "\n" + res.stderr)
+
     def test_duplicates_and_generic_repeal_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self,

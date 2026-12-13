@@ -224,9 +224,9 @@ CATEGORY_META = {
         16,
     ),
     "remissao_norma_revogada": (
-        "Norma revogada",
+        "Remissão e revogação",
         "med",
-        "Lei em vigor cita outra lei que já perdeu validade, gerando dúvida sobre qual regra vale.",
+        "Lei cita outra norma com cláusula operativa de revogação ou aviso no cabeçalho consolidado. O aviso no cabeçalho, isoladamente, não comprova revogação operativa nem sua data.",
         5,
     ),
     "remissao_dispositivo_duplicado": (
