@@ -332,6 +332,12 @@ CATEGORY_META = {
         "Lei sancionada a partir de 2026-01-01 concede benefício tributário ou diferimento a pessoa jurídica com prazo superior a 5 anos (60 meses), sem ressalva de investimento de longo prazo ou calamidade/emergência pública, em afronta ao art. 14-A da LRF (LC 224/2025).",
         40,
     ),
+    "subvencao_lrf_art26": (
+        "Subvenção ou auxílio em contradição com o art. 26 da LRF",
+        "high",
+        "Lei que destina recursos públicos ao setor privado contradiz expressamente condição ou teto fixado pela LDO do mesmo exercício, ou vincula a subvenção a dotação da LOA ou crédito adicional destinada exclusivamente a outro beneficiário ou finalidade, em afronta ao art. 26 da LRF (LC 101/2000). O achado não afirma ausência de previsão orçamentária externa nem irregularidade contábil.",
+        41,
+    ),
 }
 
 RE_NORMA_LABEL = re.compile(r"^([A-Z]+)\s+.+?/(\d{4})$")

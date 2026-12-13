@@ -22,6 +22,7 @@ from scripts.analyzers.lrf import (
     analyze_beneficio_pj_longo_prazo_lrf_art14a,
     analyze_despesa_pessoal_periodo_eleitoral_lrf,
     analyze_receita_alienacao_despesa_corrente_lrf,
+    analyze_subvencao_lrf_art26,
 )
 from scripts.analyzers.norma_checks import (
     analyze_norma_budget_and_numerals,
@@ -56,5 +57,6 @@ __all__ = [
     "analyze_receita_alienacao_despesa_corrente_lrf",
     "analyze_remissao_dispositivo_duplicado",
     "analyze_repeals_and_collisions",
+    "analyze_subvencao_lrf_art26",
     "build_corpus_context",
 ]

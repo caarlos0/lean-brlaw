@@ -24,15 +24,27 @@ from scripts.analyzers.lrf import (
     decode_lrf_art14_waiver_clause,
     decode_lrf_art14a_beneficiary_clause,
     decode_lrf_art14a_duration_clause,
+    decode_lrf_art26_budget_earmark,
+    decode_lrf_art26_budget_key,
+    decode_lrf_art26_budget_year,
+    decode_lrf_art26_cited_municipal_law,
+    decode_lrf_art26_grant_clause,
+    decode_lrf_art26_ldo_cap,
+    decode_lrf_art26_ldo_prohibition,
+    decode_lrf_art26_ldo_year,
+    decode_lrf_art26_urn_year_number,
     decode_lrf_art44_clauses,
     decode_lrf_career_pay_entry,
     decode_lrf_enacting_formula_actor,
     decode_lrf_installment_date_clause,
     decode_lrf_stated_cost_increase,
+    is_complete_lrf26_clause,
     is_lrf_art14_publication_effective_clause,
     is_lrf_career_plan_clause,
     lrf_art14_schedule_compatible,
     lrf_art14a_clause_links_article,
+    lrf_art26_budget_clause_links_grant,
+    lrf_art26_nature_compatible_with_ldo,
 )
 from scripts.lean_handlers.common import (
     CategoryHandler,
@@ -1012,6 +1024,371 @@ def _render_unverified_beneficio_pj_longo_prazo_lrf_art14a(
     )
 
 
+_ART26_NATUREZA_LEAN: dict[str, str] = {
+    "subvencao_ou_auxilio_privado": ".subvencaoOuAuxilioPrivado",
+    "cobertura_deficit_ou_necessidade": ".coberturaDeficitOuNecessidade",
+    "emprestimo_ou_financiamento": ".emprestimoOuFinanciamento",
+    "participacao_capital": ".participacaoCapital",
+}
+_ART26_BENEFICIARIO_LEAN: dict[str, str] = {
+    "entidade_privada": ".entidadePrivada",
+    "pessoa_fisica": ".pessoaFisica",
+}
+_ART26_FINALIDADE_LEAN: dict[str, str] = {
+    "saude": ".saude",
+    "educacao": ".educacao",
+    "assistencia_social": ".assistenciaSocial",
+    "esporte": ".esporte",
+    "cultura": ".cultura",
+    "agricultura": ".agricultura",
+    "habitacao": ".habitacao",
+    "saneamento": ".saneamento",
+    "eventos_festivos": ".eventosFestivos",
+    "infraestrutura_viaria": ".infraestruturaViaria",
+}
+_ART26_COMMON_ROLES = (
+    "formula_sancao",
+    "data_norma",
+    "concessao_subvencao",
+    "formula_sancao_referencia",
+    "data_norma_referencia",
+    "exercicio_referencia",
+)
+
+
+def _art26_alvo_lean(alvo: str) -> str:
+    if alvo == "entidade_com_fins_lucrativos":
+        return ".entidadeComFinsLucrativos"
+    if alvo.startswith("finalidade:"):
+        fin = alvo.split(":", 1)[1]
+        if fin in _ART26_FINALIDADE_LEAN:
+            return f"(.finalidadeVedada {_ART26_FINALIDADE_LEAN[fin]})"
+    raise ValueError(f"Unsupported art. 26 LDO alvo: {alvo!r}")
+
+
+def _art26_contradicao_lean(payload: dict) -> str:
+    kind = payload["contradicao"]
+    ex_ref = int(payload["exercicio_referencia"])
+    if kind == "teto_valor_ldo_excedido":
+        return f"(.tetoValorLdoExcedido {ex_ref} {int(payload['teto_ldo_centavos'])})"
+    if kind == "vedacao_expressa_ldo":
+        return (
+            f"(.vedacaoExpressaLdo {ex_ref} "
+            f"{_art26_alvo_lean(str(payload['alvo_ato']))} "
+            f"{_art26_alvo_lean(str(payload['alvo_vedado_ldo']))})"
+        )
+    if kind == "dotacao_beneficiario_divergente":
+        chave_ato = _escape_lean_str(str(payload["chave_dotacao_ato"]))
+        chave_orc = _escape_lean_str(str(payload["chave_dotacao_orcamento"]))
+        raiz_ato = _escape_lean_str(str(payload["raiz_cnpj_ato"]))
+        raiz_orc = _escape_lean_str(str(payload["raiz_cnpj_orcamento"]))
+        excl = "true" if payload["vinculacao_exclusiva"] else "false"
+        return (
+            f'(.dotacaoBeneficiarioDivergente {ex_ref} "{chave_ato}" "{chave_orc}" '
+            f'"{raiz_ato}" "{raiz_orc}" {excl})'
+        )
+    if kind == "dotacao_finalidade_divergente":
+        chave_ato = _escape_lean_str(str(payload["chave_dotacao_ato"]))
+        chave_orc = _escape_lean_str(str(payload["chave_dotacao_orcamento"]))
+        fin_ato = _ART26_FINALIDADE_LEAN[str(payload["finalidade_ato"])]
+        fin_orc = _ART26_FINALIDADE_LEAN[str(payload["finalidade_orcamento"])]
+        excl = "true" if payload["vinculacao_exclusiva"] else "false"
+        return (
+            f'(.dotacaoFinalidadeDivergente {ex_ref} "{chave_ato}" "{chave_orc}" '
+            f"{fin_ato} {fin_orc} {excl})"
+        )
+    raise ValueError(f"Unsupported art. 26 contradicao: {kind!r}")
+
+
+def _validate_subvencao_lrf_art26(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    kind = payload.get("contradicao")
+    is_ldo = kind in ("vedacao_expressa_ldo", "teto_valor_ldo_excedido")
+    is_budget = kind in (
+        "dotacao_beneficiario_divergente",
+        "dotacao_finalidade_divergente",
+    )
+    if not (is_ldo or is_budget):
+        raise ValueError(
+            f"Verified claim {item_id} has unknown art. 26 contradicao {kind!r}"
+        )
+    expected_roles = (
+        (*_ART26_COMMON_ROLES, "clausula_ldo")
+        if is_ldo
+        else (*_ART26_COMMON_ROLES, "dotacao_citada_ato", "dotacao_orcamento")
+    )
+    if len(evidencias) != len(expected_roles):
+        raise ValueError(
+            f"Verified claim {item_id} has unexpected art. 26 evidence roles"
+        )
+    by_role = {
+        role: _find_unique_ev(evidencias, role, item_id) for role in expected_roles
+    }
+
+    sancao = by_role["formula_sancao"]
+    data = by_role["data_norma"]
+    concessao = by_role["concessao_subvencao"]
+    sancao_ref = by_role["formula_sancao_referencia"]
+    data_ref = by_role["data_norma_referencia"]
+    ex_ref_ev = by_role["exercicio_referencia"]
+    norma_ref = by_role["clausula_ldo"] if is_ldo else by_role["dotacao_orcamento"]
+    dot_ato = None if is_ldo else by_role["dotacao_citada_ato"]
+
+    _check_ev_kind(data, "catalogo_sapl", "/data", item_id)
+    _check_same_source(sancao, data, False, item_id)
+    if data["snapshot"] != f"catalog.json?source_id={data['source_id']}":
+        raise ValueError(f"Verified claim {item_id} has a noncanonical catalog locator")
+
+    _check_ev_kind(sancao, "texto_extraido", "", item_id)
+    _validate_text_source_locator(sancao, item, item_id, "formula_sancao")
+    _check_lrf_body_text_ev(concessao, sancao, item, item_id, "concessao_subvencao")
+    if dot_ato is not None:
+        _check_lrf_body_text_ev(dot_ato, sancao, item, item_id, "dotacao_citada_ato")
+
+    urn_alvo = str(item.get("urn_alvo") or "")
+    if not urn_alvo or urn_alvo == str(item.get("urn_origem") or ""):
+        raise ValueError(f"Verified claim {item_id} missing distinct urn_alvo")
+    ref_ctx = {"urn_origem": urn_alvo}
+    _check_ev_kind(data_ref, "catalogo_sapl", "/data", item_id)
+    _check_same_source(sancao_ref, data_ref, False, item_id)
+    if data_ref["snapshot"] != f"catalog.json?source_id={data_ref['source_id']}":
+        raise ValueError(
+            f"Verified claim {item_id} has a noncanonical reference catalog locator"
+        )
+    if data_ref["urn"] == data["urn"]:
+        raise ValueError(
+            f"Verified claim {item_id} reference norm matches granting norm"
+        )
+    _check_ev_kind(sancao_ref, "texto_extraido", "", item_id)
+    _validate_text_source_locator(
+        sancao_ref, ref_ctx, item_id, "formula_sancao_referencia"
+    )
+    _check_ev_kind(ex_ref_ev, "texto_extraido", "", item_id)
+    _validate_text_source_locator(ex_ref_ev, ref_ctx, item_id, "exercicio_referencia")
+    _check_same_source(sancao_ref, ex_ref_ev, True, item_id)
+    _check_lrf_body_text_ev(norma_ref, sancao_ref, ref_ctx, item_id, norma_ref["papel"])
+
+    date_ato = decode_sanction_date_strict(str(data["trecho_exato"]))
+    date_ref = decode_sanction_date_strict(str(data_ref["trecho_exato"]))
+    conc = decode_lrf_art26_grant_clause(str(concessao["trecho_exato"]))
+    if (
+        not is_sanction_formula_strict(str(sancao["trecho_exato"]))
+        or not is_sanction_formula_strict(str(sancao_ref["trecho_exato"]))
+        or date_ato is None
+        or date_ato < LRF_EFFECTIVE_DATE
+        or date_ref is None
+        or date_ref > date_ato
+        or conc is None
+        or conc.natureza not in _ART26_NATUREZA_LEAN
+        or conc.beneficiario not in _ART26_BENEFICIARIO_LEAN
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} does not establish an LRF art. 26 subsidy grant"
+        )
+    if type(item.get("artigo")) is not int or item["artigo"] != conc.artigo:
+        raise ValueError(f"Verified claim {item_id} has the wrong art. 26 article")
+
+    exercicio_ato = conc.exercicio_explicito or (date_ato // 10000)
+    common_expected = {
+        "data_sancao": date_ato,
+        "data_referencia": date_ref,
+        "exercicio": exercicio_ato,
+        "natureza_destinacao": conc.natureza,
+        "natureza_beneficiario": conc.beneficiario,
+        "valor_centavos": conc.valor_centavos,
+        "contradicao": kind,
+    }
+
+    if kind == "vedacao_expressa_ldo":
+        ex_ldo = decode_lrf_art26_ldo_year(str(ex_ref_ev["trecho_exato"]))
+        alvo_vedado = decode_lrf_art26_ldo_prohibition(str(norma_ref["trecho_exato"]))
+        if (
+            ex_ldo != exercicio_ato
+            or alvo_vedado is None
+            or not lrf_art26_nature_compatible_with_ldo(
+                conc.natureza, str(norma_ref["trecho_exato"])
+            )
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} LDO prohibition does not match fiscal year {exercicio_ato}"
+            )
+        if alvo_vedado == "entidade_com_fins_lucrativos":
+            if not conc.eh_com_fins_lucrativos:
+                raise ValueError(
+                    f"Verified claim {item_id} grant is not a for-profit private entity"
+                )
+            alvo_ato = "entidade_com_fins_lucrativos"
+        elif alvo_vedado.startswith("finalidade:"):
+            if (
+                conc.finalidade is None
+                or f"finalidade:{conc.finalidade}" != alvo_vedado
+            ):
+                raise ValueError(
+                    f"Verified claim {item_id} grant purpose does not match LDO prohibition {alvo_vedado!r}"
+                )
+            alvo_ato = alvo_vedado
+        else:
+            raise ValueError(
+                f"Verified claim {item_id} has invalid LDO prohibition {alvo_vedado!r}"
+            )
+        expected = {
+            **common_expected,
+            "exercicio_referencia": ex_ldo,
+            "alvo_ato": alvo_ato,
+            "alvo_vedado_ldo": alvo_vedado,
+        }
+    elif kind == "teto_valor_ldo_excedido":
+        if conc.eh_valor_periodico:
+            raise ValueError(
+                f"Verified claim {item_id} cannot compare periodic award against LDO cap"
+            )
+        ex_ldo = decode_lrf_art26_ldo_year(str(ex_ref_ev["trecho_exato"]))
+        teto = decode_lrf_art26_ldo_cap(str(norma_ref["trecho_exato"]))
+        if (
+            ex_ldo != exercicio_ato
+            or teto is None
+            or teto <= 0
+            or conc.valor_centavos <= teto
+            or not lrf_art26_nature_compatible_with_ldo(
+                conc.natureza, str(norma_ref["trecho_exato"])
+            )
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} grant value does not exceed same-year LDO cap"
+            )
+        expected = {
+            **common_expected,
+            "exercicio_referencia": ex_ldo,
+            "teto_ldo_centavos": teto,
+        }
+    else:
+        assert dot_ato is not None
+        if not is_complete_lrf26_clause(str(dot_ato["trecho_exato"])):
+            raise ValueError(
+                f"Verified claim {item_id} dotacao_citada_ato is not a complete clause"
+            )
+        if not lrf_art26_budget_clause_links_grant(conc.artigo, concessao, dot_ato):
+            raise ValueError(
+                f"Verified claim {item_id} dotacao_citada_ato is not linked to grant article {conc.artigo}"
+            )
+        cit_status, cit_pair = decode_lrf_art26_cited_municipal_law(
+            str(dot_ato["trecho_exato"])
+        )
+        if cit_status == "ambiguous":
+            raise ValueError(
+                f"Verified claim {item_id} dotacao_citada_ato cites multiple municipal laws"
+            )
+        bud_year = decode_lrf_art26_budget_year(
+            str(ex_ref_ev["trecho_exato"]), date_ref
+        )
+        if bud_year is None:
+            raise ValueError(
+                f"Verified claim {item_id} reference norm is not a valid LOA or additional credit"
+            )
+        ex_orc, eh_loa = bud_year
+        if cit_pair is None:
+            if not eh_loa:
+                raise ValueError(
+                    f"Verified claim {item_id} uncited budget line requires a LOA reference"
+                )
+        elif decode_lrf_art26_urn_year_number(str(data_ref["urn"])) != cit_pair:
+            raise ValueError(
+                f"Verified claim {item_id} dotacao_citada_ato cites {cit_pair!r}, not {data_ref['urn']!r}"
+            )
+        chave_ato = decode_lrf_art26_budget_key(str(dot_ato["trecho_exato"]))
+        earmark = decode_lrf_art26_budget_earmark(str(norma_ref["trecho_exato"]))
+        if (
+            ex_orc != exercicio_ato
+            or chave_ato is None
+            or earmark is None
+            or earmark[0] != chave_ato
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} budget key or fiscal year does not match reference norm"
+            )
+        chave_orc, raiz_orc, fin_orc = earmark
+        if kind == "dotacao_beneficiario_divergente":
+            if conc.raiz_cnpj is None or raiz_orc is None or conc.raiz_cnpj == raiz_orc:
+                raise ValueError(
+                    f"Verified claim {item_id} CNPJ roots do not establish exclusive beneficiary mismatch"
+                )
+            expected = {
+                **common_expected,
+                "exercicio_referencia": ex_orc,
+                "chave_dotacao_ato": chave_ato,
+                "chave_dotacao_orcamento": chave_orc,
+                "raiz_cnpj_ato": conc.raiz_cnpj,
+                "raiz_cnpj_orcamento": raiz_orc,
+                "vinculacao_exclusiva": True,
+            }
+        else:
+            if conc.finalidade is None or fin_orc is None or conc.finalidade == fin_orc:
+                raise ValueError(
+                    f"Verified claim {item_id} purposes do not establish exclusive purpose mismatch"
+                )
+            expected = {
+                **common_expected,
+                "exercicio_referencia": ex_orc,
+                "chave_dotacao_ato": chave_ato,
+                "chave_dotacao_orcamento": chave_orc,
+                "finalidade_ato": conc.finalidade,
+                "finalidade_orcamento": fin_orc,
+                "vinculacao_exclusiva": True,
+            }
+
+    if payload.keys() != expected.keys() or any(
+        type(payload[key]) is not type(actual) or payload[key] != actual
+        for key, actual in expected.items()
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} art. 26 payload must match {expected!r}"
+        )
+
+
+def _render_verified_subvencao_lrf_art26(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    def _emit_ev(role: str) -> str:
+        name = f"{thm}_{role}"
+        lines.append(
+            f"def {name} : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel[role])}"
+        )
+        return name
+
+    sancao_arg = _emit_ev("formula_sancao")
+    data_arg = _emit_ev("data_norma")
+    conc_arg = _emit_ev("concessao_subvencao")
+    if "dotacao_citada_ato" in by_papel:
+        dot_arg = f"(some {_emit_ev('dotacao_citada_ato')})"
+    else:
+        dot_arg = "none"
+    sancao_ref_arg = _emit_ev("formula_sancao_referencia")
+    data_ref_arg = _emit_ev("data_norma_referencia")
+    ex_ref_arg = _emit_ev("exercicio_referencia")
+    norma_ref_role = (
+        "clausula_ldo" if "clausula_ldo" in by_papel else "dotacao_orcamento"
+    )
+    norma_ref_arg = _emit_ev(norma_ref_role)
+
+    nat_lean = _ART26_NATUREZA_LEAN[str(payload["natureza_destinacao"])]
+    benef_lean = _ART26_BENEFICIARIO_LEAN[str(payload["natureza_beneficiario"])]
+    contr_lean = _art26_contradicao_lean(payload)
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.SubvencaoLrfArt26Confere "
+        f"{sancao_arg} {data_arg} {conc_arg} {dot_arg} "
+        f"{sancao_ref_arg} {data_ref_arg} {ex_ref_arg} {norma_ref_arg} "
+        f"{int(payload['data_sancao'])} {int(payload['data_referencia'])} "
+        f"{int(item['artigo'])} {nat_lean} {benef_lean} "
+        f"{int(payload['valor_centavos'])} {contr_lean} := by decide +kernel"
+    )
+
+
 HANDLERS: dict[str, CategoryHandler] = {
     "despesa_pessoal_periodo_eleitoral_lrf": CategoryHandler(
         validate_verified=_validate_despesa_pessoal_lrf,
@@ -1032,5 +1409,9 @@ HANDLERS: dict[str, CategoryHandler] = {
         validate_verified=_validate_beneficio_pj_longo_prazo_lrf_art14a,
         render_verified=_render_verified_beneficio_pj_longo_prazo_lrf_art14a,
         render_unverified=_render_unverified_beneficio_pj_longo_prazo_lrf_art14a,
+    ),
+    "subvencao_lrf_art26": CategoryHandler(
+        validate_verified=_validate_subvencao_lrf_art26,
+        render_verified=_render_verified_subvencao_lrf_art26,
     ),
 }
