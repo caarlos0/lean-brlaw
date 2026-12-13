@@ -54,6 +54,7 @@ _CHUNKABLE_EVIDENCE_ROLES = frozenset(
     {
         "recorte_estrutural",
         "texto_completo_alvo",
+        "cabecalho_alvo_prefixo",
         "bloco_credito",
         "credito_autorizacao",
         "credito_fonte",
@@ -498,8 +499,10 @@ def _emit_norma_alvo_theorem(
 def _evidencia_catalogo_lit(ev_by_papel: dict[str, dict], prefix: str) -> str:
     pub = ev_by_papel.get(f"{prefix}_data_publicacao")
     mat = ev_by_papel.get(f"{prefix}_materia_id")
+    em = ev_by_papel.get(f"{prefix}_ementa")
     pub_lit = f"some ({_fonte_trecho_lit(pub)})" if pub is not None else "none"
     mat_lit = f"some ({_fonte_trecho_lit(mat)})" if mat is not None else "none"
+    em_field = f", evEmenta := some ({_fonte_trecho_lit(em)})" if em is not None else ""
     return (
         "{ "
         f"evSourceId := {_fonte_trecho_lit(ev_by_papel[f'{prefix}_source_id'])}, "
@@ -510,6 +513,7 @@ def _evidencia_catalogo_lit(ev_by_papel: dict[str, dict], prefix: str) -> str:
         f"evData := {_fonte_trecho_lit(ev_by_papel[f'{prefix}_data'])}, "
         f"evDataPublicacao := {pub_lit}, "
         f"evMateriaId := {mat_lit}"
+        f"{em_field}"
         " }"
     )
 

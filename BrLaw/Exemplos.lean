@@ -539,11 +539,11 @@ theorem exemplo_citacao_rejeita_sobra :
 
 theorem exemplo_revogacao_operativa_integral :
     Evidencia.decodificarClausulaRevogacao "Fica revogada, na íntegra, a Lei nº 4.353/2011." =
-      some ⟨⟨.lo, 4353, 2011⟩, 0, none, .clausulaOperativa⟩ := by decide +kernel
+      some ⟨⟨.lo, 4353, 2011⟩, 0, none, .clausulaOperativa, none⟩ := by decide +kernel
 
 theorem exemplo_revogacao_operativa_artigo :
     Evidencia.decodificarClausulaRevogacao "Fica revogado o art. 5º-A da Lei Complementar nº 12/2001." =
-      some ⟨⟨.lc, 12, 2001⟩, 501, none, .clausulaOperativa⟩ := by decide +kernel
+      some ⟨⟨.lc, 12, 2001⟩, 501, none, .clausulaOperativa, none⟩ := by decide +kernel
 
 theorem exemplo_revogacao_rejeita_beneficios_fiscais :
     Evidencia.decodificarClausulaRevogacao "Ficam revogados os benefícios fiscais concedidos pela Lei nº 3.045/1996" =
@@ -557,7 +557,7 @@ theorem exemplo_emenda_nao_eh_revogacao :
 
 theorem exemplo_cabecalho_consolidado_completo :
     Evidencia.decodificarCabecalhoRevogacao "(Revogada pela Lei Complementar nº 12/2001)" =
-      some ⟨⟨.lc, 12, 2001⟩, 0, none, .cabecalhoConsolidado⟩ := by decide +kernel
+      some ⟨⟨.lc, 12, 2001⟩, 0, none, .cabecalhoConsolidado, none⟩ := by decide +kernel
 
 theorem exemplo_cabecalho_consolidado_parcial_rejeitado :
     Evidencia.decodificarCabecalhoRevogacao "(Revogada pela Lei" = none := by decide +kernel
@@ -736,7 +736,7 @@ theorem exemplo_remissao_artigo_revogado_inline_rejeitado :
 -- 5) Controles de cláusula de revogação com pontuação terminal vs qualificador/negação/truncamento
 theorem exemplo_revogacao_clausula_com_ponto_confere :
     Evidencia.decodificarClausulaRevogacao "Fica revogada a Lei nº 10/2010." =
-      some ⟨⟨.lo, 10, 2010⟩, 0, none, .clausulaOperativa⟩ := by decide +kernel
+      some ⟨⟨.lo, 10, 2010⟩, 0, none, .clausulaOperativa, none⟩ := by decide +kernel
 
 theorem exemplo_revogacao_qualificada_rejeitada :
     Evidencia.decodificarClausulaRevogacao
@@ -750,7 +750,7 @@ theorem exemplo_revogacao_ponto_e_virgula_rejeitada :
 
 theorem exemplo_revogacao_nbsp_confere :
     Evidencia.decodificarClausulaRevogacao "Fica revogada a Lei\u00a0nº 10/2010." =
-      some ⟨⟨.lo, 10, 2010⟩, 0, none, .clausulaOperativa⟩ := by decide +kernel
+      some ⟨⟨.lo, 10, 2010⟩, 0, none, .clausulaOperativa, none⟩ := by decide +kernel
 
 theorem exemplo_revogacao_negada_rejeitada :
     Evidencia.decodificarClausulaRevogacao "Não fica revogada a Lei nº 10/2010." = none := by decide +kernel

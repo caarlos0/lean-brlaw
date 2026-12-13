@@ -1175,9 +1175,9 @@ assert.deepEqual(app.collectAllPages(), [
 // - Alínea duplicada (MCR-1, MCR-10)
 // - Artigo inexistente (MCR-3)
 // - Data impossível (MCR-2, MCR-5, MCR-DUP:1, MCR-DUP:2)
-// - Norma revogada (MCR-7, MCR-12)
 // - Parágrafo único + § (MCR-8)
 // - Publicação < sanção (MCR-4)
+// - Remissão e revogação (MCR-7, MCR-12)
 // - Revogação genérica (MCR-11)
 selectSort("cat:asc");
 assert.equal(app.curUrl(), "/achados?sort=cat&dir=asc");
@@ -1185,9 +1185,9 @@ assert.deepEqual(app.collectAllPages(), [
   "MCR-1", "MCR-10",
   "MCR-3",
   "MCR-2", "MCR-5", "MCR-DUP:1", "MCR-DUP:2",
-  "MCR-7", "MCR-12",
   "MCR-8",
   "MCR-4",
+  "MCR-7", "MCR-12",
   "MCR-11",
 ]);
 
@@ -1195,9 +1195,9 @@ selectSort("cat:desc");
 assert.equal(app.curUrl(), "/achados?sort=cat&dir=desc");
 assert.deepEqual(app.collectAllPages(), [
   "MCR-11",
+  "MCR-7", "MCR-12",
   "MCR-4",
   "MCR-8",
-  "MCR-7", "MCR-12",
   "MCR-2", "MCR-5", "MCR-DUP:1", "MCR-DUP:2",
   "MCR-3",
   "MCR-1", "MCR-10",

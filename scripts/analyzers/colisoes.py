@@ -14,7 +14,8 @@ from scripts.analyze import (
     catalog_record_evidence,
     decode_collision_action_clause_strict,
     decode_collision_vigencia_clause_strict,
-    decode_repeal_clause_strict,
+    decode_repeal_clause_norms_strict,
+    repeal_events_match_meta,
     resolve_collision_effective_date_strict,
     text_span_evidence,
 )
@@ -102,60 +103,85 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
 
     # 1b. Double repeals: a norm repealed in whole by two laws on strictly different dates
     for target_urn, events in ctx.revogada_norma_eventos.items():
-        by_repealer: dict[str, tuple[int, NormaMeta, str, TextSpan | None, bool]] = {}
-        for ev_date, ev_meta, ev_snip, ev_span, ev_proven in events:
-            if ev_date > 0 and ev_meta.urn not in by_repealer:
+        by_repealer: dict[
+            str,
+            tuple[
+                int,
+                NormaMeta,
+                str,
+                TextSpan | None,
+                bool,
+                list[tuple[TextSpan | None, bool]],
+            ],
+        ] = {}
+        for (
+            ev_date,
+            ev_meta,
+            ev_snip,
+            ev_span,
+            ev_proven,
+            ev_cand_span,
+            ev_cand_proven,
+        ) in events:
+            if ev_date <= 0:
+                continue
+            if ev_meta.urn not in by_repealer:
                 by_repealer[ev_meta.urn] = (
                     ev_date,
                     ev_meta,
                     ev_snip,
                     ev_span,
                     ev_proven,
+                    [(ev_cand_span, ev_cand_proven)],
                 )
+            else:
+                by_repealer[ev_meta.urn][5].append((ev_cand_span, ev_cand_proven))
         ordered = sorted(by_repealer.values(), key=lambda x: (x[0], x[1].urn))
         if len(ordered) >= 2:
-            first_date, first_meta, _, first_span, first_proven = ordered[0]
+            (
+                first_date,
+                first_meta,
+                _,
+                first_span,
+                _first_proven,
+                first_cands,
+            ) = ordered[0]
             target_meta = next((m for m in catalog if m.urn == target_urn), None)
             if target_meta is None:
                 continue
+
+            def _pick_verified_cand(
+                cands: list[tuple[TextSpan | None, bool]], target: NormaMeta
+            ) -> tuple[TextSpan | None, bool]:
+                for cand_s, cand_p in cands:
+                    if not (cand_p and cand_s is not None):
+                        continue
+                    dec_evs = decode_repeal_clause_norms_strict(cand_s.trecho_exato)
+                    matched, uses_em = repeal_events_match_meta(dec_evs, target)
+                    if matched:
+                        return cand_s, uses_em
+                return None, False
+
+            first_vspan, first_uses_em = _pick_verified_cand(first_cands, target_meta)
             label_alvo = (
                 f"{target_meta.tipo_sigla} {target_meta.numero}/{target_meta.ano}"
             )
             label_first = (
                 f"{first_meta.tipo_sigla} {first_meta.numero}/{first_meta.ano}"
             )
-            for sec_date, sec_meta, sec_snip, sec_span, sec_proven in ordered[1:]:
+            for (
+                sec_date,
+                sec_meta,
+                sec_snip,
+                sec_span,
+                _sec_proven,
+                sec_cands,
+            ) in ordered[1:]:
                 if first_date < sec_date:
                     label_sec = (
                         f"{sec_meta.tipo_sigla} {sec_meta.numero}/{sec_meta.ano}"
                     )
-                    evidencias = [
-                        *catalog_record_evidence(target_meta, "cat_alvo"),
-                        text_span_evidence(
-                            first_meta,
-                            parsed_by_urn[first_meta.urn],
-                            first_span,
-                            "primeira_revogacao",
-                        ),
-                        *catalog_record_evidence(first_meta, "cat_rev1"),
-                        text_span_evidence(
-                            sec_meta,
-                            parsed_by_urn[sec_meta.urn],
-                            sec_span,
-                            "segunda_revogacao",
-                        ),
-                        *catalog_record_evidence(sec_meta, "cat_rev2"),
-                    ]
-                    dec1 = (
-                        decode_repeal_clause_strict(first_span.trecho_exato)
-                        if (first_span and first_proven)
-                        else None
-                    )
-                    dec2 = (
-                        decode_repeal_clause_strict(sec_span.trecho_exato)
-                        if (sec_span and sec_proven)
-                        else None
-                    )
+                    sec_vspan, sec_uses_em = _pick_verified_cand(sec_cands, target_meta)
                     extracao_mode = "nao_verificada"
                     extracao_motivo = ""
                     if not (
@@ -176,14 +202,7 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                         or sec_meta.urn == target_meta.urn
                     ):
                         extracao_motivo = "emissor_invalido"
-                    elif (
-                        dec1 is None
-                        or dec2 is None
-                        or dec1["artigo"] != 0
-                        or dec2["artigo"] != 0
-                        or not _decoded_key_matches_meta(dec1, target_meta)
-                        or not _decoded_key_matches_meta(dec2, target_meta)
-                    ):
+                    elif first_vspan is None or sec_vspan is None:
                         extracao_motivo = "clausula_revogacao_nao_decodificavel"
                     elif (
                         _valid_iso_date_int(first_meta.data) != first_date
@@ -192,6 +211,40 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                         extracao_motivo = "data_invalida"
                     else:
                         extracao_mode = "verificada_no_kernel"
+                    emitted_first = (
+                        first_vspan
+                        if extracao_mode == "verificada_no_kernel"
+                        else first_span
+                    )
+                    emitted_sec = (
+                        sec_vspan
+                        if extracao_mode == "verificada_no_kernel"
+                        else sec_span
+                    )
+                    evidencias = [
+                        *catalog_record_evidence(
+                            target_meta,
+                            "cat_alvo",
+                            include_ementa=(
+                                extracao_mode == "verificada_no_kernel"
+                                and (first_uses_em or sec_uses_em)
+                            ),
+                        ),
+                        text_span_evidence(
+                            first_meta,
+                            parsed_by_urn[first_meta.urn],
+                            emitted_first,
+                            "primeira_revogacao",
+                        ),
+                        *catalog_record_evidence(first_meta, "cat_rev1"),
+                        text_span_evidence(
+                            sec_meta,
+                            parsed_by_urn[sec_meta.urn],
+                            emitted_sec,
+                            "segunda_revogacao",
+                        ),
+                        *catalog_record_evidence(sec_meta, "cat_rev2"),
+                    ]
                     achados.append(
                         Achado(
                             prefixo="rev_dup",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import shutil
@@ -19,6 +20,7 @@ from scripts.analyze import (
     decode_delegation_clause_strict,
     decode_fixed_vigencia_clause_strict,
     decode_hierarchy_clause_strict,
+    decode_repeal_clause_norms_strict,
     decode_signature_date_strict,
     decode_sm_multiplier_bps_strict,
     decode_written_date_dia_strict,
@@ -27,6 +29,7 @@ from scripts.analyze import (
     is_sanction_formula_strict,
     is_sm_indexation_clause_strict,
     municipal_executive_mandate,
+    repeal_events_match_meta,
     resolve_catalog_evidence,
     resolve_quorum_config_evidence,
     verify_remissao_artigo_inexistente_alvo_strict,
@@ -669,23 +672,262 @@ for (const [hostname, pathname, expectedTarget] of [
         self.assertEqual(len(rem_fut), 1)
         self.assertEqual(rem_fut[0].extracao, "nao_verificada")
 
-        # 3. Consolidated-header-only repeal without operative repealer stays nao_verificada
+        # 3. Consolidated-header-only repeal: strict pre-article header upgrades to narrow
+        # RemissaoCabecalhoRevogacaoConfere witness without claiming operative repeal or date,
+        # while bare/inline/date-conflicting headers fail closed as nao_verificada.
         lc_hdr = _make_meta(60, "LC", "60", "2010-05-10")
         lc_ref_hdr = _make_meta(61, "LC", "61", "2020-08-10")
         ach_hdr, _ = _run_fixture(
             [
                 (
                     lc_hdr,
-                    "(Revogada pela Lei Complementar nº 99/2015)\nArt. 1º Base.\n",
+                    "LEI COMPLEMENTAR Nº 60/2010.\n"
+                    "(Revogada pela Lei Complementar nº 99/2015)\n"
+                    "Art. 1º Base.\n",
                 ),
                 (lc_ref_hdr, "Art. 1º Aplica-se a Lei Complementar nº 60/2010.\n"),
             ]
         )
         rem_hdr = [a for a in ach_hdr if a.categoria == "remissao_norma_revogada"]
         self.assertEqual(len(rem_hdr), 1)
-        self.assertEqual(rem_hdr[0].extracao, "nao_verificada")
+        self.assertEqual(rem_hdr[0].extracao, "verificada_no_kernel")
+        self.assertEqual(rem_hdr[0].payload.get("modo"), "cabecalho_consolidado")
         self.assertEqual(
-            rem_hdr[0].extracao_motivo, "cabecalho_consolidado_sem_clausula_operativa"
+            rem_hdr[0].payload.get("revogadora_reportada"),
+            {"tipo": "LC", "numero": 99, "ano": 2015},
+        )
+        for forbidden_key in (
+            "revogada",
+            "base_data",
+            "data_corte",
+            "resultado_temporal",
+            "data_revogacao",
+        ):
+            self.assertNotIn(forbidden_key, rem_hdr[0].payload)
+        self.assertIn("cabeçalho consolidado", rem_hdr[0].detalhe)
+        self.assertIn("LC 99/2015", rem_hdr[0].detalhe)
+
+        # 3b. Inline notice inside Art. 1º or after enacting clause (even when OCR drops Art. 1º)
+        # must not trigger whole-norm self_revogada or any false-positive finding
+        lc_inline_art = _make_meta(62, "LC", "62", "2010-05-10")
+        lc_ref_inline = _make_meta(63, "LC", "63", "2020-08-10")
+        ach_inline_hdr, _ = _run_fixture(
+            [
+                (
+                    lc_inline_art,
+                    "LEI COMPLEMENTAR Nº 62/2010.\n"
+                    "Art. 1º Base. (Revogado pela Lei Complementar nº 99/2015)\n",
+                ),
+                (lc_ref_inline, "Art. 1º Aplica-se a Lei Complementar nº 62/2010.\n"),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_inline_hdr if a.categoria == "remissao_norma_revogada"], []
+        )
+
+        lo_post_enacting = _make_meta(162, "LO", "3671", "2006-04-20")
+        lo_ref_post = _make_meta(163, "LO", "4535", "2013-04-30")
+        ach_post_enacting, _ = _run_fixture(
+            [
+                (
+                    lo_post_enacting,
+                    "LEI Nº 3671, DE 20 DE ABRIL DE 2006.\n"
+                    "A CÂMARA MUNICIPAL APROVOU E EU, PREFEITO, SANCIONO A SEGUINTE LEI:\n"
+                    "Fica instituído o Programa.\n"
+                    "(Revogado pela Lei nº 5138/2019)\n",
+                ),
+                (
+                    lo_ref_post,
+                    "Art. 1º Aplica-se a Lei nº 3.671, de 20 de abril de 2006.\n",
+                ),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_post_enacting if a.categoria == "remissao_norma_revogada"],
+            [],
+        )
+
+        # 3b2. Masculine (Revogado ...) before enacting clause on a feminine LO fails closed
+        lo_bad_gender = _make_meta(164, "LO", "164", "2010-05-10")
+        lo_ref_bg = _make_meta(165, "LO", "165", "2020-08-10")
+        ach_bad_gender, _ = _run_fixture(
+            [
+                (
+                    lo_bad_gender,
+                    "LEI Nº 164/2010.\n(Revogado pela Lei nº 200/2015)\nArt. 1º Base.\n",
+                ),
+                (lo_ref_bg, "Art. 1º Aplica-se a Lei nº 164/2010.\n"),
+            ]
+        )
+        rem_bg = [a for a in ach_bad_gender if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_bg), 1)
+        self.assertEqual(rem_bg[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_bg[0].extracao_motivo,
+            "cabecalho_consolidado_sem_clausula_operativa",
+        )
+
+        # 3c. Bare/trailing-text consolidated header must fail closed
+        lc_bare = _make_meta(64, "LC", "64", "2010-05-10")
+        lc_ref_bare = _make_meta(65, "LC", "65", "2020-08-10")
+        ach_bare, _ = _run_fixture(
+            [
+                (
+                    lc_bare,
+                    "(Revogada pela Lei Complementar nº 99/2015 - parcialmente)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (lc_ref_bare, "Art. 1º Aplica-se a Lei Complementar nº 64/2010.\n"),
+            ]
+        )
+        rem_bare = [a for a in ach_bare if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_bare), 1)
+        self.assertEqual(rem_bare[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_bare[0].extracao_motivo,
+            "cabecalho_consolidado_sem_clausula_operativa",
+        )
+
+        # 3d. Written citation date conflicting with target catalog date on header target must fail closed
+        lo_hdr_dc = _make_meta(66, "LO", "3428", "2002-09-02")
+        lo_ref_dc = _make_meta(67, "LO", "3805", "2007-05-10")
+        ach_hdr_dc, _ = _run_fixture(
+            [
+                (
+                    lo_hdr_dc,
+                    "LEI Nº 3.428/2002.\n(Revogada pela Lei nº 4620/2013)\nArt. 1º Base.\n",
+                ),
+                (
+                    lo_ref_dc,
+                    "Art. 1º Aplica-se a Lei nº 3428, de 03 de setembro de 2002.\n",
+                ),
+            ]
+        )
+        rem_hdr_dc = [a for a in ach_hdr_dc if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_hdr_dc), 1)
+        self.assertEqual(rem_hdr_dc[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_hdr_dc[0].extracao_motivo,
+            "citacao_nao_decodificavel_ou_conflito_data",
+        )
+
+        # 3e. Self-revoking consolidated header (names target itself) must fail closed
+        lo_self_hdr = _make_meta(68, "LO", "68", "2010-05-10")
+        lo_ref_self = _make_meta(69, "LO", "69", "2020-08-10")
+        ach_self_hdr, _ = _run_fixture(
+            [
+                (
+                    lo_self_hdr,
+                    "(Revogada pela Lei nº 68/2010)\nArt. 1º Base.\n",
+                ),
+                (lo_ref_self, "Art. 1º Aplica-se a Lei nº 68/2010.\n"),
+            ]
+        )
+        rem_self_hdr = [
+            a for a in ach_self_hdr if a.categoria == "remissao_norma_revogada"
+        ]
+        self.assertEqual(len(rem_self_hdr), 1)
+        self.assertEqual(rem_self_hdr[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_self_hdr[0].extracao_motivo,
+            "cabecalho_consolidado_sem_clausula_operativa",
+        )
+
+        # 3f. Lean renderer rejects consolidated-header payload carrying operative/date fields or unknown modo
+        valid_hdr_dict = asdict(rem_hdr[0])
+        valid_hdr_dict["id"] = "HDR-VAL-001"
+        valid_hdr_dict["teorema"] = "hdr_val_ok"
+        rendered_hdr, rendered_hdr_count = _render_module("HdrValOk", [valid_hdr_dict])
+        self.assertEqual(rendered_hdr_count, 1)
+        self.assertIn("RemissaoCabecalhoRevogacaoConfere", rendered_hdr)
+
+        for bad_key, bad_val in (
+            ("revogada", True),
+            ("base_data", "publicacao"),
+            ("data_corte", "2026-04-12"),
+            ("resultado_temporal", "revogadaAteCorte"),
+            ("data_revogacao", "2015-01-01"),
+        ):
+            forged_hdr = copy.deepcopy(valid_hdr_dict)
+            forged_hdr["payload"][bad_key] = bad_val
+            with self.assertRaises(ValueError):
+                _render_module("HdrValForbidden", [forged_hdr])
+
+        forged_modo = copy.deepcopy(valid_hdr_dict)
+        forged_modo["payload"]["modo"] = "desconhecido"
+        with self.assertRaises(ValueError):
+            _render_module("HdrValBadModo", [forged_modo])
+
+        forged_esperado = copy.deepcopy(valid_hdr_dict)
+        forged_esperado["payload"]["esperado"] = "normaRevogada"
+        with self.assertRaises(ValueError):
+            _render_module("HdrValBadEsperado", [forged_esperado])
+
+        # 3g. Inline notice inside ementa (describing another law) must not be treated as target header
+        lo_ementa_t = _make_meta(73, "LO", "73", "2010-05-10")
+        lo_ementa_s = _make_meta(74, "LO", "74", "2020-08-10")
+        ach_ementa, _ = _run_fixture(
+            [
+                (
+                    lo_ementa_t,
+                    "LEI Nº 73/2010.\n"
+                    "Súmula: altera a Lei nº 7/2000 (Revogada pela Lei nº 99/2015)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (lo_ementa_s, "Art. 1º Aplica-se a Lei nº 73/2010.\n"),
+            ]
+        )
+        self.assertEqual(
+            [a for a in ach_ementa if a.categoria == "remissao_norma_revogada"],
+            [],
+        )
+
+        # 3h. Slash-year citation immediately followed by an unconsumed written date must fail closed
+        # on BOTH the consolidated-header path and the operative repeal path.
+        lc_sd_t = _make_meta(75, "LC", "75", "2010-05-10")
+        lc_sd_s = _make_meta(76, "LC", "76", "2020-08-10")
+        ach_sd_hdr, _ = _run_fixture(
+            [
+                (
+                    lc_sd_t,
+                    "LEI COMPLEMENTAR Nº 75, DE 10 DE MAIO DE 2010.\n"
+                    "(Revogada pela Lei Complementar nº 99/2015)\n"
+                    "Art. 1º Base.\n",
+                ),
+                (
+                    lc_sd_s,
+                    "Art. 1º Aplica-se a Lei Complementar nº 75/2010, de 11 de maio de 2010.\n",
+                ),
+            ]
+        )
+        rem_sd_hdr = [a for a in ach_sd_hdr if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_sd_hdr), 1)
+        self.assertEqual(rem_sd_hdr[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_sd_hdr[0].extracao_motivo,
+            "citacao_nao_decodificavel_ou_conflito_data",
+        )
+
+        lc_sd_rev = _make_meta(77, "LC", "77", "2015-03-01")
+        ach_sd_op, _ = _run_fixture(
+            [
+                (lc_sd_t, "Art. 1º Base.\n"),
+                (
+                    lc_sd_rev,
+                    "Art. 1º Fica revogada a Lei Complementar nº 75/2010.\n",
+                ),
+                (
+                    lc_sd_s,
+                    "Art. 1º Aplica-se a Lei Complementar nº 75/2010, de 11 de maio de 2010.\n",
+                ),
+            ]
+        )
+        rem_sd_op = [a for a in ach_sd_op if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_sd_op), 1)
+        self.assertEqual(rem_sd_op[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_sd_op[0].extracao_motivo,
+            "citacao_nao_decodificavel_ou_conflito_data",
         )
 
         # 4. Fixed as_of_date before repeal date -> revogadaAposCorte, does not promote
@@ -5526,6 +5768,332 @@ for (const [hostname, pathname, expectedTarget] of [
         self.assertIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", fb_code)
         self.assertIn("BrLaw.avaliar", fb_code)
         self.assertIn(".artigoInexistente", fb_code)
+
+    def test_wave2_repeal_clauses_strict_decoding_and_fail_closed_controls(
+        self,
+    ) -> None:
+        # 1. Direct decoder positive controls (after operative heading stripping)
+        ev_dated = decode_repeal_clause_norms_strict(
+            "Esta Lei entra em vigor a partir de 1° de Outubro de 2011, "
+            "revogadas as disposições em contrário, em especial a Lei n° 3.159/98, "
+            "Lei n° 1.066/74 e alterações posteriores."
+        )
+        self.assertIsNotNone(ev_dated)
+        assert ev_dated is not None
+        self.assertEqual(
+            [(e["numero"], e["ano"]) for e in ev_dated], [(3159, 1998), (1066, 1974)]
+        )
+
+        ev_pub = decode_repeal_clause_norms_strict(
+            "Esta Lei entra em vigor na data de sua publicação, "
+            "revogadas as disposições em contrário, em especial a Lei nº 3.183, "
+            "de 18 de dezembro de 1998."
+        )
+        self.assertIsNotNone(ev_pub)
+        assert ev_pub is not None
+        self.assertEqual(len(ev_pub), 1)
+        self.assertEqual(
+            (ev_pub[0]["numero"], ev_pub[0]["ano"], ev_pub[0]["data_escrita"]),
+            (3183, 1998, 19981218),
+        )
+
+        ev_pair_tail = decode_repeal_clause_norms_strict(
+            "Esta Lei entrará em vigor na data de sua publicação, "
+            "revogando-se a Lei Municipal nº 1.443, de 24 de maio de 1983, "
+            "e a Lei Municipal nº 4.219, de 06 de maio de 2010, e demais disposições em contrário."
+        )
+        self.assertIsNotNone(ev_pair_tail)
+        assert ev_pair_tail is not None
+        self.assertEqual(
+            [(e["numero"], e["data_escrita"]) for e in ev_pair_tail],
+            [(1443, 19830524), (4219, 20100506)],
+        )
+
+        ev_ementa = decode_repeal_clause_norms_strict(
+            "Fica revogada na íntegra a Lei Municipal nº 2.070, de 19 de setembro de 1989, "
+            "que institui o Código de Posturas do Município, "
+            "com as alterações introduzidas a partir da Lei Municipal nº 2.382/1991."
+        )
+        self.assertIsNotNone(ev_ementa)
+        assert ev_ementa is not None
+        self.assertEqual(len(ev_ementa), 1)
+        self.assertEqual(ev_ementa[0]["numero"], 2070)
+        self.assertEqual(ev_ementa[0]["ano"], 1989)
+        self.assertEqual(ev_ementa[0]["data_escrita"], 19890919)
+        self.assertEqual(
+            ev_ementa[0]["ementa_citada"],
+            [
+                ("word", "institui"),
+                ("word", "o"),
+                ("word", "codigo"),
+                ("word", "de"),
+                ("word", "posturas"),
+                ("word", "do"),
+                ("word", "municipio"),
+            ],
+        )
+
+        # Heading stripping produces candidate spans starting at 'Esta Lei...' without clipping 'Art. 36 - Esta'
+        parsed_headings = parse_norma_text(
+            "Art. 6° ? Esta Lei entra em vigor a partir de 1° de Outubro de 2011, "
+            "revogadas as disposições em contrário, em especial a Lei n° 3.159/98.\n"
+            "Art. 36 - Esta Lei entra em vigor na data de sua publicação, "
+            "revogadas as disposições em contrário, em especial a Lei nº 3.183/1998.\n"
+        )
+        self.assertEqual(len(parsed_headings.revogacoes), 2)
+        for rev in parsed_headings.revogacoes:
+            self.assertTrue(rev.candidato_inicio_provado)
+            self.assertIsNotNone(rev.candidato_span)
+            assert rev.candidato_span is not None
+            self.assertTrue(rev.candidato_span.trecho_exato.startswith("Esta Lei"))
+
+        # 2. Direct decoder adversarial negative controls
+        bad_clauses = [
+            # art. 0 must not collide with whole-norm sentinel
+            "Fica revogado o art. 0 da Lei nº 10/2010.",
+            # Invalid calendar commencement date
+            "Esta Lei entra em vigor a partir de 31 de fevereiro de 2011, revogada a Lei nº 10/2010.",
+            # Conditional commencement
+            "Esta Lei entra em vigor após regulamentação, revogada a Lei nº 10/2010.",
+            # Dangling list separators
+            "Ficam revogadas a Lei nº 10/2010, .",
+            "Ficam revogadas a Lei nº 10/2010 e .",
+            # Mixed article/whole-norm list
+            "Ficam revogados o art. 2º da Lei nº 10/2010 e a Lei nº 20/2011.",
+            # Unknown qualifier tail
+            "Fica revogada a Lei nº 10/2010 no que couber.",
+            # Unrecognized text after appositive ementa
+            "Fica revogada a Lei nº 10, que institui algo, salvo exceções.",
+        ]
+        for clause in bad_clauses:
+            with self.subTest(bad_clause=clause):
+                self.assertIsNone(decode_repeal_clause_norms_strict(clause))
+
+        # Duplicate target in same clause with conflicting dates fails repeal_events_match_meta
+        ev_conflict = decode_repeal_clause_norms_strict(
+            "Ficam revogadas a Lei nº 10, de 10 de maio de 2010, e a Lei nº 10, de 15 de maio de 2010."
+        )
+        self.assertIsNotNone(ev_conflict)
+        assert ev_conflict is not None
+        alvo_10 = _make_meta(8010, "LO", "10", "2010-05-10")
+        self.assertFalse(repeal_events_match_meta(ev_conflict, alvo_10)[0])
+
+        # 3. End-to-end positive fixtures (remissao_norma_revogada + revogacao_duplicada)
+        t_dated = _make_meta(8101, "LO", "3159", "1998-06-16")
+        t_ementa = _make_meta(
+            8103,
+            "LO",
+            "2070",
+            "1989-09-19",
+            ementa="Institui o Código de Posturas do Município.",
+        )
+        t_attr = _make_meta(8104, "LO", "2382", "1991-02-01")
+        caller = _make_meta(8110, "LO", "4000", "2008-03-01")
+        rev_dated = _make_meta(8120, "LO", "4352", "2011-08-29")
+        rev_ementa = _make_meta(8121, "LO", "5353", "2022-05-25")
+        rev_dup_2 = _make_meta(8122, "LO", "4500", "2013-01-10")
+
+        ach, _ = _run_fixture(
+            [
+                (t_dated, "Art. 1º Regra 3159.\n"),
+                (t_ementa, "Art. 1º Código de Posturas.\n"),
+                (t_attr, "Art. 1º Alteração.\n"),
+                (
+                    caller,
+                    "Art. 1º Aplica-se a Lei nº 3.159/1998, "
+                    "a Lei nº 2.070/1989 e a Lei nº 2.382/1991.\n",
+                ),
+                (
+                    rev_dated,
+                    "Art. 6° ? Esta Lei entra em vigor a partir de 1° de Outubro de 2011, "
+                    "revogadas as disposições em contrário, em especial a Lei n° 3.159/98, "
+                    "Lei n° 1.066/74 e alterações posteriores.\n",
+                ),
+                (
+                    rev_ementa,
+                    'Art. 1º São chamados "containers" e "stands" os equipamentos.\n'
+                    "Art. 21. Fica revogada na íntegra a Lei Municipal nº 2.070, de 19 de setembro de 1989, "
+                    "que institui o Código de Posturas do Município, "
+                    "com as alterações introduzidas a partir da Lei Municipal nº 2.382/1991.\n",
+                ),
+                (
+                    rev_dup_2,
+                    "Art. 36 - Esta Lei entra em vigor na data de sua publicação, "
+                    "revogadas as disposições em contrário, em especial a Lei nº 3.159/98.\n",
+                ),
+            ]
+        )
+        rem_by_target = {
+            a.urn_alvo: a for a in ach if a.categoria == "remissao_norma_revogada"
+        }
+        self.assertIn(t_dated.urn, rem_by_target)
+        self.assertIn(t_ementa.urn, rem_by_target)
+        # Attribution target (LO 2382/1991) must NOT be treated as repealed
+        self.assertNotIn(t_attr.urn, rem_by_target)
+
+        self.assertEqual(rem_by_target[t_dated.urn].extracao, "verificada_no_kernel")
+        self.assertEqual(rem_by_target[t_ementa.urn].extracao, "verificada_no_kernel")
+        self.assertTrue(
+            any(
+                e.papel == "cat_alvo_ementa"
+                for e in rem_by_target[t_ementa.urn].evidencias
+            )
+        )
+        self.assertFalse(
+            any(
+                e.papel == "cat_alvo_ementa"
+                for e in rem_by_target[t_dated.urn].evidencias
+            )
+        )
+
+        dups = [a for a in ach if a.categoria == "revogacao_duplicada"]
+        self.assertEqual(len(dups), 1)
+        self.assertEqual(dups[0].extracao, "verificada_no_kernel")
+
+        # 4. Ementa mismatch / partial ementa / inline ASCII quote counterexamples fail closed
+        t_em_bad = _make_meta(
+            8201,
+            "LO",
+            "2071",
+            "1989-09-19",
+            ementa="Institui o Código Tributário do Município.",
+        )
+        rev_em_bad = _make_meta(8202, "LO", "5354", "2022-05-25")
+        caller_bad = _make_meta(8203, "LO", "4001", "2008-03-01")
+        ach_em_bad, _ = _run_fixture(
+            [
+                (t_em_bad, "Art. 1º Código Tributário.\n"),
+                (caller_bad, "Art. 1º Nos termos da Lei nº 2.071/1989.\n"),
+                (
+                    rev_em_bad,
+                    "Art. 21. Fica revogada na íntegra a Lei Municipal nº 2.071, de 19 de setembro de 1989, "
+                    "que institui o Código de Posturas do Município.\n",
+                ),
+            ]
+        )
+        rem_em_bad = [a for a in ach_em_bad if a.categoria == "remissao_norma_revogada"]
+        self.assertEqual(len(rem_em_bad), 1)
+        self.assertEqual(rem_em_bad[0].extracao, "nao_verificada")
+        self.assertEqual(
+            rem_em_bad[0].extracao_motivo, "clausula_revogacao_nao_decodificavel"
+        )
+        self.assertFalse(
+            any(e.papel == "cat_alvo_ementa" for e in rem_em_bad[0].evidencias)
+        )
+
+        # Inline quote counterexamples (single-letter P", two-letter AB", inch mark 12", unclosed ")
+        quote_counterexamples = [
+            ('Art. 1º Texto "P" aberto "Art. 2º Revoga.\n', "short_1_letter"),
+            ('Art. 1º Texto "AB" aberto "Art. 2º Revoga.\n', "short_2_letter"),
+            ('Art. 1º Tubo de 12" instalado.\n', "inch_mark"),
+            ('Art. 1º Transcrição: "Texto aberto sem fechar.\n', "unclosed_dquote"),
+        ]
+        for idx, (prefix, label) in enumerate(quote_counterexamples):
+            with self.subTest(quote_counterexample=label):
+                t_q = _make_meta(8300 + idx * 10, "LO", str(1500 + idx), "1995-01-01")
+                c_q = _make_meta(8301 + idx * 10, "LO", str(2500 + idx), "2000-01-01")
+                r_q = _make_meta(8302 + idx * 10, "LO", str(3500 + idx), "2010-01-01")
+                ach_q, _ = _run_fixture(
+                    [
+                        (t_q, "Art. 1º Alvo.\n"),
+                        (c_q, f"Art. 1º Conforme a Lei nº {1500 + idx}/1995.\n"),
+                        (
+                            r_q,
+                            f"{prefix}Art. 5º Fica revogada a Lei nº {1500 + idx}/1995.\n",
+                        ),
+                    ]
+                )
+                rem_q = [a for a in ach_q if a.categoria == "remissao_norma_revogada"]
+                self.assertTrue(
+                    len(rem_q) == 0 or rem_q[0].extracao == "nao_verificada",
+                    f"{label} unexpectedly verified",
+                )
+
+        # 5. Python gen_lean validation rejects missing, tampered, duplicate-key, or cross-record cat_alvo_ementa
+        em_dict = asdict(rem_by_target[t_ementa.urn])
+        missing_em = json.loads(json.dumps(em_dict))
+        missing_em["evidencias"] = [
+            e for e in missing_em["evidencias"] if e["papel"] != "cat_alvo_ementa"
+        ]
+        with self.assertRaises(ValueError):
+            _render_module("Wave2MissingEmenta", [missing_em])
+
+        tampered_em = json.loads(json.dumps(em_dict))
+        for ev in tampered_em["evidencias"]:
+            if ev["papel"] == "cat_alvo_ementa":
+                ev["trecho_exato"] = '"ementa":"Outra ementa qualquer."'
+                ev["fim"] = ev["inicio"] + len(ev["trecho_exato"])
+        with self.assertRaises(ValueError):
+            _render_module("Wave2TamperedEmenta", [tampered_em])
+
+        dup_key_em = json.loads(json.dumps(em_dict))
+        for ev in dup_key_em["evidencias"]:
+            if ev["papel"] == "cat_alvo_ementa":
+                ev["trecho_exato"] = (
+                    '"ementa":"Errada",'
+                    '"ementa":"Institui o Código de Posturas do Município."'
+                )
+                ev["fim"] = ev["inicio"] + len(ev["trecho_exato"])
+        with self.assertRaises(ValueError):
+            _render_module("Wave2DupKeyEmenta", [dup_key_em])
+
+        cross_rec_em = json.loads(json.dumps(em_dict))
+        for ev in cross_rec_em["evidencias"]:
+            if ev["papel"] == "cat_alvo_ementa":
+                ev["source_id"] = int(ev["source_id"]) + 999
+        with self.assertRaises(ValueError):
+            _render_module("Wave2CrossRecEmenta", [cross_rec_em])
+
+        # 6. Malformed punctuation (double/bare comma) and year 0000 fail closed
+        for bad_malformed in (
+            "Ficam revogadas a Lei nº 10/2010,, a Lei nº 20/2011.",
+            "Ficam revogadas, a Lei nº 10/2010.",
+            "Esta Lei entra em vigor em 1º de janeiro de 0000, revogada a Lei nº 10/2010.",
+            "Fica revogada a Lei nº 10, de 1º de janeiro de 0000.",
+        ):
+            with self.subTest(malformed=bad_malformed):
+                self.assertIsNone(decode_repeal_clause_norms_strict(bad_malformed))
+
+        # 7. Post-signature historical transcription (without ANEXO header) cannot become a verified repeal
+        t_sig = _make_meta(8401, "LO", "10", "2010-01-10")
+        c_sig = _make_meta(8402, "LO", "15", "2011-01-10")
+        r_sig = _make_meta(8403, "LO", "25", "2012-01-10")
+        ach_sig, _ = _run_fixture(
+            [
+                (t_sig, "Art. 1º Norma alvo.\n"),
+                (c_sig, "Art. 1º Nos termos da Lei nº 10/2010.\n"),
+                (
+                    r_sig,
+                    "Art. 1º Disposição administrativa.\n"
+                    "Art. 2º Esta Lei entra em vigor na data de sua publicação.\n"
+                    "Gabinete do Prefeito do Município, 10 de janeiro de 2012.\n"
+                    "TRANSCRIÇÃO HISTÓRICA\n"
+                    "Art. 5º Ficam revogadas a Lei nº 10/2010 e a Lei nº 20/2011.\n",
+                ),
+            ]
+        )
+        rem_sig = [a for a in ach_sig if a.categoria == "remissao_norma_revogada"]
+        self.assertTrue(
+            len(rem_sig) == 0 or all(a.extracao == "nao_verificada" for a in rem_sig)
+        )
+
+        # 8. art. 0 repeal must never enter revogada_norma in CorpusContext
+        from scripts.analyzers.context import build_corpus_context
+
+        t_zero = _make_meta(8501, "LO", "10", "2010-01-10")
+        r_zero = _make_meta(8502, "LO", "30", "2012-01-10")
+        txt_t_zero = "Art. 1º Norma alvo.\n"
+        txt_r_zero = "Art. 1º Fica revogado o art. 0 da Lei nº 10/2010.\n"
+        ctx_zero = build_corpus_context(
+            [t_zero, r_zero],
+            {
+                t_zero.urn: parse_norma_text(txt_t_zero),
+                r_zero.urn: parse_norma_text(txt_r_zero),
+            },
+            as_of_date=20250101,
+        )
+        self.assertNotIn(t_zero.urn, ctx_zero.revogada_norma)
+        self.assertNotIn(t_zero.urn, ctx_zero.revogada_norma_eventos)
 
 
 if __name__ == "__main__":

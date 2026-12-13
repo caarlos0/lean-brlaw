@@ -1,8 +1,8 @@
 {
   "normas_no_catalogo": 5543,
   "normas_com_texto": 5200,
-  "normas_revogadas_detectadas": 173,
-  "total_achados": 1735,
+  "normas_revogadas_detectadas": 170,
+  "total_achados": 1734,
   "por_categoria": {
     "revogacao_duplicada": 1,
     "salto_numeracao_inciso": 115,
@@ -24,7 +24,7 @@
     "anterioridade_e_irretroatividade_tributaria": 19,
     "paragrafo_duplicado": 1,
     "numeracao_duplicada": 7,
-    "remissao_norma_revogada": 107,
+    "remissao_norma_revogada": 106,
     "vigencia_anterior_sancao": 5,
     "credito_adicional_sem_fonte_ou_ilimitado": 16,
     "remissao_futura": 2,
@@ -32,8 +32,8 @@
     "despesa_pessoal_periodo_eleitoral_lrf": 11
   },
   "por_extracao": {
-    "nao_verificada": 107,
-    "verificada_no_kernel": 1628
+    "nao_verificada": 62,
+    "verificada_no_kernel": 1672
   },
   "data_corte": 49860604,
   "revogadas": {
@@ -90,7 +90,6 @@
     "15698": "Cabeçalho oficial",
     "15691": "Cabeçalho oficial",
     "15682": "Cabeçalho oficial",
-    "15679": "Cabeçalho oficial",
     "15649": "Cabeçalho oficial",
     "15666": "Cabeçalho oficial",
     "15550": "Cabeçalho oficial",
@@ -155,9 +154,7 @@
     "14474": "Cabeçalho oficial",
     "14466": "Cabeçalho oficial",
     "14477": "Cabeçalho oficial",
-    "14456": "Cabeçalho oficial",
     "14455": "Cabeçalho oficial",
-    "14432": "Cabeçalho oficial",
     "13805": "Cabeçalho oficial",
     "13801": "Cabeçalho oficial",
     "13646": "Cabeçalho oficial",
@@ -362,9 +359,9 @@
         "em_andamento": false,
         "normas_catalogo": 418,
         "normas_com_texto": 413,
-        "normas_afetadas": 96,
-        "achados": 162,
-        "achados_por_100_normas": 38.8,
+        "normas_afetadas": 95,
+        "achados": 161,
+        "achados_por_100_normas": 38.5,
         "por_categoria": {
           "alinea_duplicada": 1,
           "anexo_normativo_ausente": 4,
@@ -378,7 +375,7 @@
           "paragrafo_unico_com_numerado": 3,
           "paragrafo_unico_numerado": 4,
           "publicacao_anterior_sancao": 5,
-          "remissao_norma_revogada": 12,
+          "remissao_norma_revogada": 11,
           "revogacao_duplicada": 1,
           "salto_numeracao_alinea": 4,
           "salto_numeracao_artigo": 17,
@@ -388,7 +385,7 @@
         },
         "por_grau": {
           "certo": 66,
-          "provavel": 96
+          "provavel": 95
         }
       },
       {
@@ -718,8 +715,8 @@
     "reconciliacao": {
       "normas_catalogo_total": 5543,
       "normas_com_texto_total": 5203,
-      "normas_afetadas_total": 721,
-      "achados_total": 1735,
+      "normas_afetadas_total": 720,
+      "achados_total": 1734,
       "achados_nao_vinculados": 0
     }
   },
