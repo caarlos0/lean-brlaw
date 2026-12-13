@@ -48,6 +48,7 @@ _EVIDENCE_FAMILY = {
     "prazo_vencido_na_publicacao": "Valores",
     "numeral_extenso_divergente": "Valores",
     "credito_adicional_soma_incorreta": "Valores",
+    "credito_adicional_sem_fonte_ou_ilimitado": "Valores",
     "multa_faixa_invertida": "Valores",
     "multa_faixas_incompativeis": "Valores",
     "palavra_repetida": "Valores",
@@ -66,9 +67,7 @@ _EVIDENCE_FAMILY = {
 }
 VERIFIED_CATEGORIES = frozenset(_EVIDENCE_FAMILY) | {"quorum_insuficiente"}
 
-_RULE_ONLY_FAMILY = {
-    "credito_adicional_sem_fonte_ou_ilimitado": "Valores",
-}
+_RULE_ONLY_FAMILY: dict[str, str] = {}
 
 
 def _validate_item_evidence(item: dict) -> tuple[str, list[dict]]:

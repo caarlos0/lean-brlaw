@@ -56,6 +56,8 @@ _CHUNKABLE_EVIDENCE_ROLES = frozenset(
         "texto_completo_alvo",
         "cabecalho_alvo_prefixo",
         "bloco_credito",
+        "credito_autorizacao",
+        "credito_fonte",
         "fecho_norma",
         "clausula_multa_1",
         "clausula_multa_2",

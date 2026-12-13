@@ -260,7 +260,18 @@ def _extract_theorems(source: str) -> list[tuple[int, str, str]]:
     return theorems
 
 
-def _is_valid_achados_proof(proof_body: str) -> bool:
+_CREDITO_STEPS_PROOF_RE = re.compile(
+    r"^BrLaw\.Evidencia\.creditoAdicionalPositivo_of_steps "
+    r"([A-Za-z0-9_]+)_hcat \1_hauth \1_hfonte$"
+)
+
+
+def _is_valid_achados_proof(
+    proof_body: str,
+    *,
+    theorem_name: str | None = None,
+    direct_kernel_theorems: set[str] | None = None,
+) -> bool:
     """Check that a generated theorem in BrLaw/Achados proves by `decide +kernel`."""
     normalized = " ".join(proof_body.split())
     if normalized == "by decide +kernel":
@@ -281,6 +292,14 @@ def _is_valid_achados_proof(proof_body: str) -> bool:
         and normalized.endswith("(by decide +kernel)")
     ):
         return True
+    m = _CREDITO_STEPS_PROOF_RE.fullmatch(normalized)
+    if m and theorem_name is not None and direct_kernel_theorems is not None:
+        base = m.group(1)
+        if base == theorem_name and all(
+            f"{base}_{suffix}" in direct_kernel_theorems
+            for suffix in ("hcat", "hauth", "hfonte")
+        ):
+            return True
     return False
 
 
@@ -421,9 +440,19 @@ class TestLeanTrustworthinessInvariants(unittest.TestCase):
         violations: list[str] = []
         for shard in shard_files:
             content = shard.read_text(encoding="utf-8")
-            for lineno, name, proof in _extract_theorems(content):
+            extracted = _extract_theorems(content)
+            direct_kernel = {
+                name
+                for _, name, proof in extracted
+                if " ".join(proof.split()) == "by decide +kernel"
+            }
+            for lineno, name, proof in extracted:
                 theorem_count += 1
-                if not _is_valid_achados_proof(proof):
+                if not _is_valid_achados_proof(
+                    proof,
+                    theorem_name=name,
+                    direct_kernel_theorems=direct_kernel,
+                ):
                     rel = shard.relative_to(REPO_ROOT)
                     violations.append(f"{rel}:{lineno}: theorem {name} proof={proof!r}")
         self.assertGreater(theorem_count, 0)
@@ -438,11 +467,28 @@ private theorem ok_part : True :=
 theorem ok_chunked : True := by
   have hScan := chain
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes hScan (by decide +kernel)
+private theorem ok_cred_steps_hcat : True := by decide +kernel
+private theorem ok_cred_steps_hauth : True := by decide +kernel
+private theorem ok_cred_steps_hfonte : True := by decide +kernel
+theorem ok_cred_steps : True :=
+  BrLaw.Evidencia.creditoAdicionalPositivo_of_steps ok_cred_steps_hcat ok_cred_steps_hauth ok_cred_steps_hfonte
 """
         extracted = _extract_theorems(valid_src)
-        self.assertEqual(len(extracted), 4)
+        self.assertEqual(len(extracted), 8)
+        direct_kernel = {
+            name
+            for _, name, proof in extracted
+            if " ".join(proof.split()) == "by decide +kernel"
+        }
         for _, name, proof in extracted:
-            self.assertTrue(_is_valid_achados_proof(proof), f"{name} should pass")
+            self.assertTrue(
+                _is_valid_achados_proof(
+                    proof,
+                    theorem_name=name,
+                    direct_kernel_theorems=direct_kernel,
+                ),
+                f"{name} should pass",
+            )
 
         for bad_proof in (
             "by decide",
@@ -450,11 +496,17 @@ theorem ok_chunked : True := by
             "by simp",
             "by native_decide",
             "by sorry",
+            "BrLaw.Evidencia.creditoAdicionalPositivo_of_steps (by sorry) (by sorry) (by sorry)",
+            "BrLaw.Evidencia.creditoAdicionalPositivo_of_steps other_hcat other_hauth other_hfonte",
             "rfl",
             "",
         ):
             self.assertFalse(
-                _is_valid_achados_proof(bad_proof),
+                _is_valid_achados_proof(
+                    bad_proof,
+                    theorem_name="ok_cred_steps",
+                    direct_kernel_theorems=direct_kernel,
+                ),
                 f"{bad_proof!r} must be rejected",
             )
 

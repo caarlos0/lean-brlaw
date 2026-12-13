@@ -16,7 +16,8 @@ import BrLaw.Achados.Mcr_clausula_revogacao_generica01
 import BrLaw.Achados.Mcr_clausula_revogacao_generica10
 import BrLaw.Achados.Mcr_clausula_revogacao_generica11
 import BrLaw.Achados.Mcr_comando_alterador_divergente
-import BrLaw.Achados.Mcr_credito_adicional_sem_fonte_ou_ilimitado
+import BrLaw.Achados.Mcr_credito_adicional_sem_fonte_ou_ilimitado0
+import BrLaw.Achados.Mcr_credito_adicional_sem_fonte_ou_ilimitado1
 import BrLaw.Achados.Mcr_data_impossivel
 import BrLaw.Achados.Mcr_delegacao_decreto_reserva_legal
 import BrLaw.Achados.Mcr_despesa_pessoal_periodo_eleitoral_lrf

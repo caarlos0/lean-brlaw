@@ -1290,6 +1290,182 @@ class TestLeanKernelFixtures(unittest.TestCase):
                         f"Tampered VinculacaoSalarioMinimoConfere ({mut_name}) unexpectedly compiled",
                     )
 
+    def test_verified_credito_adicional_positivo_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify CreditoAdicionalPositivoExtraidoConfere positive and tampered fixtures under Lean",
+        )
+        padding = "3.3.90.30.0000 - Material de Consumo para Secretaria Municipal de Educacao R$ 10.000,00\n"
+        cases = [
+            (
+                "shortfall_steps",
+                _make_meta(
+                    9401,
+                    "LO",
+                    "9401",
+                    "2002-10-30",
+                    data_publicacao="2002-10-31",
+                    ementa="Abre crédito adicional especial.",
+                ),
+                "Art. 2º Fica o Prefeito autorizado a abrir um Crédito Adicional Especial no valor de R$ 100.000,00:\n"
+                + padding * 5
+                + "3.3.90.39.0000 - Servicos de Terceiros para Secretaria Municipal de Saude R$ 50.000,00\n"
+                "Art. 3º Servirá de recurso para a cobertura do Crédito Adicional Especial de que trata o Artigo anterior, "
+                "na forma do art. 43, § 1º, inciso III, da Lei Federal nº 4.320/1964, a redução parcial das seguintes dotações:\n"
+                + padding
+                * 4
+                + "3.3.90.39.0000 - Servicos de Terceiros para Secretaria Municipal de Saude R$ 40.000,00\n"
+                "Art. 4º Esta Lei entra em vigor na data de sua publicação.\n",
+                [
+                    (
+                        "tampered_coverage",
+                        [
+                            (
+                                "(.coberturaInsuficiente .brl 10000000 8000000)",
+                                "(.coberturaInsuficiente .brl 10000000 7900000)",
+                            )
+                        ],
+                    ),
+                    (
+                        "loa_ementa",
+                        [
+                            (
+                                "Abre crédito adicional especial.",
+                                "Estima a receita e fixa a despesa do Município para 2003.",
+                            )
+                        ],
+                    ),
+                ],
+            ),
+            (
+                "delegacao_cr",
+                _make_meta(
+                    9402,
+                    "LO",
+                    "9402",
+                    "1973-07-14",
+                    data_publicacao="1973-07-15",
+                    ementa="Abre crédito adicional especial.",
+                ),
+                "Art. 2º Fica o Chefe do Poder Executivo autorizado a abrir um Crédito Adicional Especial "
+                "até o limite de Cr$ 60.000,00 (sessenta mil cruzeiros).\n"
+                "Art. 3º O Prefeito indicará através de Decreto a redução de dotação orçamentária "
+                "até o valor mencionado no artigo anterior.\n",
+                [
+                    (
+                        "tampered_currency",
+                        [
+                            (
+                                "(.delegacaoDecretoComTeto .cr 6000000)",
+                                "(.delegacaoDecretoComTeto .brl 6000000)",
+                            )
+                        ],
+                    ),
+                    (
+                        "post_era_date",
+                        [
+                            (
+                                '\\"data\\":\\"1973-07-14\\"',
+                                '\\"data\\":\\"2002-07-14\\"',
+                            )
+                        ],
+                    ),
+                ],
+            ),
+            (
+                "dotacao_generica",
+                _make_meta(
+                    9403,
+                    "LO",
+                    "9403",
+                    "1992-05-22",
+                    data_publicacao="1992-05-23",
+                    ementa="Autoriza abertura de crédito adicional especial.",
+                ),
+                "Art. 3º Fica autorizado o Executivo Municipal a abrir o crédito adicional especial "
+                "para atender as despesas decorrentes da presente Lei.\n"
+                "Parágrafo único. Os recursos para a cobertura do crédito adicional especial serão "
+                "advindos de dotações da Secretaria Municipal de Indústria e Comércio.\n",
+                [
+                    (
+                        "conflicting_credit_type",
+                        [
+                            (
+                                "cobertura do crédito adicional especial",
+                                "cobertura do crédito adicional suplementar",
+                            )
+                        ],
+                    ),
+                    (
+                        "negated_generic_source",
+                        [
+                            (
+                                "serão advindos de dotações",
+                                "não serão advindos de dotações",
+                            ),
+                            ("fim := 289", "fim := 293"),
+                        ],
+                    ),
+                ],
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, meta, text, mutations in cases:
+                with self.subTest(credito_positivo=name):
+                    achados, _ = _run_fixture([(meta, text)])
+                    hits = [
+                        a
+                        for a in achados
+                        if a.categoria == "credito_adicional_sem_fonte_ou_ilimitado"
+                    ]
+                    self.assertEqual(len(hits), 1)
+                    finding = hits[0]
+                    self.assertEqual(finding.extracao, "verificada_no_kernel")
+                    finding.id = f"CP-{name}"
+                    finding.teorema = f"cp_{name}"
+                    content, count = _render_module(
+                        f"CredPos_{name}", [asdict(finding)]
+                    )
+                    self.assertEqual(count, 1)
+                    self.assertIn(
+                        "BrLaw.Evidencia.CreditoAdicionalPositivoExtraidoConfere",
+                        content,
+                    )
+                    good_file = Path(tmp) / f"cp_{name}_good.lean"
+                    good_file.write_text(content, encoding="utf-8")
+                    ok = subprocess.run(
+                        [lake, "env", "lean", str(good_file)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(ok.returncode, 0, ok.stdout + "\n" + ok.stderr)
+
+                    for mut_name, repls in mutations:
+                        with self.subTest(credito_mutation=f"{name}:{mut_name}"):
+                            mut_code = content
+                            for old_tok, new_tok in repls:
+                                updated = mut_code.replace(old_tok, new_tok)
+                                self.assertNotEqual(
+                                    updated,
+                                    mut_code,
+                                    f"Token {old_tok!r} not found in {name}",
+                                )
+                                mut_code = updated
+                            mut_file = Path(tmp) / f"cp_{name}_{mut_name}.lean"
+                            mut_file.write_text(mut_code, encoding="utf-8")
+                            bad = subprocess.run(
+                                [lake, "env", "lean", str(mut_file)],
+                                cwd=REPO_ROOT,
+                                capture_output=True,
+                                text=True,
+                            )
+                            self.assertNotEqual(
+                                bad.returncode,
+                                0,
+                                f"Tampered CreditoAdicionalPositivoExtraidoConfere ({name}:{mut_name}) unexpectedly compiled",
+                            )
+
     def test_anterioridade_tributaria_tampering_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(
             self,

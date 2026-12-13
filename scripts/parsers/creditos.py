@@ -13,6 +13,1602 @@ RE_COV_ART_REF_GROUP = re.compile(
     re.IGNORECASE,
 )
 
+_CRED_CHAR_FOLD: dict[str, str] = {
+    **dict.fromkeys("AÁÀÂÃÄáàâãä", "a"),
+    "B": "b",
+    **dict.fromkeys("CÇç", "c"),
+    "D": "d",
+    **dict.fromkeys("EÉÈÊËéèêë", "e"),
+    "F": "f",
+    "G": "g",
+    "H": "h",
+    **dict.fromkeys("IÍÌÎÏíìîï", "i"),
+    "J": "j",
+    "K": "k",
+    "L": "l",
+    "M": "m",
+    "N": "n",
+    **dict.fromkeys("OÓÒÔÕÖóòôõö", "o"),
+    "P": "p",
+    "Q": "q",
+    "R": "r",
+    "S": "s",
+    "T": "t",
+    **dict.fromkeys("UÚÙÛÜúùûü", "u"),
+    "V": "v",
+    "W": "w",
+    "X": "x",
+    "Y": "y",
+    "Z": "z",
+}
+
+_RE_TRAILING_VERIFIED_STOP = re.compile(
+    r"(?:\(\s*segue\b|gabinete\s+do\s+(?:prefeito|presidente)|esta\s+lei\s+entr(?:a|ar[áa])\s+em\s+vig|apt\.?\s*\d)",
+    re.IGNORECASE,
+)
+
+
+def _fold_char_cred(c: str) -> str:
+    return _CRED_CHAR_FOLD.get(c, c)
+
+
+def _is_letter_cred(c: str) -> bool:
+    f = _fold_char_cred(c)
+    return "a" <= f <= "z"
+
+
+def _is_digit_ascii(c: str) -> bool:
+    return "0" <= c <= "9"
+
+
+def _is_alnum_cred(c: str) -> bool:
+    return _is_letter_cred(c) or _is_digit_ascii(c)
+
+
+def _is_horiz_space_cred(c: str) -> bool:
+    return c in (" ", "\t", "\r", "\u00a0")
+
+
+def _strip_horiz_cred(s: str) -> str:
+    return s.strip(" \t\r\u00a0")
+
+
+def _tokenize_cred_chars(s: str) -> list[tuple[str, str]]:
+    """Tokenize identically to `BrLaw.Evidencia.tokenizarCharsMulta`."""
+    toks: list[tuple[str, str]] = []
+    mode = "idle"
+    buf: list[str] = []
+
+    def _flush() -> None:
+        nonlocal mode, buf
+        if mode == "word":
+            toks.append(("word", "".join(buf)))
+        elif mode == "num":
+            toks.append(("num", "".join(buf)))
+        elif mode == "num_dot":
+            toks.append(("num", "".join(buf)))
+            toks.append(("sym", "."))
+        mode = "idle"
+        buf = []
+
+    for c in s:
+        folded = _fold_char_cred(c)
+        is_space = c in (" ", "\t", "\n", "\r", "\u00a0")
+        is_digit = "0" <= c <= "9"
+        is_letter = "a" <= folded <= "z"
+        if mode == "num_dot":
+            if is_digit:
+                buf.append(".")
+                buf.append(c)
+                mode = "num"
+                continue
+            _flush()
+        elif mode == "num":
+            if is_digit:
+                buf.append(c)
+                continue
+            if c == ".":
+                mode = "num_dot"
+                continue
+            _flush()
+        elif mode == "word":
+            if is_letter:
+                buf.append(folded)
+                continue
+            _flush()
+
+        if is_space:
+            continue
+        if is_digit:
+            mode = "num"
+            buf = [c]
+        elif is_letter:
+            mode = "word"
+            buf = [folded]
+        else:
+            toks.append(("sym", c))
+    _flush()
+    return toks
+
+
+def _split_lines_cred(s: str) -> list[str]:
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in s.split("\n")]
+
+
+def _deshifenizar_linhas_cred(linhas: list[str]) -> list[str]:
+    out: list[str] = []
+    i = 0
+    while i < len(linhas):
+        cur = linhas[i]
+        while i + 1 < len(linhas):
+            a_trim = cur.rstrip(" \t\r\u00a0")
+            b_trim = linhas[i + 1].lstrip(" \t\r\u00a0")
+            if (
+                len(a_trim) >= 2
+                and a_trim[-1] == "-"
+                and _is_letter_cred(a_trim[-2])
+                and b_trim
+                and _is_letter_cred(b_trim[0])
+                and b_trim[0] == b_trim[0].lower()
+            ):
+                cur = a_trim[:-1] + b_trim
+                i += 1
+            else:
+                break
+        out.append(cur)
+        i += 1
+    return out
+
+
+def _tokenizar_linhas_cred(linhas: list[str]) -> list[tuple[str, str]]:
+    return _tokenize_cred_chars(" ".join(_deshifenizar_linhas_cred(linhas)))
+
+
+def _texto_eh_loa_ou_orcamento(s: str) -> bool:
+    ts = _tokenize_cred_chars(s)
+    if not ts:
+        return True
+    for i in range(len(ts)):
+        t0 = ts[i]
+        t1 = ts[i + 1] if i + 1 < len(ts) else None
+        t2 = ts[i + 2] if i + 2 < len(ts) else None
+        if t0 in (("word", "loa"), ("word", "ldo"), ("word", "ppa")):
+            return True
+        if (t0, t1) in (
+            (("word", "lei"), ("word", "orcamentaria")),
+            (("word", "orcamento"), ("word", "anual")),
+            (("word", "orcamento"), ("word", "geral")),
+            (("word", "diretrizes"), ("word", "orcamentarias")),
+            (("word", "plano"), ("word", "plurianual")),
+        ):
+            return True
+        if (t0, t1, t2) in (
+            (("word", "estima"), ("word", "a"), ("word", "receita")),
+            (("word", "fixa"), ("word", "a"), ("word", "despesa")),
+        ):
+            return True
+    return False
+
+
+def _decode_grouped_int_cred(raw_int: str, exige_agrupamento4: bool) -> int | None:
+    if not raw_int:
+        return None
+    if "." in raw_int:
+        parts = raw_int.split(".")
+        if len(parts) < 2:
+            return None
+        if not (1 <= len(parts[0]) <= 3 and parts[0].isascii() and parts[0].isdigit()):
+            return None
+        for grp in parts[1:]:
+            if not (len(grp) == 3 and grp.isascii() and grp.isdigit()):
+                return None
+        return int("".join(parts))
+    if not (raw_int.isascii() and raw_int.isdigit()):
+        return None
+    if exige_agrupamento4 and len(raw_int) > 3:
+        return None
+    return int(raw_int)
+
+
+def _decode_scaled_value_cred(num_str: str, obrigatorio2: bool) -> int | None:
+    parts = num_str.split(",")
+    if len(parts) == 1:
+        if obrigatorio2:
+            return None
+        int_val = _decode_grouped_int_cred(parts[0], exige_agrupamento4=True)
+        return None if int_val is None else int_val * 100
+    if len(parts) == 2:
+        int_val = _decode_grouped_int_cred(parts[0], exige_agrupamento4=True)
+        frac = parts[1]
+        if int_val is None or not (frac.isascii() and frac.isdigit()):
+            return None
+        if obrigatorio2:
+            if len(frac) != 2:
+                return None
+            return int_val * 100 + int(frac)
+        if len(frac) == 1:
+            return int_val * 100 + int(frac) * 10
+        if len(frac) == 2:
+            return int_val * 100 + int(frac)
+        return None
+    return None
+
+
+def _moeda_compativel_com_data(moeda: str, data_opt: int | None, centavos: int) -> bool:
+    if data_opt is None:
+        return False
+    d = data_opt
+    if moeda == "BRL":
+        return d >= 19940701
+    if moeda == "Cr$":
+        in_era = (
+            (19421101 <= d < 19670213)
+            or (19700515 <= d < 19860228)
+            or (19900316 <= d < 19930801)
+        )
+        no_centavos = 19840816 <= d < 19860228
+        return in_era and not (no_centavos and centavos % 100 != 0)
+    if moeda == "Cz$":
+        return 19860228 <= d < 19890116
+    if moeda == "NCz$":
+        return 19890116 <= d < 19900316
+    if moeda == "NCr$":
+        return 19670213 <= d < 19700515
+    if moeda == "CR$":
+        return 19930801 <= d < 19940701
+    return False
+
+
+def _parentese_corrobora_cruzeiro(tail: str) -> bool:
+    idx = 0
+    limit = min(len(tail), 12)
+    while idx < limit:
+        c = tail[idx]
+        if c == "(":
+            break
+        if c in (" ", "\t", "\n", "\r", "\u00a0", "-", ".", "|"):
+            idx += 1
+        else:
+            return False
+    else:
+        return False
+    close_idx = idx + 1
+    end_limit = min(len(tail), close_idx + 180)
+    while close_idx < end_limit:
+        c = tail[close_idx]
+        if c == ")":
+            inner = tail[idx + 1 : close_idx]
+            ts = _tokenize_cred_chars(inner)
+            tem_cruz = any(
+                t in (("word", "cruzeiro"), ("word", "cruzeiros")) for t in ts
+            )
+            tem_conc = any(
+                t
+                in (
+                    ("word", "novo"),
+                    ("word", "novos"),
+                    ("word", "real"),
+                    ("word", "reais"),
+                    ("word", "cruzado"),
+                    ("word", "cruzados"),
+                    ("word", "ufm"),
+                    ("word", "ufir"),
+                    ("sym", "%"),
+                )
+                for t in ts
+            ) or any(
+                ts[k : k + 2] == [("word", "por"), ("word", "cento")]
+                for k in range(len(ts) - 1)
+            )
+            return tem_cruz and not tem_conc
+        if c == "(":
+            return False
+        close_idx += 1
+    return False
+
+
+def _cauda_monetaria_proibida(tail: str) -> bool:
+    if not tail:
+        return False
+    c0 = tail[0]
+    if _is_alnum_cred(c0) or c0 in ("%", ","):
+        return True
+    ts = _tokenize_cred_chars(tail[:32])
+    if not ts:
+        return False
+    if ts[0] == ("sym", "%"):
+        return True
+    if ts[:2] in (
+        [("word", "por"), ("word", "cento")],
+        [("word", "salario"), ("word", "minimo")],
+        [("word", "salarios"), ("word", "minimos")],
+    ):
+        return True
+    if ts[0][0] == "word" and ts[0][1] in (
+        "mil",
+        "milhao",
+        "milhoes",
+        "bilhao",
+        "bilhoes",
+        "ufm",
+        "ufir",
+        "btn",
+        "sm",
+    ):
+        return True
+    return False
+
+
+def _ler_literal_monetario(s: str, pos: int) -> tuple[int, int] | None:
+    n = len(s)
+    while pos < n and _is_horiz_space_cred(s[pos]):
+        pos += 1
+    start = pos
+    while pos < n and (_is_digit_ascii(s[pos]) or s[pos] in (".", ",")):
+        pos += 1
+    raw = s[start:pos]
+    if len(raw) >= 4 and raw[-1] == "." and raw[-4] == "," and raw[-3:-1].isdigit():
+        raw = raw[:-1]
+        pos -= 1
+    if not raw:
+        return None
+    val = _decode_scaled_value_cred(raw, obrigatorio2="," in raw)
+    if val is None or val == 0 or _cauda_monetaria_proibida(s[pos:]):
+        return None
+    return val, pos
+
+
+def _escanear_valores_monetarios_cred(
+    s: str, data_opt: int | None
+) -> list[tuple[str, int]] | None:
+    """Mirror `BrLaw.Evidencia.escanearValoresMonetarios` (fail-closed)."""
+    out: list[tuple[str, int]] = []
+    i = 0
+    n = len(s)
+    prev_alnum = False
+    while i < n:
+        c = s[i]
+        if c == "R" and i + 1 < n and s[i + 1] == "$":
+            if prev_alnum:
+                i += 1
+                prev_alnum = True
+                continue
+            parsed = _ler_literal_monetario(s, i + 2)
+            if parsed is None:
+                return None
+            v, nxt = parsed
+            if not _moeda_compativel_com_data("BRL", data_opt, v):
+                return None
+            out.append(("BRL", v))
+            i = nxt
+            prev_alnum = False
+            continue
+        if c == "C" and not prev_alnum:
+            if s.startswith("Cr$", i):
+                parsed = _ler_literal_monetario(s, i + 3)
+                if parsed is None:
+                    return None
+                v, nxt = parsed
+                if not _moeda_compativel_com_data("Cr$", data_opt, v):
+                    return None
+                out.append(("Cr$", v))
+                i = nxt
+                prev_alnum = False
+                continue
+            if s.startswith("CR$", i):
+                parsed = _ler_literal_monetario(s, i + 3)
+                if parsed is None:
+                    return None
+                v, nxt = parsed
+                if not _moeda_compativel_com_data("CR$", data_opt, v):
+                    return None
+                out.append(("CR$", v))
+                i = nxt
+                prev_alnum = False
+                continue
+            if s.startswith("Cz$", i):
+                parsed = _ler_literal_monetario(s, i + 3)
+                if parsed is None:
+                    return None
+                v, nxt = parsed
+                if not _moeda_compativel_com_data("Cz$", data_opt, v):
+                    return None
+                out.append(("Cz$", v))
+                i = nxt
+                prev_alnum = False
+                continue
+            if i + 2 < n and s[i + 1] == "f" and _is_horiz_space_cred(s[i + 2]):
+                j = i + 3
+                while j < n and _is_horiz_space_cred(s[j]):
+                    j += 1
+                if j < n and _is_digit_ascii(s[j]):
+                    parsed = _ler_literal_monetario(s, i + 3)
+                    if parsed is None:
+                        return None
+                    v, nxt = parsed
+                    if not (
+                        _moeda_compativel_com_data("Cr$", data_opt, v)
+                        and _parentese_corrobora_cruzeiro(s[nxt:])
+                    ):
+                        return None
+                    out.append(("Cr$", v))
+                    i = nxt
+                    prev_alnum = False
+                    continue
+        if c == "N" and not prev_alnum:
+            if s.startswith("NCz$", i):
+                parsed = _ler_literal_monetario(s, i + 4)
+                if parsed is None:
+                    return None
+                v, nxt = parsed
+                if not _moeda_compativel_com_data("NCz$", data_opt, v):
+                    return None
+                out.append(("NCz$", v))
+                i = nxt
+                prev_alnum = False
+                continue
+            if s.startswith("NCr$", i):
+                parsed = _ler_literal_monetario(s, i + 4)
+                if parsed is None:
+                    return None
+                v, nxt = parsed
+                if not _moeda_compativel_com_data("NCr$", data_opt, v):
+                    return None
+                out.append(("NCr$", v))
+                i = nxt
+                prev_alnum = False
+                continue
+        if c == "(" and s.startswith("(r$", i):
+            parsed = _ler_literal_monetario(s, i + 3)
+            if parsed is None:
+                return None
+            v, nxt = parsed
+            if not (
+                _moeda_compativel_com_data("Cr$", data_opt, v)
+                and _parentese_corrobora_cruzeiro(s[nxt:])
+            ):
+                return None
+            out.append(("Cr$", v))
+            i = nxt
+            prev_alnum = False
+            continue
+        if c == "$":
+            return None
+        prev_alnum = _is_alnum_cred(c)
+        i += 1
+    return out
+
+
+def _pular_ordinal_multa(ts: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    if not ts:
+        return ts
+    if ts[0] in (("sym", "º"), ("sym", "°"), ("word", "o")):
+        return ts[1:]
+    return ts
+
+
+def _prefixo_ocr_cabecalho_valido(pre: str) -> bool:
+    if len(pre) > 12:
+        return False
+    for c in pre:
+        if _is_digit_ascii(c) or c in ('"', "“", "”", "'", "‘", "’"):
+            return False
+    for kind, val in _tokenize_cred_chars(pre):
+        if kind == "num":
+            return False
+        if kind == "word" and len(val) > 2:
+            return False
+    return True
+
+
+def _eh_citacao_artigo_pos_cabecalho(ts: list[tuple[str, str]]) -> bool:
+    if ts[:2] in (
+        [("sym", ","), ("word", "inciso")],
+        [("sym", ","), ("word", "paragrafo")],
+        [("sym", ","), ("sym", "§")],
+        [("word", "da"), ("word", "lei")],
+        [("word", "desta"), ("word", "lei")],
+        [("word", "do"), ("word", "decreto")],
+    ):
+        return True
+    if ts[:3] == [("sym", ","), ("word", "da"), ("word", "lei")]:
+        return True
+    return False
+
+
+def _tentar_cabecalho_aqui(rest: str) -> tuple[str, int] | None:
+    ts = _tokenize_cred_chars(rest[:48])
+    num_str: str | None = None
+    after: list[tuple[str, str]] = []
+    if len(ts) >= 2 and ts[0] == ("word", "artigo") and ts[1][0] == "num":
+        num_str, after = ts[1][1], ts[2:]
+    elif (
+        len(ts) >= 3
+        and ts[0] == ("word", "art")
+        and ts[1] in (("sym", "."), ("sym", ","))
+        and ts[2][0] == "num"
+    ):
+        num_str, after = ts[2][1], ts[3:]
+    elif (
+        len(ts) >= 2
+        and ts[0] in (("word", "art"), ("word", "arte"))
+        and ts[1][0] == "num"
+    ):
+        num_str, after = ts[1][1], ts[2:]
+    elif len(ts) >= 2 and ts[0] == ("word", "paragrafo") and ts[1] == ("word", "unico"):
+        rem = ts[2:]
+        if rem and rem[0] in (
+            ("word", "do"),
+            ("word", "da"),
+            ("word", "deste"),
+            ("sym", ","),
+        ):
+            return None
+        return ("paragrafo_unico", 0)
+    if num_str is not None:
+        if 1 <= len(num_str) <= 4 and num_str.isascii() and num_str.isdigit():
+            n = int(num_str)
+            if n > 0 and not _eh_citacao_artigo_pos_cabecalho(
+                _pular_ordinal_multa(after)
+            ):
+                return ("artigo", n)
+    return None
+
+
+def _classify_credito_heading_line(linha: str) -> tuple[str, int]:
+    """Mirror `BrLaw.Evidencia.classificarCabecalhoLinha`."""
+    trimmed = _strip_horiz_cred(linha)
+    for i, c in enumerate(trimmed):
+        at_boundary = i == 0 or not _is_alnum_cred(trimmed[i - 1])
+        cl = _fold_char_cred(c)
+        if (
+            at_boundary
+            and cl in ("a", "p")
+            and _prefixo_ocr_cabecalho_valido(trimmed[:i])
+        ):
+            cab = _tentar_cabecalho_aqui(trimmed[i:])
+            if cab is not None:
+                return cab
+            if i >= 12:
+                return ("outro", 0)
+        elif i >= 12 or _is_digit_ascii(c):
+            return ("outro", 0)
+    return ("outro", 0)
+
+
+def _linha_comeca_com_tabela_dotacao(linha: str) -> bool:
+    ts = _tokenize_cred_chars(_strip_horiz_cred(linha)[:24])
+    if len(ts) < 2 or ts[0][0] != "num":
+        return False
+    n1 = ts[0][1]
+    if ts[1] in (("sym", "-"), ("sym", "–"), ("sym", "—")):
+        return "." in n1
+    if ts[1][0] == "word":
+        return len(n1.split(".")) >= 3
+    return False
+
+
+def _classificar_codigo_dotacao_economica(num_str: str) -> str:
+    parts = num_str.split(".")
+    if len(parts) < 4:
+        return "sem"
+    p1, p2, p3, p4 = parts[0], parts[1], parts[2], parts[3]
+    if len(p1) == 1 and p1 in ("3", "4") and len(p2) == 1 and p2.isdigit():
+        g3_ok = len(p3) == 2 and p3.isascii() and p3.isdigit()
+        g4_ok = len(p4) == 2 and p4.isascii() and p4.isdigit()
+        rest_ok = all(
+            len(g) in (2, 4) and g.isascii() and g.isdigit() for g in parts[4:]
+        )
+        if not (g3_ok and g4_ok and rest_ok):
+            return "invalido"
+        if p4 == "00":
+            return "invalido"
+        return "folha"
+    return "sem"
+
+
+def _status_dotacao_em_tokens(ts: list[tuple[str, str]]) -> str:
+    acc = "sem"
+    for kind, val in ts:
+        if kind == "num":
+            st = _classificar_codigo_dotacao_economica(val)
+            if st == "invalido":
+                return "invalido"
+            if st == "folha":
+                acc = "folha"
+    return acc
+
+
+def _clausula_tem_marcador_inativo(ts: list[tuple[str, str]]) -> bool:
+    for i, tok in enumerate(ts):
+        if tok in (
+            ("word", "revogado"),
+            ("word", "revogada"),
+            ("word", "revogados"),
+            ("word", "revogadas"),
+            ("word", "vetado"),
+            ("word", "vetada"),
+            ("word", "suprimido"),
+            ("word", "suprimida"),
+            ("word", "anulado"),
+            ("word", "anulada"),
+        ):
+            return True
+        if ts[i : i + 2] == [("word", "sem"), ("word", "efeito")]:
+            return True
+        if ts[i : i + 2] in (
+            [("word", "redacao"), ("word", "dada")],
+            [("word", "nova"), ("word", "redacao")],
+        ):
+            return True
+        if ts[i : i + 3] in (
+            [("word", "passa"), ("word", "a"), ("word", "vigorar")],
+            [("word", "passam"), ("word", "a"), ("word", "vigorar")],
+        ):
+            return True
+    return False
+
+
+def _tem_aspas_de_citacao(linhas: list[str]) -> bool:
+    tem_reta = False
+    tem_abre = False
+    tem_fecha = False
+    for ln in linhas:
+        if '"' in ln:
+            tem_reta = True
+        if "“" in ln:
+            tem_abre = True
+        if "”" in ln:
+            tem_fecha = True
+    return tem_reta or (tem_abre and tem_fecha)
+
+
+def _tem_marcador_inativo_ou_aspas(
+    linhas: list[str], ts: list[tuple[str, str]]
+) -> bool:
+    return _clausula_tem_marcador_inativo(ts) or _tem_aspas_de_citacao(linhas)
+
+
+def _tem_proibicao_ou_condicao_cred(ts: list[tuple[str, str]]) -> bool:
+    for i, tok in enumerate(ts):
+        if tok in (
+            ("word", "vedado"),
+            ("word", "vedada"),
+            ("word", "vedados"),
+            ("word", "vedadas"),
+            ("word", "proibido"),
+            ("word", "proibida"),
+            ("word", "proibidos"),
+            ("word", "proibidas"),
+        ):
+            return True
+        if ts[i : i + 2] in (
+            [("word", "nao"), ("word", "podera")],
+            [("word", "nao"), ("word", "poderao")],
+            [("word", "nao"), ("word", "fica")],
+            [("word", "nao"), ("word", "ficam")],
+            [("word", "nao"), ("word", "autorizado")],
+            [("word", "nao"), ("word", "autorizada")],
+            [("word", "nao"), ("word", "indicara")],
+            [("word", "nao"), ("word", "servira")],
+            [("word", "nao"), ("word", "servirao")],
+            [("word", "nao"), ("word", "correra")],
+            [("word", "nao"), ("word", "correrao")],
+            [("word", "nao"), ("word", "abrir")],
+            [("word", "somente"), ("word", "podera")],
+            [("word", "so"), ("word", "podera")],
+        ):
+            return True
+        if ts[i : i + 3] in (
+            [("word", "depende"), ("word", "de"), ("word", "previa")],
+            [("word", "sem"), ("word", "previa"), ("word", "autorizacao")],
+        ):
+            return True
+    return False
+
+
+def _tem_negacao_antes_de_credito(ts: list[tuple[str, str]]) -> bool:
+    for kind, val in ts:
+        if kind == "word" and val == "nao":
+            return True
+        if kind == "word" and val in ("credito", "creditos", "oredito", "eredito"):
+            return False
+    return False
+
+
+def _tem_negacao_na_fonte(ts: list[tuple[str, str]]) -> bool:
+    return _tem_proibicao_ou_condicao_cred(ts) or any(
+        tok == ("word", "nao") for tok in ts
+    )
+
+
+def _tem_extraordinario_cred(ts: list[tuple[str, str]]) -> bool:
+    for i, tok in enumerate(ts):
+        if tok in (
+            ("word", "extraordinario"),
+            ("word", "extraordinaria"),
+            ("word", "extraordinarios"),
+            ("word", "extraordinarias"),
+            ("word", "guerra"),
+        ):
+            return True
+        if ts[i : i + 2] in (
+            [("word", "calamidade"), ("word", "publica")],
+            [("word", "comocao"), ("word", "interna")],
+        ):
+            return True
+    return False
+
+
+def _tem_limite_loa_na_autorizacao(ts: list[tuple[str, str]]) -> bool:
+    for i, tok in enumerate(ts):
+        if tok == ("sym", "%"):
+            return True
+        if ts[i : i + 2] in (
+            [("word", "lei"), ("word", "orcamentaria")],
+            [("word", "da"), ("word", "loa")],
+            [("word", "despesa"), ("word", "fixada")],
+            [("word", "orcamento"), ("word", "vigente")],
+            [("word", "por"), ("word", "cento")],
+        ):
+            return True
+    return False
+
+
+def _casar_tipo_credito_em_tokens(ts: list[tuple[str, str]]) -> str | None:
+    if (
+        len(ts) >= 3
+        and ts[0][0] == "word"
+        and ts[1][0] == "word"
+        and ts[2][0] == "word"
+    ):
+        w1, w2, w3 = ts[0][1], ts[1][1], ts[2][1]
+        if w1 in ("credito", "creditos", "oredito", "eredito") and w2 in (
+            "adicional",
+            "adicionais",
+        ):
+            if w3 in ("especial", "especiais"):
+                return "especial"
+            if w3 in ("suplementar", "suplementares"):
+                return "suplementar"
+            return None
+    if len(ts) >= 2 and ts[0][0] == "word" and ts[1][0] == "word":
+        w1, w2 = ts[0][1], ts[1][1]
+        if w1 in ("credito", "creditos"):
+            if w2 in ("especial", "especiais"):
+                return "especial"
+            if w2 in ("suplementar", "suplementares"):
+                return "suplementar"
+    return None
+
+
+def _encontrar_autorizacoes_credito(ts: list[tuple[str, str]]) -> list[str]:
+    found: list[str] = []
+    n = len(ts)
+
+    def _find_cred(start: int, fuel: int) -> str | None:
+        end = min(n, start + fuel)
+        for k in range(start, end):
+            tipo = _casar_tipo_credito_em_tokens(ts[k:])
+            if tipo is not None:
+                return tipo
+        return None
+
+    def _find_a_abrir(start: int, fuel: int) -> int | None:
+        end = min(n, start + fuel)
+        for k in range(start, end):
+            if ts[k : k + 2] == [("word", "a"), ("word", "abrir")]:
+                return k + 2
+        return None
+
+    i = 0
+    while i < n:
+        if ts[i] in (("word", "autorizado"), ("word", "autorizada")):
+            after = _find_a_abrir(i + 1, 8)
+            if after is not None:
+                tipo = _find_cred(after, 18)
+                if tipo is not None:
+                    found.append(tipo)
+        elif ts[i : i + 2] == [("word", "auto"), ("word", "rizado")]:
+            after = _find_a_abrir(i + 2, 8)
+            if after is not None:
+                tipo = _find_cred(after, 18)
+                if tipo is not None:
+                    found.append(tipo)
+        elif ts[i : i + 2] in (
+            [("word", "fica"), ("word", "aberto")],
+            [("word", "ficam"), ("word", "abertos")],
+        ):
+            tipo = _find_cred(i + 2, 10)
+            if tipo is not None:
+                found.append(tipo)
+        i += 1
+    return found
+
+
+def _dividir_na_frase_credito(s: str) -> tuple[str, str] | None:
+    for i, c in enumerate(s):
+        at_boundary = i == 0 or not _is_alnum_cred(s[i - 1])
+        cl = _fold_char_cred(c)
+        if at_boundary and cl in ("c", "o", "e"):
+            if (
+                _casar_tipo_credito_em_tokens(_tokenize_cred_chars(s[i : i + 45]))
+                is not None
+            ):
+                return s[:i], s[i:]
+    return None
+
+
+def _tem_referencia_valor_cruzado(ts: list[tuple[str, str]]) -> bool:
+    for i in range(len(ts)):
+        if ts[i : i + 2] in (
+            [("word", "valor"), ("word", "mencionado")],
+            [("word", "valor"), ("word", "acima")],
+            [("word", "valor"), ("word", "referido")],
+            [("word", "mesmo"), ("word", "valor")],
+            [("word", "igual"), ("word", "valor")],
+            [("word", "conforme"), ("word", "anexo")],
+            [("word", "conforme"), ("word", "tabela")],
+            [("word", "valor"), ("word", "constante")],
+        ):
+            return True
+        if ts[i : i + 3] in (
+            [("word", "valor"), ("word", "do"), ("word", "art")],
+            [("word", "valor"), ("word", "do"), ("word", "artigo")],
+        ):
+            return True
+    return False
+
+
+def _linha_tem_decimal_sem_moeda(ts: list[tuple[str, str]]) -> bool:
+    for i in range(len(ts) - 2):
+        if (
+            ts[i][0] == "num"
+            and ts[i + 1] == ("sym", ",")
+            and ts[i + 2][0] == "num"
+            and len(ts[i + 2][1]) == 2
+            and ts[i + 2][1].isascii()
+            and ts[i + 2][1].isdigit()
+        ):
+            return True
+    return False
+
+
+def _somar_tabela_monetaria_cred(
+    linhas: list[str],
+    moeda_esperada: str,
+    data_opt: int | None,
+    exigir_codigo_folha: bool,
+) -> int | None:
+    folhas: list[int] = []
+    total_opt: int | None = None
+    tem_com_codigo = False
+    tem_sem_codigo = False
+    for ln in linhas:
+        vals = _escanear_valores_monetarios_cred(ln, data_opt)
+        if vals is None:
+            return None
+        if not vals:
+            ts_empty = _tokenize_cred_chars(ln)
+            if _status_dotacao_em_tokens(
+                ts_empty
+            ) == "folha" or _linha_tem_decimal_sem_moeda(ts_empty):
+                return None
+            continue
+        if len(vals) != 1:
+            return None
+        m, v = vals[0]
+        if m != moeda_esperada:
+            return None
+        ts = _tokenize_cred_chars(ln)
+        if any(t == ("word", "subtotal") for t in ts):
+            return None
+        if any(t == ("word", "total") for t in ts):
+            if total_opt is not None:
+                return None
+            total_opt = v
+        else:
+            if total_opt is not None:
+                return None
+            st = _status_dotacao_em_tokens(ts)
+            if st == "invalido":
+                return None
+            if st == "folha":
+                tem_com_codigo = True
+            else:
+                tem_sem_codigo = True
+            folhas.append(v)
+    if not folhas:
+        return None
+    if exigir_codigo_folha and tem_com_codigo and tem_sem_codigo:
+        return None
+    soma = sum(folhas)
+    if soma <= 0:
+        return None
+    if total_opt is not None and total_opt != soma:
+        return None
+    return soma
+
+
+def _pular_proprio_cabecalho_tokens(
+    ts: list[tuple[str, str]],
+) -> list[tuple[str, str]]:
+    if len(ts) >= 2 and ts[0] == ("word", "artigo") and ts[1][0] == "num":
+        return _pular_ordinal_multa(ts[2:])
+    if (
+        len(ts) >= 3
+        and ts[0] == ("word", "art")
+        and ts[1] in (("sym", "."), ("sym", ","))
+        and ts[2][0] == "num"
+    ):
+        return _pular_ordinal_multa(ts[3:])
+    if (
+        len(ts) >= 2
+        and ts[0] in (("word", "art"), ("word", "arte"))
+        and ts[1][0] == "num"
+    ):
+        return _pular_ordinal_multa(ts[2:])
+    if len(ts) >= 2 and ts[0] == ("word", "paragrafo") and ts[1] == ("word", "unico"):
+        return ts[2:]
+    for off in range(1, min(7, len(ts))):
+        sub = ts[off:]
+        if (
+            len(sub) >= 2
+            and sub[0] == ("word", "paragrafo")
+            and sub[1] == ("word", "unico")
+        ):
+            return sub[2:]
+        if len(sub) >= 2 and sub[0] == ("word", "artigo") and sub[1][0] == "num":
+            return _pular_ordinal_multa(sub[2:])
+        if (
+            len(sub) >= 3
+            and sub[0] == ("word", "art")
+            and sub[1] == ("sym", ".")
+            and sub[2][0] == "num"
+        ):
+            return _pular_ordinal_multa(sub[3:])
+        if (
+            len(sub) >= 2
+            and sub[0] in (("word", "art"), ("word", "arte"))
+            and sub[1][0] == "num"
+        ):
+            return _pular_ordinal_multa(sub[2:])
+    return ts
+
+
+def _referencias_artigo_internas(ts: list[tuple[str, str]]) -> list[int]:
+    refs: list[int] = []
+    n = len(ts)
+
+    def _tail_eh_lei_externa(start: int) -> bool:
+        end = min(n, start + 10)
+        for k in range(start, end):
+            if ts[k : k + 2] in (
+                [("word", "da"), ("word", "lei")],
+                [("word", "lei"), ("word", "federal")],
+            ):
+                return True
+            if ts[k] in (("num", "4.320"), ("word", "constituicao")):
+                return True
+            if ts[k] == ("word", "4"):
+                return False
+        return False
+
+    i = 0
+    while i < n:
+        num_str: str | None = None
+        after_idx = i + 1
+        if i + 1 < n and ts[i] == ("word", "artigo") and ts[i + 1][0] == "num":
+            num_str, after_idx = ts[i + 1][1], i + 2
+        elif (
+            i + 2 < n
+            and ts[i] == ("word", "art")
+            and ts[i + 1] == ("sym", ".")
+            and ts[i + 2][0] == "num"
+        ):
+            num_str, after_idx = ts[i + 2][1], i + 3
+        elif i + 1 < n and ts[i] == ("word", "art") and ts[i + 1][0] == "num":
+            num_str, after_idx = ts[i + 1][1], i + 2
+        if num_str is not None:
+            if not _tail_eh_lei_externa(after_idx):
+                if 1 <= len(num_str) <= 4 and num_str.isascii() and num_str.isdigit():
+                    refs.append(int(num_str))
+            i = after_idx
+        else:
+            i += 1
+    return refs
+
+
+def _tem_referencia_artigo_anterior(ts: list[tuple[str, str]]) -> bool:
+    for i in range(len(ts)):
+        if ts[i : i + 2] in (
+            [("word", "artigo"), ("word", "anterior")],
+            [("word", "artigo"), ("word", "anteriore")],
+            [("word", "art"), ("word", "anterior")],
+        ):
+            return True
+        if ts[i : i + 3] in (
+            [("word", "art"), ("sym", "."), ("word", "anterior")],
+            [("word", "art"), ("sym", "."), ("word", "anteriore")],
+        ):
+            return True
+    return False
+
+
+def _tem_cobertura_conjunta_plural(ts: list[tuple[str, str]]) -> bool:
+    for i in range(len(ts) - 1):
+        if ts[i : i + 2] in (
+            [("word", "dos"), ("word", "creditos")],
+            [("word", "os"), ("word", "arts")],
+            [("word", "nos"), ("word", "arts")],
+            [("word", "dos"), ("word", "arts")],
+            [("word", "os"), ("word", "artigos")],
+            [("word", "nos"), ("word", "artigos")],
+            [("word", "dos"), ("word", "artigos")],
+        ):
+            return True
+    return False
+
+
+def _validar_vinculo_adjacente_fonte(
+    art_num: int,
+    tipo_auth: str,
+    cab_kind: str,
+    sem_cab: list[tuple[str, str]],
+) -> bool:
+    if _tem_cobertura_conjunta_plural(sem_cab):
+        return False
+    tem_esp = any(k == "word" and w in ("especial", "especiais") for k, w in sem_cab)
+    tem_sup = any(
+        k == "word" and w in ("suplementar", "suplementares") for k, w in sem_cab
+    )
+    if tem_esp and tem_sup:
+        return False
+    if tipo_auth == "especial" and tem_sup:
+        return False
+    if tipo_auth == "suplementar" and tem_esp:
+        return False
+    refs = _referencias_artigo_internas(sem_cab)
+    if cab_kind == "paragrafo_unico":
+        return all(r == art_num for r in refs)
+    if cab_kind == "artigo":
+        if _tem_referencia_artigo_anterior(sem_cab):
+            return all(r == art_num for r in refs)
+        return bool(refs) and all(r == art_num for r in refs)
+    return False
+
+
+def _tem_frase_delegacao_decreto(ts: list[tuple[str, str]]) -> bool:
+    verbos = {
+        "indicara",
+        "definira",
+        "especificara",
+        "estabelecera",
+        "fixara",
+        "determinara",
+        "apontara",
+    }
+    preps = {"de", "por", "mediante", "em", "via"}
+    objs = {
+        "reducao",
+        "anulacao",
+        "dotacao",
+        "dotacoes",
+        "recursos",
+        "fontes",
+        "cobertura",
+    }
+    negado = 0
+    n = len(ts)
+    for i, (kind, val) in enumerate(ts):
+        if kind == "word" and val in ("nao", "vedado", "proibido"):
+            negado = 4
+            continue
+        if negado == 0 and kind == "word" and val in verbos:
+            apos_dec: int | None = None
+            for j in range(i + 1, min(n - 1, i + 9)):
+                if (
+                    ts[j][0] == "word"
+                    and ts[j][1] in preps
+                    and ts[j + 1] == ("word", "decreto")
+                ):
+                    apos_dec = j + 2
+                    break
+            if apos_dec is not None:
+                for k in range(apos_dec, min(n, apos_dec + 8)):
+                    if ts[k][0] == "word" and ts[k][1] in objs:
+                        return True
+        if negado > 0:
+            negado -= 1
+    return False
+
+
+def _tem_frase_dotacao_generica(ts: list[tuple[str, str]]) -> bool:
+    tem_gatilho = False
+    tem_dotacao = False
+    for i in range(len(ts)):
+        if ts[i : i + 2] in (
+            [("word", "recursos"), ("word", "para")],
+            [("word", "cobertura"), ("word", "do")],
+            [("word", "coberto"), ("word", "com")],
+            [("word", "atendido"), ("word", "com")],
+            [("word", "atendidos"), ("word", "com")],
+            [("word", "advindos"), ("word", "de")],
+            [("word", "advindo"), ("word", "de")],
+            [("word", "oriundos"), ("word", "de")],
+            [("word", "provenientes"), ("word", "de")],
+        ) or ts[i : i + 3] in (
+            [("word", "servira"), ("word", "de"), ("word", "recurso")],
+            [("word", "servirao"), ("word", "de"), ("word", "recurso")],
+            [("word", "servirao"), ("word", "de"), ("word", "recursos")],
+            [("word", "correra"), ("word", "por"), ("word", "conta")],
+            [("word", "correrao"), ("word", "por"), ("word", "conta")],
+        ):
+            tem_gatilho = True
+        if ts[i : i + 2] in (
+            [("word", "dotacao"), ("word", "orcamentaria")],
+            [("word", "dotacoes"), ("word", "orcamentarias")],
+            [("word", "dotacao"), ("word", "propria")],
+            [("word", "dotacoes"), ("word", "proprias")],
+            [("word", "dotacoes"), ("word", "da")],
+            [("word", "dotacoes"), ("word", "do")],
+            [("word", "dotacoes"), ("word", "de")],
+            [("word", "dotacao"), ("word", "da")],
+            [("word", "dotacao"), ("word", "do")],
+            [("word", "dotacao"), ("word", "de")],
+            [("word", "dotacoes"), ("word", "vigentes")],
+            [("word", "dotacoes"), ("word", "consignadas")],
+            [("word", "verbas"), ("word", "proprias")],
+            [("word", "recursos"), ("word", "proprios")],
+        ):
+            tem_dotacao = True
+    return tem_gatilho and tem_dotacao
+
+
+def _tem_modalidade_art43(ts: list[tuple[str, str]]) -> tuple[bool, bool, bool, bool]:
+    tem_anul = any(
+        t in (("word", "anulacao"), ("word", "reducao")) for t in ts
+    ) and any(
+        t
+        in (
+            ("word", "dotacao"),
+            ("word", "dotacoes"),
+            ("word", "verba"),
+            ("word", "verbas"),
+        )
+        for t in ts
+    )
+    tem_sup = any(
+        ts[i : i + 2] == [("word", "superavit"), ("word", "financeiro")]
+        for i in range(len(ts) - 1)
+    )
+    tem_exc = any(
+        ts[i : i + 3] == [("word", "excesso"), ("word", "de"), ("word", "arrecadacao")]
+        for i in range(len(ts) - 2)
+    )
+    tem_op = any(
+        ts[i : i + 3]
+        in (
+            [("word", "operacao"), ("word", "de"), ("word", "credito")],
+            [("word", "operacoes"), ("word", "de"), ("word", "credito")],
+        )
+        for i in range(len(ts) - 2)
+    )
+    return tem_anul, tem_sup, tem_exc, tem_op
+
+
+def _tem_fonte_extra_nao_quantificada(ts: list[tuple[str, str]]) -> bool:
+    for i, tok in enumerate(ts):
+        if tok in (
+            ("word", "complementado"),
+            ("word", "remanescente"),
+            ("word", "subtotal"),
+        ):
+            return True
+        if ts[i : i + 2] in (
+            [("word", "por"), ("word", "decreto")],
+            [("word", "mediante"), ("word", "decreto")],
+            [("word", "de"), ("word", "decreto")],
+            [("word", "outras"), ("word", "fontes")],
+            [("word", "outros"), ("word", "recursos")],
+            [("word", "alem"), ("word", "de")],
+            [("word", "alem"), ("word", "dos")],
+            [("word", "alem"), ("word", "das")],
+            [("word", "recursos"), ("word", "proprios")],
+            [("word", "bem"), ("word", "como")],
+        ):
+            return True
+        if ts[i : i + 3] in (
+            [("word", "a"), ("word", "ser"), ("word", "definido")],
+            [("word", "a"), ("word", "serem"), ("word", "definidos")],
+        ):
+            return True
+    return False
+
+
+def _tem_mencao_art43_ou_decreto_estrito(ts: list[tuple[str, str]]) -> bool:
+    a, s, e, o = _tem_modalidade_art43(ts)
+    if a or s or e or o:
+        return True
+    if any(
+        t in (("word", "decreto"), ("word", "anulacao"), ("word", "reducao"))
+        for t in ts
+    ):
+        return True
+    for i in range(len(ts)):
+        if ts[i] == ("num", "4.320"):
+            return True
+        if ts[i : i + 2] == [("word", "artigo"), ("num", "43")]:
+            return True
+        if ts[i : i + 3] == [("word", "art"), ("sym", "."), ("num", "43")]:
+            return True
+    return False
+
+
+def decode_credito_positivo_strict(
+    *,
+    tipo_sigla: str,
+    ementa: str,
+    data_sancao_yyyymmdd: int | None,
+    auth_text: str,
+    fonte_text: str,
+    auth_snapshot: str,
+    auth_sha256: str,
+    auth_inicio: int,
+    auth_fim: int,
+    fonte_snapshot: str,
+    fonte_sha256: str,
+    fonte_inicio: int,
+    fonte_fim: int,
+    expected_fonte: str,
+    expected_teto_centavos: int | None,
+    expected_cobertura_centavos: int | None,
+) -> dict[str, object] | None:
+    """Strict 1:1 Python mirror of `BrLaw.Evidencia.checkCreditoAdicionalPositivo`.
+
+    Returns verified fields (`artigo`, `moeda`, `teto_centavos`, `cobertura_centavos`,
+    `fonte`, `obs_kind`) or `None` when any fail-closed kernel requirement fails.
+    """
+    if tipo_sigla == "LOM" or _texto_eh_loa_ou_orcamento(ementa):
+        return None
+    if not auth_sha256 or not fonte_sha256:
+        return None
+    if auth_snapshot != fonte_snapshot or auth_sha256 != fonte_sha256:
+        return None
+    if not (
+        auth_inicio < auth_fim
+        and auth_fim == fonte_inicio
+        and fonte_inicio < fonte_fim
+        and len(auth_text) == auth_fim - auth_inicio
+        and len(fonte_text) == fonte_fim - fonte_inicio
+    ):
+        return None
+
+    auth_lines = [ln for ln in _split_lines_cred(auth_text) if _strip_horiz_cred(ln)]
+    if not auth_lines:
+        return None
+    cab_auth_kind, art_num = _classify_credito_heading_line(auth_lines[0])
+    if cab_auth_kind != "artigo" or art_num <= 0:
+        return None
+    if any(_classify_credito_heading_line(ln)[0] != "outro" for ln in auth_lines[1:]):
+        return None
+
+    caput_lines: list[str] = []
+    tabela_lines: list[str] = []
+    for idx_ln, ln in enumerate(auth_lines):
+        if idx_ln > 0 and _linha_comeca_com_tabela_dotacao(ln):
+            tabela_lines = auth_lines[idx_ln:]
+            break
+        caput_lines.append(ln)
+
+    caput_toks = _tokenizar_linhas_cred(caput_lines)
+    if (
+        _tem_marcador_inativo_ou_aspas(auth_lines, caput_toks)
+        or _tem_proibicao_ou_condicao_cred(caput_toks)
+        or _tem_negacao_antes_de_credito(caput_toks)
+        or _tem_extraordinario_cred(caput_toks)
+        or _tem_limite_loa_na_autorizacao(caput_toks)
+    ):
+        return None
+    tem_esp = any(k == "word" and w in ("especial", "especiais") for k, w in caput_toks)
+    tem_sup = any(
+        k == "word" and w in ("suplementar", "suplementares") for k, w in caput_toks
+    )
+    if tem_esp and tem_sup:
+        return None
+    auths = _encontrar_autorizacoes_credito(caput_toks)
+    if len(auths) != 1:
+        return None
+    tipo_auth = auths[0]
+
+    caput_joined = " ".join(_deshifenizar_linhas_cred(caput_lines))
+    split_cred = _dividir_na_frase_credito(caput_joined)
+    if split_cred is None:
+        return None
+    antes_cred, a_partir_cred = split_cred
+    vals_antes = _escanear_valores_monetarios_cred(antes_cred, data_sancao_yyyymmdd)
+    vals_depois = _escanear_valores_monetarios_cred(a_partir_cred, data_sancao_yyyymmdd)
+    if vals_antes != [] or vals_depois is None:
+        return None
+
+    limite_kind: str
+    moeda_teto: str | None = None
+    teto_decod: int | None = None
+    if len(vals_depois) == 1:
+        moeda_teto, teto_decod = vals_depois[0]
+        if tabela_lines:
+            soma_tab = _somar_tabela_monetaria_cred(
+                tabela_lines, moeda_teto, data_sancao_yyyymmdd, True
+            )
+            if soma_tab != teto_decod:
+                return None
+        limite_kind = "monetario"
+    elif len(vals_depois) == 0:
+        if tabela_lines:
+            return None
+        limite_kind = (
+            "referencia_cruzada"
+            if _tem_referencia_valor_cruzado(caput_toks)
+            else "desconhecido"
+        )
+    else:
+        return None
+
+    fonte_lines = [ln for ln in _split_lines_cred(fonte_text) if _strip_horiz_cred(ln)]
+    if not fonte_lines:
+        return None
+    cab_fonte_kind, _ = _classify_credito_heading_line(fonte_lines[0])
+    if cab_fonte_kind == "outro":
+        return None
+
+    if expected_fonte == "art43Especificada":
+        if (
+            limite_kind != "monetario"
+            or moeda_teto is None
+            or teto_decod is None
+            or expected_teto_centavos != teto_decod
+            or expected_cobertura_centavos is None
+            or not (0 < expected_cobertura_centavos < teto_decod)
+        ):
+            return None
+        if len(fonte_lines) < 2:
+            return None
+        if _classify_credito_heading_line(fonte_lines[-1])[0] != "artigo":
+            return None
+        corpo_lines = fonte_lines[:-1]
+        if any(
+            _classify_credito_heading_line(ln)[0] != "outro" for ln in corpo_lines[1:]
+        ):
+            return None
+        corpo_toks = _tokenizar_linhas_cred(corpo_lines)
+        sem_cab = _pular_proprio_cabecalho_tokens(corpo_toks)
+        if (
+            _tem_marcador_inativo_ou_aspas(corpo_lines, corpo_toks)
+            or _tem_negacao_na_fonte(sem_cab)
+            or not _validar_vinculo_adjacente_fonte(
+                art_num, tipo_auth, cab_fonte_kind, sem_cab
+            )
+            or _tem_fonte_extra_nao_quantificada(sem_cab)
+        ):
+            return None
+        a, s, e, o = _tem_modalidade_art43(sem_cab)
+        if sum((a, s, e, o)) != 1:
+            return None
+        soma_cob = _somar_tabela_monetaria_cred(
+            corpo_lines, moeda_teto, data_sancao_yyyymmdd, True
+        )
+        if soma_cob != expected_cobertura_centavos:
+            return None
+        return {
+            "artigo": art_num * 100,
+            "art_num": art_num,
+            "tipo_credito": tipo_auth,
+            "limite_kind": limite_kind,
+            "data_sancao": data_sancao_yyyymmdd,
+            "moeda": moeda_teto,
+            "teto_centavos": teto_decod,
+            "cobertura_centavos": soma_cob,
+            "fonte": "art43Especificada",
+            "obs_kind": "coberturaInsuficiente",
+        }
+
+    if expected_fonte == "delegadaDecreto":
+        if (
+            limite_kind != "monetario"
+            or moeda_teto is None
+            or teto_decod is None
+            or expected_teto_centavos != teto_decod
+            or expected_cobertura_centavos is not None
+        ):
+            return None
+        if any(
+            _classify_credito_heading_line(ln)[0] != "outro" for ln in fonte_lines[1:]
+        ):
+            return None
+        corpo_toks = _tokenizar_linhas_cred(fonte_lines)
+        sem_cab = _pular_proprio_cabecalho_tokens(corpo_toks)
+        _, s, e, o = _tem_modalidade_art43(sem_cab)
+        tem_codigo = _status_dotacao_em_tokens(corpo_toks) != "sem"
+        if (
+            _tem_marcador_inativo_ou_aspas(fonte_lines, corpo_toks)
+            or _tem_negacao_na_fonte(sem_cab)
+            or not _validar_vinculo_adjacente_fonte(
+                art_num, tipo_auth, cab_fonte_kind, sem_cab
+            )
+            or not _tem_frase_delegacao_decreto(sem_cab)
+            or s
+            or e
+            or o
+            or tem_codigo
+        ):
+            return None
+        if (
+            _escanear_valores_monetarios_cred(
+                " ".join(fonte_lines), data_sancao_yyyymmdd
+            )
+            != []
+        ):
+            return None
+        return {
+            "artigo": art_num * 100,
+            "art_num": art_num,
+            "tipo_credito": tipo_auth,
+            "limite_kind": limite_kind,
+            "data_sancao": data_sancao_yyyymmdd,
+            "moeda": moeda_teto,
+            "teto_centavos": teto_decod,
+            "cobertura_centavos": None,
+            "fonte": "delegadaDecreto",
+            "obs_kind": "delegacaoDecretoComTeto",
+        }
+
+    if expected_fonte == "dotacaoGenerica":
+        if expected_cobertura_centavos is not None:
+            return None
+        if expected_teto_centavos is not None:
+            if (
+                limite_kind != "monetario"
+                or moeda_teto is None
+                or teto_decod != expected_teto_centavos
+            ):
+                return None
+        else:
+            if limite_kind != "desconhecido":
+                return None
+        if any(
+            _classify_credito_heading_line(ln)[0] != "outro" for ln in fonte_lines[1:]
+        ):
+            return None
+        corpo_toks = _tokenizar_linhas_cred(fonte_lines)
+        sem_cab = _pular_proprio_cabecalho_tokens(corpo_toks)
+        tem_codigo = _status_dotacao_em_tokens(corpo_toks) != "sem"
+        if (
+            _tem_marcador_inativo_ou_aspas(fonte_lines, corpo_toks)
+            or _tem_negacao_na_fonte(sem_cab)
+            or not _validar_vinculo_adjacente_fonte(
+                art_num, tipo_auth, cab_fonte_kind, sem_cab
+            )
+            or not _tem_frase_dotacao_generica(sem_cab)
+            or _tem_mencao_art43_ou_decreto_estrito(sem_cab)
+            or tem_codigo
+        ):
+            return None
+        if (
+            _escanear_valores_monetarios_cred(
+                " ".join(fonte_lines), data_sancao_yyyymmdd
+            )
+            != []
+        ):
+            return None
+        return {
+            "artigo": art_num * 100,
+            "art_num": art_num,
+            "tipo_credito": tipo_auth,
+            "limite_kind": limite_kind,
+            "data_sancao": data_sancao_yyyymmdd,
+            "moeda": moeda_teto,
+            "teto_centavos": teto_decod,
+            "cobertura_centavos": None,
+            "fonte": "dotacaoGenerica",
+            "obs_kind": "dotacaoGenericaObservada",
+        }
+
+    return None
+
+
+def _find_verified_credito_spans(
+    text: str,
+    body_text: str,
+    line_starts: list[int],
+    auth_offset: int,
+    expected_fonte: str,
+) -> tuple[TextSpan, TextSpan, int] | None:
+    """Locate strict contiguous `(credito_autorizacao, credito_fonte)` spans for kernel verification."""
+    from scripts.parse_norma import _make_span
+
+    if expected_fonte not in (
+        "art43Especificada",
+        "delegadaDecreto",
+        "dotacaoGenerica",
+    ):
+        return None
+
+    # Compute exact (start, end, content) for every line in body_text.
+    raw_lines: list[tuple[int, int, str]] = []
+    pos = 0
+    for chunk in body_text.splitlines(keepends=True):
+        end = pos + len(chunk)
+        content = chunk.rstrip("\r\n")
+        raw_lines.append((pos, end, content))
+        pos = end
+    if not raw_lines:
+        return None
+
+    headings = [_classify_credito_heading_line(content) for _, _, content in raw_lines]
+
+    # Find line containing auth_offset.
+    auth_line_idx = 0
+    for idx, (st, en, _) in enumerate(raw_lines):
+        if st <= auth_offset < en:
+            auth_line_idx = idx
+            break
+    else:
+        auth_line_idx = len(raw_lines) - 1
+
+    # Walk backwards to the immediately enclosing `artigo` heading (no intervening headings).
+    i_auth: int | None = None
+    art_num = 0
+    for idx in range(auth_line_idx, -1, -1):
+        kind, num = headings[idx]
+        if kind == "artigo":
+            i_auth = idx
+            art_num = num
+            break
+        if kind != "outro":
+            return None
+    if i_auth is None or art_num <= 0:
+        return None
+
+    # Find immediately following clause heading (`artigo` or `paragrafo_unico`).
+    i_fonte: int | None = None
+    for idx in range(i_auth + 1, len(raw_lines)):
+        if headings[idx][0] != "outro":
+            i_fonte = idx
+            break
+    if i_fonte is None:
+        return None
+
+    # Find next clause heading after i_fonte (closing boundary).
+    i_next: int | None = None
+    for idx in range(i_fonte + 1, len(raw_lines)):
+        if headings[idx][0] != "outro":
+            i_next = idx
+            break
+
+    auth_start = raw_lines[i_auth][0]
+    fonte_start = raw_lines[i_fonte][0]
+
+    if expected_fonte == "art43Especificada":
+        if i_next is None or headings[i_next][0] != "artigo":
+            return None
+        fonte_end = raw_lines[i_next][1]
+    else:
+        if i_next is not None:
+            fonte_end = raw_lines[i_next][0]
+        else:
+            fonte_end = len(body_text)
+            for idx in range(i_fonte + 1, len(raw_lines)):
+                if _RE_TRAILING_VERIFIED_STOP.search(raw_lines[idx][2]):
+                    fonte_end = raw_lines[idx][0]
+                    break
+
+    if not (auth_start < fonte_start < fonte_end):
+        return None
+
+    auth_span = _make_span(text, line_starts, auth_start, fonte_start)
+    fonte_span = _make_span(text, line_starts, fonte_start, fonte_end)
+    return auth_span, fonte_span, art_num * 100
+
 
 def _extract_clean_coverage_centavos(cov_block: str) -> int | None:
     """Return verified coverage total in centavos from an Art. 3º coverage block, or None if
@@ -351,6 +1947,9 @@ def _extract_creditos_adicionais_legais(
         if dot_pos != -1:
             auth_end = dot_pos + 1
         auth_span = _make_span(text, line_starts, art_start, auth_end)
+        verified_spans = _find_verified_credito_spans(
+            text, body_text, line_starts, m.start(), fonte
+        )
         seen_articles.add(artigo)
         results.append(
             ParsedCreditoLegal(
@@ -364,6 +1963,15 @@ def _extract_creditos_adicionais_legais(
                 snippet=_snippet(body_text, art_start, auth_end),
                 auth_span=auth_span,
                 fonte_span=fonte_span,
+                verified_auth_span=(
+                    verified_spans[0] if verified_spans is not None else None
+                ),
+                verified_fonte_span=(
+                    verified_spans[1] if verified_spans is not None else None
+                ),
+                verified_artigo=(
+                    verified_spans[2] if verified_spans is not None else None
+                ),
             )
         )
 

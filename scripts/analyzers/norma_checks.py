@@ -14,6 +14,7 @@ from scripts.analyze import (
     catalog_field_evidence,
     catalog_record_evidence,
     decode_catalog_date_field_strict,
+    decode_credito_positivo_strict,
     decode_deadline_strict,
     decode_delegation_clause_strict,
     decode_fixed_vigencia_clause_strict,
@@ -626,6 +627,127 @@ def analyze_norma_budget_and_numerals(
     # 1g-bis. Budget credit legality (CF/88 art. 167, V and VII; Lei 4.320/1964 art. 43, § 1º)
     if meta.tipo_sigla != "LOM" and not RE_LOA_OR_BUDGET_LAW.search(meta.ementa or ""):
         for cleg in parsed.creditos_legais:
+            verified_cred: dict[str, object] | None = None
+            verified_auth_ev: EvidenciaFonte | None = None
+            verified_fonte_ev: EvidenciaFonte | None = None
+            if (
+                cleg.verified_auth_span is not None
+                and cleg.verified_fonte_span is not None
+                and meta.ementa
+            ):
+                verified_auth_ev = text_span_evidence(
+                    meta, parsed, cleg.verified_auth_span, "credito_autorizacao"
+                )
+                verified_fonte_ev = text_span_evidence(
+                    meta, parsed, cleg.verified_fonte_span, "credito_fonte"
+                )
+                verified_cred = decode_credito_positivo_strict(
+                    tipo_sigla=meta.tipo_sigla,
+                    ementa=meta.ementa,
+                    data_sancao_yyyymmdd=data_sancao_int,
+                    auth_text=verified_auth_ev.trecho_exato,
+                    fonte_text=verified_fonte_ev.trecho_exato,
+                    auth_snapshot=verified_auth_ev.snapshot,
+                    auth_sha256=verified_auth_ev.sha256,
+                    auth_inicio=verified_auth_ev.inicio,
+                    auth_fim=verified_auth_ev.fim,
+                    fonte_snapshot=verified_fonte_ev.snapshot,
+                    fonte_sha256=verified_fonte_ev.sha256,
+                    fonte_inicio=verified_fonte_ev.inicio,
+                    fonte_fim=verified_fonte_ev.fim,
+                    expected_fonte=cleg.fonte,
+                    expected_teto_centavos=cleg.teto_centavos,
+                    expected_cobertura_centavos=cleg.cobertura_centavos,
+                )
+
+            if (
+                verified_cred is not None
+                and verified_auth_ev is not None
+                and verified_fonte_ev is not None
+            ):
+                evidencias = [
+                    *catalog_record_evidence(meta, "cat_norma"),
+                    catalog_field_evidence(meta, "ementa", "cat_norma_ementa"),
+                    verified_auth_ev,
+                    verified_fonte_ev,
+                ]
+                moeda_v = verified_cred["moeda"]
+                artigo_v = int(verified_cred["artigo"])
+                is_post_cf88 = (
+                    data_sancao_int is not None
+                    and data_sancao_int >= CF88_EFFECTIVE_DATE
+                )
+                if (
+                    cleg.fonte == "art43Especificada"
+                    and cleg.teto_centavos is not None
+                    and cleg.cobertura_centavos is not None
+                ):
+                    fmt_cob = (
+                        _fmt_brl(cleg.cobertura_centavos)
+                        if moeda_v == "BRL"
+                        else _fmt_money(cleg.cobertura_centavos, str(moeda_v))
+                    )
+                    fmt_teto = (
+                        _fmt_brl(cleg.teto_centavos)
+                        if moeda_v == "BRL"
+                        else _fmt_money(cleg.teto_centavos, str(moeda_v))
+                    )
+                    detalhe = (
+                        f"Cobertura declarada no art. 43 ({fmt_cob}) é inferior "
+                        f"ao crédito autorizado ({fmt_teto})"
+                    )
+                elif cleg.fonte == "delegadaDecreto":
+                    if is_post_cf88:
+                        detalhe = (
+                            "Delega a Decreto a indicação das dotações orçamentárias a reduzir "
+                            "na cláusula de cobertura vinculada "
+                            "(Lei Federal nº 4.320/1964, art. 43, § 1º; CF/88, art. 167, V)"
+                        )
+                    else:
+                        detalhe = (
+                            "Delega a Decreto a indicação das dotações orçamentárias a reduzir "
+                            "na cláusula de cobertura vinculada "
+                            "(Lei Federal nº 4.320/1964, art. 43, § 1º)"
+                        )
+                else:
+                    if is_post_cf88:
+                        detalhe = (
+                            "Indica genericamente dotações orçamentárias sem especificar dotação "
+                            "anulada ou modalidade do art. 43 da Lei Federal nº 4.320/1964 (CF/88, art. 167, V)"
+                        )
+                    else:
+                        detalhe = (
+                            "Indica genericamente dotações orçamentárias sem especificar dotação "
+                            "anulada ou modalidade do art. 43 da Lei Federal nº 4.320/1964"
+                        )
+                achados.append(
+                    Achado(
+                        prefixo="cred_legal",
+                        categoria="credito_adicional_sem_fonte_ou_ilimitado",
+                        grau="certo",
+                        urn_origem=meta.urn,
+                        norma_origem=label_origem,
+                        url_origem=meta.url_norma,
+                        urn_alvo=meta.urn,
+                        norma_alvo=label_origem,
+                        url_alvo=meta.url_norma,
+                        artigo=artigo_v,
+                        paragrafo=0,
+                        detalhe=detalhe,
+                        trecho=cleg.snippet,
+                        payload={
+                            "eh_loa": cleg.eh_loa,
+                            "eh_extraordinario": cleg.eh_extraordinario,
+                            "teto_centavos": cleg.teto_centavos,
+                            "fonte": cleg.fonte,
+                            "cobertura_centavos": cleg.cobertura_centavos,
+                        },
+                        evidencias=evidencias,
+                        extracao="verificada_no_kernel",
+                    )
+                )
+                continue
+
             evidencias = []
             if cleg.auth_span is not None:
                 evidencias.append(
