@@ -17,23 +17,10 @@ from scripts.desig import (
 )
 from scripts.extract_text import RE_BAD_ART_HEAD, has_ocr_noise
 from scripts.number_words import parse_currency_words, parse_percent_words
+from scripts.text_utils import MONTHS_PT
 from scripts.text_utils import has_token_seq as _has_token_seq  # noqa: F401
 from scripts.text_utils import normalize_ascii as _strip_accents
-
-MONTHS_PT = {
-    "janeiro": 1,
-    "fevereiro": 2,
-    "marco": 3,
-    "abril": 4,
-    "maio": 5,
-    "junho": 6,
-    "julho": 7,
-    "agosto": 8,
-    "setembro": 9,
-    "outubro": 10,
-    "novembro": 11,
-    "dezembro": 12,
-}
+from scripts.text_utils import parse_iso_date as _parse_iso_date
 
 # Article heading at line start: "Art. 1º", "Art. 14-A.", "Artigo 10.", or OCR "Art. 11 O." / "Art. 24,"
 # Suffix letters must be attached without spaces ("14-A"), never "18 - O Conselho".
@@ -614,8 +601,6 @@ RE_RANGE_ENTRE_PREFIX = re.compile(
 RE_RANGE_DASH_PREFIX = re.compile(r"\d(?:[.,]\d+)*[ \t]*%?[ \t]*[-–—\u2212][ \t]*$")
 RE_CLAUSE_BREAK = re.compile(r";|\r?\n[ \t]*\r?\n|(?<!\d)\.(?:\s|$)")
 RE_BLANK_LINE = re.compile(r"\r?\n[ \t]*\r?\n")
-RE_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-
 # Banco Central do Brasil — Síntese dos Padrões Monetários Brasileiros:
 # Cruzeiro (Cr$) periods with active centavos vs. abolished centavos (Lei 4.511/1964, Lei 7.214/1984)
 _CRUZEIRO_CENTAVOS_WINDOWS: tuple[tuple[date, date], ...] = (
@@ -628,15 +613,6 @@ _CRUZEIRO_NO_CENTAVOS_WINDOWS: tuple[tuple[date, date], ...] = (
     (date(1984, 8, 16), date(1986, 2, 27)),
 )
 _CRUZEIRO_REAL_WINDOW: tuple[date, date] = (date(1993, 8, 1), date(1994, 6, 30))
-
-
-def _parse_iso_date(raw: str | None) -> date | None:
-    if not raw or not RE_ISO_DATE.match(raw):
-        return None
-    try:
-        return date.fromisoformat(raw)
-    except ValueError:
-        return None
 
 
 def _in_date_windows(d: date, windows: tuple[tuple[date, date], ...]) -> bool:

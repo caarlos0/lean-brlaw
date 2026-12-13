@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING
 
+from scripts.text_utils import parse_iso_date
+
 if TYPE_CHECKING:
     from scripts.city_config import CityConfig
-
-_RE_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 @dataclass(frozen=True)
@@ -48,13 +47,7 @@ def parse_strict_iso_date(raw: object) -> date | None:
     """Parse strict YYYY-MM-DD calendar dates; return None for missing or invalid values."""
     if not isinstance(raw, str):
         return None
-    s = raw.strip()
-    if not _RE_ISO_DATE.match(s):
-        return None
-    try:
-        return date.fromisoformat(s)
-    except ValueError:
-        return None
+    return parse_iso_date(raw.strip())
 
 
 def validate_legislaturas(

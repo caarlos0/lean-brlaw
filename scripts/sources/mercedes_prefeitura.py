@@ -23,6 +23,7 @@ from scripts.sources.sapl import (
     download_pdf,
     iter_normas,
 )
+from scripts.text_utils import MONTHS_PT as _MONTHS_PT
 from scripts.text_utils import is_valid_ymd, normalize_ascii
 from scripts.urn import build_urn
 
@@ -34,21 +35,6 @@ PREFEITURA_TIPO_LOM = 103
 SAPL_SIGLA_NORMALIZATION: Mapping[str, tuple[str, str]] = {
     "LEO": ("LOM", "Lei Orgânica"),
     "REG": ("RI", "Regimento Interno"),
-}
-
-_MONTHS_PT: Mapping[str, int] = {
-    "janeiro": 1,
-    "fevereiro": 2,
-    "marco": 3,
-    "abril": 4,
-    "maio": 5,
-    "junho": 6,
-    "julho": 7,
-    "agosto": 8,
-    "setembro": 9,
-    "outubro": 10,
-    "novembro": 11,
-    "dezembro": 12,
 }
 
 _RE_SELECT_CATEGORY = re.compile(

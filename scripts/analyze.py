@@ -46,6 +46,7 @@ from scripts.quorum import (
 )
 from scripts.sources.sapl import NormaMeta
 from scripts.text_utils import (
+    MONTHS_PT,
     fold_accents_lower,
     fold_latin1_lower,
     is_valid_ymd,
@@ -68,21 +69,7 @@ EVIDENCIA_VALUES: tuple[Evidencia, ...] = (
 )
 
 
-STRICT_MONTHS_PT = {
-    "janeiro": 1,
-    "fevereiro": 2,
-    "marco": 3,
-    "março": 3,
-    "abril": 4,
-    "maio": 5,
-    "junho": 6,
-    "julho": 7,
-    "agosto": 8,
-    "setembro": 9,
-    "outubro": 10,
-    "novembro": 11,
-    "dezembro": 12,
-}
+STRICT_MONTHS_PT = {**MONTHS_PT, "março": 3}
 
 _PT_LOWER_MAP = str.maketrans(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZÇ", "abcdefghijklmnopqrstuvwxyzç"

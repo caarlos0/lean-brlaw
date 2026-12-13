@@ -54,6 +54,22 @@ def has_token_seq(tokens: Sequence[str], pattern: Sequence[str]) -> bool:
     return False
 
 
+MONTHS_PT: dict[str, int] = {
+    "janeiro": 1,
+    "fevereiro": 2,
+    "marco": 3,
+    "abril": 4,
+    "maio": 5,
+    "junho": 6,
+    "julho": 7,
+    "agosto": 8,
+    "setembro": 9,
+    "outubro": 10,
+    "novembro": 11,
+    "dezembro": 12,
+}
+
+
 def is_valid_ymd(year: int, month: int, day: int) -> bool:
     """Return True if ``(year, month, day)`` is a valid Gregorian calendar date."""
     if not (1 <= year <= 9999 and 1 <= month <= 12):
@@ -65,14 +81,25 @@ def is_valid_ymd(year: int, month: int, day: int) -> bool:
         return False
 
 
-def valid_iso_date_int(iso: str | None) -> int | None:
-    """Parse a strict ``YYYY-MM-DD`` Gregorian date into ``YYYYMMDD``, or None."""
+def parse_iso_date(iso: str | None) -> date | None:
+    """Parse a strict ``YYYY-MM-DD`` Gregorian calendar date, or return None."""
     if not iso or len(iso) != 10 or iso[4] != "-" or iso[7] != "-":
         return None
     y_s, m_s, d_s = iso[0:4], iso[5:7], iso[8:10]
     if not (y_s.isdigit() and m_s.isdigit() and d_s.isdigit()):
         return None
     y, m, d = int(y_s), int(m_s), int(d_s)
-    if not is_valid_ymd(y, m, d):
+    if not (1 <= y <= 9999 and 1 <= m <= 12):
         return None
-    return y * 10000 + m * 100 + d
+    try:
+        return date(y, m, d)
+    except ValueError:
+        return None
+
+
+def valid_iso_date_int(iso: str | None) -> int | None:
+    """Parse a strict ``YYYY-MM-DD`` Gregorian date into ``YYYYMMDD``, or None."""
+    parsed = parse_iso_date(iso)
+    if parsed is None:
+        return None
+    return parsed.year * 10000 + parsed.month * 100 + parsed.day
