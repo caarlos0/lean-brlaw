@@ -49,7 +49,7 @@ jobs:
           auto-config: false
           build: true
       - name: Verify city-scoped and aggregate Lean proof targets
-        run: lake --fail-fast build BrLawAchadosMcr BrLawAchadosGua BrLawAchadosSth BrLawAchadosMer BrLawAchadosNsr BrLawAchadosCac BrLawAchados
+        run: lake --fail-fast build BrLawAchadosMcr BrLawAchadosGua BrLawAchadosSth BrLawAchadosMer BrLawAchadosEro BrLawAchadosNsr BrLawAchadosCac BrLawAchados
       - name: Run Lean kernel fixture tests
         env:
           RUN_LEAN_FIXTURES: "1"

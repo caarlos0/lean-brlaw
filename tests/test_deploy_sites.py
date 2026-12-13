@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import deploy_sites
+from scripts.city_config import load_registry
 from tests.test_multi_city_site_and_hub import REGISTRY_TEXT, _alt_city_toml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +43,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "ero" / "laws.json")
             _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
@@ -107,6 +109,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "ero"),
+                        "--project-name=ero-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "nsr"),
                         "--project-name=nsr-law-lean",
                     ],
@@ -141,12 +151,8 @@ class TestDeploySites(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
-            _touch(sites_dir / "mcr" / "laws.json")
-            _touch(sites_dir / "gua" / "laws.json")
-            _touch(sites_dir / "sth" / "laws.json")
-            _touch(sites_dir / "mer" / "laws.json")
-            _touch(sites_dir / "nsr" / "laws.json")
-            _touch(sites_dir / "cac" / "laws.json")
+            for active_city in load_registry().active_cities():
+                _touch(sites_dir / active_city.slug / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             completed = subprocess.CompletedProcess(args=[], returncode=0)
@@ -197,6 +203,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "ero" / "laws.json")
             # alt has index.html but is missing laws.json.
             _touch(sites_dir / "alt" / "index.html", "<html></html>")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -223,6 +230,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "ero" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
 
             stderr = io.StringIO()
@@ -256,6 +264,7 @@ class TestDeploySites(unittest.TestCase):
             self.assertIn("Missing catalog bundle for gua", err)
             self.assertIn("Missing catalog bundle for sth", err)
             self.assertIn("Missing catalog bundle for mer", err)
+            self.assertIn("Missing catalog bundle for ero", err)
             self.assertIn("Missing catalog bundle for alt", err)
             self.assertIn("Missing hub bundle", err)
 
@@ -263,10 +272,8 @@ class TestDeploySites(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
-            _touch(sites_dir / "mcr" / "laws.json")
-            _touch(sites_dir / "gua" / "laws.json")
-            _touch(sites_dir / "sth" / "laws.json")
-            _touch(sites_dir / "mer" / "laws.json")
+            for active_city in load_registry().active_cities():
+                _touch(sites_dir / active_city.slug / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             stderr = io.StringIO()
@@ -288,10 +295,8 @@ class TestDeploySites(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
-            _touch(sites_dir / "mcr" / "laws.json")
-            _touch(sites_dir / "gua" / "laws.json")
-            _touch(sites_dir / "sth" / "laws.json")
-            _touch(sites_dir / "mer" / "laws.json")
+            for active_city in load_registry().active_cities():
+                _touch(sites_dir / active_city.slug / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             stderr = io.StringIO()
@@ -317,6 +322,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "ero" / "laws.json")
             _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
@@ -358,6 +364,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "gua" / "laws.json")
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
+            _touch(sites_dir / "ero" / "laws.json")
             _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")

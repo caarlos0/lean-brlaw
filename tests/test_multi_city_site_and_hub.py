@@ -29,6 +29,12 @@ from tests._fixtures import (
 from tests.test_invariants import _BANNED_ARROW_RE
 
 REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
+SINGLE_ACTIVE_REGISTRY_TEXT = (
+    REGISTRY_TEXT[: REGISTRY_TEXT.index("[cities.gua]")]
+    + REGISTRY_TEXT[
+        REGISTRY_TEXT.index("[cities.tol]") : REGISTRY_TEXT.index("[cities.cac]")
+    ]
+)
 
 _SHARED_PIPELINE_EXPECTED_EDGES = {
     ("sistema", "pdf"),
@@ -537,7 +543,8 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
         registry = load_registry()
         self.assertEqual(registry.default_city, "mcr")
         self.assertEqual(
-            tuple(registry.active.keys()), ("mcr", "gua", "sth", "mer", "nsr", "cac")
+            tuple(registry.active.keys()),
+            ("mcr", "gua", "sth", "mer", "ero", "nsr", "cac"),
         )
         self.assertEqual(
             tuple(registry.planned.keys()),
@@ -545,7 +552,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
         )
         self.assertEqual(
             registry.order,
-            ("mcr", "gua", "sth", "mer", "nsr", "tol", "cac"),
+            ("mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac"),
         )
         self.assertEqual(
             [
@@ -584,6 +591,14 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     4115853,
                     "Prefeitura de Mercedes + SAPL da Câmara",
                     "https://www.mercedes.pr.gov.br/legislacao.php",
+                ),
+                (
+                    "ero",
+                    "Entre Rios do Oeste",
+                    "PR",
+                    4107538,
+                    "SAPL",
+                    "https://sapl.entreriosdooeste.pr.leg.br/",
                 ),
                 (
                     "nsr",
@@ -657,7 +672,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT
+                SINGLE_ACTIVE_REGISTRY_TEXT
                 + "\n"
                 + _alt_city_toml(repo_url="https://example.org/org/custom-repo/"),
                 encoding="utf-8",
@@ -825,7 +840,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
             mcr = load_city("mcr", path=reg_path)
             alt = load_city("alt", path=reg_path)
@@ -867,9 +882,9 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
-            for slug in ("mcr", "gua", "sth", "mer", "nsr", "cac", "alt"):
+            for slug in ("mcr", "alt"):
                 res_dir = root / "resultados" / slug
                 res_dir.mkdir(parents=True)
                 (res_dir / "achados.json").write_text("[]", encoding="utf-8")
@@ -907,21 +922,6 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 gen_site.main(["--all-cities"], repo_root=root)
                 self.assertTrue(
                     (root / "build" / "sites" / "mcr" / "index.html").is_file()
-                )
-                self.assertTrue(
-                    (root / "build" / "sites" / "gua" / "index.html").is_file()
-                )
-                self.assertTrue(
-                    (root / "build" / "sites" / "sth" / "index.html").is_file()
-                )
-                self.assertTrue(
-                    (root / "build" / "sites" / "mer" / "index.html").is_file()
-                )
-                self.assertTrue(
-                    (root / "build" / "sites" / "nsr" / "index.html").is_file()
-                )
-                self.assertTrue(
-                    (root / "build" / "sites" / "cac" / "index.html").is_file()
                 )
                 self.assertTrue(
                     (root / "build" / "sites" / "alt" / "index.html").is_file()
@@ -991,6 +991,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
 
             expected_files = [
                 "cac.svg",
+                "ero.png",
                 "gua.png",
                 "mcr.png",
                 "mer.png",
@@ -1034,7 +1035,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         switcher.summary_imgs[0],
                         f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
                     )
-                    self.assertEqual(len(switcher.items), 8)
+                    self.assertEqual(len(switcher.items), 9)
 
                     # 0: hub link
                     hub_item = switcher.items[0]
@@ -1105,8 +1106,23 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"{asset_prefix}assets/flags/mer.png?v={flag_hashes['mer.png']}",
                     )
 
-                    # 5: other active city (nsr)
-                    nsr_item = switcher.items[5]
+                    # 5: other active city (ero)
+                    ero_item = switcher.items[5]
+                    self.assertEqual(ero_item["text"], "Entre Rios do Oeste")
+                    self.assertEqual(len(ero_item["links"]), 1)
+                    self.assertEqual(
+                        ero_item["links"][0].get("href"),
+                        "https://ero.lean.caarlos0.dev/",
+                    )
+                    self.assertNotIn("aria-current", ero_item["links"][0])
+                    self.assertEqual(len(ero_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        ero_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/ero.png?v={flag_hashes['ero.png']}",
+                    )
+
+                    # 6: other active city (nsr)
+                    nsr_item = switcher.items[6]
                     self.assertEqual(nsr_item["text"], "Nova Santa Rosa")
                     self.assertEqual(len(nsr_item["links"]), 1)
                     self.assertEqual(
@@ -1120,8 +1136,8 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"{asset_prefix}assets/flags/nsr.svg?v={flag_hashes['nsr.svg']}",
                     )
 
-                    # 6: other active city (cac)
-                    cac_item = switcher.items[6]
+                    # 7: other active city (cac)
+                    cac_item = switcher.items[7]
                     self.assertEqual(cac_item["text"], "Cascavel")
                     self.assertEqual(len(cac_item["links"]), 1)
                     self.assertEqual(
@@ -1135,10 +1151,10 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"{asset_prefix}assets/flags/cac.svg?v={flag_hashes['cac.svg']}",
                     )
 
-                    # 7: planned cities in registry order
+                    # 8: planned cities in registry order
                     expected_planned = (("Toledo", "tol.png"),)
                     for item, (name, filename) in zip(
-                        switcher.items[7:], expected_planned, strict=True
+                        switcher.items[8:], expected_planned, strict=True
                     ):
                         self.assertEqual(item["links"], [])
                         self.assertEqual(item["buttons"], [])
@@ -1177,7 +1193,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             reg_path = root / "cities.toml"
             custom_hub = "https://portal.example/"
             reg_text = (
-                REGISTRY_TEXT.replace(
+                SINGLE_ACTIVE_REGISTRY_TEXT.replace(
                     'hub_url = "https://lean.caarlos0.dev/"',
                     f'hub_url = "{custom_hub}"',
                     1,
@@ -1206,7 +1222,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             (flags_dir / "alt.svg").write_bytes(svg_bytes)
             alt_hash = hashlib.sha256(svg_bytes).hexdigest()[:8]
 
-            for slug in ("mcr", "gua", "sth", "mer", "nsr", "cac", "alt"):
+            for slug in ("mcr", "alt"):
                 self._write_empty_results(root / "resultados" / slug)
 
             # Build both active cities with the shared custom registry.
@@ -1233,12 +1249,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 sorted(p.name for p in (alt_out / "assets" / "flags").iterdir()),
                 [
                     "alt.svg",
-                    "cac.svg",
-                    "gua.png",
                     "mcr.png",
-                    "mer.png",
-                    "nsr.svg",
-                    "sth.svg",
                     "tol.png",
                 ],
             )
@@ -1252,31 +1263,21 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 alt_switcher.summary_imgs[0],
                 f"./assets/flags/alt.svg?v={alt_hash}",
             )
-            # Order: hub, active (mcr, gua, sth, mer, nsr, cac, alt), planned (tol).
-            self.assertEqual(len(alt_switcher.items), 9)
+            # Order: hub, active (mcr, alt), planned (tol).
+            self.assertEqual(len(alt_switcher.items), 4)
             self.assertEqual(alt_switcher.items[0]["links"][0].get("href"), custom_hub)
             self.assertEqual(
-                [item["links"][0].get("href") for item in alt_switcher.items[1:8]],
+                [item["links"][0].get("href") for item in alt_switcher.items[1:3]],
                 [
                     "https://mcr.lean.caarlos0.dev/",
-                    "https://gua.lean.caarlos0.dev/",
-                    "https://sth.lean.caarlos0.dev/",
-                    "https://mer.lean.caarlos0.dev/",
-                    "https://nsr.lean.caarlos0.dev/",
-                    "https://cac.lean.caarlos0.dev/",
                     "https://alt.lean.caarlos0.dev/",
                 ],
             )
             self.assertNotIn("aria-current", alt_switcher.items[1]["links"][0])
-            self.assertNotIn("aria-current", alt_switcher.items[2]["links"][0])
-            self.assertNotIn("aria-current", alt_switcher.items[3]["links"][0])
-            self.assertNotIn("aria-current", alt_switcher.items[4]["links"][0])
-            self.assertNotIn("aria-current", alt_switcher.items[5]["links"][0])
-            self.assertNotIn("aria-current", alt_switcher.items[6]["links"][0])
             self.assertEqual(
-                alt_switcher.items[7]["links"][0].get("aria-current"), "true"
+                alt_switcher.items[2]["links"][0].get("aria-current"), "true"
             )
-            self.assertEqual(alt_switcher.items[8]["text"], "Toledo & <Oeste> Em breve")
+            self.assertEqual(alt_switcher.items[3]["text"], "Toledo & <Oeste> Em breve")
 
             # On MCR's site, aria-current="true" moves to MCR only.
             mcr_switcher = self._parse_city_switcher(
@@ -1286,11 +1287,6 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 mcr_switcher.items[1]["links"][0].get("aria-current"), "true"
             )
             self.assertNotIn("aria-current", mcr_switcher.items[2]["links"][0])
-            self.assertNotIn("aria-current", mcr_switcher.items[3]["links"][0])
-            self.assertNotIn("aria-current", mcr_switcher.items[4]["links"][0])
-            self.assertNotIn("aria-current", mcr_switcher.items[5]["links"][0])
-            self.assertNotIn("aria-current", mcr_switcher.items[6]["links"][0])
-            self.assertNotIn("aria-current", mcr_switcher.items[7]["links"][0])
             self.assertEqual(mcr_switcher.items[0]["links"][0].get("href"), custom_hub)
 
             # Subroutes on alt use ../ prefix for alt.svg.
@@ -1318,35 +1314,25 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             hub_switcher = self._parse_city_switcher(hub_html)
             self.assertEqual(hub_switcher.summary_text, gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(hub_switcher.summary_imgs, [])
-            self.assertEqual(len(hub_switcher.items), 9)
+            self.assertEqual(len(hub_switcher.items), 4)
             self.assertEqual(hub_switcher.items[0]["text"], gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(hub_switcher.items[0]["links"][0].get("href"), "./")
             self.assertEqual(
                 hub_switcher.items[0]["links"][0].get("aria-current"), "page"
             )
             self.assertEqual(
-                [item["links"][0].get("href") for item in hub_switcher.items[1:8]],
+                [item["links"][0].get("href") for item in hub_switcher.items[1:3]],
                 [
                     "https://mcr.lean.caarlos0.dev/",
-                    "https://gua.lean.caarlos0.dev/",
-                    "https://sth.lean.caarlos0.dev/",
-                    "https://mer.lean.caarlos0.dev/",
-                    "https://nsr.lean.caarlos0.dev/",
-                    "https://cac.lean.caarlos0.dev/",
                     "https://alt.lean.caarlos0.dev/",
                 ],
             )
             self.assertNotIn("aria-current", hub_switcher.items[1]["links"][0])
             self.assertNotIn("aria-current", hub_switcher.items[2]["links"][0])
-            self.assertNotIn("aria-current", hub_switcher.items[3]["links"][0])
-            self.assertNotIn("aria-current", hub_switcher.items[4]["links"][0])
-            self.assertNotIn("aria-current", hub_switcher.items[5]["links"][0])
-            self.assertNotIn("aria-current", hub_switcher.items[6]["links"][0])
-            self.assertNotIn("aria-current", hub_switcher.items[7]["links"][0])
             self.assertEqual(
-                hub_switcher.items[7]["text"], "Cidade <Alternativa> & Cia"
+                hub_switcher.items[2]["text"], "Cidade <Alternativa> & Cia"
             )
-            self.assertEqual(hub_switcher.items[8]["text"], "Toledo & <Oeste> Em breve")
+            self.assertEqual(hub_switcher.items[3]["text"], "Toledo & <Oeste> Em breve")
 
             # Explicit registry missing city.slug fails fast without emitting output.
             default_registry = load_registry()
@@ -1383,7 +1369,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
             registry = load_registry(path=reg_path)
             mcr = registry.active["mcr"]
@@ -1400,6 +1386,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
                 [
                     "cac.svg",
+                    "ero.png",
                     "gua.png",
                     "mcr.png",
                     "mer.png",
@@ -1459,12 +1446,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             )
             self.assertEqual(len(alt_switcher.summary_imgs), 1)
             self.assertEqual(alt_switcher.items[1]["imgs"], [])  # mcr has no flag here
-            self.assertEqual(alt_switcher.items[2]["imgs"], [])  # gua has no flag here
-            self.assertEqual(alt_switcher.items[3]["imgs"], [])  # sth has no flag here
-            self.assertEqual(alt_switcher.items[4]["imgs"], [])  # mer has no flag here
-            self.assertEqual(alt_switcher.items[5]["imgs"], [])  # nsr has no flag here
-            self.assertEqual(alt_switcher.items[6]["imgs"], [])  # cac has no flag here
-            self.assertEqual(len(alt_switcher.items[7]["imgs"]), 1)  # alt has alt.svg
+            self.assertEqual(len(alt_switcher.items[2]["imgs"]), 1)  # alt has alt.svg
 
             # 4. Rebuild MCR into the same dir -> default vendored flags restored with exact bytes.
             gen_site.generate_site(res_dir, shared_index, city=mcr, repo_root=root)
@@ -1472,6 +1454,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 sorted(p.name for p in (shared_dir / "assets" / "flags").iterdir()),
                 [
                     "cac.svg",
+                    "ero.png",
                     "gua.png",
                     "mcr.png",
                     "mer.png",
@@ -1855,6 +1838,16 @@ class TestHubGenerator(unittest.TestCase):
                 dados_ate="2026-12-12",
                 achados=[{"id": "1", "evidencia": "kernel_verified"}],
             )
+            # Active city ero: all kernel_verified.
+            self._write_summary(
+                root,
+                "ero",
+                normas=100,
+                com_texto=95,
+                total_achados=1,
+                dados_ate="2026-12-08",
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
             # Active city nsr: all kernel_verified.
             self._write_summary(
                 root,
@@ -1905,10 +1898,10 @@ class TestHubGenerator(unittest.TestCase):
                 registry_path=reg_path,
                 flags_dir=flags_dir,
             )
-            self.assertEqual(summary.active_count, 7)
+            self.assertEqual(summary.active_count, 8)
             self.assertEqual(summary.planned_count, 1)
-            self.assertEqual(summary.total_norms, 2050)
-            self.assertEqual(summary.total_findings, 9)
+            self.assertEqual(summary.total_norms, 2150)
+            self.assertEqual(summary.total_findings, 10)
 
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             head = _HeadParser()
@@ -1975,7 +1968,7 @@ class TestHubGenerator(unittest.TestCase):
 
             # All city flags are self-hosted local assets under ./assets/flags/.
             flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
-            self.assertEqual(len(flag_srcs), 8)
+            self.assertEqual(len(flag_srcs), 9)
             for src in flag_srcs:
                 self.assertTrue(src.startswith("./assets/flags/"), src)
                 rel_path = src.split("?", 1)[0].removeprefix("./")
@@ -2024,12 +2017,10 @@ class TestHubGenerator(unittest.TestCase):
     def test_generate_hub_renders_sticky_pill_nav_and_city_switcher(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self._write_summary(root, "mcr", normas=100, com_texto=98, total_achados=1)
-            self._write_summary(root, "gua", normas=50, com_texto=40, total_achados=2)
-            self._write_summary(root, "sth", normas=50, com_texto=40, total_achados=2)
-            self._write_summary(root, "mer", normas=50, com_texto=40, total_achados=2)
-            self._write_summary(root, "nsr", normas=50, com_texto=40, total_achados=2)
-            self._write_summary(root, "cac", normas=50, com_texto=45, total_achados=2)
+            for active_city in load_registry().active_cities():
+                self._write_summary(
+                    root, active_city.slug, normas=100, com_texto=98, total_achados=1
+                )
             out_dir = root / "build" / "sites" / "hub"
             gen_hub.generate_hub(out_dir, repo_root=root)
 
@@ -2057,8 +2048,8 @@ class TestHubGenerator(unittest.TestCase):
             assert parser.list_attrs is not None
             self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
 
-            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/cac, 2 planned.
-            self.assertEqual(len(parser.items), 8)
+            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/cac, 1 planned.
+            self.assertEqual(len(parser.items), 9)
             hub_row = parser.items[0]
             self.assertEqual(hub_row["text"], gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(len(hub_row["links"]), 1)
@@ -2098,7 +2089,15 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertNotIn("aria-current", mer_row["links"][0])
 
-            nsr_row = parser.items[5]
+            ero_row = parser.items[5]
+            self.assertEqual(ero_row["text"], "Entre Rios do Oeste")
+            self.assertEqual(len(ero_row["links"]), 1)
+            self.assertEqual(
+                ero_row["links"][0].get("href"), "https://ero.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", ero_row["links"][0])
+
+            nsr_row = parser.items[6]
             self.assertEqual(nsr_row["text"], "Nova Santa Rosa")
             self.assertEqual(len(nsr_row["links"]), 1)
             self.assertEqual(
@@ -2106,7 +2105,7 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertNotIn("aria-current", nsr_row["links"][0])
 
-            cac_row = parser.items[6]
+            cac_row = parser.items[7]
             self.assertEqual(cac_row["text"], "Cascavel")
             self.assertEqual(len(cac_row["links"]), 1)
             self.assertEqual(
@@ -2114,7 +2113,7 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertNotIn("aria-current", cac_row["links"][0])
 
-            for planned_item in parser.items[7:]:
+            for planned_item in parser.items[8:]:
                 self.assertEqual(planned_item["links"], [])
                 self.assertEqual(planned_item["buttons"], [])
                 self.assertEqual(planned_item["tabindexes"], [])
@@ -2475,7 +2474,7 @@ assert.equal(absent.docListeners.size, 0);
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             # mcr has findings but no achados.json -> unavailable.
@@ -2505,7 +2504,7 @@ assert.equal(absent.docListeners.size, 0);
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
             # mcr: achados has 3 verified rows while resumo says total_achados=2.
@@ -2640,7 +2639,7 @@ assert.equal(absent.docListeners.size, 0);
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+                SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
             )
             alt_city = load_city("alt", path=reg_path)
 
@@ -2821,7 +2820,9 @@ assert.equal(absent.docListeners.size, 0);
             root = Path(tmp)
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT + "\n" + _alt_city_toml(name="Cidade <Segura> & Cia"),
+                SINGLE_ACTIVE_REGISTRY_TEXT
+                + "\n"
+                + _alt_city_toml(name="Cidade <Segura> & Cia"),
                 encoding="utf-8",
             )
             flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
@@ -2948,7 +2949,7 @@ assert.equal(absent.docListeners.size, 0);
             alt_repo = "https://github.com/example/alt-law-lean"
             reg_path = root / "cities.toml"
             reg_path.write_text(
-                REGISTRY_TEXT
+                SINGLE_ACTIVE_REGISTRY_TEXT
                 + "\n"
                 + _alt_city_toml(name="Cidade Alternativa", repo_url=alt_repo),
                 encoding="utf-8",
