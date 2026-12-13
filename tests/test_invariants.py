@@ -721,7 +721,9 @@ _BINARY_SITE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".ico"})
 class TestDocsAndUiInvariants(unittest.TestCase):
     def test_readme_has_no_brlaw_product_branding(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(_readme_has_brlaw_branding(readme), [])
+        title, _, body = readme.partition("\n")
+        self.assertEqual(title, "# lean-brlaw")
+        self.assertEqual(_readme_has_brlaw_branding(body), [])
 
     def test_site_templates_have_no_brlaw_branding(self) -> None:
         site_files = sorted(

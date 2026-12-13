@@ -2005,8 +2005,9 @@ class TestHubGenerator(unittest.TestCase):
             self.assertIn('data-city="cac"', html)
             self.assertNotIn("7.777", html)
 
-            # No BrLaw product branding or banned arrow glyphs.
-            self.assertNotIn("brlaw", html.lower())
+            repo_url = "https://github.com/caarlos0/lean-brlaw"
+            self.assertIn(f'href="{repo_url}"', html)
+            self.assertNotIn("brlaw", html.replace(repo_url, "").lower())
             for ch in "↗→←↖↘↙⇒⇐➜➔➝➞➡":
                 self.assertNotIn(ch, html)
 

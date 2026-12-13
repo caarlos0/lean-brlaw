@@ -465,7 +465,7 @@ estado = "Paraná"
 municipio = "Nova Santa Rosa"
 esfera = "M"
 delay_seconds = 0.2
-user_agent = "mcr-law-lean/0.1"
+user_agent = "lean-brlaw/0.1"
 
 [[cities.nsr.prefeitura_html.sections]]
 path = "/legislacao/leis/"

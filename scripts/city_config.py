@@ -34,7 +34,7 @@ from scripts.sources.sapl import USER_AGENT as SAPL_USER_AGENT
 from scripts.sources.sapl import SaplConfig
 
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "cities.toml"
-DEFAULT_REPO_URL = "https://github.com/caarlos0/mcr-law-lean"
+DEFAULT_REPO_URL = "https://github.com/caarlos0/lean-brlaw"
 _SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 _RESERVED_SLUGS = frozenset({"hub"})
 
