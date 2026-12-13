@@ -14,7 +14,9 @@ from scripts.analyze import (
     decode_collision_vigencia_clause_strict,
     decode_device_citation_strict,
     decode_hierarchy_clause_strict,
+    decode_repeal_clause_norms_strict,
     decode_repeal_clause_strict,
+    ementa_citada_matches_catalog_text,
     is_valid_ymd,
     resolve_collision_effective_date_strict,
     verify_remissao_artigo_inexistente_alvo_strict,
@@ -37,6 +39,53 @@ from scripts.lean_handlers.common import (
     _resultado_temporal_lean,
     _validate_text_source_locator,
 )
+
+
+def _require_matching_cat_alvo_ementa(
+    by_papel: dict[str, dict], dec_events: list[dict], item_id: str
+) -> None:
+    cited_ementas = [
+        ev["ementa_citada"] for ev in dec_events if ev.get("ementa_citada") is not None
+    ]
+    if not cited_ementas:
+        return
+    em_ev = _require_role(by_papel, "cat_alvo_ementa", item_id)
+    alvo_sid_ev = _require_role(by_papel, "cat_alvo_source_id", item_id)
+    if (
+        em_ev.get("tipo_fonte") != "catalogo_sapl"
+        or em_ev.get("ponteiro_json") != "/ementa"
+        or not _is_strict_int(em_ev.get("source_id"))
+        or em_ev.get("source_id") != alvo_sid_ev.get("source_id")
+        or em_ev.get("urn") != alvo_sid_ev.get("urn")
+        or em_ev.get("snapshot") != alvo_sid_ev.get("snapshot")
+        or em_ev.get("sha256") != alvo_sid_ev.get("sha256")
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} cat_alvo_ementa must match cat_alvo catalog record metadata"
+        )
+    try:
+        pairs = json.loads(
+            "{" + str(em_ev.get("trecho_exato") or "") + "}", object_pairs_hook=list
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Verified claim {item_id} cat_alvo_ementa is not a valid JSON field"
+        ) from exc
+    if (
+        not isinstance(pairs, list)
+        or len(pairs) != 1
+        or pairs[0][0] != "ementa"
+        or not isinstance(pairs[0][1], str)
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} cat_alvo_ementa does not decode to a single ementa string"
+        )
+    cat_ementa = pairs[0][1]
+    for em_cit in cited_ementas:
+        if not ementa_citada_matches_catalog_text(em_cit, cat_ementa):
+            raise ValueError(
+                f"Verified claim {item_id} cat_alvo_ementa does not match cited ementa"
+            )
 
 
 def _validate_remissao_norma_revogada(
@@ -62,11 +111,12 @@ def _validate_remissao_norma_revogada(
         raise ValueError(
             f"Verified claim {item_id} citation quote does not decode to expected target"
         )
-    dec_rev = decode_repeal_clause_strict(str(rev_ev["trecho_exato"]))
-    if dec_rev is None or dec_rev["artigo"] != 0:
+    dec_revs = decode_repeal_clause_norms_strict(str(rev_ev["trecho_exato"]))
+    if not dec_revs or any(ev["artigo"] != 0 for ev in dec_revs):
         raise ValueError(
             f"Verified claim {item_id} repeal quote is not an operative whole-norm repeal"
         )
+    _require_matching_cat_alvo_ementa(by_papel, dec_revs, item_id)
 
 
 def _render_verified_remissao_norma_revogada(
@@ -170,12 +220,18 @@ def _validate_revogacao_duplicada(
     _require_catalog_group(by_papel, "cat_rev1", item_id)
     _require_catalog_group(by_papel, "cat_rev2", item_id)
     _base_data_lean(str(payload.get("base_data") or ""), item_id)
-    dec1 = decode_repeal_clause_strict(str(rev1_ev["trecho_exato"]))
-    dec2 = decode_repeal_clause_strict(str(rev2_ev["trecho_exato"]))
-    if dec1 is None or dec1["artigo"] != 0 or dec2 is None or dec2["artigo"] != 0:
+    dec1 = decode_repeal_clause_norms_strict(str(rev1_ev["trecho_exato"]))
+    dec2 = decode_repeal_clause_norms_strict(str(rev2_ev["trecho_exato"]))
+    if (
+        not dec1
+        or any(ev["artigo"] != 0 for ev in dec1)
+        or not dec2
+        or any(ev["artigo"] != 0 for ev in dec2)
+    ):
         raise ValueError(
             f"Verified claim {item_id} repeal quotes must be operative whole-norm repeals"
         )
+    _require_matching_cat_alvo_ementa(by_papel, [*dec1, *dec2], item_id)
     if int(payload["primeira"]) >= int(payload["segunda"]):
         raise ValueError(
             f"Verified claim {item_id} does not satisfy primeira < segunda"

@@ -60,7 +60,18 @@ class CorpusContext:
     urn_source_ids: dict[str, set[int]]
     revogada_norma: dict[str, list[str]] = field(default_factory=dict)
     revogada_norma_eventos: dict[
-        str, list[tuple[int, NormaMeta, str, TextSpan | None, bool]]
+        str,
+        list[
+            tuple[
+                int,
+                NormaMeta,
+                str,
+                TextSpan | None,
+                bool,
+                TextSpan | None,
+                bool,
+            ]
+        ],
     ] = field(default_factory=dict)
     revogado_artigo: dict[tuple[str, int], list[str]] = field(default_factory=dict)
     revogado_artigo_eventos: dict[
@@ -108,7 +119,18 @@ def build_corpus_context(
 
     revogada_norma: dict[str, list[str]] = {}
     revogada_norma_eventos: dict[
-        str, list[tuple[int, NormaMeta, str, TextSpan | None, bool]]
+        str,
+        list[
+            tuple[
+                int,
+                NormaMeta,
+                str,
+                TextSpan | None,
+                bool,
+                TextSpan | None,
+                bool,
+            ]
+        ],
     ] = {}
     revogado_artigo: dict[tuple[str, int], list[str]] = {}
     revogado_artigo_eventos: dict[
@@ -136,6 +158,8 @@ def build_corpus_context(
                         rev.snippet,
                         rev.span,
                         rev.clausula_inicio_provado,
+                        rev.candidato_span,
+                        rev.candidato_inicio_provado,
                     )
                 )
             else:

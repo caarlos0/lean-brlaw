@@ -30957,7 +30957,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "48db0b4e4f8b0c20",
+    "id": "a8775f0796ae6575",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-03-25;4744",
@@ -30970,7 +30970,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "ima Segunda do Contrato de Doação celebrado em 15 de abril de 1992, amparado na Lei n° 2.070 de 19 de setembro de 1989. Art. 2° - Esta lei entra em vigor na data de sua publicação.",
-    "teorema": "rem_norma_rev_48db0b4e4f8b0c20",
+    "teorema": "rem_norma_rev_a8775f0796ae6575",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -31185,6 +31185,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -31290,8 +31305,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "b3f34f35c0c2d80a",
@@ -31816,7 +31831,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "9c8a6ab3bd3770a7",
+    "id": "38ce79a40f8159e6",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-02-20;4731",
@@ -31829,7 +31844,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "ima Segunda do Contrato de Doação celebrado em 15 de abril de 1992, amparado na Lei nº 2.070 de 19 de setembro de 1989. Art. 2º - Esta lei entra em vigor na data de sua publicação.",
-    "teorema": "rem_norma_rev_9c8a6ab3bd3770a7",
+    "teorema": "rem_norma_rev_38ce79a40f8159e6",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -32044,6 +32059,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -32149,8 +32179,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "ee7e12cd2f92f78e",
@@ -37556,7 +37586,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "5a928d333da3b917",
+    "id": "5fc895411cc92dff",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2012-10-26;4498",
@@ -37569,7 +37599,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 1443/1983",
     "trecho": "se a área de 2.116m² (dois mil, cento e dezesseis metros quadrados) descrita na Lei nº 1.443, de 24 de maio de 1983 para a área de 2.116,80m² (dois mil, cento e dezesseis virgula oitenta metros q",
-    "teorema": "rem_norma_rev_5a928d333da3b917",
+    "teorema": "rem_norma_rev_5fc895411cc92dff",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -37791,8 +37821,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1015",
         "snapshot": "txt/1015.txt",
         "sha256": "e7c162bcecf61dbfddcad8900fae79cf95c9cdba534d7ccf1f74445eee78635c",
-        "trecho_exato": "? Esta LEI entrará em vigor na data de sua publicação, revogadas as\ndisposições em contrário, em especial a Lei Municipal nº 1.443 de 24 de maio de 1983.",
-        "inicio": 1281,
+        "trecho_exato": "Esta LEI entrará em vigor na data de sua publicação, revogadas as\ndisposições em contrário, em especial a Lei Municipal nº 1.443 de 24 de maio de 1983.",
+        "inicio": 1283,
         "fim": 1434,
         "linha_inicio": 36,
         "linha_fim": 37,
@@ -37889,8 +37919,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "59abfe6fc449f461",
@@ -48937,7 +48967,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "dfb74ae5b351b37d",
+    "id": "4a453875296743f6",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-10-26;3809",
@@ -48950,7 +48980,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "cais em plena conformidade com a legislação municipal que trata deste assunto - Lei n°. 2.070, de 19 de setembro de 1989 - entre outras disposições legais aplicáveis à espécie, ficando o Poder Executi",
-    "teorema": "rem_norma_rev_dfb74ae5b351b37d",
+    "teorema": "rem_norma_rev_4a453875296743f6",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -49165,6 +49195,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -49270,8 +49315,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "84b6dfbb4e1d6fc5",
@@ -49492,7 +49537,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "ae1cda38f9bb4e2b",
+    "id": "a63acf0a43db4b7b",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-09-27;3793",
@@ -49505,7 +49550,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3159/1998",
     "trecho": ", conforme especificação abaixo, a partir desta data, alterando o Anexo III, da Lei n° 3159, de 16 de junho de 1998, modificado pelo Lei n° 3461, de 20 de dezembro de 2002, Lei n° 3544, de 06 de",
-    "teorema": "rem_norma_rev_ae1cda38f9bb4e2b",
+    "teorema": "rem_norma_rev_a63acf0a43db4b7b",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -49727,8 +49772,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1411",
         "snapshot": "txt/1411.txt",
         "sha256": "75e140c806989c0dea514805b9e098a0d66ac759c911a42ceb39306f853b714b",
-        "trecho_exato": "? Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
-        "inicio": 2476,
+        "trecho_exato": "Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
+        "inicio": 2478,
         "fim": 2643,
         "linha_inicio": 44,
         "linha_fim": 46,
@@ -49825,8 +49870,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "7626d34eb1dcbd12",
@@ -50534,7 +50579,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "59edf72774954ba0",
+    "id": "eb84bb1170c4b261",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2007-01-31;3732",
@@ -50547,7 +50592,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3159/1998",
     "trecho": "am criados os Cargos em Comissão abaixo especificados, alterando o Anexo II, da Lei n° 3159, de 16 de junho de 1998, modificado pela Lei n° 3461, de 20 de dezembro de 2002 e Lei n° 3614, de 24 de",
-    "teorema": "rem_norma_rev_59edf72774954ba0",
+    "teorema": "rem_norma_rev_eb84bb1170c4b261",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -50769,8 +50814,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1411",
         "snapshot": "txt/1411.txt",
         "sha256": "75e140c806989c0dea514805b9e098a0d66ac759c911a42ceb39306f853b714b",
-        "trecho_exato": "? Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
-        "inicio": 2476,
+        "trecho_exato": "Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
+        "inicio": 2478,
         "fim": 2643,
         "linha_inicio": 44,
         "linha_fim": 46,
@@ -50867,8 +50912,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "7eaf7da27e1aee2e",
@@ -52344,7 +52389,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "c0013cbbad54c14c",
+    "id": "6e765167102d7f7c",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2005-03-21;3593",
@@ -52357,7 +52402,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3395/2002",
     "trecho": "e eu, Prefeito, sanciono a seguinte LEI: Art. 1º - Fica alterado o ANEXO |, da Lei nº 3.395, de 17 de maio de 2002, que versa sobre os vencimentos do Cargos em Comissão do Serviço Autônomo de Ág",
-    "teorema": "rem_norma_rev_c0013cbbad54c14c",
+    "teorema": "rem_norma_rev_6e765167102d7f7c",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -52579,8 +52624,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1420",
         "snapshot": "txt/1420.txt",
         "sha256": "b16997ac4a77c68436d778c6632a421a255b350183463b9a225d96105d634293",
-        "trecho_exato": "? Esta Lei entrará em vigor na data de sua publicação, revogadas\nas disposições em contrário, em especial a Lei nº 3.395, de 17 de maio de 2002.",
-        "inicio": 31411,
+        "trecho_exato": "Esta Lei entrará em vigor na data de sua publicação, revogadas\nas disposições em contrário, em especial a Lei nº 3.395, de 17 de maio de 2002.",
+        "inicio": 31413,
         "fim": 31555,
         "linha_inicio": 453,
         "linha_fim": 454,
@@ -52677,8 +52722,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "43d9ec6aaa53cbf5",
@@ -60487,7 +60532,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "0de270cfd21a9efe",
+    "id": "da486a1a0062d52c",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2004-05-06;3544",
@@ -60500,7 +60545,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3159/1998",
     "trecho": "dos 40 (quarenta) novos cargos de Agente Educacional, alterando o Anexo III, da Lei n° 3159, de 16 de junho de 1998, modificado pela Lei n° 3461, de 20 de dezembro de 2002, o qual passa a vigorar",
-    "teorema": "rem_norma_rev_0de270cfd21a9efe",
+    "teorema": "rem_norma_rev_da486a1a0062d52c",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -60722,8 +60767,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1411",
         "snapshot": "txt/1411.txt",
         "sha256": "75e140c806989c0dea514805b9e098a0d66ac759c911a42ceb39306f853b714b",
-        "trecho_exato": "? Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
-        "inicio": 2476,
+        "trecho_exato": "Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
+        "inicio": 2478,
         "fim": 2643,
         "linha_inicio": 44,
         "linha_fim": 46,
@@ -60820,8 +60865,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "ec2ee1fb75131b0d",
@@ -62337,7 +62382,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "08105a9d7ffadb41",
+    "id": "00fab01edfff8203",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-12-19;3520",
@@ -62350,7 +62395,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "a do respectivo termo e de acordo com a Lei nº 3216, de 22 de setembro de 1999, Lei nº 2070, de 19 de setembro de 1989 e Decreto nº 20/93, de 25 de fevereiro de 1993. Art. 2º Esta Lei entrará em",
-    "teorema": "rem_norma_rev_08105a9d7ffadb41",
+    "teorema": "rem_norma_rev_00fab01edfff8203",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -62565,6 +62610,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -62670,8 +62730,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "cb2d6f1afa890e1c",
@@ -71814,7 +71874,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "ffef13f1544dc974",
+    "id": "ac468120d661ee46",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2003-04-24;3476",
@@ -71827,7 +71887,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "centivo, para aumento da capacidade produtiva da empresa, em conformidade com a Lei nº 2.070, de 19 de setembro de 1989, alterada pela Lei nº 3.131, de 27 de novembro de 1997, bem como demais legisla",
-    "teorema": "rem_norma_rev_ffef13f1544dc974",
+    "teorema": "rem_norma_rev_ac468120d661ee46",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -72042,6 +72102,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -72147,8 +72222,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "aec8f7cedb6e179d",
@@ -77506,7 +77581,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "fa76f7970bdd3f2f",
+    "id": "ffcb9e4303f6bff1",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-12-13;3461",
@@ -77519,7 +77594,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3159/1998",
     "trecho": "ou, e eu, Prefeito, sanciono a seguinte LEI: Art. 1° Os Anexos I, Il e III, da Lei n° 3.159, de 16 de junho de 1998, passam o vigorar na forma dos Quadros acostados à presente Lei. Art. 2° ¡Em c",
-    "teorema": "rem_norma_rev_fa76f7970bdd3f2f",
+    "teorema": "rem_norma_rev_ffcb9e4303f6bff1",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -77741,8 +77816,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1411",
         "snapshot": "txt/1411.txt",
         "sha256": "75e140c806989c0dea514805b9e098a0d66ac759c911a42ceb39306f853b714b",
-        "trecho_exato": "? Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
-        "inicio": 2476,
+        "trecho_exato": "Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
+        "inicio": 2478,
         "fim": 2643,
         "linha_inicio": 44,
         "linha_fim": 46,
@@ -77839,8 +77914,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "b861333dbacb7052",
@@ -79008,7 +79083,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "8408172fd41c62d4",
+    "id": "06a5cdae26ae0ce4",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-11-06;3445",
@@ -79021,7 +79096,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "guel, a título de incentivo, para implantação da empresa, em conformidade com a Lei nº 2.070, de 19 de setembro de 1989, altera- da pela Lei nº 3.131, de 27 de novembro de 1997, bem como demais legis",
-    "teorema": "rem_norma_rev_8408172fd41c62d4",
+    "teorema": "rem_norma_rev_06a5cdae26ae0ce4",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -79236,6 +79311,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -79341,8 +79431,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "41898b4b3c4e8b22",
@@ -80579,7 +80669,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "fe0bc1985a4723bd",
+    "id": "62938a61dd972a85",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-09-02;3427",
@@ -80592,7 +80682,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "do Paraná, com base na Cláusula Terceira do respectivo termo e de acordo com a Lei nº 2070, de 19 de setembro de 1989 e Decreto nº 020/93, de 25 de fevereiro de 1993. Art. 2º Esta Lei entrará em",
-    "teorema": "rem_norma_rev_fe0bc1985a4723bd",
+    "teorema": "rem_norma_rev_62938a61dd972a85",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -80807,6 +80897,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -80912,8 +81017,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "13ab1953aadbc5a1",
@@ -81702,7 +81807,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "3f57bafd08da904a",
+    "id": "a778bbc7de2a3a26",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-07-11;3419",
@@ -81715,7 +81820,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "imóveis, com base na Cláusula Terceira dos respectivos termos e de acordo com a Lei nº 2070, de 19 de setembro de 1989 e Decreto nº 20/93, de 25 de fevereiro de 1993, relativo às empresas abaixo rel",
-    "teorema": "rem_norma_rev_3f57bafd08da904a",
+    "teorema": "rem_norma_rev_a778bbc7de2a3a26",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -81930,6 +82035,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -82035,8 +82155,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "a8733d5adc2b5f1f",
@@ -85262,7 +85382,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "6ea2dd3163ab2822",
+    "id": "00c64c950d0043fb",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-04-30;3392",
@@ -85275,7 +85395,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "guel, a título de incentivo, para implantação da empresa, em conformidade com a Lei nº 2.070, de 19 de setembro de 1989, altera- da pela Lei nº 3.131, de 27 de novembro de 1997, bem como demais legis",
-    "teorema": "rem_norma_rev_6ea2dd3163ab2822",
+    "teorema": "rem_norma_rev_00c64c950d0043fb",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -85490,6 +85610,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -85595,8 +85730,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "93642ebc5b17fb31",
@@ -88029,7 +88164,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "d326651a99c304a1",
+    "id": "3789bbc721330fd5",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-12-21;3372",
@@ -88042,7 +88177,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "guel, a título de incentivo, para implantação da empresa, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_d326651a99c304a1",
+    "teorema": "rem_norma_rev_3789bbc721330fd5",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -88257,6 +88392,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -88362,8 +88512,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "fc80f0ca8cdd19bf",
@@ -88474,7 +88624,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "1da99aaa04053757",
+    "id": "95f1031e24a47315",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-12-20;3370",
@@ -88487,7 +88637,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "guel, a título de incentivo, paro implantação da empresa, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_1da99aaa04053757",
+    "teorema": "rem_norma_rev_95f1031e24a47315",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -88702,6 +88852,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -88807,8 +88972,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "813972f430ba6f21",
@@ -90906,7 +91071,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "96ce84b901d8708e",
+    "id": "d20df4b99375410e",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-12-13;3359",
@@ -90919,7 +91084,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "uel, a título de incentivo, para expansão das atividades, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_96ce84b901d8708e",
+    "teorema": "rem_norma_rev_d20df4b99375410e",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -91134,6 +91299,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -91239,8 +91419,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "22cb4053f7a83d82",
@@ -91297,7 +91477,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "94a8deaafe3b8e63",
+    "id": "c8c14e38be6fdf86",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-12-13;3358",
@@ -91310,7 +91490,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "uel, a título de incentivo, para expansão das atividades, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_94a8deaafe3b8e63",
+    "teorema": "rem_norma_rev_c8c14e38be6fdf86",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -91525,6 +91705,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -91630,8 +91825,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "4bb6d69dbb1394d6",
@@ -93602,7 +93797,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "42e0314d063fdde9",
+    "id": "d626a4ec51c66786",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-09-06;3340",
@@ -93615,7 +93810,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "aluguel, a título de incentivo para ampliação da empresa, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_42e0314d063fdde9",
+    "teorema": "rem_norma_rev_d626a4ec51c66786",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -93830,6 +94025,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -93935,8 +94145,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "983c4cff070f05d0",
@@ -94047,7 +94257,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "ca640dc739f8db1c",
+    "id": "a5a994e678d899ae",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-09-06;3338",
@@ -94060,7 +94270,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "uguei, a título de incentivo para implantação da empresa, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_ca640dc739f8db1c",
+    "teorema": "rem_norma_rev_a5a994e678d899ae",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -94275,6 +94485,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -94380,8 +94605,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "36a202cacbfefa8b",
@@ -95494,7 +95719,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "506c0700fe7fe3cc",
+    "id": "b39bf675a1943e5a",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-06-18;3321",
@@ -95507,7 +95732,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "aluguel, o título de incentivo para ampliação da empresa, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_506c0700fe7fe3cc",
+    "teorema": "rem_norma_rev_b39bf675a1943e5a",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -95722,6 +95947,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -95827,8 +96067,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "273c322a655bc48e",
@@ -96614,7 +96854,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "35e2378d366f2363",
+    "id": "6b04e10f8f2752a9",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-05-29;3316",
@@ -96627,7 +96867,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "ribuir com o pagamento de aluguel, a título de incentivo, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, e em complementação ao p",
-    "teorema": "rem_norma_rev_35e2378d366f2363",
+    "teorema": "rem_norma_rev_6b04e10f8f2752a9",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -96842,6 +97082,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -96947,8 +97202,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "e0f47f4ed2963ad0",
@@ -97005,7 +97260,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "df9eb6a20a65dc8e",
+    "id": "70f0a5fbaaca0456",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-05-29;3315",
@@ -97018,7 +97273,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "luguel, a título de incentivo para Implantação da empresa em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_df9eb6a20a65dc8e",
+    "teorema": "rem_norma_rev_70f0a5fbaaca0456",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -97233,6 +97488,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -97338,8 +97608,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "69d9212fa9adb18f",
@@ -97396,7 +97666,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "0c4c0f1182ff9731",
+    "id": "9d5c639a48e361a7",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-05-29;3314",
@@ -97409,7 +97679,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "guel a título de incentivo para ampliação das atividades, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterado pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_0c4c0f1182ff9731",
+    "teorema": "rem_norma_rev_9d5c639a48e361a7",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -97624,6 +97894,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -97729,8 +98014,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "72c7a461f6254183",
@@ -97841,7 +98126,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "d8a00181ab3efbe9",
+    "id": "bd264e492b8bb1b1",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2001-05-29;3312",
@@ -97854,7 +98139,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "uel, a título de incentivo para ampliação das atividades, em conformidade com a Lei nº 2070, de 19 de setembro de 1989, alterada pela Lei nº 3131, de 27 de novembro de 1997, bem como demais legislaç",
-    "teorema": "rem_norma_rev_d8a00181ab3efbe9",
+    "teorema": "rem_norma_rev_bd264e492b8bb1b1",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -98069,6 +98354,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -98174,8 +98474,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "43734b8be6c13ec3",
@@ -107399,7 +107699,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "4eecd2e18e87d999",
+    "id": "5c70a9f7e306268c",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1999-04-30;3197",
@@ -107412,7 +107712,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3159/1998",
     "trecho": "tigo, passarão a integrar o Anexo II - QUADRO DOS CARGOS COMISSIONADOS (CC), da Lei n° 3159, de 16 de junho de 1998, com nova Redação dada pela Lei n° 3183, de 18 de dezembro de 1998. Art. 2° As",
-    "teorema": "rem_norma_rev_4eecd2e18e87d999",
+    "teorema": "rem_norma_rev_5c70a9f7e306268c",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -107634,8 +107934,8 @@
         "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/1411",
         "snapshot": "txt/1411.txt",
         "sha256": "75e140c806989c0dea514805b9e098a0d66ac759c911a42ceb39306f853b714b",
-        "trecho_exato": "? Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
-        "inicio": 2476,
+        "trecho_exato": "Esta Lei entra em vigor no dia 1° de Outubro de 2011, revogando\nas disposições em contrário, em especial a Lei n° 3.159/98, Lei n° 1.066/74 e alterações\nposteriores.",
+        "inicio": 2478,
         "fim": 2643,
         "linha_inicio": 44,
         "linha_fim": 46,
@@ -107732,11 +108032,11 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
-    "id": "0a2384b7ed41bb68",
+    "id": "1b7e4ee9cb5786f0",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1999-04-30;3197",
@@ -107749,7 +108049,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 3183/1998",
     "trecho": "ONADOS (CC), da Lei n° 3159, de 16 de junho de 1998, com nova Redação dada pela Lei n° 3183, de 18 de dezembro de 1998. Art. 2° As despesas decorrentes com a execução desta Lei, correrão à conta de",
-    "teorema": "rem_norma_rev_0a2384b7ed41bb68",
+    "teorema": "rem_norma_rev_1b7e4ee9cb5786f0",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -108069,8 +108369,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "d88b187ccd1461e6",
@@ -113391,7 +113691,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "d32948278111b4ab",
+    "id": "a2e8fcad636d2be5",
     "categoria": "remissao_norma_revogada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1997-11-27;3131",
@@ -113404,7 +113704,7 @@
     "paragrafo": 0,
     "detalhe": "Remissão à norma revogada LO 2070/1989",
     "trecho": "- ná, aprovou e eu, Prefeito Municipal, sanciono a seguinte LEI: Artigo 1º - O Artigo 2º, da Lei nº 2.070, de 19 de setembro de 1989, que dispõe sobre.a concessão de incentivos para instalação ou ampliação de emp",
-    "teorema": "rem_norma_rev_d32948278111b4ab",
+    "teorema": "rem_norma_rev_a2e8fcad636d2be5",
     "payload": {
       "revogada": true,
       "artigos": [],
@@ -113619,6 +113919,21 @@
         "ponteiro_json": "/data"
       },
       {
+        "papel": "cat_alvo_ementa",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1989-09-19;2070",
+        "source_id": 12853,
+        "url": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12853",
+        "snapshot": "catalog.json?source_id=12853",
+        "sha256": "8ac79f4117c9589d5fd2e9317aa1e51000567f5fbadf1038b140f1629069e995",
+        "trecho_exato": "\"ementa\":\"Dispõe sobre a concessão de incentivos à instalação ou ampliação de empresas industriais, comerciais e prestadoras de serviços em Marechal Cândido Rondon.\"",
+        "inicio": 55,
+        "fim": 220,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/ementa"
+      },
+      {
         "papel": "revogacao_alvo",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-07-08;5353",
@@ -113724,8 +114039,8 @@
         "ponteiro_json": "/data"
       }
     ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": "clausula_revogacao_nao_decodificavel"
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
   },
   {
     "id": "f4a9f36e2c5282c4",

@@ -218,8 +218,11 @@ import BrLaw.Achados.Mcr_paragrafo_unico_numerado10
 import BrLaw.Achados.Mcr_paragrafo_unico_numerado11
 import BrLaw.Achados.Mcr_publicacao_anterior_sancao
 import BrLaw.Achados.Mcr_remissao_futura
-import BrLaw.Achados.Mcr_remissao_norma_revogada0
-import BrLaw.Achados.Mcr_remissao_norma_revogada1
+import BrLaw.Achados.Mcr_remissao_norma_revogada00
+import BrLaw.Achados.Mcr_remissao_norma_revogada01
+import BrLaw.Achados.Mcr_remissao_norma_revogada10
+import BrLaw.Achados.Mcr_remissao_norma_revogada110
+import BrLaw.Achados.Mcr_remissao_norma_revogada111
 import BrLaw.Achados.Mcr_revogacao_duplicada
 import BrLaw.Achados.Mcr_salto_numeracao_alinea0
 import BrLaw.Achados.Mcr_salto_numeracao_alinea1
