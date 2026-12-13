@@ -52,11 +52,22 @@ def lean_module_prefix_for_slug(slug: str) -> str:
     return "".join(part.capitalize() for part in slug.split("-"))
 
 
+def is_city_faixas_module(stem: str, module_prefix: str) -> bool:
+    """Return True when a flat BrLaw/Achados/<stem>.lean module is a fine-witness shard for module_prefix."""
+    faixas = f"{module_prefix}Faixas"
+    if stem == faixas:
+        return True
+    split_prefix = f"{faixas}_testemunhos"
+    if not stem.startswith(split_prefix):
+        return False
+    return all(ch in "01" for ch in stem.removeprefix(split_prefix))
+
+
 def is_city_lean_module(stem: str, module_prefix: str) -> bool:
     """Return True when a flat BrLaw/Achados/<stem>.lean module belongs to module_prefix."""
     return (
         stem == module_prefix
-        or stem == f"{module_prefix}Faixas"
+        or is_city_faixas_module(stem, module_prefix)
         or stem == f"{module_prefix}Root"
         or stem.startswith(f"{module_prefix}_")
     )

@@ -174,55 +174,158 @@ def _render_module(mod: str, items: list[dict]) -> tuple[str, int]:
     return "\n".join(lines), count
 
 
-def _render_fine_witnesses(mod: str, fine_audit: dict) -> tuple[str, int]:
-    """Render passing-witness theorems for ordered fine ranges and compatible pairs."""
-    ordered_ranges = [
-        r
-        for r in fine_audit.get("ranges", [])
-        if r.get("operative") and r.get("ordered")
-    ]
-    compat_pairs = [p for p in fine_audit.get("pairs", []) if p.get("compatible")]
-    if not ordered_ranges and not compat_pairs:
-        return "", 0
+def _canonical_json(value: object) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
+
+def _witness_digest(canonical_key: str) -> str:
+    return hashlib.sha256(canonical_key.encode("utf-8")).hexdigest()
+
+
+def _fine_range_side(r: dict) -> list[object]:
+    return [
+        r["urn"],
+        r["artigo"],
+        r["paragrafo"],
+        r["inciso"],
+        r["range_start"],
+        r["range_end"],
+        r["min_value"],
+        r["max_value"],
+    ]
+
+
+def _fine_pair_side(p: dict, suffix: str) -> list[object]:
+    return [
+        p[f"urn{suffix}"],
+        p[f"artigo{suffix}"],
+        p[f"paragrafo{suffix}"],
+        p[f"inciso{suffix}"],
+        p[f"range_start{suffix}"],
+        p[f"range_end{suffix}"],
+        p[f"lo{suffix}"],
+        p[f"hi{suffix}"],
+    ]
+
+
+def _collect_fine_witnesses(fine_audit: dict) -> list[dict]:
+    """Collect, canonicalize, deduplicate, and name positive fine-range witnesses."""
+    by_key: dict[str, dict] = {}
+
+    for r in fine_audit.get("ranges", []):
+        if not (r.get("operative") and r.get("ordered")):
+            continue
+        side = _fine_range_side(r)
+        canonical_key = _canonical_json(["faixa_ok", side, r["unit"]])
+        comment = (
+            f"-- {r['norma']} | art={r['artigo']} par={r['paragrafo']} "
+            f"inc={r['inciso']} | {r['unit']}"
+        )
+        existing = by_key.get(canonical_key)
+        if existing is None or comment < existing["comment"]:
+            by_key[canonical_key] = {
+                "prefix": "faixa_ok",
+                "canonical_key": canonical_key,
+                "categoria": "testemunhos",
+                "comment": comment,
+                "prop": (
+                    f"BrLaw.Regras.faixaOrdenada "
+                    f"{r['min_value']} {r['max_value']} = true"
+                ),
+            }
+
+    for p in fine_audit.get("pairs", []):
+        if not p.get("compatible"):
+            continue
+        s1 = _fine_pair_side(p, "1")
+        s2 = _fine_pair_side(p, "2")
+        (_, norma_a, side_a), (_, norma_b, side_b) = sorted(
+            [
+                (_canonical_json(s1), p["norma1"], s1),
+                (_canonical_json(s2), p["norma2"], s2),
+            ],
+            key=lambda entry: (entry[0], entry[1]),
+        )
+        canonical_key = _canonical_json(
+            [
+                "faixas_comp_ok",
+                [side_a, side_b],
+                p["unit"],
+                p["offense_key"],
+                p["liable_party"],
+                sorted(set(p["qualifiers"])),
+            ]
+        )
+        comment = f"-- {norma_a} x {norma_b} | {p['unit']} | {p['liable_party']}"
+        existing = by_key.get(canonical_key)
+        if existing is None or comment < existing["comment"]:
+            by_key[canonical_key] = {
+                "prefix": "faixas_comp_ok",
+                "canonical_key": canonical_key,
+                "categoria": "testemunhos",
+                "comment": comment,
+                "prop": (
+                    f"BrLaw.Regras.faixasCompativeis "
+                    f"{side_a[6]} {side_a[7]} {side_b[6]} {side_b[7]} = true"
+                ),
+            }
+
+    short_groups: dict[tuple[str, str], list[tuple[str, dict]]] = {}
+    for entry in by_key.values():
+        digest = _witness_digest(entry["canonical_key"])
+        short_groups.setdefault((entry["prefix"], digest[:16]), []).append(
+            (digest, entry)
+        )
+
+    witnesses: list[dict] = []
+    for (prefix, short_hex), group in short_groups.items():
+        if len(group) == 1:
+            _, entry = group[0]
+            entry["teorema"] = f"{prefix}_{short_hex}"
+            witnesses.append(entry)
+            continue
+        full_groups: dict[str, list[dict]] = {}
+        for digest, entry in group:
+            full_groups.setdefault(digest, []).append(entry)
+        for digest, full_group in full_groups.items():
+            if len(full_group) == 1:
+                entry = full_group[0]
+                entry["teorema"] = f"{prefix}_{digest}"
+                witnesses.append(entry)
+            else:
+                full_group.sort(key=lambda item: item["canonical_key"])
+                for rank, entry in enumerate(full_group, start=1):
+                    entry["teorema"] = f"{prefix}_{digest}_{rank}"
+                    witnesses.append(entry)
+
+    witnesses.sort(key=lambda item: item["teorema"])
+    return witnesses
+
+
+def _render_fine_witnesses(
+    shard_mod: str, namespace_mod: str, witnesses: list[dict]
+) -> str:
+    """Render one shard of passing-witness theorems for ordered fine ranges and compatible pairs."""
     lines = [
         "import BrLaw.Regras.Valores",
         "",
         "/-!",
-        f"# BrLaw.Achados.{mod}",
+        f"# BrLaw.Achados.{shard_mod}",
         "",
         "Provas de testemunho positivo para faixas de multa ordenadas e pares compatíveis.",
         "Não alteram a contagem de achados problemáticos.",
         "-/",
-        f"namespace BrLaw.Achados.{mod}",
+        f"namespace BrLaw.Achados.{namespace_mod}",
         "",
     ]
-    count = 0
-    for idx, r in enumerate(ordered_ranges, start=1):
-        lines.append(
-            f"-- {r['norma']} | art={r['artigo']} par={r['paragrafo']} inc={r['inciso']} | {r['unit']}"
-        )
-        lines.append(
-            f"theorem faixa_ok_{idx:05d} : BrLaw.Regras.faixaOrdenada "
-            f"{r['min_value']} {r['max_value']} = true := by decide +kernel"
-        )
+    for item in witnesses:
+        lines.append(item["comment"])
+        lines.append(f"theorem {item['teorema']} : {item['prop']} := by decide +kernel")
         lines.append("")
-        count += 1
 
-    for idx, p in enumerate(compat_pairs, start=1):
-        lines.append(
-            f"-- {p['norma1']} x {p['norma2']} | {p['unit']} | {p['liable_party']}"
-        )
-        lines.append(
-            f"theorem faixas_comp_ok_{idx:05d} : BrLaw.Regras.faixasCompativeis "
-            f"{p['lo1']} {p['hi1']} {p['lo2']} {p['hi2']} = true := by decide +kernel"
-        )
-        lines.append("")
-        count += 1
-
-    lines.append(f"end BrLaw.Achados.{mod}")
+    lines.append(f"end BrLaw.Achados.{namespace_mod}")
     lines.append("")
-    return "\n".join(lines), count
+    return "\n".join(lines)
 
 
 def _fits_shard(items: list[dict], shard_size: int) -> bool:
@@ -311,10 +414,18 @@ def generate_lean(
     faixas_path = achados_path.parent / "faixas_multa.json"
     if faixas_path.exists():
         fine_audit = json.loads(faixas_path.read_text(encoding="utf-8"))
-        witness_mod = f"{module_name}Faixas"
-        witness_content, witness_n = _render_fine_witnesses(witness_mod, fine_audit)
-        if witness_n > 0:
-            rendered_modules.append((witness_mod, witness_content))
+        witnesses = _collect_fine_witnesses(fine_audit)
+        if witnesses:
+            witness_ns = f"{module_name}Faixas"
+            for shard_mod, shard_items in _proof_shards(
+                witness_ns, witnesses, shard_size
+            ):
+                rendered_modules.append(
+                    (
+                        shard_mod,
+                        _render_fine_witnesses(shard_mod, witness_ns, shard_items),
+                    )
+                )
 
     modules = sorted(mod for mod, _ in rendered_modules)
     city_root_mod = f"{module_name}Root"

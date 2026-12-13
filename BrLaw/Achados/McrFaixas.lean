@@ -8,16 +8,16 @@ Não alteram a contagem de achados problemáticos.
 -/
 namespace BrLaw.Achados.McrFaixas
 
+-- LO 1176/1976 | art=4200 par=0 inc=0 | UFM
+theorem faixa_ok_1790ed7978709485 : BrLaw.Regras.faixaOrdenada 500 2000 = true := by decide +kernel
+
 -- LO 5595/2025 | art=1200 par=0 inc=0 | VR
-theorem faixa_ok_00001 : BrLaw.Regras.faixaOrdenada 100 20000 = true := by decide +kernel
+theorem faixa_ok_a323eddb3f38e741 : BrLaw.Regras.faixaOrdenada 100 20000 = true := by decide +kernel
 
 -- LO 4819/2015 | art=4600 par=0 inc=200 | VR
-theorem faixa_ok_00002 : BrLaw.Regras.faixaOrdenada 100 20000 = true := by decide +kernel
+theorem faixa_ok_dd9889bfdf5ddf82 : BrLaw.Regras.faixaOrdenada 100 20000 = true := by decide +kernel
 
 -- LO 3560/2004 | art=500 par=0 inc=0 | VR
-theorem faixa_ok_00003 : BrLaw.Regras.faixaOrdenada 100 5000 = true := by decide +kernel
-
--- LO 1176/1976 | art=4200 par=0 inc=0 | UFM
-theorem faixa_ok_00004 : BrLaw.Regras.faixaOrdenada 500 2000 = true := by decide +kernel
+theorem faixa_ok_ff66df036201887f : BrLaw.Regras.faixaOrdenada 100 5000 = true := by decide +kernel
 
 end BrLaw.Achados.McrFaixas

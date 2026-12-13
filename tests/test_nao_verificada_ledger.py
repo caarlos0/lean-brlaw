@@ -934,6 +934,66 @@ class TestPythonLeanFailClosedParityAndSiteHonesty(unittest.TestCase):
                     self.assertEqual(row["evidencia"], "kernel_verified")
                     self.assertEqual(row["extracao"], "nao_verificada")
 
+    def test_parity_ignores_unsplit_and_sharded_faixas_witness_files(self) -> None:
+        meta = _make_meta(301, "LO", "301", "2024-05-01")
+        text = (
+            "A Câmara aprovou e eu, Prefeito, sanciono a seguinte LEI:\n"
+            "Art. 1º Disposição inicial.\n"
+            "Art. 3º Disposição que salta o segundo artigo.\n"
+            "Art. 4º Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        achados, _ = _run_fixture([(meta, text)])
+        rows = [asdict(a) for a in achados]
+
+        def _range(i: int) -> dict:
+            return {
+                "urn": f"urn:lex:br;parana;testcity:municipal:lei:2024-05-01;{i}",
+                "norma": f"LO {i}/2024",
+                "artigo": i * 100,
+                "paragrafo": 0,
+                "inciso": 0,
+                "range_start": 0,
+                "range_end": 20,
+                "min_value": 100,
+                "max_value": 200 + i,
+                "unit": "UFM",
+                "operative": True,
+                "ordered": True,
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            achados_path = tmp_path / "achados.json"
+            achados_path.write_text(
+                json.dumps(rows, ensure_ascii=False), encoding="utf-8"
+            )
+            faixas_path = tmp_path / "faixas_multa.json"
+            lean_dir = tmp_path / "BrLaw" / "Achados"
+
+            # Unsplit witness shard (<= shard_size) is ignored by parity.
+            faixas_path.write_text(
+                json.dumps({"ranges": [_range(1)], "pairs": []}), encoding="utf-8"
+            )
+            generate_lean(achados_path, tmp_path, module_name="TestCity", shard_size=2)
+            self.assertTrue((lean_dir / "TestCityFaixas.lean").is_file())
+            self.assertEqual(
+                check_lean_theorem_parity(rows, lean_dir, module_prefix="TestCity"),
+                [],
+            )
+
+            # Overflow witness shards (TestCityFaixas_testemunhos[01]*.lean) are ignored by parity.
+            faixas_path.write_text(
+                json.dumps({"ranges": [_range(i) for i in range(1, 6)], "pairs": []}),
+                encoding="utf-8",
+            )
+            generate_lean(achados_path, tmp_path, module_name="TestCity", shard_size=2)
+            split_files = sorted(lean_dir.glob("TestCityFaixas_testemunhos*.lean"))
+            self.assertGreaterEqual(len(split_files), 2)
+            self.assertEqual(
+                check_lean_theorem_parity(rows, lean_dir, module_prefix="TestCity"),
+                [],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

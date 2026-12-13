@@ -230,13 +230,17 @@ class TestFineRangeConflicts(unittest.TestCase):
             witness_file = root / "BrLaw" / "Achados" / "McrFaixas.lean"
             self.assertTrue(witness_file.exists())
             witness_code = witness_file.read_text(encoding="utf-8")
-            self.assertIn(
-                "BrLaw.Regras.faixaOrdenada 1000 2000 = true := by decide +kernel",
+            self.assertNotIn("faixa_ok_00001", witness_code)
+            self.assertNotIn("faixas_comp_ok_00001", witness_code)
+            self.assertRegex(
                 witness_code,
+                r"theorem faixa_ok_[0-9a-f]{16} : "
+                r"BrLaw\.Regras\.faixaOrdenada 1000 2000 = true := by decide \+kernel",
             )
-            self.assertIn(
-                "BrLaw.Regras.faixasCompativeis 1000 2000 2000 2500 = true := by decide +kernel",
+            self.assertRegex(
                 witness_code,
+                r"theorem faixas_comp_ok_[0-9a-f]{16} : "
+                r"BrLaw\.Regras\.faixasCompativeis 1000 2000 2000 2500 = true := by decide \+kernel",
             )
 
             achados_root = (root / "BrLaw" / "Achados.lean").read_text(encoding="utf-8")
@@ -628,6 +632,213 @@ class TestFineRangeConflicts(unittest.TestCase):
         self.assertEqual(
             [r["operative"] for r in summary_inc["faixas_multa"]["ranges"]], [False]
         )
+
+    def test_fine_witness_claim_names_dedup_order_and_collisions(self) -> None:
+        import hashlib
+        from unittest import mock
+
+        from scripts.gen_lean import _collect_fine_witnesses
+
+        def _range(
+            urn: str,
+            norma: str,
+            artigo: int,
+            range_start: int,
+            range_end: int,
+            lo: int,
+            hi: int,
+            *,
+            paragrafo: int = 0,
+            inciso: int = 0,
+            unit: str = "VR",
+        ) -> dict:
+            return {
+                "urn": urn,
+                "norma": norma,
+                "artigo": artigo,
+                "paragrafo": paragrafo,
+                "inciso": inciso,
+                "range_start": range_start,
+                "range_end": range_end,
+                "min_value": lo,
+                "max_value": hi,
+                "unit": unit,
+                "operative": True,
+                "ordered": True,
+            }
+
+        def _pair(
+            r1: dict,
+            r2: dict,
+            *,
+            offense_key: str = "urn:base#art=500&par=0&inc=0",
+            liable_party: str = "proprietario",
+            qualifiers: list[str] | None = None,
+        ) -> dict:
+            return {
+                "urn1": r1["urn"],
+                "norma1": r1["norma"],
+                "artigo1": r1["artigo"],
+                "paragrafo1": r1["paragrafo"],
+                "inciso1": r1["inciso"],
+                "lo1": r1["min_value"],
+                "hi1": r1["max_value"],
+                "range_start1": r1["range_start"],
+                "range_end1": r1["range_end"],
+                "urn2": r2["urn"],
+                "norma2": r2["norma"],
+                "artigo2": r2["artigo"],
+                "paragrafo2": r2["paragrafo"],
+                "inciso2": r2["inciso"],
+                "lo2": r2["min_value"],
+                "hi2": r2["max_value"],
+                "range_start2": r2["range_start"],
+                "range_end2": r2["range_end"],
+                "unit": r1["unit"],
+                "offense_key": offense_key,
+                "liable_party": liable_party,
+                "qualifiers": list(qualifiers or []),
+                "compatible": True,
+            }
+
+        # Equal numeric bounds (100..20000 VR) in separate laws stay distinct.
+        r_a = _range("urn:law:2025;5595", "LO 5595/2025", 1200, 100, 140, 100, 20000)
+        r_b = _range(
+            "urn:law:2015;4819",
+            "LO 4819/2015",
+            4600,
+            200,
+            240,
+            100,
+            20000,
+            inciso=200,
+        )
+        r_c = _range("urn:law:2020;100", "LO 100/2020", 500, 10, 30, 1000, 2000)
+        r_d = _range("urn:law:2022;777", "LO 777/2022", 800, 50, 90, 500, 3000)
+        p_ad = _pair(r_a, r_d, qualifiers=["reincidencia", "por_evento"])
+        p_da_reordered = _pair(
+            r_d, r_a, qualifiers=["por_evento", "reincidencia", "por_evento"]
+        )
+        p_ad_other_offense = _pair(
+            r_a,
+            r_d,
+            offense_key="obra_irregular",
+            qualifiers=["reincidencia", "por_evento"],
+        )
+
+        # Verify exact canonical SHA-256 keys for both range and pair.
+        side_a = ["urn:law:2025;5595", 1200, 0, 0, 100, 140, 100, 20000]
+        side_d = ["urn:law:2022;777", 800, 0, 0, 50, 90, 500, 3000]
+        expected_r_a_key = json.dumps(
+            ["faixa_ok", side_a, "VR"],
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        expected_r_a_thm = (
+            "faixa_ok_"
+            + hashlib.sha256(expected_r_a_key.encode("utf-8")).hexdigest()[:16]
+        )
+        expected_p_ad_key = json.dumps(
+            [
+                "faixas_comp_ok",
+                [side_d, side_a],
+                "VR",
+                "urn:base#art=500&par=0&inc=0",
+                "proprietario",
+                ["por_evento", "reincidencia"],
+            ],
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        expected_p_ad_thm = (
+            "faixas_comp_ok_"
+            + hashlib.sha256(expected_p_ad_key.encode("utf-8")).hexdigest()[:16]
+        )
+
+        base = _collect_fine_witnesses({"ranges": [r_a, r_b], "pairs": [p_ad]})
+        self.assertEqual(len(base), 3)
+        base_names = {w["canonical_key"]: w["teorema"] for w in base}
+        self.assertEqual(base_names[expected_r_a_key], expected_r_a_thm)
+        self.assertEqual(base_names[expected_p_ad_key], expected_p_ad_thm)
+        self.assertEqual(len(set(base_names.values())), 3)
+
+        # Changing offense_key produces a distinct pair theorem name.
+        other_offense = _collect_fine_witnesses(
+            {"ranges": [], "pairs": [p_ad_other_offense]}
+        )
+        self.assertEqual(len(other_offense), 1)
+        self.assertNotEqual(other_offense[0]["teorema"], expected_p_ad_thm)
+
+        # Reorder and insert stability: inserting r_c before r_a/r_b keeps existing names unchanged.
+        inserted = _collect_fine_witnesses(
+            {"ranges": [r_c, r_b, r_a], "pairs": [p_da_reordered]}
+        )
+        inserted_names = {w["canonical_key"]: w["teorema"] for w in inserted}
+        for key, thm in base_names.items():
+            self.assertEqual(inserted_names[key], thm)
+
+        # Reversed pair sides with unequal overlapping bounds render identical comment and prop order.
+        pair_from_ad = next(w for w in base if w["prefix"] == "faixas_comp_ok")
+        pair_from_da = next(w for w in inserted if w["prefix"] == "faixas_comp_ok")
+        self.assertEqual(pair_from_ad["teorema"], pair_from_da["teorema"])
+        self.assertEqual(pair_from_ad["comment"], pair_from_da["comment"])
+        self.assertEqual(pair_from_ad["prop"], pair_from_da["prop"])
+        self.assertIn("LO 777/2022 x LO 5595/2025", pair_from_ad["comment"])
+        self.assertEqual(
+            pair_from_ad["prop"],
+            "BrLaw.Regras.faixasCompativeis 500 3000 100 20000 = true",
+        )
+
+        # Duplicate canonical keys with differing display labels pick lexicographically smallest comment.
+        r_dup_z = {**r_a, "norma": "LO Z/2025"}
+        r_dup_a = {**r_a, "norma": "LO A/2025"}
+        dedup_1 = _collect_fine_witnesses({"ranges": [r_dup_z, r_dup_a], "pairs": []})
+        dedup_2 = _collect_fine_witnesses({"ranges": [r_dup_a, r_dup_z], "pairs": []})
+        self.assertEqual(len(dedup_1), 1)
+        self.assertEqual(dedup_1, dedup_2)
+        self.assertIn("LO A/2025", dedup_1[0]["comment"])
+
+        # Forced 16-hex collision expands all distinct keys in the colliding group to 64-hex,
+        # while non-colliding keys stay 16-hex.
+        short_prefix = "0123456789abcdef"
+        d_a = short_prefix + "a" * 48
+        d_b = short_prefix + "b" * 48
+        d_c = "fedcba9876543210" + "c" * 48
+        key_map = {
+            w["canonical_key"]: d
+            for w, d in zip(
+                _collect_fine_witnesses({"ranges": [r_a, r_b, r_c], "pairs": []}),
+                [d_a, d_b, d_c],
+                strict=True,
+            )
+        }
+        with mock.patch(
+            "scripts.gen_lean._witness_digest", side_effect=lambda k: key_map[k]
+        ):
+            short_coll = _collect_fine_witnesses(
+                {"ranges": [r_c, r_b, r_a], "pairs": []}
+            )
+        short_coll_names = {w["canonical_key"]: w["teorema"] for w in short_coll}
+        for k, d in key_map.items():
+            if d.startswith(short_prefix):
+                self.assertEqual(short_coll_names[k], f"faixa_ok_{d}")
+            else:
+                self.assertEqual(short_coll_names[k], f"faixa_ok_{d[:16]}")
+
+        # Forced 64-hex collision appends deterministic 1-based rank ordered by canonical key.
+        same_digest = "deadbeef" * 8
+        with mock.patch("scripts.gen_lean._witness_digest", return_value=same_digest):
+            full_1 = _collect_fine_witnesses({"ranges": [r_a, r_b], "pairs": []})
+            full_2 = _collect_fine_witnesses({"ranges": [r_b, r_a], "pairs": []})
+        self.assertEqual(full_1, full_2)
+        ordered_keys = sorted(w["canonical_key"] for w in full_1)
+        self.assertEqual(
+            [w["teorema"] for w in sorted(full_1, key=lambda x: x["canonical_key"])],
+            [f"faixa_ok_{same_digest}_1", f"faixa_ok_{same_digest}_2"],
+        )
+        self.assertEqual([w["canonical_key"] for w in full_1], ordered_keys)
 
 
 if __name__ == "__main__":
