@@ -32,7 +32,17 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(city.slug, "mcr")
         self.assertEqual(city.lean_module_prefix, "Mcr")
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
-        self.assertEqual([c.slug for c in load_active_cities()], ["mcr"])
+        self.assertEqual([c.slug for c in load_active_cities()], ["mcr", "ero"])
+        ero = load_city("ero")
+        self.assertEqual(ero.lean_module_prefix, "Ero")
+        self.assertEqual(ero.ibge, 4107538)
+        self.assertEqual(ero.source_label, "SAPL")
+        self.assertEqual(ero.source_url, "https://sapl.entreriosdooeste.pr.leg.br/")
+        self.assertEqual(ero.sapl.base_url, "https://sapl.entreriosdooeste.pr.leg.br")
+        self.assertEqual(ero.sapl.municipio, "Entre Rios do Oeste")
+        self.assertEqual(ero.organic_law_source_id, 226)
+        self.assertEqual(len(ero.legislaturas), 9)
+        self.assertEqual(len(ero.prefeitos), 8)
         self.assertEqual(city.ibge, 4114609)
         self.assertEqual(city.source_label, "SAPL")
         self.assertEqual(
@@ -55,7 +65,7 @@ class TestCityConfig(unittest.TestCase):
 
     def test_malformed_registry_is_rejected_before_selection(self) -> None:
         override = REGISTRY.split("[[cities.mcr.date_overrides]]", 1)[1].split(
-            "[cities.mer]", 1
+            "[cities.ero]", 1
         )[0]
         cases = (
             (
@@ -141,8 +151,8 @@ class TestCityConfig(unittest.TestCase):
                 "Invalid override effective date",
             ),
             (
-                "[cities.mer]",
-                "[[cities.mcr.date_overrides]]" + override + "[cities.mer]",
+                "[cities.ero]",
+                "[[cities.mcr.date_overrides]]" + override + "[cities.ero]",
                 "Duplicate override source_id",
             ),
             (
@@ -194,7 +204,7 @@ class TestCityConfig(unittest.TestCase):
 
     def test_city_paths_isolate_overlapping_source_ids(self) -> None:
         mcr_section = REGISTRY[
-            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.mer]")
+            REGISTRY.index("[cities.mcr]") : REGISTRY.index("[cities.ero]")
         ]
         other_section = (
             mcr_section.replace("cities.mcr", "cities.alt")

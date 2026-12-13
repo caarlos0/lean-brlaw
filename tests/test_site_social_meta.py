@@ -179,21 +179,23 @@ class TestSiteSocialMetaTags(unittest.TestCase):
 
     def test_hub_head_social_icons_and_manifest_assets(self) -> None:
         from scripts import gen_hub
+        from scripts.city_config import load_registry
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            res_dir = root / "resultados" / "mcr"
-            res_dir.mkdir(parents=True)
-            (res_dir / "resumo.json").write_text(
-                json.dumps(
-                    {
-                        "normas_no_catalogo": 10,
-                        "normas_com_texto": 10,
-                        "total_achados": 0,
-                    }
-                ),
-                encoding="utf-8",
-            )
+            for active_city in load_registry().active_cities():
+                res_dir = root / "resultados" / active_city.slug
+                res_dir.mkdir(parents=True)
+                (res_dir / "resumo.json").write_text(
+                    json.dumps(
+                        {
+                            "normas_no_catalogo": 10,
+                            "normas_com_texto": 10,
+                            "total_achados": 0,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
             out_dir = root / "hub"
             gen_hub.generate_hub(out_dir, repo_root=root)
 

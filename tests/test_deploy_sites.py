@@ -14,13 +14,19 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import deploy_sites
-from tests.test_multi_city_site_and_hub import REGISTRY_TEXT, _alt_city_toml
+from scripts.city_config import load_registry
+from tests.test_multi_city_site_and_hub import (
+    SINGLE_ACTIVE_REGISTRY_TEXT,
+    _alt_city_toml,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _write_multi_city_registry(path: Path) -> Path:
-    path.write_text(REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8")
+    path.write_text(
+        SINGLE_ACTIVE_REGISTRY_TEXT + "\n" + _alt_city_toml(), encoding="utf-8"
+    )
     return path
 
 
@@ -96,7 +102,8 @@ class TestDeploySites(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
-            _touch(sites_dir / "mcr" / "laws.json")
+            for active_city in load_registry().active_cities():
+                _touch(sites_dir / active_city.slug / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             completed = subprocess.CompletedProcess(args=[], returncode=0)
@@ -204,7 +211,8 @@ class TestDeploySites(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
-            _touch(sites_dir / "mcr" / "laws.json")
+            for active_city in load_registry().active_cities():
+                _touch(sites_dir / active_city.slug / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             stderr = io.StringIO()
@@ -226,7 +234,8 @@ class TestDeploySites(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sites_dir = root / "build" / "sites"
-            _touch(sites_dir / "mcr" / "laws.json")
+            for active_city in load_registry().active_cities():
+                _touch(sites_dir / active_city.slug / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
             stderr = io.StringIO()
