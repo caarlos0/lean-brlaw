@@ -121,9 +121,15 @@ class TestMcrDispositionLedgerLive(unittest.TestCase):
         self.assertEqual(len(self.ledger["nao_verificada_entries"]), 263)
 
         by_wave: dict[str, int] = {}
+        wave3_issue6_dispositions: list[str] = []
+        wave3_issue7_dispositions: list[str] = []
         for entry in self.ledger["nao_verificada_entries"]:
             wave = entry["target_wave"]
             by_wave[wave] = by_wave.get(wave, 0) + 1
+            if wave == "wave3_issue6":
+                wave3_issue6_dispositions.append(entry["disposition"])
+            elif wave == "wave3_issue7":
+                wave3_issue7_dispositions.append(entry["disposition"])
         self.assertEqual(
             by_wave,
             {
@@ -135,6 +141,11 @@ class TestMcrDispositionLedgerLive(unittest.TestCase):
                 "wave3_issue7": 10,
             },
         )
+        self.assertEqual(
+            sorted(wave3_issue6_dispositions),
+            ["proved_as_stated"] + ["proved_narrower_claim"] * 5,
+        )
+        self.assertEqual(wave3_issue7_dispositions, ["pending_upgrade"] * 10)
 
     def test_live_mcr_json_lean_theorem_parity(self) -> None:
         errors = check_lean_theorem_parity(
@@ -298,7 +309,7 @@ class TestMcrDispositionLedgerLive(unittest.TestCase):
             ),
             (
                 {
-                    "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
+                    "categoria": "categoria_sem_verificador_sintetica",
                     "extracao_motivo": "",
                     "evidencias": [],
                 },

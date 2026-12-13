@@ -6,6 +6,7 @@ import json
 
 from scripts.analyze import (
     decode_catalog_date_field_strict,
+    decode_credito_positivo_strict,
     decode_deadline_strict,
     decode_fine_incompat_clause_strict,
     decode_fixed_vigencia_clause_strict,
@@ -437,6 +438,214 @@ def _render_unverified_credito_adicional_soma_incorreta(
     return f"BrLaw.Regras.somaConfere {payload['declarado']} [{ps}] = false"
 
 
+def _decode_verified_credito_positivo(
+    item: dict, by_papel: dict[str, dict], payload: dict, item_id: str
+) -> dict[str, object]:
+    _require_catalog_group(by_papel, "cat_norma", item_id)
+    ev_ementa = _require_role(by_papel, "cat_norma_ementa", item_id)
+    ev_auth = _require_role(by_papel, "credito_autorizacao", item_id)
+    ev_fonte = _require_role(by_papel, "credito_fonte", item_id)
+
+    allowed_roles = {
+        "cat_norma_ementa",
+        "credito_autorizacao",
+        "credito_fonte",
+        *(
+            f"cat_norma_{field}"
+            for field in ("source_id", "urn", "tipo_sigla", "numero", "ano", "data")
+        ),
+    }
+    extra_roles = sorted(set(by_papel) - allowed_roles)
+    if extra_roles:
+        raise ValueError(
+            f"Verified claim {item_id} has unexpected evidence roles: {extra_roles}"
+        )
+
+    _check_ev_kind(ev_ementa, "catalogo_sapl", "/ementa", item_id)
+    _check_same_source(by_papel["cat_norma_source_id"], ev_ementa, True, item_id)
+    _check_ev_kind(ev_auth, "texto_extraido", "", item_id)
+    _check_ev_kind(ev_fonte, "texto_extraido", "", item_id)
+    _validate_text_source_locator(ev_auth, item, item_id, "credito_autorizacao")
+    _validate_text_source_locator(ev_fonte, item, item_id, "credito_fonte")
+    _check_same_source(ev_auth, ev_fonte, True, item_id)
+
+    if bool(payload.get("eh_loa")) or bool(payload.get("eh_extraordinario")):
+        raise ValueError(
+            f"Verified claim {item_id} must not be LOA or extraordinary credit"
+        )
+
+    try:
+        tipo_obj = json.loads(
+            "{" + str(by_papel["cat_norma_tipo_sigla"]["trecho_exato"]) + "}"
+        )
+        ementa_obj = json.loads("{" + str(ev_ementa["trecho_exato"]) + "}")
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Verified claim {item_id} has malformed catalog JSON: {exc}"
+        ) from exc
+    if not isinstance(tipo_obj, dict) or not isinstance(
+        tipo_obj.get("tipo_sigla"), str
+    ):
+        raise ValueError(f"Verified claim {item_id} missing catalog tipo_sigla")
+    if not isinstance(ementa_obj, dict) or not isinstance(
+        ementa_obj.get("ementa"), str
+    ):
+        raise ValueError(f"Verified claim {item_id} missing catalog ementa")
+
+    data_sancao = decode_catalog_date_field_strict(
+        "data", str(by_papel["cat_norma_data"]["trecho_exato"])
+    )
+    fonte = str(payload.get("fonte") or "")
+    teto_raw = payload.get("teto_centavos")
+    cob_raw = payload.get("cobertura_centavos")
+    if teto_raw is not None and (
+        not isinstance(teto_raw, int) or isinstance(teto_raw, bool)
+    ):
+        raise ValueError(f"Verified claim {item_id} has non-integer teto_centavos")
+    if cob_raw is not None and (
+        not isinstance(cob_raw, int) or isinstance(cob_raw, bool)
+    ):
+        raise ValueError(f"Verified claim {item_id} has non-integer cobertura_centavos")
+    for field_name, ev_obj in (
+        ("credito_autorizacao", ev_auth),
+        ("credito_fonte", ev_fonte),
+    ):
+        for bound_key in ("inicio", "fim"):
+            bval = ev_obj.get(bound_key)
+            if not isinstance(bval, int) or isinstance(bval, bool):
+                raise ValueError(
+                    f"Verified claim {item_id} has non-integer {field_name}.{bound_key}"
+                )
+    teto_val = teto_raw
+    cob_val = cob_raw
+
+    decoded = decode_credito_positivo_strict(
+        tipo_sigla=tipo_obj["tipo_sigla"],
+        ementa=ementa_obj["ementa"],
+        data_sancao_yyyymmdd=data_sancao,
+        auth_text=str(ev_auth["trecho_exato"]),
+        fonte_text=str(ev_fonte["trecho_exato"]),
+        auth_snapshot=str(ev_auth.get("snapshot") or ""),
+        auth_sha256=str(ev_auth.get("sha256") or ""),
+        auth_inicio=ev_auth["inicio"],
+        auth_fim=ev_auth["fim"],
+        fonte_snapshot=str(ev_fonte.get("snapshot") or ""),
+        fonte_sha256=str(ev_fonte.get("sha256") or ""),
+        fonte_inicio=ev_fonte["inicio"],
+        fonte_fim=ev_fonte["fim"],
+        expected_fonte=fonte,
+        expected_teto_centavos=teto_val,
+        expected_cobertura_centavos=cob_val,
+    )
+    if decoded is None:
+        raise ValueError(
+            f"Verified claim {item_id} failed strict positive credit observation decoder"
+        )
+    return decoded
+
+
+def _validate_credito_adicional_sem_fonte_ou_ilimitado(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    by_papel = _index_verified_evidences(evidencias, item_id)
+    _decode_verified_credito_positivo(item, by_papel, payload, item_id)
+
+
+def _render_verified_credito_adicional_sem_fonte_ou_ilimitado(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    item_id = str(item.get("id") or thm)
+    decoded = _decode_verified_credito_positivo(item, by_papel, payload, item_id)
+    obs_kind = str(decoded["obs_kind"])
+    moeda = decoded["moeda"]
+    teto = decoded["teto_centavos"]
+    cob = decoded["cobertura_centavos"]
+
+    if obs_kind == "coberturaInsuficiente":
+        obs_lean = f"(.coberturaInsuficiente {_MOEDA_LEAN[moeda]} {teto} {cob})"
+    elif obs_kind == "delegacaoDecretoComTeto":
+        obs_lean = f"(.delegacaoDecretoComTeto {_MOEDA_LEAN[moeda]} {teto})"
+    elif obs_kind == "dotacaoGenericaObservada":
+        if teto is None:
+            obs_lean = "(.dotacaoGenericaObservada none)"
+        else:
+            obs_lean = (
+                f"(.dotacaoGenericaObservada (some ({_MOEDA_LEAN[moeda]}, {teto})))"
+            )
+    else:
+        raise ValueError(f"Unsupported obs_kind {obs_kind!r} for {item_id}")
+
+    lines.append(
+        f"def {thm}_cat : BrLaw.Evidencia.EvidenciaCatalogo := "
+        f"{_evidencia_catalogo_lit(by_papel, 'cat_norma')}"
+    )
+    lines.append(
+        f"def {thm}_ementa : BrLaw.Evidencia.FonteTrecho := "
+        f"{_fonte_trecho_lit(by_papel['cat_norma_ementa'])}"
+    )
+    lines.append(
+        f"def {thm}_autorizacao : BrLaw.Evidencia.FonteTrecho := "
+        f"{_fonte_trecho_lit(by_papel['credito_autorizacao'])}"
+    )
+    lines.append(
+        f"def {thm}_fonte : BrLaw.Evidencia.FonteTrecho := "
+        f"{_fonte_trecho_lit(by_papel['credito_fonte'])}"
+    )
+    auth_bytes = len(
+        str(by_papel["credito_autorizacao"]["trecho_exato"]).encode("utf-8")
+    )
+    fonte_bytes = len(str(by_papel["credito_fonte"]["trecho_exato"]).encode("utf-8"))
+    if auth_bytes + fonte_bytes > 600:
+        data_sancao = decoded["data_sancao"]
+        data_lean = "none" if data_sancao is None else f"(some {int(data_sancao)})"
+        tipo_lean = (
+            ".especial" if decoded["tipo_credito"] == "especial" else ".suplementar"
+        )
+        if decoded["limite_kind"] == "monetario":
+            lim_lean = f".monetario {_MOEDA_LEAN[moeda]} {teto}"
+        elif decoded["limite_kind"] == "referencia_cruzada":
+            lim_lean = ".referenciaCruzada"
+        else:
+            lim_lean = ".desconhecido"
+        auth_dec_lean = (
+            f"{{ artNum := {int(decoded['art_num'])}, tipo := {tipo_lean}, "
+            f"limite := {lim_lean} }}"
+        )
+        lines.append(
+            f"private theorem {thm}_hcat : "
+            f"BrLaw.Evidencia.checkCreditoPrecondicoesEData "
+            f"{thm}_cat {thm}_ementa {thm}_autorizacao {thm}_fonte {obs_lean} = "
+            f"some {data_lean} := by decide +kernel"
+        )
+        lines.append(
+            f"private theorem {thm}_hauth : "
+            f"BrLaw.Evidencia.decodificarAutorizacaoEvidencia "
+            f"{thm}_autorizacao {data_lean} = "
+            f"some {auth_dec_lean} := by decide +kernel"
+        )
+        lines.append(
+            f"private theorem {thm}_hfonte : "
+            f"BrLaw.Evidencia.checkFonteCreditoEvidencia "
+            f"{thm}_fonte {auth_dec_lean} {data_lean} {obs_lean} = true := by decide +kernel"
+        )
+        lines.append(
+            f"theorem {thm} : BrLaw.Evidencia.CreditoAdicionalPositivoExtraidoConfere "
+            f"{thm}_cat {thm}_ementa {thm}_autorizacao {thm}_fonte {obs_lean} := "
+            f"BrLaw.Evidencia.creditoAdicionalPositivo_of_steps "
+            f"{thm}_hcat {thm}_hauth {thm}_hfonte"
+        )
+    else:
+        lines.append(
+            f"theorem {thm} : BrLaw.Evidencia.CreditoAdicionalPositivoExtraidoConfere "
+            f"{thm}_cat {thm}_ementa {thm}_autorizacao {thm}_fonte {obs_lean} := by decide +kernel"
+        )
+
+
 def _render_unverified_credito_adicional_sem_fonte_ou_ilimitado(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
@@ -813,6 +1022,8 @@ HANDLERS: dict[str, CategoryHandler] = {
         render_unverified=_render_unverified_credito_adicional_soma_incorreta,
     ),
     "credito_adicional_sem_fonte_ou_ilimitado": CategoryHandler(
+        validate_verified=_validate_credito_adicional_sem_fonte_ou_ilimitado,
+        render_verified=_render_verified_credito_adicional_sem_fonte_ou_ilimitado,
         render_unverified=_render_unverified_credito_adicional_sem_fonte_ou_ilimitado,
     ),
     "multa_faixa_invertida": CategoryHandler(

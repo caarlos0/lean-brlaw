@@ -992,6 +992,9 @@ class ParsedCreditoLegal:
     snippet: str
     auth_span: TextSpan | None = None
     fonte_span: TextSpan | None = None
+    verified_auth_span: TextSpan | None = None
+    verified_fonte_span: TextSpan | None = None
+    verified_artigo: int | None = None
 
 
 @dataclass

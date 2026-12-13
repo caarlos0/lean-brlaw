@@ -4625,6 +4625,11 @@ def is_supported_numeral_quote_strict(quote: str) -> bool:
     return bool(left.rstrip(" \t\r\n"))
 
 
+from scripts.parsers.creditos import (  # noqa: E402, F401
+    decode_credito_positivo_strict,
+)
+
+
 def is_supported_credit_block_strict(
     block_text: str, declarado: int, parcelas: list[int]
 ) -> bool:

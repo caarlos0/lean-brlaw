@@ -1776,10 +1776,14 @@
       "blocked_source": null,
       "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "",
       "id": "0641331769fe06f2",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Kernel proves the positive observation of explicit delegation of funding source to Decreto with decoded Cr$ 60.000,00 cap in contiguous authorization and adjacent source clauses, without claiming exhaustive document-wide absence of other sources.",
+        "new_categoria": "credito_adicional_sem_fonte_ou_ilimitado",
+        "new_id": "36a9485dd3dcea63"
+      },
       "norma_origem": "LO 997/1973",
       "paragrafo": 0,
       "payload": {
@@ -1800,10 +1804,14 @@
       "blocked_source": null,
       "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "",
       "id": "2e2936cf3c2edff0",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Kernel proves the positive observation of explicit delegation of funding source to Decreto with decoded Cr$ 3.325,00 cap in contiguous authorization and adjacent source clauses, without claiming exhaustive document-wide absence of other sources.",
+        "new_categoria": "credito_adicional_sem_fonte_ou_ilimitado",
+        "new_id": "cdbb72476b4ff068"
+      },
       "norma_origem": "LO 984/1973",
       "paragrafo": 0,
       "payload": {
@@ -1848,7 +1856,7 @@
       "blocked_source": null,
       "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_as_stated",
       "extracao_motivo": "",
       "id": "41898b4b3c4e8b22",
       "narrower_claim_mapping": null,
@@ -1861,7 +1869,7 @@
         "fonte": "art43Especificada",
         "teto_centavos": 1020942
       },
-      "proved_successor_id": null,
+      "proved_successor_id": "dbc1e30cf07d2a74",
       "target_wave": "wave3_issue6",
       "teorema": "cred_legal_41898b4b3c4e8b22",
       "urn_alvo": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-10-30;3444",
@@ -2016,10 +2024,14 @@
       "blocked_source": null,
       "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "",
       "id": "c339862edcfd3ae9",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Kernel proves the positive observation of generic departmental funding source in Parágrafo único linked to Art. 3º (decoded from OCR-prefixed heading, refining baseline artigo 0 -> 300), without claiming absence of a monetary cap elsewhere in the law.",
+        "new_categoria": "credito_adicional_sem_fonte_ou_ilimitado",
+        "new_id": "592d47ddb37c22f0"
+      },
       "norma_origem": "LO 2620/1992",
       "paragrafo": 0,
       "payload": {
@@ -2064,10 +2076,14 @@
       "blocked_source": null,
       "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "",
       "id": "cf21026a272d8552",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Kernel proves the positive observation of explicit delegation of funding source to Decreto with decoded Cr$ 1.665,61 cap in contiguous Art. 1º (decoded from OCR 'Arte 1º', refining baseline artigo 0 -> 100) and adjacent Art. 2º, without claiming document-wide absence of other sources.",
+        "new_categoria": "credito_adicional_sem_fonte_ou_ilimitado",
+        "new_id": "e439005a49eb7def"
+      },
       "norma_origem": "LO 1001/1973",
       "paragrafo": 0,
       "payload": {
@@ -2112,10 +2128,14 @@
       "blocked_source": null,
       "categoria": "credito_adicional_sem_fonte_ou_ilimitado",
       "correction_reason": null,
-      "disposition": "pending_upgrade",
+      "disposition": "proved_narrower_claim",
       "extracao_motivo": "",
       "id": "da21f50ad09f40ca",
-      "narrower_claim_mapping": null,
+      "narrower_claim_mapping": {
+        "claim_change": "Kernel proves the positive observation of explicit delegation of funding source to Decreto with decoded Cr$ 10.000,00 cap in contiguous Art. 3º (decoded from OCR 'Arte 3º', correcting baseline fallback artigo 200 -> 300) and adjacent Art. 4º, without claiming document-wide absence of other sources.",
+        "new_categoria": "credito_adicional_sem_fonte_ou_ilimitado",
+        "new_id": "388407065ff0f8f3"
+      },
       "norma_origem": "LO 1003/1973",
       "paragrafo": 0,
       "payload": {

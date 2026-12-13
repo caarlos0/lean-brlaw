@@ -47,6 +47,11 @@ Fronteira explícita de verificação:
   mesma norma quando a moeda histórica depende da janela temporal) e divergência numérica.
 * `CreditoAdicionalSomaIncorretaExtraidaConfere` verifica bloco contíguo de crédito adicional
   (cabeçalho, dotações ordenadas e TOTAL igual ao declarado) e `somaConfere = false`.
+* `CreditoAdicionalPositivoExtraidoConfere` verifica no kernel observações positivas de
+  `credito_adicional_sem_fonte_ou_ilimitado` (cobertura insuficiente no art. 43 com fronteira
+  de fechamento, delegação explícita a Decreto com teto monetário decodificado, ou cláusula
+  vinculada de dotação genérica), ligadas ao catálogo SAPL (excluindo LOM/LOA) e ao par
+  contíguo `(credito_autorizacao, credito_fonte)`.
 * `FaixaMultaInvertidaExtraidaConfere` verifica faixa de multa ancorada (extremos e unidade)
   e `faixaOrdenada = false`.
 * `FaixasMultaIncompativeisExtraidasConfere` verifica no kernel duas cláusulas distintas
