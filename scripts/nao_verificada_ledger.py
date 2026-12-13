@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 from scripts.analyze import MAX_RECORTE_CODEPOINTS, MAX_RECORTE_LINES
-from scripts.city_config import is_city_lean_module
+from scripts.city_config import is_city_faixas_module, is_city_lean_module
 from scripts.gen_lean import _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
 
 SCHEMA_VERSION = 1
@@ -948,7 +948,8 @@ def check_lean_theorem_parity(
         path
         for path in achados_dir.glob(f"{module_prefix}*.lean")
         if is_city_lean_module(path.stem, module_prefix)
-        and path.stem not in {f"{module_prefix}Root", f"{module_prefix}Faixas"}
+        and path.stem != f"{module_prefix}Root"
+        and not is_city_faixas_module(path.stem, module_prefix)
     )
     if not shard_paths:
         return [

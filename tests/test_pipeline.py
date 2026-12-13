@@ -3480,10 +3480,13 @@ III - terceiro.
         fine_audit = {
             "ranges": [
                 {
+                    "urn": "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-06-15;1",
                     "norma": "LO 1/2024",
-                    "artigo": "1",
-                    "paragrafo": None,
-                    "inciso": None,
+                    "artigo": 100,
+                    "paragrafo": 0,
+                    "inciso": 0,
+                    "range_start": 0,
+                    "range_end": 25,
                     "unit": "UFM",
                     "min_value": 10,
                     "max_value": 20,
@@ -3627,6 +3630,186 @@ III - terceiro.
             }
             self.assertTrue(_fits_shard([big_item], 80))
             self.assertFalse(_fits_shard([big_item, big_item], 80))
+
+    def test_fine_witness_sharding_boundaries_cleanup_and_isolation(self) -> None:
+        from scripts.city_config import is_city_faixas_module, is_city_lean_module
+
+        # Predicate boundary checks for base, split, and foreign stems.
+        self.assertTrue(is_city_faixas_module("McrFaixas", "Mcr"))
+        self.assertTrue(is_city_faixas_module("McrFaixas_testemunhos", "Mcr"))
+        self.assertTrue(is_city_faixas_module("McrFaixas_testemunhos01", "Mcr"))
+        self.assertFalse(is_city_faixas_module("McrFaixas_testemunhos2", "Mcr"))
+        self.assertFalse(is_city_faixas_module("McrFaixas_other", "Mcr"))
+        self.assertFalse(is_city_faixas_module("Mcr2Faixas_testemunhos0", "Mcr"))
+        self.assertTrue(is_city_lean_module("McrFaixas_testemunhos0", "Mcr"))
+        self.assertFalse(is_city_lean_module("McrFaixas_other", "Mcr"))
+        self.assertFalse(is_city_lean_module("Mcr2Faixas_testemunhos0", "Mcr"))
+
+        def _make_range(i: int) -> dict:
+            return {
+                "urn": f"urn:lex:br;parana;mcr:municipal:lei:2024-01-01;{i}",
+                "norma": f"LO {i}/2024",
+                "artigo": i * 100,
+                "paragrafo": 0,
+                "inciso": 0,
+                "range_start": 10,
+                "range_end": 40,
+                "min_value": 100,
+                "max_value": 500 + i,
+                "unit": "UFM",
+                "operative": True,
+                "ordered": True,
+            }
+
+        def _make_pair(i: int) -> dict:
+            return {
+                "urn1": f"urn:lex:br;parana;mcr:municipal:lei:2024-01-01;{i}",
+                "norma1": f"LO {i}/2024",
+                "artigo1": 100,
+                "paragrafo1": 0,
+                "inciso1": 0,
+                "lo1": 100,
+                "hi1": 300,
+                "range_start1": 10,
+                "range_end1": 30,
+                "urn2": f"urn:lex:br;parana;mcr:municipal:lei:2024-01-02;{i}",
+                "norma2": f"LO {1000 + i}/2024",
+                "artigo2": 200,
+                "paragrafo2": 0,
+                "inciso2": 0,
+                "lo2": 200,
+                "hi2": 400,
+                "range_start2": 50,
+                "range_end2": 80,
+                "unit": "UFM",
+                "offense_key": f"offense:{i}",
+                "liable_party": "proprietario",
+                "qualifiers": [],
+                "compatible": True,
+            }
+
+        def _public_theorem_count(path: Path) -> int:
+            return sum(
+                1
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.startswith("theorem ")
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "resultados" / "mcr"
+            out.mkdir(parents=True)
+            achados_path = out / "achados.json"
+            achados_path.write_text("[]", encoding="utf-8")
+            faixas_path = out / "faixas_multa.json"
+            shards_dir = root / "BrLaw" / "Achados"
+            shards_dir.mkdir(parents=True)
+
+            # Seed foreign files to verify isolation across split, shrink, and drop.
+            foreign = {
+                shards_dir / "AltFaixas.lean": b"-- foreign AltFaixas\n",
+                shards_dir / "Mcr2Faixas_testemunhos0.lean": b"-- foreign Mcr2\n",
+                shards_dir / "McrFaixas_other.lean": b"-- foreign suffix\n",
+            }
+            for fpath, data in foreign.items():
+                fpath.write_bytes(data)
+                os.utime(fpath, (1, 1))
+
+            # 80 witnesses (60 ranges + 20 pairs) stay in a single McrFaixas.lean file.
+            audit_80 = {
+                "ranges": [_make_range(i) for i in range(1, 61)],
+                "pairs": [_make_pair(i) for i in range(1, 21)],
+            }
+            faixas_path.write_text(json.dumps(audit_80), encoding="utf-8")
+            self.assertEqual(generate_lean(achados_path, root, module_name="Mcr"), 0)
+            self.assertTrue((shards_dir / "McrFaixas.lean").is_file())
+            self.assertEqual(list(shards_dir.glob("McrFaixas_testemunhos*.lean")), [])
+            self.assertEqual(_public_theorem_count(shards_dir / "McrFaixas.lean"), 80)
+
+            # 81 witnesses (61 ranges + 20 pairs) split into McrFaixas_testemunhos[01]*.lean
+            # with <= 80 theorems each, own file heading, and shared namespace.
+            audit_81 = {
+                "ranges": [_make_range(i) for i in range(1, 62)],
+                "pairs": [_make_pair(i) for i in range(1, 21)],
+            }
+            faixas_path.write_text(json.dumps(audit_81), encoding="utf-8")
+            self.assertEqual(generate_lean(achados_path, root, module_name="Mcr"), 0)
+            self.assertFalse((shards_dir / "McrFaixas.lean").exists())
+            split_shards = sorted(shards_dir.glob("McrFaixas_testemunhos*.lean"))
+            self.assertGreaterEqual(len(split_shards), 2)
+            total_witness_theorems = 0
+            for shard in split_shards:
+                self.assertTrue(is_city_faixas_module(shard.stem, "Mcr"))
+                text = shard.read_text(encoding="utf-8")
+                n_thms = _public_theorem_count(shard)
+                self.assertGreater(n_thms, 0)
+                self.assertLessEqual(n_thms, 80)
+                total_witness_theorems += n_thms
+                self.assertIn(f"# BrLaw.Achados.{shard.stem}", text)
+                self.assertIn("namespace BrLaw.Achados.McrFaixas", text)
+                self.assertIn("end BrLaw.Achados.McrFaixas", text)
+            self.assertEqual(total_witness_theorems, 81)
+
+            expected_mcr_imports = sorted(
+                [
+                    "import BrLaw.Achados.Mcr",
+                    *(f"import BrLaw.Achados.{s.stem}" for s in split_shards),
+                ]
+            )
+            self.assertEqual(
+                (shards_dir / "McrRoot.lean").read_text(encoding="utf-8").splitlines(),
+                expected_mcr_imports,
+            )
+            agg_imports = [
+                line.removeprefix("import BrLaw.Achados.")
+                for line in (root / "BrLaw" / "Achados.lean")
+                .read_text(encoding="utf-8")
+                .splitlines()
+                if line.startswith("import BrLaw.Achados.")
+            ]
+            self.assertEqual(
+                agg_imports, sorted(p.stem for p in shards_dir.glob("*.lean"))
+            )
+
+            # Reversed input order produces byte-identical split shards.
+            snap_forward = {s.name: s.read_bytes() for s in split_shards}
+            audit_81_rev = {
+                "ranges": list(reversed(audit_81["ranges"])),
+                "pairs": list(reversed(audit_81["pairs"])),
+            }
+            faixas_path.write_text(json.dumps(audit_81_rev), encoding="utf-8")
+            self.assertEqual(generate_lean(achados_path, root, module_name="Mcr"), 0)
+            snap_reverse = {
+                s.name: s.read_bytes()
+                for s in sorted(shards_dir.glob("McrFaixas_testemunhos*.lean"))
+            }
+            self.assertEqual(snap_forward, snap_reverse)
+
+            # Shrink back to 2 witnesses removes all split files and restores McrFaixas.lean.
+            audit_2 = {"ranges": [_make_range(1)], "pairs": [_make_pair(1)]}
+            faixas_path.write_text(json.dumps(audit_2), encoding="utf-8")
+            self.assertEqual(generate_lean(achados_path, root, module_name="Mcr"), 0)
+            self.assertTrue((shards_dir / "McrFaixas.lean").is_file())
+            self.assertEqual(list(shards_dir.glob("McrFaixas_testemunhos*.lean")), [])
+            self.assertEqual(_public_theorem_count(shards_dir / "McrFaixas.lean"), 2)
+
+            # Dropping to 0 eligible witnesses removes McrFaixas.lean and updates roots.
+            faixas_path.write_text(
+                json.dumps({"ranges": [], "pairs": []}), encoding="utf-8"
+            )
+            self.assertEqual(generate_lean(achados_path, root, module_name="Mcr"), 0)
+            self.assertFalse((shards_dir / "McrFaixas.lean").exists())
+            self.assertEqual(list(shards_dir.glob("McrFaixas_testemunhos*.lean")), [])
+            self.assertEqual(
+                (shards_dir / "McrRoot.lean").read_text(encoding="utf-8"),
+                "import BrLaw.Achados.Mcr\n",
+            )
+
+            # Foreign files stayed byte-identical with untouched mtimes throughout.
+            for fpath, expected_bytes in foreign.items():
+                self.assertTrue(fpath.is_file(), f"Deleted foreign file {fpath.name}")
+                self.assertEqual(fpath.read_bytes(), expected_bytes)
+                self.assertEqual(fpath.stat().st_mtime, 1)
 
     def test_generate_site_home_view_and_shared_footer(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

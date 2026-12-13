@@ -11,7 +11,11 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from scripts.city_config import is_city_lean_module, load_active_cities
+from scripts.city_config import (
+    is_city_faixas_module,
+    is_city_lean_module,
+    load_active_cities,
+)
 from scripts.gen_hub import generate_hub
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
 from scripts.gen_site import generate_site, write_site_static_assets
@@ -645,7 +649,7 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
     def test_achados_shards_respect_finding_bound(self) -> None:
         violations: list[str] = []
         for shard in sorted((BRLAW_DIR / "Achados").glob("*.lean")):
-            if shard.stem.endswith(("Root", "Faixas")):
+            if shard.stem.endswith("Root"):
                 continue
             stripped = _strip_lean_comments_and_strings(
                 shard.read_text(encoding="utf-8")
@@ -696,7 +700,7 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
             prefix = owners[0]
             expected_ns = (
                 f"BrLaw.Achados.{prefix}Faixas"
-                if shard.stem == f"{prefix}Faixas"
+                if is_city_faixas_module(shard.stem, prefix)
                 else f"BrLaw.Achados.{prefix}"
             )
             namespaces = _NAMESPACE_RE.findall(stripped)
