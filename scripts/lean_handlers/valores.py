@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+
 from scripts.analyze import (
     decode_catalog_date_field_strict,
     decode_deadline_strict,
+    decode_fine_incompat_clause_strict,
     decode_fixed_vigencia_clause_strict,
     decode_repeated_word_pair_strict,
     decode_signature_date_strict,
@@ -15,17 +18,71 @@ from scripts.analyze import (
 )
 from scripts.lean_handlers.common import (
     _MOEDA_LEAN,
+    _TIPO_SIGLA_LEAN,
     _UNIDADE_MULTA_LEAN,
     _VALID_UNIDADES_NUMERAL,
     CategoryHandler,
     _check_ev_kind,
     _check_same_source,
     _escape_lean_str,
+    _evidencia_catalogo_lit,
     _find_unique_ev,
     _fonte_trecho_lit,
+    _index_verified_evidences,
     _lean_bool,
+    _require_catalog_group,
+    _require_role,
     _validate_text_source_locator,
 )
+
+_SUJEITO_MULTA_LEAN = {
+    "pessoa_fisica_ou_juridica": ".pessoaFisicaOuJuridica",
+    "pessoa_fisica": ".pessoaFisica",
+    "pessoa_juridica": ".pessoaJuridica",
+    "responsavel_tecnico": ".responsavelTecnico",
+    "prestador_servicos": ".prestadorServicos",
+    "estabelecimento": ".estabelecimento",
+    "proprietario": ".proprietario",
+    "contribuinte": ".contribuinte",
+    "infrator": ".infrator",
+    "empregador": ".empregador",
+    "fornecedor": ".fornecedor",
+    "comerciante": ".comerciante",
+    "concessionaria": ".concessionaria",
+    "permissionaria": ".permissionaria",
+    "condutor": ".condutor",
+    "transportador": ".transportador",
+    "construtor": ".construtor",
+    "loteador": ".loteador",
+    "organizador": ".organizador",
+    "responsavel": ".responsavel",
+}
+
+_QUALIFICADOR_MULTA_LEAN = {
+    "diaria": ".diaria",
+    "diurno": ".diurno",
+    "grande_porte": ".grandePorte",
+    "grave": ".grave",
+    "gravissima": ".gravissima",
+    "leve": ".leve",
+    "media": ".media",
+    "mensal": ".mensal",
+    "microempresa": ".microempresa",
+    "noturno": ".noturno",
+    "pequeno_porte": ".pequenoPorte",
+    "por_animal": ".porAnimal",
+    "por_arvore": ".porArvore",
+    "por_evento": ".porEvento",
+    "por_exemplar": ".porExemplar",
+    "por_item": ".porItem",
+    "por_m2": ".porM2",
+    "por_unidade": ".porUnidade",
+    "por_veiculo": ".porVeiculo",
+    "primaria": ".primaria",
+    "reincidencia": ".reincidencia",
+    "zona_rural": ".zonaRural",
+    "zona_urbana": ".zonaUrbana",
+}
 
 
 def _validate_data_impossivel(
@@ -454,6 +511,217 @@ def _render_unverified_multa_faixa_invertida(
     return f"BrLaw.Regras.faixaOrdenada {payload['min_value']} {payload['max_value']} = false"
 
 
+def _decode_cat_key_from_evidences(
+    by_papel: dict[str, dict], prefix: str, item_id: str
+) -> tuple[str, str, int]:
+    try:
+        tipo_obj = json.loads(
+            "{" + str(by_papel[f"{prefix}_tipo_sigla"]["trecho_exato"]) + "}"
+        )
+        num_obj = json.loads(
+            "{" + str(by_papel[f"{prefix}_numero"]["trecho_exato"]) + "}"
+        )
+        ano_obj = json.loads("{" + str(by_papel[f"{prefix}_ano"]["trecho_exato"]) + "}")
+    except (ValueError, KeyError) as exc:
+        raise ValueError(
+            f"Verified claim {item_id} has invalid catalog JSON for {prefix}"
+        ) from exc
+    tipo_val = tipo_obj.get("tipo_sigla")
+    num_val = num_obj.get("numero")
+    ano_val = ano_obj.get("ano")
+    if (
+        not isinstance(tipo_val, str)
+        or not isinstance(num_val, str)
+        or type(ano_val) is not int
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} has malformed catalog key fields for {prefix}"
+        )
+    return tipo_val, num_val, ano_val
+
+
+def _validate_multa_faixas_incompativeis(
+    item: dict, payload: dict, evidencias: list[dict], item_id: str
+) -> None:
+    by_papel = _index_verified_evidences(evidencias, item_id)
+    _require_catalog_group(by_papel, "cat_norma_1", item_id)
+    _require_catalog_group(by_papel, "cat_norma_2", item_id)
+    ev_faixa1 = _require_role(by_papel, "faixa_multa_1", item_id)
+    ev_clausula1 = _require_role(by_papel, "clausula_multa_1", item_id)
+    ev_faixa2 = _require_role(by_papel, "faixa_multa_2", item_id)
+    ev_clausula2 = _require_role(by_papel, "clausula_multa_2", item_id)
+
+    allowed_roles = {
+        "faixa_multa_1",
+        "clausula_multa_1",
+        "faixa_multa_2",
+        "clausula_multa_2",
+        *(
+            f"{prefix}_{field}"
+            for prefix in ("cat_norma_1", "cat_norma_2")
+            for field in (
+                "source_id",
+                "urn",
+                "tipo_sigla",
+                "numero",
+                "ano",
+                "data",
+                "data_publicacao",
+                "materia_id",
+            )
+        ),
+    }
+    extra_roles = set(by_papel) - allowed_roles
+    if extra_roles:
+        raise ValueError(
+            f"Verified claim {item_id} has unexpected evidence roles: {sorted(extra_roles)}"
+        )
+
+    for ev in (ev_faixa1, ev_clausula1, ev_faixa2, ev_clausula2):
+        _check_ev_kind(ev, "texto_extraido", "", item_id)
+
+    _check_same_source(ev_faixa1, ev_clausula1, True, item_id)
+    _check_same_source(ev_faixa2, ev_clausula2, True, item_id)
+    _check_same_source(ev_clausula1, by_papel["cat_norma_1_source_id"], False, item_id)
+    _check_same_source(ev_clausula2, by_papel["cat_norma_2_source_id"], False, item_id)
+
+    same_norm = ev_clausula1.get("urn") == ev_clausula2.get("urn") and ev_clausula1.get(
+        "source_id"
+    ) == ev_clausula2.get("source_id")
+    if same_norm:
+        _check_same_source(ev_clausula1, ev_clausula2, True, item_id)
+        if not (
+            int(ev_clausula1["fim"]) <= int(ev_clausula2["inicio"])
+            or int(ev_clausula2["fim"]) <= int(ev_clausula1["inicio"])
+        ):
+            raise ValueError(
+                f"Verified claim {item_id} clauses overlap in the same norm"
+            )
+
+    unit = payload.get("unit")
+    liable_party = payload.get("liable_party")
+    qualifiers = payload.get("qualifiers")
+    offense = payload.get("offense")
+    if unit not in _UNIDADE_MULTA_LEAN:
+        raise ValueError(f"Verified claim {item_id} has unsupported fine unit {unit!r}")
+    if liable_party not in _SUJEITO_MULTA_LEAN:
+        raise ValueError(
+            f"Verified claim {item_id} has unsupported liable_party {liable_party!r}"
+        )
+    if not isinstance(qualifiers, list) or any(
+        q not in _QUALIFICADOR_MULTA_LEAN for q in qualifiers
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} has unsupported qualifiers {qualifiers!r}"
+        )
+    if not isinstance(offense, dict):
+        raise ValueError(f"Verified claim {item_id} is missing offense descriptor")
+    if offense.get("norma_tipo") not in _TIPO_SIGLA_LEAN:
+        raise ValueError(
+            f"Verified claim {item_id} has unsupported offense norma_tipo {offense.get('norma_tipo')!r}"
+        )
+
+    lo1, hi1 = int(payload["lo1"]), int(payload["hi1"])
+    lo2, hi2 = int(payload["lo2"]), int(payload["hi2"])
+    if not (lo1 <= hi1 and lo2 <= hi2 and max(lo1, lo2) > min(hi1, hi2)):
+        raise ValueError(
+            f"Verified claim {item_id} ranges ({lo1}..{hi1}, {lo2}..{hi2}) are not ordered disjoint"
+        )
+
+    t1, n1, a1 = _decode_cat_key_from_evidences(by_papel, "cat_norma_1", item_id)
+    t2, n2, a2 = _decode_cat_key_from_evidences(by_papel, "cat_norma_2", item_id)
+    dec1 = decode_fine_incompat_clause_strict(
+        str(ev_faixa1["trecho_exato"]),
+        str(ev_clausula1["trecho_exato"]),
+        int(ev_faixa1["inicio"]),
+        int(ev_faixa1["fim"]),
+        int(ev_clausula1["inicio"]),
+        int(ev_clausula1["fim"]),
+        t1,
+        n1,
+        a1,
+    )
+    dec2 = decode_fine_incompat_clause_strict(
+        str(ev_faixa2["trecho_exato"]),
+        str(ev_clausula2["trecho_exato"]),
+        int(ev_faixa2["inicio"]),
+        int(ev_faixa2["fim"]),
+        int(ev_clausula2["inicio"]),
+        int(ev_clausula2["fim"]),
+        t2,
+        n2,
+        a2,
+    )
+    sorted_quals = sorted(set(qualifiers))
+    if (
+        dec1 is None
+        or dec2 is None
+        or dec1["min_value"] != lo1
+        or dec1["max_value"] != hi1
+        or dec2["min_value"] != lo2
+        or dec2["max_value"] != hi2
+        or dec1["unit"] != unit
+        or dec2["unit"] != unit
+        or dec1["offense"] != offense
+        or dec2["offense"] != offense
+        or dec1["liable_party"] != liable_party
+        or dec2["liable_party"] != liable_party
+        or dec1["qualifiers"] != sorted_quals
+        or dec2["qualifiers"] != sorted_quals
+    ):
+        raise ValueError(
+            f"Verified claim {item_id} clauses do not strictly decode to payload descriptors"
+        )
+
+
+def _render_verified_multa_faixas_incompativeis(
+    lines: list[str],
+    item: dict,
+    thm: str,
+    payload: dict,
+    evidencias: list[dict],
+    by_papel: dict[str, dict],
+) -> None:
+    unit_lean = _UNIDADE_MULTA_LEAN[payload["unit"]]
+    sujeito_lean = _SUJEITO_MULTA_LEAN[payload["liable_party"]]
+    quals_lean = ", ".join(
+        _QUALIFICADOR_MULTA_LEAN[q] for q in sorted(set(payload["qualifiers"]))
+    )
+    offense = payload["offense"]
+    tipo_lean = _TIPO_SIGLA_LEAN[offense["norma_tipo"]]
+    ofensa_lit = (
+        f"{{ norma := {{ tipo := {tipo_lean}, numero := {int(offense['norma_numero'])}, "
+        f"ano := {int(offense['norma_ano'])} }}, "
+        f"artigo := {int(offense['artigo'])}, paragrafo := {int(offense['paragrafo'])}, "
+        f"inciso := {int(offense['inciso'])} }}"
+    )
+    lines.append(
+        f"def {thm}_faixa1 : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['faixa_multa_1'])}"
+    )
+    lines.append(
+        f"def {thm}_clausula1 : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['clausula_multa_1'])}"
+    )
+    lines.append(
+        f"def {thm}_cat1 : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_norma_1')}"
+    )
+    lines.append(
+        f"def {thm}_faixa2 : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['faixa_multa_2'])}"
+    )
+    lines.append(
+        f"def {thm}_clausula2 : BrLaw.Evidencia.FonteTrecho := {_fonte_trecho_lit(by_papel['clausula_multa_2'])}"
+    )
+    lines.append(
+        f"def {thm}_cat2 : BrLaw.Evidencia.EvidenciaCatalogo := {_evidencia_catalogo_lit(by_papel, 'cat_norma_2')}"
+    )
+    lines.append(
+        f"theorem {thm} : BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere "
+        f"{thm}_faixa1 {thm}_clausula1 {thm}_cat1 "
+        f"{thm}_faixa2 {thm}_clausula2 {thm}_cat2 "
+        f"{payload['lo1']} {payload['hi1']} {payload['lo2']} {payload['hi2']} "
+        f"{unit_lean} {ofensa_lit} {sujeito_lean} [{quals_lean}] := by decide +kernel"
+    )
+
+
 def _render_unverified_multa_faixas_incompativeis(
     lines: list[str], item: dict, thm: str, payload: dict
 ) -> str:
@@ -553,6 +821,8 @@ HANDLERS: dict[str, CategoryHandler] = {
         render_unverified=_render_unverified_multa_faixa_invertida,
     ),
     "multa_faixas_incompativeis": CategoryHandler(
+        validate_verified=_validate_multa_faixas_incompativeis,
+        render_verified=_render_verified_multa_faixas_incompativeis,
         render_unverified=_render_unverified_multa_faixas_incompativeis,
     ),
     "palavra_repetida": CategoryHandler(

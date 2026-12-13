@@ -2671,6 +2671,274 @@ end BrLaw.TestNegHierarquia
                 neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
             )
 
+    def test_multa_faixas_incompativeis_kernel_witness_and_counterexamples(
+        self,
+    ) -> None:
+        lake = _require_lean_fixture_lake(
+            self,
+            "verify Lean kernel proofs and counterexamples for multa_faixas_incompativeis",
+        )
+        # Positive synthetic corpus:
+        # 1) Cross-norm UFM (self-ref + external ref)
+        # 2) Cross-norm BRL with m²/m2 + reincidência + lettered art/par/inc + long >192-byte chunked clause
+        # 3) Same-norm VR with por animal qualifier
+        lc_ufm_1 = _make_meta(9601, "LC", "9601", "2020-05-10")
+        lc_ufm_2 = _make_meta(9602, "LO", "9602", "2021-06-15")
+        lc_brl_1 = _make_meta(9603, "LC", "9603", "2020-07-01")
+        lc_brl_2 = _make_meta(9604, "LO", "9604", "2021-08-20")
+        lo_vr = _make_meta(9605, "LO", "9605", "2022-03-01")
+        long_prefix = (
+            "Art. 2º Em caso de constatação pela fiscalização sanitária e de obras "
+            "municipais do descumprimento reiterado das normas urbanísticas, ambientais "
+            "e edilícias vigentes no território municipal, "
+        )
+        fixtures = [
+            (
+                lc_ufm_1,
+                "Art. 5º Proibição.\n"
+                "Parágrafo único. Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM.\n",
+            ),
+            (
+                lc_ufm_2,
+                "Art. 1º Pela infração ao art. 5º da Lei Complementar nº 9601/2020, aplicável ao proprietário, multa de 30 a 60 UFM.\n",
+            ),
+            (
+                lc_brl_1,
+                "Art. 5º-A Proibição.\n"
+                "§ 1º-B Regra detalhada.\n"
+                + long_prefix
+                + "pela infração ao art. 5º-A, § 1º-B, inciso II-A desta Lei Complementar, "
+                "aplicável ao proprietário, em caso de reincidência, multa de R$ 100,00 a R$ 200,00 por m².\n",
+            ),
+            (
+                lc_brl_2,
+                "Art. 3º Pela infração ao art. 5º-A, § 1º-B, inciso II-A da Lei Complementar nº 9603/2020, "
+                "aplicável ao proprietário, em caso de reincidência, multa de R$ 500,00 a R$ 900,00 por m2.\n",
+            ),
+            (
+                lo_vr,
+                "Art. 10. Obrigação.\n"
+                "§ 1º Pela infração ao art. 10 desta Lei, aplicável ao infrator, multa de 5 a 10 VR por animal.\n"
+                "§ 2º Pela infração ao art. 10 desta Lei, aplicável ao infrator, multa de 20 a 40 VR por animal.\n",
+            ),
+        ]
+        achados, _ = _run_fixture(fixtures)
+        incompat = [a for a in achados if a.categoria == "multa_faixas_incompativeis"]
+        self.assertEqual(len(incompat), 3)
+        for idx, item in enumerate(incompat, start=1):
+            self.assertEqual(item.extracao, "verificada_no_kernel")
+            item.id = f"MFI-0000{idx}"
+            item.teorema = f"mfi_0000{idx}"
+
+        pos_content, pos_count = _render_module(
+            "MultaFaixasKernelCheck", [asdict(a) for a in incompat]
+        )
+        self.assertEqual(pos_count, 3)
+        self.assertIn(
+            "BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere", pos_content
+        )
+        self.assertIn("trechoPartes :=", pos_content)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pos_file = Path(tmp) / "multa_faixas_pos.lean"
+            pos_file.write_text(pos_content, encoding="utf-8")
+            pos_res = subprocess.run(
+                [lake, "env", "lean", str(pos_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                pos_res.returncode, 0, pos_res.stdout + "\n" + pos_res.stderr
+            )
+
+            # Adversarial counterexamples proved strictly false (¬ P) in the Lean kernel
+            neg_lean = r"""import BrLaw.Evidencia
+
+namespace BrLaw.TestNegMultaFaixas
+
+private def mkCat (pref : String) (sid : Nat) (tipo num ano dataStr urn : String) : BrLaw.Evidencia.EvidenciaCatalogo :=
+  let snap := "catalog.json?source_id=" ++ toString sid
+  let sha := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  { evSourceId := { papel := pref ++ "_source_id", tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := snap, sha256 := sha, trechoExato := "\"source_id\":" ++ toString sid, inicio := 0, fim := 15, linhaInicio := 1, linhaFim := 1, ponteiroJson := "/source_id" }
+    evUrn := { papel := pref ++ "_urn", tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := snap, sha256 := sha, trechoExato := "\"urn\":\"" ++ urn ++ "\"", inicio := 0, fim := 20, linhaInicio := 1, linhaFim := 1, ponteiroJson := "/urn" }
+    evTipoSigla := { papel := pref ++ "_tipo_sigla", tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := snap, sha256 := sha, trechoExato := "\"tipo_sigla\":\"" ++ tipo ++ "\"", inicio := 0, fim := 17, linhaInicio := 1, linhaFim := 1, ponteiroJson := "/tipo_sigla" }
+    evNumero := { papel := pref ++ "_numero", tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := snap, sha256 := sha, trechoExato := "\"numero\":\"" ++ num ++ "\"", inicio := 0, fim := 15, linhaInicio := 1, linhaFim := 1, ponteiroJson := "/numero" }
+    evAno := { papel := pref ++ "_ano", tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := snap, sha256 := sha, trechoExato := "\"ano\":" ++ ano, inicio := 0, fim := 10, linhaInicio := 1, linhaFim := 1, ponteiroJson := "/ano" }
+    evData := { papel := pref ++ "_data", tipoFonte := .catalogoSapl, urn := urn, sourceId := sid, snapshot := snap, sha256 := sha, trechoExato := "\"data\":\"" ++ dataStr ++ "\"", inicio := 0, fim := 19, linhaInicio := 1, linhaFim := 1, ponteiroJson := "/data" }
+    evDataPublicacao := none
+    evMateriaId := none }
+
+private def mkTxt (papel urn : String) (sid : Nat) (txt : String) (ini fim : Nat) : BrLaw.Evidencia.FonteTrecho :=
+  { papel := papel
+    tipoFonte := .textoExtraido
+    urn := urn
+    sourceId := sid
+    snapshot := "txt/" ++ toString sid ++ ".txt"
+    sha256 := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    trechoExato := txt
+    inicio := ini
+    fim := fim
+    linhaInicio := 1
+    linhaFim := 1 }
+
+private def urn1 : String := "urn:lex:br;pr;mcr:municipal:lc:2020-05-10;9601"
+private def urn2 : String := "urn:lex:br;pr;mcr:municipal:lo:2021-06-15;9602"
+
+private def cat1 : BrLaw.Evidencia.EvidenciaCatalogo :=
+  mkCat "cat_norma_1" 9601 "LC" "9601" "2020" "2020-05-10" urn1
+
+private def cat2 : BrLaw.Evidencia.EvidenciaCatalogo :=
+  mkCat "cat_norma_2" 9602 "LO" "9602" "2021" "2021-06-15" urn2
+
+private def ofensaBase : BrLaw.Evidencia.ChaveOfensaMulta :=
+  { norma := { tipo := .lc, numero := 9601, ano := 2020 }, artigo := 500, paragrafo := 0, inciso := 0 }
+
+private def c1Ok : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM." 0 84
+private def f1Ok : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_1" urn1 9601 "multa de 10 a 20 UFM" 63 83
+
+private def c2Ok : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_2" urn2 9602 "Pela infração ao art. 5º da Lei Complementar nº 9601/2020, aplicável ao proprietário, multa de 30 a 60 UFM." 0 107
+private def f2Ok : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_2" urn2 9602 "multa de 30 a 60 UFM" 86 106
+
+-- 0) Sanity check: base positive case holds
+theorem pos_base :
+    BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Ok cat1 f2Ok c2Ok cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 1) Single inverted range cannot satisfy incompatibility
+private def c1Inv : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 20 a 10 UFM." 0 84
+private def f1Inv : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_1" urn1 9601 "multa de 20 a 10 UFM" 63 83
+
+theorem neg_inverted_range :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Inv c1Inv cat1 f2Ok c2Ok cat2 2000 1000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 2) Touching endpoints (10..20 vs 20..25) are compatible
+private def c2Touch : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_2" urn2 9602 "Pela infração ao art. 5º da Lei Complementar nº 9601/2020, aplicável ao proprietário, multa de 20 a 25 UFM." 0 107
+private def f2Touch : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_2" urn2 9602 "multa de 20 a 25 UFM" 86 106
+
+theorem neg_touching_endpoints :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Ok cat1 f2Touch c2Touch cat2 1000 2000 2000 2500 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 3) Mixed units (UFM vs BRL)
+private def c2Brl : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_2" urn2 9602 "Pela infração ao art. 5º da Lei Complementar nº 9601/2020, aplicável ao proprietário, multa de R$ 300,00 a R$ 600,00." 0 119
+private def f2Brl : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_2" urn2 9602 "multa de R$ 300,00 a R$ 600,00" 86 118
+
+theorem neg_mixed_units :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Ok cat1 f2Brl c2Brl cat2 1000 2000 30000 60000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 4) Different liable party (proprietário vs infrator)
+private def c2Inf : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_2" urn2 9602 "Pela infração ao art. 5º da Lei Complementar nº 9601/2020, aplicável ao infrator, multa de 30 a 60 UFM." 0 103
+private def f2Inf : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_2" urn2 9602 "multa de 30 a 60 UFM" 82 102
+
+theorem neg_different_liable_party :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Ok cat1 f2Inf c2Inf cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 5) Different qualifiers (por animal vs por evento)
+private def c1Anim : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM por animal." 0 95
+private def c2Ev : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_2" urn2 9602 "Pela infração ao art. 5º da Lei Complementar nº 9601/2020, aplicável ao proprietário, multa de 30 a 60 UFM por evento." 0 118
+
+theorem neg_different_qualifiers :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Anim cat1 f2Ok c2Ev cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [.porAnimal] := by
+  decide +kernel
+
+-- 6) Overlapping clause spans on same norm
+private def c1SameOverlap : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_2" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 30 a 60 UFM." 40 124
+private def f1SameOverlap : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_2" urn1 9601 "multa de 30 a 60 UFM" 103 123
+
+theorem neg_overlapping_same_norm_clauses :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Ok cat1 f1SameOverlap c1SameOverlap cat1 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 7) Non-fine installment language in clause
+private def c1Parc : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, em 3 parcelas, multa de 10 a 20 UFM." 0 99
+private def f1Parc : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_1" urn1 9601 "multa de 10 a 20 UFM" 78 98
+
+theorem neg_installment_clause :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Parc c1Parc cat1 f2Ok c2Ok cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 8) Inline inactive/repealed marker in clause
+private def c1Rev : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM (Revogado)." 0 95
+
+theorem neg_inactive_clause :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Rev cat1 f2Ok c2Ok cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 9) Forged catalog norm number breaks self-ref offense matching
+private def cat1WrongNum : BrLaw.Evidencia.EvidenciaCatalogo :=
+  mkCat "cat_norma_1" 9601 "LC" "9999" "2020" "2020-05-10" urn1
+
+theorem neg_forged_catalog_norm_number :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Ok cat1WrongNum f2Ok c2Ok cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 10) Unsupported unit (% / por cento) disguised via truncated range substring
+private def c1Pct : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM por cento." 0 94
+
+theorem neg_trailing_percent_disguise :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Ok c1Pct cat1 f2Ok c2Ok cat2 1000 2000 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+-- 11) Non-fine deadline range (prazo de 30 a 15 dias) cannot satisfy fine checker
+private def c1Prazo : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "clausula_multa_1" urn1 9601 "Pela infração ao art. 5º desta Lei, aplicável ao proprietário, prazo de 30 a 15 dias." 0 85
+private def f1Prazo : BrLaw.Evidencia.FonteTrecho :=
+  mkTxt "faixa_multa_1" urn1 9601 "prazo de 30 a 15 dias" 63 84
+
+theorem neg_non_fine_deadline_range :
+    ¬ BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere
+        f1Prazo c1Prazo cat1 f2Ok c2Ok cat2 3000 1500 3000 6000 .ufm ofensaBase .proprietario [] := by
+  decide +kernel
+
+end BrLaw.TestNegMultaFaixas
+"""
+            neg_file = Path(tmp) / "multa_faixas_neg.lean"
+            neg_file.write_text(neg_lean, encoding="utf-8")
+            neg_res = subprocess.run(
+                [lake, "env", "lean", str(neg_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

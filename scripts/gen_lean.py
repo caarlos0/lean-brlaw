@@ -49,6 +49,7 @@ _EVIDENCE_FAMILY = {
     "numeral_extenso_divergente": "Valores",
     "credito_adicional_soma_incorreta": "Valores",
     "multa_faixa_invertida": "Valores",
+    "multa_faixas_incompativeis": "Valores",
     "palavra_repetida": "Valores",
     "paragrafo_unico_com_numerado": "Estrutura",
     "paragrafo_unico_numerado": "Estrutura",
@@ -65,7 +66,6 @@ VERIFIED_CATEGORIES = frozenset(_EVIDENCE_FAMILY) | {"quorum_insuficiente"}
 
 _RULE_ONLY_FAMILY = {
     "credito_adicional_sem_fonte_ou_ilimitado": "Valores",
-    "multa_faixas_incompativeis": "Valores",
     "colisao_normativa_simultanea": "Remissoes",
     "remissao_artigo_inexistente": "Remissoes",
 }
