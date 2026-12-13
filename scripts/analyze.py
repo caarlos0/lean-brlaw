@@ -3077,6 +3077,163 @@ def is_supported_fine_range_strict(raw_range: str) -> bool:
     return True
 
 
+_RE_EXT_DATE_PARTS = re.compile(
+    r",?\s+de\s+(\d{1,2})\s*[º°o]?\s+de\s+([a-zçãõéíóúâêô]+)\s+de\s+(\d{4})\b",
+    re.IGNORECASE,
+)
+
+
+def _is_alnum_pt_char(ch: str) -> bool:
+    folded = ch.translate(_PT_FOLD_MAP)
+    return ("a" <= folded <= "z") or ("0" <= ch <= "9")
+
+
+def decode_fine_incompat_clause_strict(
+    raw_range: str,
+    clause_text: str,
+    range_start: int,
+    range_end: int,
+    clause_start: int,
+    clause_end: int,
+    norm_tipo: str,
+    norm_numero: str,
+    norm_ano: int,
+) -> dict | None:
+    """Strict Python mirror of BrLaw.Evidencia.decodificarClausulaMultaEvidencia."""
+    from scripts.parse_norma import (
+        RE_CLAUSE_INACTIVE,
+        RE_FINE_BAD_TRAILING,
+        RE_FINE_INSTALLMENT,
+        RE_OFFENSE_EXT,
+        RE_OFFENSE_MULTI,
+        RE_OFFENSE_SELF,
+    )
+    from scripts.parsers.multas import (
+        _extract_fine_ranges_from_clause,
+        _extract_liable_party,
+        _extract_offense_ref,
+        _extract_qualifiers,
+    )
+
+    tipo_upper = norm_tipo.upper()
+    norm_num_int = _parse_positive_norm_num(norm_numero)
+    if (
+        tipo_upper not in SUPPORTED_TIPO_SIGLA
+        or norm_num_int is None
+        or not (1800 <= norm_ano <= 2999)
+    ):
+        return None
+    if not (clause_start <= range_start < range_end <= clause_end):
+        return None
+    if (
+        len(clause_text) != clause_end - clause_start
+        or len(raw_range) != range_end - range_start
+    ):
+        return None
+    rel_start = range_start - clause_start
+    if clause_text[rel_start : rel_start + len(raw_range)] != raw_range:
+        return None
+    if rel_start > 0 and _is_alnum_pt_char(clause_text[rel_start - 1]):
+        return None
+    tail = clause_text[rel_start + len(raw_range) :]
+    if tail and (_is_alnum_pt_char(tail[0]) or tail[0] == "\u00b2"):
+        return None
+    if RE_FINE_BAD_TRAILING.match(tail[:40]):
+        return None
+    if not is_supported_fine_range_strict(raw_range):
+        return None
+    if RE_FINE_INSTALLMENT.search(clause_text) or RE_CLAUSE_INACTIVE.search(
+        clause_text
+    ):
+        return None
+    if RE_OFFENSE_MULTI.search(clause_text):
+        return None
+
+    parsed_ranges = _extract_fine_ranges_from_clause(
+        raw_range, 0, len(raw_range), 100, 0, 0, False
+    )
+    if len(parsed_ranges) != 1:
+        return None
+    fr = parsed_ranges[0]
+    if fr.unit not in ("BRL", "UFM", "VR") or fr.raw_range != raw_range:
+        return None
+
+    ref = _extract_offense_ref(clause_text)
+    if ref is None:
+        return None
+    if ref["scope"] == "self":
+        for sm in RE_OFFENSE_SELF.finditer(clause_text):
+            if "complementar" in sm.group(0).lower() and tipo_upper != "LC":
+                return None
+        offense = {
+            "norma_tipo": tipo_upper,
+            "norma_numero": norm_num_int,
+            "norma_ano": norm_ano,
+            "artigo": ref["artigo"],
+            "paragrafo": ref["paragrafo"],
+            "inciso": ref["inciso"],
+        }
+    else:
+        ext_matches = list(RE_OFFENSE_EXT.finditer(clause_text))
+        if not ext_matches:
+            return None
+        for em in ext_matches:
+            pre_toks = re.findall(
+                r"[a-z]+", clause_text[: em.start()].translate(_PT_FOLD_MAP)
+            )
+            post_toks = re.findall(
+                r"[a-z]+", clause_text[em.end() :].translate(_PT_FOLD_MAP)
+            )
+            if any(w in ("federal", "estadual") for w in pre_toks[-8:] + post_toks[:8]):
+                return None
+            y_slash = em.group(10)
+            if y_slash is not None and len(y_slash) not in (2, 4):
+                return None
+            if y_slash is None:
+                dm = _RE_EXT_DATE_PARTS.search(em.group(0))
+                if dm is None:
+                    return None
+                dia = int(dm.group(1))
+                mes = MONTHS_PT.get(dm.group(2).translate(_PT_FOLD_MAP))
+                ano = int(dm.group(3))
+                if (
+                    mes is None
+                    or not (1800 <= ano <= 2100)
+                    or _ymd_to_date(ano * 10000 + mes * 100 + dia) is None
+                ):
+                    return None
+        target_tipo = str(ref["target_tipo"]).upper()
+        target_num = _parse_positive_norm_num(str(ref["target_numero"]))
+        target_ano = int(ref["target_ano"])
+        if (
+            target_tipo not in SUPPORTED_TIPO_SIGLA
+            or target_num is None
+            or not (1800 <= target_ano <= 2999)
+        ):
+            return None
+        offense = {
+            "norma_tipo": target_tipo,
+            "norma_numero": target_num,
+            "norma_ano": target_ano,
+            "artigo": ref["artigo"],
+            "paragrafo": ref["paragrafo"],
+            "inciso": ref["inciso"],
+        }
+
+    liable_party = _extract_liable_party(clause_text)
+    if liable_party is None:
+        return None
+    qualifiers = _extract_qualifiers(clause_text)
+    return {
+        "min_value": fr.min_value,
+        "max_value": fr.max_value,
+        "unit": fr.unit,
+        "offense": offense,
+        "liable_party": liable_party,
+        "qualifiers": qualifiers,
+    }
+
+
 @dataclass(frozen=True)
 class EvidenciaFonte:
     papel: str

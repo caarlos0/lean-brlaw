@@ -49,6 +49,9 @@ Fronteira explícita de verificação:
   (cabeçalho, dotações ordenadas e TOTAL igual ao declarado) e `somaConfere = false`.
 * `FaixaMultaInvertidaExtraidaConfere` verifica faixa de multa ancorada (extremos e unidade)
   e `faixaOrdenada = false`.
+* `FaixasMultaIncompativeisExtraidasConfere` verifica no kernel duas cláusulas distintas
+  ligadas aos seus registros de catálogo que decodificam faixas de multa ordenadas disjuntas
+  na mesma unidade para descritores explícitos coincidentes (infração, sujeito e qualificadores).
 * `RemissaoNormaRevogadaConfere`, `RemissaoFuturaConfere`, `RevogacaoDuplicadaConfere`,
   `RemissaoArtigoRevogadoConfere` e `HierarquiaNormativaConfere` decodificam os trechos-fonte
   e campos de catálogo diretamente no kernel antes de avaliar a regra.

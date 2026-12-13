@@ -6,6 +6,7 @@ from scripts.analyze import (
     Achado,
     _norm_key,
     catalog_record_evidence,
+    decode_fine_incompat_clause_strict,
     is_supported_fine_range_strict,
     quorum_config_evidence,
     text_span_evidence,
@@ -413,6 +414,141 @@ def analyze_fine_ranges(
                     compatible_pairs += 1
                 else:
                     incompatible_pairs += 1
+                    meta1 = group[i]["meta"]
+                    parsed1 = group[i]["parsed"]
+                    span1 = group[i]["span"]
+                    meta2 = group[j]["meta"]
+                    parsed2 = group[j]["parsed"]
+                    span2 = group[j]["span"]
+
+                    ev_faixa1 = text_span_evidence(
+                        meta1, parsed1, span1, "faixa_multa_1"
+                    )
+                    ev_faixa2 = text_span_evidence(
+                        meta2, parsed2, span2, "faixa_multa_2"
+                    )
+                    clause_span1 = parsed1.slice_span(
+                        r1["clause_start"], r1["clause_end"]
+                    )
+                    clause_span2 = parsed2.slice_span(
+                        r2["clause_start"], r2["clause_end"]
+                    )
+                    ev_clausula1 = text_span_evidence(
+                        meta1, parsed1, clause_span1, "clausula_multa_1"
+                    )
+                    ev_clausula2 = text_span_evidence(
+                        meta2, parsed2, clause_span2, "clausula_multa_2"
+                    )
+
+                    distinct_clauses = (
+                        meta1.urn != meta2.urn or meta1.source_id != meta2.source_id
+                    ) or (
+                        r1["clause_end"] <= r2["clause_start"]
+                        or r2["clause_end"] <= r1["clause_start"]
+                    )
+                    dec1 = (
+                        decode_fine_incompat_clause_strict(
+                            ev_faixa1.trecho_exato,
+                            ev_clausula1.trecho_exato,
+                            ev_faixa1.inicio,
+                            ev_faixa1.fim,
+                            ev_clausula1.inicio,
+                            ev_clausula1.fim,
+                            meta1.tipo_sigla,
+                            meta1.numero,
+                            meta1.ano,
+                        )
+                        if ctx.catalog_meta_verifiable(meta1)
+                        else None
+                    )
+                    dec2 = (
+                        decode_fine_incompat_clause_strict(
+                            ev_faixa2.trecho_exato,
+                            ev_clausula2.trecho_exato,
+                            ev_faixa2.inicio,
+                            ev_faixa2.fim,
+                            ev_clausula2.inicio,
+                            ev_clausula2.fim,
+                            meta2.tipo_sigla,
+                            meta2.numero,
+                            meta2.ano,
+                        )
+                        if ctx.catalog_meta_verifiable(meta2)
+                        else None
+                    )
+                    pair_verified = (
+                        distinct_clauses
+                        and dec1 is not None
+                        and dec2 is not None
+                        and dec1["min_value"] == lo1
+                        and dec1["max_value"] == hi1
+                        and dec2["min_value"] == lo2
+                        and dec2["max_value"] == hi2
+                        and dec1["unit"] == r1["unit"]
+                        and dec2["unit"] == r1["unit"]
+                        and dec1["offense"] == dec2["offense"]
+                        and dec1["liable_party"] == r1["liable_party"]
+                        and dec2["liable_party"] == r1["liable_party"]
+                        and dec1["qualifiers"] == r1["qualifiers"]
+                        and dec2["qualifiers"] == r1["qualifiers"]
+                    )
+
+                    payload_inc: dict = {
+                        "lo1": lo1,
+                        "hi1": hi1,
+                        "lo2": lo2,
+                        "hi2": hi2,
+                        "unit": r1["unit"],
+                        "offense_key": r1["offense_key"],
+                        "liable_party": r1["liable_party"],
+                        "qualifiers": r1["qualifiers"],
+                        "range1": {
+                            "urn": r1["urn"],
+                            "artigo": r1["artigo"],
+                            "paragrafo": r1["paragrafo"],
+                            "inciso": r1["inciso"],
+                            "clause_start": r1["clause_start"],
+                            "clause_end": r1["clause_end"],
+                            "range_start": r1["range_start"],
+                            "range_end": r1["range_end"],
+                            "start_line": r1["start_line"],
+                            "end_line": r1["end_line"],
+                        },
+                        "range2": {
+                            "urn": r2["urn"],
+                            "artigo": r2["artigo"],
+                            "paragrafo": r2["paragrafo"],
+                            "inciso": r2["inciso"],
+                            "clause_start": r2["clause_start"],
+                            "clause_end": r2["clause_end"],
+                            "range_start": r2["range_start"],
+                            "range_end": r2["range_end"],
+                            "start_line": r2["start_line"],
+                            "end_line": r2["end_line"],
+                        },
+                    }
+                    if pair_verified and dec1 is not None:
+                        payload_inc["offense"] = dec1["offense"]
+                        evidencias_inc = [
+                            ev_faixa1,
+                            ev_clausula1,
+                            *catalog_record_evidence(meta1, "cat_norma_1"),
+                            ev_faixa2,
+                            ev_clausula2,
+                            *catalog_record_evidence(meta2, "cat_norma_2"),
+                        ]
+                        extracao_inc = "verificada_no_kernel"
+                        extracao_motivo_inc = None
+                    else:
+                        evidencias_inc = [ev_faixa1, ev_faixa2]
+                        extracao_inc = "nao_verificada"
+                        if not ctx.catalog_meta_verifiable(
+                            meta1
+                        ) or not ctx.catalog_meta_verifiable(meta2):
+                            extracao_motivo_inc = "catalogo_incompleto"
+                        else:
+                            extracao_motivo_inc = "clausula_fora_gramatica_estrita"
+
                     achados.append(
                         Achado(
                             prefixo="multa_inc",
@@ -434,54 +570,10 @@ def analyze_fine_ranges(
                                 f"{_fmt_fine(lo2, r2['unit'])} a {_fmt_fine(hi2, r2['unit'])}"
                             ),
                             trecho=f"{r1['snippet']} || {r2['snippet']}",
-                            payload={
-                                "lo1": lo1,
-                                "hi1": hi1,
-                                "lo2": lo2,
-                                "hi2": hi2,
-                                "unit": r1["unit"],
-                                "offense_key": r1["offense_key"],
-                                "liable_party": r1["liable_party"],
-                                "qualifiers": r1["qualifiers"],
-                                "range1": {
-                                    "urn": r1["urn"],
-                                    "artigo": r1["artigo"],
-                                    "paragrafo": r1["paragrafo"],
-                                    "inciso": r1["inciso"],
-                                    "clause_start": r1["clause_start"],
-                                    "clause_end": r1["clause_end"],
-                                    "range_start": r1["range_start"],
-                                    "range_end": r1["range_end"],
-                                    "start_line": r1["start_line"],
-                                    "end_line": r1["end_line"],
-                                },
-                                "range2": {
-                                    "urn": r2["urn"],
-                                    "artigo": r2["artigo"],
-                                    "paragrafo": r2["paragrafo"],
-                                    "inciso": r2["inciso"],
-                                    "clause_start": r2["clause_start"],
-                                    "clause_end": r2["clause_end"],
-                                    "range_start": r2["range_start"],
-                                    "range_end": r2["range_end"],
-                                    "start_line": r2["start_line"],
-                                    "end_line": r2["end_line"],
-                                },
-                            },
-                            evidencias=[
-                                text_span_evidence(
-                                    group[i]["meta"],
-                                    group[i]["parsed"],
-                                    group[i]["span"],
-                                    "faixa_multa_1",
-                                ),
-                                text_span_evidence(
-                                    group[j]["meta"],
-                                    group[j]["parsed"],
-                                    group[j]["span"],
-                                    "faixa_multa_2",
-                                ),
-                            ],
+                            payload=payload_inc,
+                            evidencias=evidencias_inc,
+                            extracao=extracao_inc,
+                            extracao_motivo=extracao_motivo_inc,
                         )
                     )
 

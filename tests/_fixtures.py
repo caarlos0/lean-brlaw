@@ -1382,7 +1382,7 @@ def _build_negative_control_cases() -> list[dict]:
         {
             "name": "multa_faixas_incompativeis",
             "categoria": "multa_faixas_incompativeis",
-            "lean_token": "BrLaw.Regras.faixasCompativeis 1000 2000 3000 6000 = false",
+            "lean_token": "BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere",
             "bad": [
                 (
                     _make_meta(

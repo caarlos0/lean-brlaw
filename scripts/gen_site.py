@@ -202,7 +202,7 @@ CATEGORY_META = {
     "multa_faixas_incompativeis": (
         "Faixas de multa incompatíveis",
         "med",
-        "Duas cláusulas vigentes para a mesma infração, unidade e sujeito fixam faixas de multa sem sobreposição.",
+        "Duas cláusulas com descritores textuais coincidentes (infração referenciada, unidade, sujeito e qualificadores) fixam faixas de multa disjuntas sem sobreposição.",
         25,
     ),
     "paragrafo_unico_com_numerado": (

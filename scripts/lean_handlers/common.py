@@ -39,9 +39,25 @@ _UNIDADE_MULTA_LEAN = {
     "VR": ".vr",
 }
 
+_TIPO_SIGLA_LEAN = {
+    "LO": ".lo",
+    "LC": ".lc",
+    "LOM": ".lom",
+    "ELO": ".elo",
+    "DEC": ".dec",
+    "RES": ".res",
+    "DL": ".dl",
+}
+
 _MAX_LEAN_STR_CHUNK_BYTES = 192
 _CHUNKABLE_EVIDENCE_ROLES = frozenset(
-    {"recorte_estrutural", "bloco_credito", "fecho_norma"}
+    {
+        "recorte_estrutural",
+        "bloco_credito",
+        "fecho_norma",
+        "clausula_multa_1",
+        "clausula_multa_2",
+    }
 )
 _CAT_REQUIRED_FIELDS = ("source_id", "urn", "tipo_sigla", "numero", "ano", "data")
 

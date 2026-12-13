@@ -219,7 +219,13 @@ class TestFineRangeConflicts(unittest.TestCase):
                 lean_code,
             )
             self.assertIn("8000 3000 .ufm := by decide +kernel", lean_code)
-            self.assertIn("BrLaw.Regras.faixasCompativeis", lean_code)
+            self.assertIn(
+                "BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere",
+                lean_code,
+            )
+            for item in inc:
+                self.assertEqual(item.extracao, "verificada_no_kernel")
+                self.assertIn("offense", item.payload)
 
             witness_file = root / "BrLaw" / "Achados" / "McrFaixas.lean"
             self.assertTrue(witness_file.exists())
@@ -365,6 +371,196 @@ class TestFineRangeConflicts(unittest.TestCase):
         self.assertEqual(
             [r["operative"] for r in summary["faixas_multa"]["ranges"]], [False]
         )
+
+    def test_incompatible_ranges_verified_brl_vr_qualifiers_and_chunked_clause(
+        self,
+    ) -> None:
+        lc_brl_1 = self._meta(301, "LC", "301", 2020, "2020-04-10")
+        lc_brl_2 = self._meta(302, "LO", "302", 2021, "2021-05-12")
+        long_prefix = (
+            "Art. 2º Em caso de constatação pela fiscalização sanitária e de obras "
+            "municipais do descumprimento reiterado das normas urbanísticas, ambientais "
+            "e edilícias vigentes no território municipal, "
+        )
+        text_brl_1 = (
+            "Art. 5º-A Proibição.\n"
+            "§ 1º-B Regra detalhada.\n"
+            + long_prefix
+            + "pela infração ao art. 5º-A, § 1º-B, inciso II-A desta Lei Complementar, "
+            "aplicável ao proprietário, em caso de reincidência, multa de R$ 100,00 a R$ 200,00 por m².\n"
+        )
+        text_brl_2 = (
+            "Art. 3º Pela infração ao art. 5º-A, § 1º-B, inciso II-A da Lei Complementar nº 301, de 10 de abril de 2020, "
+            "aplicável ao proprietário, em caso de reincidência, multa de R$ 500,00 a R$ 900,00 por m2.\n"
+        )
+        # Same-norm disjoint VR ranges
+        lo_vr = self._meta(303, "LO", "303", 2022, "2022-03-01")
+        text_vr = (
+            "Art. 10. Obrigação.\n"
+            "§ 1º Pela infração ao art. 10 desta Lei, aplicável ao infrator, multa de 5 a 10 VR por animal.\n"
+            "§ 2º Pela infração ao art. 10 desta Lei, aplicável ao infrator, multa de 20 a 40 VR por animal.\n"
+        )
+        achados, _ = analyze_corpus(
+            [lc_brl_1, lc_brl_2, lo_vr],
+            {
+                lc_brl_1.urn: parse_norma_text(text_brl_1),
+                lc_brl_2.urn: parse_norma_text(text_brl_2),
+                lo_vr.urn: parse_norma_text(text_vr),
+            },
+        )
+        incompat = [a for a in achados if a.categoria == "multa_faixas_incompativeis"]
+        self.assertEqual(len(incompat), 2)
+        for item in incompat:
+            self.assertEqual(item.extracao, "verificada_no_kernel")
+            self.assertIsNone(item.extracao_motivo)
+            roles = {ev.papel for ev in item.evidencias}
+            self.assertTrue(
+                {
+                    "faixa_multa_1",
+                    "faixa_multa_2",
+                    "clausula_multa_1",
+                    "clausula_multa_2",
+                    "cat_norma_1_source_id",
+                    "cat_norma_1_tipo_sigla",
+                    "cat_norma_1_numero",
+                    "cat_norma_1_ano",
+                    "cat_norma_1_data",
+                    "cat_norma_1_urn",
+                    "cat_norma_2_source_id",
+                    "cat_norma_2_tipo_sigla",
+                    "cat_norma_2_numero",
+                    "cat_norma_2_ano",
+                    "cat_norma_2_data",
+                    "cat_norma_2_urn",
+                }.issubset(roles)
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "resultados"
+            write_results(achados, {}, out_dir)
+            generate_lean(out_dir / "achados.json", root, module_name="Mcr")
+            lean_code = (root / "BrLaw" / "Achados" / "Mcr.lean").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn(
+                "BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere",
+                lean_code,
+            )
+            # Long >192-byte clause must use trechoPartes chunking
+            self.assertIn("trechoPartes :=", lean_code)
+            self.assertIn(".brl", lean_code)
+            self.assertIn(".vr", lean_code)
+            self.assertIn(".porM2", lean_code)
+            self.assertIn(".reincidencia", lean_code)
+            self.assertIn(".porAnimal", lean_code)
+
+    def test_incompatible_ranges_adversarial_counterexamples_rejected(self) -> None:
+        # 1) Mixed units (UFM vs BRL), 2) Unsupported units (% / UFIR), 3) Installments,
+        # 4) Different liable party, 5) Multi-article offense, 6) Federal law ref
+        lc1 = self._meta(401, "LC", "401", 2020, "2020-05-10")
+        lc2 = self._meta(402, "LC", "402", 2021, "2021-05-10")
+        text1 = (
+            "Art. 5º Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM.\n"
+            "Art. 6º Pela infração ao art. 6º desta Lei, aplicável ao proprietário, multa de 10% a 20%.\n"
+            "Art. 7º Pela infração ao art. 7º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFIR.\n"
+            "Art. 8º Pela infração ao art. 8º desta Lei, aplicável ao proprietário, parcelamento em 10 a 20 parcelas de multa de 10 a 20 UFM.\n"
+            "Art. 9º Pela infração aos arts. 9º e 10 desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM.\n"
+            "Art. 11. Pela infração ao art. 11 da Lei Federal nº 9.605/1998, aplicável ao proprietário, multa de 10 a 20 UFM.\n"
+            "Art. 12. Pela infração ao art. 12 desta Lei, aplicável ao proprietário, prazo de 10 a 20 dias e prazo de 30 a 15 dias.\n"
+        )
+        text2 = (
+            "Art. 1º Pela infração ao art. 5º da Lei Complementar nº 401/2020, aplicável ao proprietário, multa de R$ 300,00 a R$ 600,00.\n"
+            "Art. 2º Pela infração ao art. 5º da Lei Complementar nº 401/2020, aplicável ao infrator, multa de 30 a 60 UFM.\n"
+            "Art. 3º Pela infração ao art. 6º da Lei Complementar nº 401/2020, aplicável ao proprietário, multa de 40% a 80%.\n"
+            "Art. 4º Pela infração ao art. 7º da Lei Complementar nº 401/2020, aplicável ao proprietário, multa de 30 a 60 UFIR.\n"
+            "Art. 5º Pela infração ao art. 8º da Lei Complementar nº 401/2020, aplicável ao proprietário, multa de 30 a 60 UFM.\n"
+            "Art. 6º Pela infração aos arts. 9º e 10 da Lei Complementar nº 401/2020, aplicável ao proprietário, multa de 30 a 60 UFM.\n"
+            "Art. 7º Pela infração ao art. 11 da Lei Federal nº 9.605/1998, aplicável ao proprietário, multa de 30 a 60 UFM.\n"
+            "Art. 8º Pela infração ao art. 12 da Lei Complementar nº 401/2020, aplicável ao proprietário, prazo de 30 a 60 dias.\n"
+        )
+        achados, _ = analyze_corpus(
+            [lc1, lc2],
+            {lc1.urn: parse_norma_text(text1), lc2.urn: parse_norma_text(text2)},
+        )
+        incompat = [a for a in achados if a.categoria == "multa_faixas_incompativeis"]
+        self.assertEqual(incompat, [])
+
+    def test_incompatible_ranges_fail_closed_when_catalog_unverifiable(self) -> None:
+        # Non-numeric norm numero cannot pass Lean catalog verification -> fail-closed nao_verificada
+        lc_bad = self._meta(410, "LC", "410-A", 2020, "2020-05-10")
+        text = (
+            "Art. 5º Regra.\n"
+            "§ 1º Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM.\n"
+            "§ 2º Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 30 a 60 UFM.\n"
+        )
+        achados, _ = analyze_corpus([lc_bad], {lc_bad.urn: parse_norma_text(text)})
+        incompat = [a for a in achados if a.categoria == "multa_faixas_incompativeis"]
+        self.assertEqual(len(incompat), 1)
+        self.assertEqual(incompat[0].extracao, "nao_verificada")
+        self.assertEqual(incompat[0].extracao_motivo, "catalogo_incompleto")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "resultados"
+            write_results(achados, {}, out_dir)
+            generate_lean(out_dir / "achados.json", root, module_name="Mcr")
+            lean_code = (root / "BrLaw" / "Achados" / "Mcr.lean").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("BrLaw.Evidencia.RegraSobreDadosExtraidos", lean_code)
+            self.assertNotIn(
+                "BrLaw.Evidencia.FaixasMultaIncompativeisExtraidasConfere",
+                lean_code,
+            )
+
+    def test_incompatible_ranges_validator_rejects_tampered_evidence(self) -> None:
+        from dataclasses import asdict
+
+        from scripts.gen_lean import _validate_item_evidence
+
+        lc1 = self._meta(420, "LC", "420", 2020, "2020-05-10")
+        lc2 = self._meta(421, "LC", "421", 2021, "2021-05-10")
+        text1 = "Art. 5º Pela infração ao art. 5º desta Lei, aplicável ao proprietário, multa de 10 a 20 UFM.\n"
+        text2 = "Art. 1º Pela infração ao art. 5º da Lei Complementar nº 420/2020, aplicável ao proprietário, multa de 30 a 60 UFM.\n"
+        achados, _ = analyze_corpus(
+            [lc1, lc2],
+            {lc1.urn: parse_norma_text(text1), lc2.urn: parse_norma_text(text2)},
+        )
+        base_item = asdict(
+            next(a for a in achados if a.categoria == "multa_faixas_incompativeis")
+        )
+        # Valid item passes
+        _validate_item_evidence(base_item)
+
+        # Tamper 1: inverted range
+        bad_inv = json.loads(json.dumps(base_item))
+        bad_inv["payload"]["lo1"] = 2000
+        bad_inv["payload"]["hi1"] = 1000
+        with self.assertRaises(ValueError):
+            _validate_item_evidence(bad_inv)
+
+        # Tamper 2: overlapping ranges
+        bad_ov = json.loads(json.dumps(base_item))
+        bad_ov["payload"]["lo2"] = 2000
+        with self.assertRaises(ValueError):
+            _validate_item_evidence(bad_ov)
+
+        # Tamper 3: altered unit
+        bad_unit = json.loads(json.dumps(base_item))
+        bad_unit["payload"]["unit"] = "BRL"
+        with self.assertRaises(ValueError):
+            _validate_item_evidence(bad_unit)
+
+        # Tamper 4: forged clause text (different liable party)
+        bad_clause = json.loads(json.dumps(base_item))
+        for ev in bad_clause["evidencias"]:
+            if ev["papel"] == "clausula_multa_2":
+                ev["trecho_exato"] = ev["trecho_exato"].replace(
+                    "proprietário", "infrator"
+                )
+        with self.assertRaises(ValueError):
+            _validate_item_evidence(bad_clause)
 
     def test_repealed_suffixed_alinea_does_not_suppress_active_inciso(self) -> None:
         lc = self._meta(213, "LC", "213", 2020, "2020-05-10")
