@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 3445/2002 | nao_verificada | Salto na numeração de artigos: Art. 3 seguido de Art. 5
-def salto_art_726be4360a322e6c_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-11-06;3445", sourceId := 15290, snapshot := "txt/15290.txt", sha256 := "1a2cb684f8b96f9d41392f7eab1480e81f48e3755d6aee7b00d0dae0c28af95d", trechoExato := "Artigo 3º - As despesas decorrentes com a execução desta Lei, corre-", inicio := 1660, fim := 1728, linhaInicio := 40, linhaFim := 40, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2002-11-06;3445", sourceId := 15290, snapshot := "txt/15290.txt", sha256 := "1a2cb684f8b96f9d41392f7eab1480e81f48e3755d6aee7b00d0dae0c28af95d", trechoExato := "Artigo 5º - Esta lei entrará em vigor na data de sua publicação, revo-", inicio := 2142, fim := 2212, linhaInicio := 54, linhaFim := 54, ponteiroJson := "" }]
-theorem salto_art_726be4360a322e6c : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_726be4360a322e6c_evidencias ((BrLaw.saltos [100, 200, 300, 500]).contains (300, 500) = true) := by decide +kernel
-
 -- LC 139/2021 | verificada_no_kernel | Salto na numeração de artigos: Art. 139 seguido de Art. 141
 private def salto_art_7b01b8750421c403_c0 : String := "Art. 139. À propaganda eleitoral seguirá o disposto na legislação eleitoral e\nseus regulamentos.\n\nAm. 140. É proibido afixar cartazes, faixas, ou outras formas de anúncio,\n"
 private def salto_art_7b01b8750421c403_c1 : String := "inclusive por meio de cabos ou fios, em postes e árvores localizados nos logradouros\npúblicos, salvo em datas festivas OU ocasiões especiais e desde que não prejudiquem o\n"
@@ -32,10 +28,6 @@ theorem salto_art_7b01b8750421c403 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_7b01b8750421c403_fim (by decide +kernel)
-
--- LO 4784/2015 | nao_verificada | Salto na numeração de artigos: Art. 9 seguido de Art. 12
-def salto_art_9514945a4d4f4b37_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-09-03;4784", sourceId := 1860, snapshot := "txt/1860.txt", sha256 := "3d6cbecca9af30ab946743c9c299f7cae3c706692d2355a3a27cf844365b1846", trechoExato := "Art. 9° - Todos os segmentos existentes na comunidade escolar deverão", inicio := 6986, fim := 7055, linhaInicio := 114, linhaFim := 114, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-09-03;4784", sourceId := 1860, snapshot := "txt/1860.txt", sha256 := "3d6cbecca9af30ab946743c9c299f7cae3c706692d2355a3a27cf844365b1846", trechoExato := "Art. 12 - O diretor da instituição é membro nato do Conselho Escolar", inicio := 8382, fim := 8450, linhaInicio := 132, linhaFim := 132, ponteiroJson := "" }]
-theorem salto_art_9514945a4d4f4b37 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_9514945a4d4f4b37_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 600, 700, 800, 900, 1200, 1400, 1600, 1800, 1900, 2800]).contains (900, 1200) = true) := by decide +kernel
 
 -- LO 5701/2026 | verificada_no_kernel | Salto na numeração de artigos: Art. 8 seguido de Art. 11
 private def salto_art_e5b81caa493af390_c0 : String := "Art. 8° O Município poderá promover ações de incentivo ao turismo\ncaravanista, tais como:\n(Segue/FIs. 03)\n\nMUNICÍPIO DE MARECHAL CÂNDIDO RONDON  ESTADO DO PARANÁ\n"

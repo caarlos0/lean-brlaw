@@ -493,6 +493,541 @@ def decode_device_citation_strict(quote: str) -> dict | None:
     }
 
 
+_LEAN_CHAR_ASCII_LOWER = {
+    **{c: c.lower() for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+    **dict.fromkeys("ÁÀÂÃÄáàâãä", "a"),
+    **dict.fromkeys("Çç", "c"),
+    **dict.fromkeys("ÉÈÊËéèêë", "e"),
+    **dict.fromkeys("ÍÌÎÏíìîï", "i"),
+    **dict.fromkeys("ÓÒÔÕÖóòôõö", "o"),
+    **dict.fromkeys("ÚÙÛÜúùûü", "u"),
+}
+_LEAN_SPACES = frozenset((" ", "\t", "\n", "\r", "\u00a0"))
+_LEAN_TIPO_LEI_PREFIXES: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("emenda", "a", "lei", "organica", "municipal"), "ELO"),
+    (("emenda", "a", "lei", "organica"), "ELO"),
+    (("lei", "complementar", "municipal"), "LC"),
+    (("lei", "complementar"), "LC"),
+    (("lei", "organica", "municipal"), "LOM"),
+    (("lei", "organica"), "LOM"),
+    (("lei", "municipal"), "LO"),
+    (("lei", "ordinaria"), "LO"),
+    (("lei",), "LO"),
+)
+_LEAN_WHOLE_NORM_TAILS: frozenset[tuple[tuple[str, str], ...]] = frozenset(
+    (
+        (("sym", "."),),
+        (("word", "e"), ("word", "alteracoes"), ("word", "posteriores"), ("sym", ".")),
+        (
+            ("sym", ","),
+            ("word", "e"),
+            ("word", "alteracoes"),
+            ("word", "posteriores"),
+            ("sym", "."),
+        ),
+        (
+            ("word", "e"),
+            ("word", "suas"),
+            ("word", "alteracoes"),
+            ("word", "posteriores"),
+            ("sym", "."),
+        ),
+        (
+            ("sym", ","),
+            ("word", "e"),
+            ("word", "suas"),
+            ("word", "alteracoes"),
+            ("word", "posteriores"),
+            ("sym", "."),
+        ),
+        (("word", "e"), ("word", "suas"), ("word", "alteracoes"), ("sym", ".")),
+        (
+            ("sym", ","),
+            ("word", "e"),
+            ("word", "suas"),
+            ("word", "alteracoes"),
+            ("sym", "."),
+        ),
+        (("word", "e"), ("word", "alteracoes"), ("sym", ".")),
+        (("sym", ","), ("word", "e"), ("word", "alteracoes"), ("sym", ".")),
+        (
+            ("sym", ","),
+            ("word", "e"),
+            ("word", "demais"),
+            ("word", "disposicoes"),
+            ("word", "em"),
+            ("word", "contrario"),
+            ("sym", "."),
+        ),
+        (
+            ("word", "e"),
+            ("word", "demais"),
+            ("word", "disposicoes"),
+            ("word", "em"),
+            ("word", "contrario"),
+            ("sym", "."),
+        ),
+        (
+            ("sym", ","),
+            ("word", "e"),
+            ("word", "as"),
+            ("word", "demais"),
+            ("word", "disposicoes"),
+            ("word", "em"),
+            ("word", "contrario"),
+            ("sym", "."),
+        ),
+        (
+            ("word", "e"),
+            ("word", "as"),
+            ("word", "demais"),
+            ("word", "disposicoes"),
+            ("word", "em"),
+            ("word", "contrario"),
+            ("sym", "."),
+        ),
+    )
+)
+
+
+def _tokenize_lean_text(s: str) -> list[tuple[str, str]]:
+    """Mirror `BrLaw.Evidencia.tokenizarTexto` character-for-character."""
+    out: list[tuple[str, str]] = []
+    mode = "idle"
+    cur: list[str] = []
+    for ch in s:
+        a = _LEAN_CHAR_ASCII_LOWER.get(ch, ch)
+        is_letter = "a" <= a <= "z"
+        is_digit = "0" <= ch <= "9"
+        is_space = ch in _LEAN_SPACES
+        if mode == "num_dot":
+            if is_digit:
+                cur.append(".")
+                cur.append(ch)
+                mode = "num"
+            else:
+                out.append(("num", "".join(cur)))
+                out.append(("sym", "."))
+                cur = []
+                if is_space:
+                    mode = "idle"
+                elif is_letter:
+                    cur = [a]
+                    mode = "word"
+                else:
+                    out.append(("sym", ch))
+                    mode = "idle"
+        elif mode == "num":
+            if is_digit:
+                cur.append(ch)
+            elif ch == ".":
+                mode = "num_dot"
+            else:
+                out.append(("num", "".join(cur)))
+                cur = []
+                if is_space:
+                    mode = "idle"
+                elif is_letter:
+                    cur = [a]
+                    mode = "word"
+                else:
+                    out.append(("sym", ch))
+                    mode = "idle"
+        elif mode == "word":
+            if is_letter:
+                cur.append(a)
+            else:
+                out.append(("word", "".join(cur)))
+                cur = []
+                if is_space:
+                    mode = "idle"
+                elif is_digit:
+                    cur = [ch]
+                    mode = "num"
+                else:
+                    out.append(("sym", ch))
+                    mode = "idle"
+        else:
+            if is_space:
+                pass
+            elif is_digit:
+                cur = [ch]
+                mode = "num"
+            elif is_letter:
+                cur = [a]
+                mode = "word"
+            else:
+                out.append(("sym", ch))
+    if mode == "word":
+        out.append(("word", "".join(cur)))
+    elif mode == "num":
+        out.append(("num", "".join(cur)))
+    elif mode == "num_dot":
+        out.append(("num", "".join(cur)))
+        out.append(("sym", "."))
+    return out
+
+
+def _lean_dec_digits(s: str, min_len: int, max_len: int) -> int | None:
+    if not (min_len <= len(s) <= max_len) or not all("0" <= c <= "9" for c in s):
+        return None
+    return int(s)
+
+
+def _lean_dec_norm_num(s: str) -> int | None:
+    if not s:
+        return None
+    parts = s.split(".")
+    if len(parts) == 1:
+        return _lean_dec_digits(parts[0], 1, 6)
+    if not (1 <= len(parts[0]) <= 3) or any(len(p) != 3 for p in parts[1:]):
+        return None
+    return _lean_dec_digits("".join(parts), 1, 6)
+
+
+def _lean_skip_comma(ts: list[tuple[str, str]], i: int) -> int:
+    return i + 1 if i < len(ts) and ts[i] == ("sym", ",") else i
+
+
+def _lean_skip_dot(ts: list[tuple[str, str]], i: int) -> int:
+    return i + 1 if i < len(ts) and ts[i] == ("sym", ".") else i
+
+
+def _lean_skip_ordinal(ts: list[tuple[str, str]], i: int) -> int:
+    if i < len(ts) and ts[i] in (("sym", "º"), ("sym", "°"), ("word", "o")):
+        return i + 1
+    return i
+
+
+def _lean_match_words(
+    ts: list[tuple[str, str]], i: int, words: tuple[str, ...]
+) -> int | None:
+    end = i + len(words)
+    if end > len(ts):
+        return None
+    for off, w in enumerate(words):
+        if ts[i + off] != ("word", w):
+            return None
+    return end
+
+
+def _lean_consume_ext_date(ts: list[tuple[str, str]], i: int) -> tuple[int, int] | None:
+    if i >= len(ts) or ts[i][0] != "num":
+        return None
+    dia = _lean_dec_digits(ts[i][1], 1, 2)
+    if dia is None:
+        return None
+    j = _lean_skip_ordinal(ts, i + 1)
+    if (
+        j + 3 >= len(ts)
+        or ts[j] != ("word", "de")
+        or ts[j + 1][0] != "word"
+        or ts[j + 2] != ("word", "de")
+        or ts[j + 3][0] != "num"
+    ):
+        return None
+    mes = STRICT_MONTHS_PT.get(ts[j + 1][1])
+    ano = _lean_dec_digits(ts[j + 3][1], 4, 4)
+    if mes is None or ano is None or not is_valid_ymd(ano, mes, dia):
+        return None
+    return ano * 10000 + mes * 100 + dia, j + 4
+
+
+def _lean_consume_ref_lei(
+    ts: list[tuple[str, str]], i: int
+) -> tuple[str, int, int, int | None, int] | None:
+    tipo = None
+    j = i
+    for words, sigla in _LEAN_TIPO_LEI_PREFIXES:
+        nxt = _lean_match_words(ts, i, words)
+        if nxt is not None:
+            tipo = sigla
+            j = nxt
+            break
+    if tipo is None:
+        return None
+    if j < len(ts) and ts[j] == ("word", "n"):
+        j = _lean_skip_dot(ts, _lean_skip_ordinal(ts, _lean_skip_dot(ts, j + 1)))
+    elif j < len(ts) and ts[j] == ("word", "no"):
+        j = _lean_skip_dot(ts, j + 1)
+    if j >= len(ts) or ts[j][0] != "num":
+        return None
+    num = _lean_dec_norm_num(ts[j][1])
+    if num is None:
+        return None
+    j += 1
+    if j + 1 < len(ts) and ts[j] == ("sym", "/") and ts[j + 1][0] == "num":
+        y_str = ts[j + 1][1]
+        if len(y_str) == 4:
+            ano = _lean_dec_digits(y_str, 4, 4)
+        elif len(y_str) == 2:
+            y2 = _lean_dec_digits(y_str, 2, 2)
+            ano = (1900 + y2 if y2 >= 50 else 2000 + y2) if y2 is not None else None
+        else:
+            ano = None
+        if ano is None:
+            return None
+        return tipo, num, ano, None, j + 2
+    j = _lean_skip_comma(ts, j)
+    if j < len(ts) and ts[j] == ("word", "de"):
+        res = _lean_consume_ext_date(ts, j + 1)
+        if res is None:
+            return None
+        data_esc, k = res
+        return tipo, num, data_esc // 10000, data_esc, k
+    return None
+
+
+def _lean_consume_commencement_preface(ts: list[tuple[str, str]], i: int) -> int | None:
+    j = None
+    for subj in (
+        ("esta", "lei", "complementar"),
+        ("esta", "lei", "municipal"),
+        ("esta", "lei", "ordinaria"),
+        ("esta", "lei"),
+    ):
+        nxt = _lean_match_words(ts, i, subj)
+        if nxt is not None:
+            j = nxt
+            break
+    if j is None:
+        return None
+    k = _lean_match_words(ts, j, ("entra", "em", "vigor"))
+    if k is None:
+        k = _lean_match_words(ts, j, ("entrara", "em", "vigor"))
+    if k is None:
+        return None
+    k = _lean_skip_comma(ts, k)
+    m = _lean_match_words(ts, k, ("na", "data", "de", "sua", "publicacao"))
+    if m is None:
+        m = _lean_match_words(ts, k, ("na", "data", "da", "sua", "publicacao"))
+    if m is None:
+        for pref in (("no", "dia"), ("a", "partir", "de"), ("em",)):
+            p_end = _lean_match_words(ts, k, pref)
+            if p_end is not None:
+                dt = _lean_consume_ext_date(ts, p_end)
+                if dt is not None:
+                    m = dt[1]
+                break
+    if m is None or m >= len(ts) or ts[m] != ("sym", ","):
+        return None
+    return m + 1
+
+
+def _lean_consume_repeal_verb(ts: list[tuple[str, str]], i: int) -> int | None:
+    if i + 1 < len(ts) and ts[i] == ("word", "fica") and ts[i + 1][0] == "word":
+        if ts[i + 1][1] in ("revogada", "revogado", "revogadas", "revogados"):
+            return i + 2
+    if i + 1 < len(ts) and ts[i] == ("word", "ficam") and ts[i + 1][0] == "word":
+        if ts[i + 1][1] in ("revogadas", "revogados", "revogada", "revogado"):
+            return i + 2
+    if (
+        i + 2 < len(ts)
+        and ts[i][0] == "word"
+        and ts[i][1] in ("revoga", "revogam", "revogando")
+        and ts[i + 1] == ("sym", "-")
+        and ts[i + 2] == ("word", "se")
+    ):
+        return i + 3
+    if i < len(ts) and ts[i] == ("word", "revoga"):
+        return i + 1
+    return None
+
+
+def _lean_consume_disp_contrario_esp(ts: list[tuple[str, str]], i: int) -> int | None:
+    if i >= len(ts) or ts[i][0] != "word":
+        return None
+    w = ts[i][1]
+    if w not in ("revogada", "revogadas", "revogando"):
+        return None
+    j = i + 1
+    if (
+        w == "revogando"
+        and j + 1 < len(ts)
+        and ts[j] == ("sym", "-")
+        and ts[j + 1] == ("word", "se")
+    ):
+        j += 2
+    k = _lean_match_words(ts, j, ("as", "disposicoes", "em", "contrario"))
+    if k is None:
+        return None
+    k = _lean_skip_comma(ts, k)
+    for esp in (("especialmente",), ("em", "especial")):
+        nxt = _lean_match_words(ts, k, esp)
+        if nxt is not None:
+            return nxt
+    return None
+
+
+def _lean_skip_integral_and_article(ts: list[tuple[str, str]], i: int) -> int:
+    cand = _lean_skip_comma(ts, i)
+    j = i
+    for mod in (
+        ("na", "integra"),
+        ("integralmente",),
+        ("em", "seu", "inteiro", "teor"),
+        ("em", "sua", "totalidade"),
+        ("totalmente",),
+    ):
+        nxt = _lean_match_words(ts, cand, mod)
+        if nxt is not None:
+            j = _lean_skip_comma(ts, nxt)
+            break
+    if j < len(ts) and ts[j] in (("word", "a"), ("word", "o")):
+        j += 1
+    return j
+
+
+def _lean_consume_amendment_attribution(ts: list[tuple[str, str]], i: int) -> bool:
+    if i >= len(ts) or ts[i] != ("sym", ","):
+        return False
+    j = _lean_match_words(
+        ts, i + 1, ("com", "as", "alteracoes", "introduzidas", "a", "partir")
+    )
+    if j is None or j >= len(ts) or ts[j] not in (("word", "da"), ("word", "do")):
+        return False
+    ref = _lean_consume_ref_lei(ts, j + 1)
+    if ref is None:
+        return False
+    end = ref[4]
+    return ts[end:] == [("sym", ".")]
+
+
+def _lean_consume_ementa_tail(
+    ts: list[tuple[str, str]], i: int
+) -> list[tuple[str, str]] | None:
+    if i + 1 >= len(ts) or ts[i] != ("sym", ",") or ts[i + 1] != ("word", "que"):
+        return None
+    acc: list[tuple[str, str]] = []
+    j = i + 2
+    while j < len(ts):
+        if j == len(ts) - 1 and ts[j] == ("sym", "."):
+            return acc if acc else None
+        if ts[j] == ("sym", ";"):
+            return None
+        if _lean_consume_amendment_attribution(ts, j):
+            return acc if acc else None
+        acc.append(ts[j])
+        j += 1
+    return None
+
+
+def _strip_trailing_dot_tokens(
+    ts: list[tuple[str, str]],
+) -> list[tuple[str, str]]:
+    return ts[:-1] if ts and ts[-1] == ("sym", ".") else ts
+
+
+def decode_repeal_clause_norms_strict(quote: str) -> list[dict] | None:
+    """Decode an operative whole-norm repeal clause matching `BrLaw.Evidencia.decodificarClausulaRevogacaoNormas`."""
+    ts = _tokenize_lean_text(quote)
+    i = _lean_consume_commencement_preface(ts, 0)
+    if i is None:
+        i = 0
+    rest = _lean_consume_repeal_verb(ts, i)
+    if rest is None:
+        rest = _lean_consume_disp_contrario_esp(ts, i)
+    if rest is None:
+        return None
+    ref1 = _lean_consume_ref_lei(ts, _lean_skip_integral_and_article(ts, rest))
+    if ref1 is None:
+        return None
+    tipo1, num1, ano1, data_esc1, tail_idx = ref1
+    if (
+        tail_idx + 1 < len(ts)
+        and ts[tail_idx] == ("sym", ",")
+        and ts[tail_idx + 1] == ("word", "que")
+    ):
+        em_toks = _lean_consume_ementa_tail(ts, tail_idx)
+        if em_toks is None:
+            return None
+        return [
+            {
+                "tipo": tipo1,
+                "numero": num1,
+                "ano": ano1,
+                "artigo": 0,
+                "data_escrita": data_esc1,
+                "ementa_citada": em_toks,
+            }
+        ]
+    events = [
+        {
+            "tipo": tipo1,
+            "numero": num1,
+            "ano": ano1,
+            "artigo": 0,
+            "data_escrita": data_esc1,
+            "ementa_citada": None,
+        }
+    ]
+    while True:
+        if tuple(ts[tail_idx:]) in _LEAN_WHOLE_NORM_TAILS:
+            return events
+        if (
+            tail_idx + 1 < len(ts)
+            and ts[tail_idx] == ("sym", ",")
+            and ts[tail_idx + 1] == ("word", "e")
+        ):
+            nxt = tail_idx + 2
+        elif tail_idx < len(ts) and ts[tail_idx] in (("sym", ","), ("word", "e")):
+            nxt = tail_idx + 1
+        else:
+            return None
+        ref_n = _lean_consume_ref_lei(ts, _lean_skip_integral_and_article(ts, nxt))
+        if ref_n is None:
+            return None
+        tipo_n, num_n, ano_n, data_esc_n, tail_idx = ref_n
+        events.append(
+            {
+                "tipo": tipo_n,
+                "numero": num_n,
+                "ano": ano_n,
+                "artigo": 0,
+                "data_escrita": data_esc_n,
+                "ementa_citada": None,
+            }
+        )
+
+
+def ementa_citada_matches_catalog_text(
+    em_cit: list[tuple[str, str]], catalog_ementa: str
+) -> bool:
+    """Mirror `BrLaw.Evidencia.ementaCitadaConfereComCatalogo` on raw catalog ementa text."""
+    if not em_cit or not catalog_ementa:
+        return False
+    return em_cit == _strip_trailing_dot_tokens(_tokenize_lean_text(catalog_ementa))
+
+
+def repeal_events_match_meta(
+    events: list[dict] | None, meta: NormaMeta
+) -> tuple[bool, bool]:
+    """Return `(matches, uses_ementa)` mirroring `BrLaw.Evidencia.eventosRevogamAlvoIntegral`."""
+    if not events:
+        return False, False
+    num = _parse_positive_norm_num(meta.numero)
+    if num is None:
+        return False, False
+    tipo_upper = meta.tipo_sigla.upper()
+    matching = [
+        ev
+        for ev in events
+        if ev["tipo"] == tipo_upper and ev["numero"] == num and ev["ano"] == meta.ano
+    ]
+    if not matching:
+        return False, False
+    uses_ementa = False
+    for ev in matching:
+        if ev["artigo"] != 0 or not _decoded_key_matches_meta(ev, meta):
+            return False, False
+        em_cit = ev.get("ementa_citada")
+        if em_cit is not None:
+            if not ementa_citada_matches_catalog_text(em_cit, meta.ementa):
+                return False, False
+            uses_ementa = True
+    return True, uses_ementa
+
+
 def decode_repeal_clause_strict(quote: str) -> dict | None:
     """Decode an operative repeal clause matching `BrLaw.Evidencia.decodificarClausulaRevogacao`."""
     m = _STRICT_REVOGA_ARTIGO_RE.match(quote)
@@ -1848,6 +2383,20 @@ def _decode_paragraph_heading_strict(line: str) -> int | None:
         num = int(trimmed[d_start:i])
         if num == 0:
             return None
+        if i < len(trimmed) and trimmed[i] == "ª":
+            suf_res = _parse_coupled_suffix(trimmed, i + 1)
+            if suf_res is None:
+                return None
+            suf, i = suf_res
+            if i >= len(trimmed) or not _is_hspace(trimmed[i]):
+                return None
+            j = _skip_hspace(trimmed, i + 1)
+            if j >= len(trimmed) or not ("A" <= trimmed[j] <= "Z"):
+                return None
+            w = _leading_word_no_accent(trimmed, j)
+            if w in ("do", "da", "dos", "das", "deste", "desta", "destes", "destas"):
+                return None
+            return num * 100 + suf
         j = _skip_hspace(trimmed, i)
         if j < len(trimmed) and trimmed[j] in ("º", "°"):
             i = j + 1
@@ -5059,6 +5608,7 @@ def catalog_record_evidence(
     *,
     include_pub: bool = False,
     include_materia: bool = False,
+    include_ementa: bool = False,
 ) -> list[EvidenciaFonte]:
     """Emit all required named-role catalog field evidences for `BrLaw.Evidencia.EvidenciaCatalogo`."""
     evs = [
@@ -5075,6 +5625,8 @@ def catalog_record_evidence(
         )
     if include_materia and meta.materia_id is not None:
         evs.append(catalog_field_evidence(meta, "materia_id", f"{prefix}_materia_id"))
+    if include_ementa and meta.ementa:
+        evs.append(catalog_field_evidence(meta, "ementa", f"{prefix}_ementa"))
     return evs
 
 

@@ -34,10 +34,6 @@ theorem par_isolado_2b8c1112f06d7fa8 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_2b8c1112f06d7fa8_fim (by decide +kernel)
 
--- LO 5706/2026 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_3a00d1e9a9c96817_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-07-10;5706", sourceId := 12532, snapshot := "txt/12532.txt", sha256 := "127066ff7992d00b0ddbad66b0a55e4e573576797da2eaac192b3e663f0f05ca", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 21102, fim := 21169, linhaInicio := 345, linhaFim := 345, ponteiroJson := "" }]
-theorem par_isolado_3a00d1e9a9c96817 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_3a00d1e9a9c96817_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LO 4362/2011 | verificada_no_kernel | Art. 2 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_5446aef8021f4c05_c0 : String := "Art. 2º ? A concessão disciplinada na presente Lei poderá ser outorgada\npelo prazo máximo de 05 (cinco) anos, contados da data de assinatura\n"
 private def par_isolado_5446aef8021f4c05_c1 : String := "do contrato, podendo ser prorrogada por igual e sucessivo período.\n § 1º ? O prazo da concessão mencionado no caput deste artigo deverá\n"
@@ -55,10 +51,6 @@ theorem par_isolado_5446aef8021f4c05 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
   exact BrLaw.Evidencia.paragrafoUnicoNumeradoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_5446aef8021f4c05_fim (by decide +kernel)
-
--- LO 4627/2013 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_71d1672c9193e7af_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-19;4627", sourceId := 1672, snapshot := "txt/1672.txt", sha256 := "bfc0525aa3e3f4ba0eb3a8084641fb98dfe9613e311a9bddfc1c70e509b798ee", trechoExato := "§ 1° - Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 22335, fim := 22404, linhaInicio := 410, linhaFim := 410, ponteiroJson := "" }]
-theorem par_isolado_71d1672c9193e7af : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_71d1672c9193e7af_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
 -- LO 4623/2013 | verificada_no_kernel | Art. 2 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_a1e95b5f1ef46298_c0 : String := "Art. 2° - Ficam criados, no Grupo Ocupacional Profissional, da Lei n° 4.351, de 12\nde agosto de 2011, 10 (dez) cargos de Cirurgião Dentista T8, com regime de trabalho de 8\n"
@@ -135,9 +127,5 @@ theorem par_isolado_c91bf7e4856940d0 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
   exact BrLaw.Evidencia.paragrafoUnicoNumeradoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_c91bf7e4856940d0_fim (by decide +kernel)
-
--- LO 5643/2025 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_dd878b63da6d94e0_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-11-27;5643", sourceId := 11574, snapshot := "txt/11574.txt", sha256 := "a56c5f7d265ef027a4780d18b3eb4d84f4b3bded699870929a666e2ccb45efef", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 24375, fim := 24442, linhaInicio := 396, linhaFim := 396, ponteiroJson := "" }]
-theorem par_isolado_dd878b63da6d94e0 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_dd878b63da6d94e0_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
 end BrLaw.Achados.Mcr

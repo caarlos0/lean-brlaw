@@ -60,10 +60,6 @@ theorem salto_inc_5b95d4ead7cb9562 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_5b95d4ead7cb9562_fim (by decide +kernel)
 
--- LO 3155/1998 | nao_verificada | Salto na numeração de incisos em Art. 8: XI seguido de XIII
-def salto_inc_696622d6670f3dba_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1998-06-09;3155", sourceId := 14566, snapshot := "txt/14566.txt", sha256 := "ac640691be9171316f588f1db8e8e38f9094b8bb8de1e591b0c7a1647c72f4dd", trechoExato := "XI - incrementar uma política salarial própria;", inicio := 4713, fim := 4760, linhaInicio := 112, linhaFim := 112, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:1998-06-09;3155", sourceId := 14566, snapshot := "txt/14566.txt", sha256 := "ac640691be9171316f588f1db8e8e38f9094b8bb8de1e591b0c7a1647c72f4dd", trechoExato := "XIII - reformar e ampliar o prédio do Legislativo Munici-", inicio := 4828, fim := 4885, linhaInicio := 115, linhaFim := 115, ponteiroJson := "" }]
-theorem salto_inc_696622d6670f3dba : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_696622d6670f3dba_evidencias ((BrLaw.saltos [100, 200, 400, 500, 600, 700, 800, 900, 1000, 1100, 1300, 1400, 1500]).contains (1100, 1300) = true) := by decide +kernel
-
 -- LO 5080/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 1: I seguido de III
 private def salto_inc_ee847e7525d49949_c0 : String := "I - Módulo Industria nO 02 - Incubadora Industrial, localizada no Parque\nIndustrial 11, denominado Irio Jacob Welp, na Rua Gernot Reuter s/n°, no quadro urbano\n"
 private def salto_inc_ee847e7525d49949_c1 : String := "de Marechal Cândido Rondon, de propriedade do Município, com área construída de\n 171,78m2, construção em alvenaria, sendo parte constante do Módulo 16/A e 16/K,\n"

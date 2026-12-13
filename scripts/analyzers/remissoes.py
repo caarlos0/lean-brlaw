@@ -17,10 +17,12 @@ from scripts.analyze import (
     decode_citation_strict,
     decode_consolidated_repeal_header_strict,
     decode_device_citation_strict,
+    decode_repeal_clause_norms_strict,
     decode_repeal_clause_strict,
     format_caminho_dispositivo,
     header_gender_matches_tipo,
     header_prefix_has_no_device_marker,
+    repeal_events_match_meta,
     text_span_evidence,
     verify_remissao_artigo_inexistente_alvo_strict,
     verify_remissao_dispositivo_duplicado_alvo_strict,
@@ -249,10 +251,23 @@ def analyze_norma_remissoes(
                 continue
             operative_evs = sorted(
                 (
-                    (ev_date, ev_meta, ev_span, ev_proven)
-                    for ev_date, ev_meta, _, ev_span, ev_proven in revogada_norma_eventos.get(
-                        target.urn, []
+                    (
+                        ev_date,
+                        ev_meta,
+                        ev_span,
+                        ev_proven,
+                        ev_cand_span,
+                        ev_cand_proven,
                     )
+                    for (
+                        ev_date,
+                        ev_meta,
+                        _,
+                        ev_span,
+                        ev_proven,
+                        ev_cand_span,
+                        ev_cand_proven,
+                    ) in revogada_norma_eventos.get(target.urn, [])
                     if ev_meta.urn != meta.urn
                     and ev_meta.urn != target.urn
                     and ev_span is not None
@@ -271,18 +286,14 @@ def analyze_norma_remissoes(
             )
 
             if operative_evs:
-                rev_date_chosen, rev_meta, rev_span, rev_proven = operative_evs[0]
-                evidencias.extend(catalog_record_evidence(meta, "cat_origem"))
-                evidencias.extend(catalog_record_evidence(target, "cat_alvo"))
-                evidencias.append(
-                    text_span_evidence(
-                        rev_meta,
-                        parsed_by_urn[rev_meta.urn],
-                        rev_span,
-                        "revogacao_alvo",
-                    )
-                )
-                evidencias.extend(catalog_record_evidence(rev_meta, "cat_revogadora"))
+                (
+                    rev_date_chosen,
+                    rev_meta,
+                    rev_span,
+                    _rev_proven,
+                    _rev_cand_span,
+                    _rev_cand_proven,
+                ) = operative_evs[0]
                 orig_d = _valid_iso_date_int(meta.data)
                 rev_d = _valid_iso_date_int(rev_meta.data)
                 if orig_d is not None and rev_d is not None:
@@ -295,11 +306,26 @@ def analyze_norma_remissoes(
                 dec_cit = (
                     decode_citation_strict(rem.span.trecho_exato) if rem.span else None
                 )
-                dec_rev = (
-                    decode_repeal_clause_strict(rev_span.trecho_exato)
-                    if rev_proven
-                    else None
-                )
+                verified_rev_span = None
+                verified_uses_ementa = False
+                for (
+                    ev_d,
+                    ev_m,
+                    _ev_s,
+                    _ev_p,
+                    cand_s,
+                    cand_p,
+                ) in operative_evs:
+                    if ev_d != rev_date_chosen or ev_m.urn != rev_meta.urn:
+                        break
+                    if not (cand_p and cand_s is not None):
+                        continue
+                    dec_evs = decode_repeal_clause_norms_strict(cand_s.trecho_exato)
+                    matched, uses_em = repeal_events_match_meta(dec_evs, target)
+                    if matched:
+                        verified_rev_span = cand_s
+                        verified_uses_ementa = uses_em
+                        break
                 if not (ctx.is_unique_key(target) and ctx.is_unique_key(rev_meta)):
                     extracao_motivo = "chave_catalogo_ambigua"
                 elif not (
@@ -320,14 +346,35 @@ def analyze_norma_remissoes(
                     or not _decoded_key_matches_meta(dec_cit, target)
                 ):
                     extracao_motivo = "citacao_nao_decodificavel_ou_conflito_data"
-                elif (
-                    dec_rev is None
-                    or dec_rev["artigo"] != 0
-                    or not _decoded_key_matches_meta(dec_rev, target)
-                ):
+                elif verified_rev_span is None:
                     extracao_motivo = "clausula_revogacao_nao_decodificavel"
                 else:
                     extracao_mode = "verificada_no_kernel"
+                emitted_rev_span = (
+                    verified_rev_span
+                    if extracao_mode == "verificada_no_kernel"
+                    else rev_span
+                )
+                evidencias.extend(catalog_record_evidence(meta, "cat_origem"))
+                evidencias.extend(
+                    catalog_record_evidence(
+                        target,
+                        "cat_alvo",
+                        include_ementa=(
+                            extracao_mode == "verificada_no_kernel"
+                            and verified_uses_ementa
+                        ),
+                    )
+                )
+                evidencias.append(
+                    text_span_evidence(
+                        rev_meta,
+                        parsed_by_urn[rev_meta.urn],
+                        emitted_rev_span,
+                        "revogacao_alvo",
+                    )
+                )
+                evidencias.extend(catalog_record_evidence(rev_meta, "cat_revogadora"))
             else:
                 hdr_span = target_parsed.self_revogada_span if target_parsed else None
                 prefix_span = (

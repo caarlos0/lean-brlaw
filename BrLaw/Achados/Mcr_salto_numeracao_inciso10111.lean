@@ -28,17 +28,9 @@ theorem salto_inc_16a2fa68726b2dd0 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_16a2fa68726b2dd0_fim (by decide +kernel)
 
--- LO 5138/2019 | nao_verificada | Salto na numeração de incisos em Art. 1: I seguido de V
-def salto_inc_2581145c9d04df5f_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-10-02;5138", sourceId := 9886, snapshot := "txt/9886.txt", sha256 := "9f37b5c76f3913aa3e527314a7951f39586b8d1fc7171dc5f5a73fccccc1dc7e", trechoExato := "I. Efetuar o cadastramento junto à Secretaria Municipal de Agricultura e", inicio := 886, fim := 958, linhaInicio := 23, linhaFim := 23, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-10-02;5138", sourceId := 9886, snapshot := "txt/9886.txt", sha256 := "9f37b5c76f3913aa3e527314a7951f39586b8d1fc7171dc5f5a73fccccc1dc7e", trechoExato := "V. Apresentar comprovante do cadastro das matrizes na ADAPAR;", inicio := 1231, fim := 1292, linhaInicio := 30, linhaFim := 30, ponteiroJson := "" }]
-theorem salto_inc_2581145c9d04df5f : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_2581145c9d04df5f_evidencias ((BrLaw.saltos [100, 500, 600]).contains (100, 500) = true) := by decide +kernel
-
 -- LO 5643/2025 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: VIII seguido de X
 def salto_inc_2d3c80c03669a42d_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-11-27;5643", sourceId := 11574, snapshot := "txt/11574.txt", sha256 := "a56c5f7d265ef027a4780d18b3eb4d84f4b3bded699870929a666e2ccb45efef", trechoExato := "VIII - da Gestão Patrimonial;\nX - das Metas Fiscais;", inicio := 4714, fim := 4766, linhaInicio := 83, linhaFim := 84, ponteiroJson := "" }
 theorem salto_inc_2d3c80c03669a42d : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_2d3c80c03669a42d_evidencia .inciso 800 1000 := by decide +kernel
-
--- LO 5040/2018 | nao_verificada | Salto na numeração de incisos em Art. 2: I seguido de III
-def salto_inc_3c17619b1219bf25_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-04-20;5040", sourceId := 9422, snapshot := "txt/9422.txt", sha256 := "6d5f9166610e6f33af35f97c22691dca3f28f2a0a7db58848d56d9d4acfd34b1", trechoExato := "I - um representante indicado pelo Chefe do Poder Executivo;", inicio := 2950, fim := 3010, linhaInicio := 54, linhaFim := 54, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-04-20;5040", sourceId := 9422, snapshot := "txt/9422.txt", sha256 := "6d5f9166610e6f33af35f97c22691dca3f28f2a0a7db58848d56d9d4acfd34b1", trechoExato := "III - dois representantes de pais de alunos matriculados na rede de ensino a", inicio := 3233, fim := 3309, linhaInicio := 58, linhaFim := 58, ponteiroJson := "" }]
-theorem salto_inc_3c17619b1219bf25 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_3c17619b1219bf25_evidencias ((BrLaw.saltos [100, 300, 400]).contains (100, 300) = true) := by decide +kernel
 
 -- LO 5488/2023 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: III seguido de V
 private def salto_inc_ac53d062cce68cd3_c0 : String := "III - Desenvolvimento de Programa  Educacional de Incentivo a\nSustentabilidade e Uso Consciente da Água - PROÁGUA, alertando sobre as\n"
@@ -57,10 +49,6 @@ theorem salto_inc_ac53d062cce68cd3 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_ac53d062cce68cd3_fim (by decide +kernel)
-
--- LC 102/2016 | nao_verificada | Salto na numeração de incisos em Art. 4: XI seguido de XIII
-def salto_inc_cf1ff3448113bc12_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2016-01-04;102", sourceId := 1912, snapshot := "txt/1912.txt", sha256 := "23d609bd63c2d84bd8da4ef72b1ac3d8eb0cde6f3e487540ef987f9302af1038", trechoExato := "XI - baixar portarias e expedir instruções disciplinando as atividades dos órgãos", inicio := 4505, fim := 4586, linhaInicio := 78, linhaFim := 78, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2016-01-04;102", sourceId := 1912, snapshot := "txt/1912.txt", sha256 := "23d609bd63c2d84bd8da4ef72b1ac3d8eb0cde6f3e487540ef987f9302af1038", trechoExato := "XIII - exercer outras atribuições necessárias ao desempenho do seu cargo.", inicio := 4916, fim := 4989, linhaInicio := 84, linhaFim := 84, ponteiroJson := "" }]
-theorem salto_inc_cf1ff3448113bc12 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_cf1ff3448113bc12_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1300]).contains (1100, 1300) = true) := by decide +kernel
 
 -- LO 4351/2011 | verificada_no_kernel | Salto na numeração de incisos em Art. 27: I seguido de III
 private def salto_inc_e823f52cbdd82853_c0 : String := "I - ter cumprido o período destinado ao estágio probatório;\n\x0c                II - na condição de estável, ter cumprido o interstício mínimo de 1 (um) ano de\n"

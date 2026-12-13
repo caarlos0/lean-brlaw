@@ -43,10 +43,6 @@ theorem salto_inc_220e8b664c55738d : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_220e8b664c55738d_fim (by decide +kernel)
 
--- LC 135/2021 | nao_verificada | Salto na numeração de incisos em Art. 19, § 1º: I seguido de III
-def salto_inc_56fa92a487fa8fec_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;135", sourceId := 10478, snapshot := "txt/10478.txt", sha256 := "b50107359bfb98514a9461c209cdb34821b2002f030c6743e398fda5b3fb17dc", trechoExato := "I - Otimizar e consolidar a ocupação do solo, priorizando a instalação de", inicio := 13948, fim := 14021, linhaInicio := 244, linhaFim := 244, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;135", sourceId := 10478, snapshot := "txt/10478.txt", sha256 := "b50107359bfb98514a9461c209cdb34821b2002f030c6743e398fda5b3fb17dc", trechoExato := "III - Controlar a implantação de usos incompatíveis com a zona que", inicio := 14284, fim := 14350, linhaInicio := 250, linhaFim := 250, ponteiroJson := "" }]
-theorem salto_inc_56fa92a487fa8fec : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_56fa92a487fa8fec_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
-
 -- LO 5711/2026 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
 private def salto_inc_8cc3d6241a553422_c0 : String := "II - Contratação de pequenos serviços de terceiros (pessoa física ou jurídica);\n|| - Despesas com transporte, pedágio, estacionamento e similares,\n"
 private def salto_inc_8cc3d6241a553422_c1 : String := "vinculadas ao cumprimento de agendas institucionais;\nIV - Despesas de alimentação e hospedagem realizadas fora da sede do"

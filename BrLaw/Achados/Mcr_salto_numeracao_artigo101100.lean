@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 4890/2016 | nao_verificada | Salto na numeração de artigos: Art. 14 seguido de Art. 16
-def salto_art_333394493e29d0b9_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2016-11-22;4890", sourceId := 8843, snapshot := "txt/8843.txt", sha256 := "cf6395f4e076ebc8fdb972264ffbc3aae4fd40011e36ff10ccc08d412e8467cb", trechoExato := "Art. 14 - As famílias cadastradas receberão acompanhamento e  sobre", inicio := 9886, fim := 9953, linhaInicio := 142, linhaFim := 142, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2016-11-22;4890", sourceId := 8843, snapshot := "txt/8843.txt", sha256 := "cf6395f4e076ebc8fdb972264ffbc3aae4fd40011e36ff10ccc08d412e8467cb", trechoExato := "Art. 16 - A família acolhedora poderá acolher apenas uma criança ou", inicio := 10343, fim := 10410, linhaInicio := 147, linhaFim := 147, ponteiroJson := "" }]
-theorem salto_art_333394493e29d0b9 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_333394493e29d0b9_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1600, 1700, 1800, 2100, 2200, 2300, 2400, 2600, 2700, 2800, 2900, 3000]).contains (1400, 1600) = true) := by decide +kernel
-
 -- LO 5023/2018 | verificada_no_kernel | Salto na numeração de artigos: Art. 52 seguido de Art. 54
 private def salto_art_4b9ee25c22bed47c_c0 : String := "Art. 52. Os membros dos Conselhos Tutelares serão eleitos em sufrágio\nuniversal e direto, facultativo e secreto dos membros da comunidade local com domicílio\n"
 private def salto_art_4b9ee25c22bed47c_c1 : String := "Processo Eleitoral do Conselho Municipal de Direitos da Criança e do Adolescente -  eleitoral no Município, em eleição realizada sob a coordenação da Comissão do\n"

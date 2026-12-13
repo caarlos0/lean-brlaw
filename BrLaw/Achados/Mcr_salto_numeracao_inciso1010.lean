@@ -76,8 +76,4 @@ theorem salto_inc_c8b3f5d3d45f8e22 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_c8b3f5d3d45f8e22_fim (by decide +kernel)
 
--- LC 135/2021 | nao_verificada | Salto na numeração de incisos em Art. 17, parágrafo único: I seguido de III
-def salto_inc_defe1ee32ce50828_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;135", sourceId := 10478, snapshot := "txt/10478.txt", sha256 := "b50107359bfb98514a9461c209cdb34821b2002f030c6743e398fda5b3fb17dc", trechoExato := "I - Constituir áreas de menor densidade populacional de modo a atenuar o", inicio := 12546, fim := 12618, linhaInicio := 221, linhaFim := 221, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;135", sourceId := 10478, snapshot := "txt/10478.txt", sha256 := "b50107359bfb98514a9461c209cdb34821b2002f030c6743e398fda5b3fb17dc", trechoExato := "III - Estar associado às Vias Coletoras e Vias Locais.", inicio := 12795, fim := 12849, linhaInicio := 225, linhaFim := 225, ponteiroJson := "" }]
-theorem salto_inc_defe1ee32ce50828 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_defe1ee32ce50828_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
-
 end BrLaw.Achados.Mcr

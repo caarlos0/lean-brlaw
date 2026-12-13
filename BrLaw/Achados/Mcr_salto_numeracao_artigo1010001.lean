@@ -26,8 +26,4 @@ theorem salto_art_68ca527ca48846f8 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_68ca527ca48846f8_fim (by decide +kernel)
 
--- LO 5525/2024 | nao_verificada | Salto na numeração de artigos: Art. 1 seguido de Art. 3
-def salto_art_dbf306125d77e1b7_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-06-27;5525", sourceId := 11211, snapshot := "txt/11211.txt", sha256 := "ee657a0f625251d899e0cafe509925f66303eb0eee3974f7b402e0fcb5e3e7f0", trechoExato := "Art. 1º Ficam renomeadas as seguintes funções, constantes do Anexo Único,", inicio := 370, fim := 443, linhaInicio := 12, linhaFim := 12, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-06-27;5525", sourceId := 11211, snapshot := "txt/11211.txt", sha256 := "ee657a0f625251d899e0cafe509925f66303eb0eee3974f7b402e0fcb5e3e7f0", trechoExato := "Art. 3º Esta Lei entra em vigor na data de sua publicação.", inicio := 1252, fim := 1310, linhaInicio := 30, linhaFim := 30, ponteiroJson := "" }]
-theorem salto_art_dbf306125d77e1b7 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_dbf306125d77e1b7_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
-
 end BrLaw.Achados.Mcr

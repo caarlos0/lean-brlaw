@@ -33,6 +33,12 @@ RE_ARTIGO_REF_LINE = re.compile(
     r"^\s*Art(?:igo)?\.?\s*\d+[º°o]?\s*,\s*(?:Par\.?|§|inciso|al[íi]nea)(?=\s|\d|$)",
     re.IGNORECASE,
 )
+# Wrapped inline citation continuing after a preposition, e.g. "prevista no\nArt. 37, X, da Constituição Federal"
+RE_ARTIGO_WRAPPED_CITATION = re.compile(
+    r"^\s*Art(?:igo)?\.?\s*\d+[º°o]?\s*,\s*(?:[IVXLCDM]+\s*,\s*)?"
+    r"(?:da\s+Constitui[çc][ãa]o|d[ao]\s+Lei|desta\s+Lei)\b",
+    re.IGNORECASE,
+)
 # Enacting / closing formulas; appearing 2+ times indicates a double-scanned or dual-copy PDF
 RE_ENACTING_FORMULA = re.compile(
     r"\b(?:sanciono|promulg[ao])\s+as?\s+seguintes?\s+(?:projeto\s+de\s+)?(?:l[ei][it]|emendas?|resolu)\b",
@@ -90,6 +96,10 @@ RE_CONSOLIDATED_HISTORY = re.compile(
 # Paragraph heading at line start: "§ 1º", "§ 2º-A", "§ 1º - A", "Parágrafo único."
 RE_PARAGRAFO_HEAD = re.compile(
     r"(?im)^\s*(?:(Par[áa]grafo\s+[úu]nico)|§\s*(\d{1,3})(?:\s*[º°o])?(?:[ \t]*-[ \t]*([A-Z])(?![A-Za-zÀ-ÖØ-öø-ÿ]))?)\b"
+)
+# Narrow feminine ordinal paragraph heading ("§ 2ª A ...") matching Lean/Python strict decoder
+RE_PARAGRAFO_HEAD_FEM = re.compile(
+    r"(?m)^[ \t]*§[ \t]*(\d{1,3})ª(?:-([A-Z])(?![A-Za-zÀ-ÖØ-öø-ÿ]))?(?=[ \t]+[A-Z])"
 )
 RE_BAD_PAR_HEAD = re.compile(r"(?m)^\s*§\s*[a-zA-Z]\b")
 
@@ -935,6 +945,8 @@ class ParsedRevogacao:
     snippet: str
     span: TextSpan | None = None
     clausula_inicio_provado: bool = True
+    candidato_span: TextSpan | None = None
+    candidato_inicio_provado: bool = False
 
 
 @dataclass
@@ -1204,6 +1216,13 @@ _RE_LEADING_ARTICLE_HEADING = re.compile(
     r"^[ \t]*art(?:igo)?\.?\s*\d{1,4}(?:\s*[º°o])?(?:\s*-\s*[A-Z])?\s*(?:[-–—.]\s*)?",
     re.IGNORECASE,
 )
+_RE_OPERATIVE_ARTICLE_HEADING = re.compile(
+    r"^[ \t]*art(?:igo)?\.?\s*\d{1,4}(?:\s*[º°o])?(?:-[A-Z](?=\s|$|\.|[-–—?]))?\s*(?:[-–—.?]\s*)?",
+    re.IGNORECASE,
+)
+_RE_INLINE_DQUOTED_TERM = re.compile(
+    r'(?<=[A-Za-zÀ-ÖØ-öø-ÿ])[ \t]+"[A-Za-zÀ-ÖØ-öø-ÿ]{2,}(?:(?:[ \t]|-)[A-Za-zÀ-ÖØ-öø-ÿ]{2,}){0,2}"(?=$|\r|\n|[ \t,.;:)\]])'
+)
 _RE_CLAUSE_BOUNDARY_LINE = re.compile(
     r"^[ \t]*(?:"
     r"art(?:igo)?\.?\s*\d|"
@@ -1235,16 +1254,29 @@ _CLOSING_QUOTES = frozenset(('"', "”", "»", "’", "'"))
 _AMBIGUOUS_QUOTES = frozenset(('"', "“", "”", "‘"))
 
 
-def _inside_unclosed_quote(text: str, pos: int) -> bool:
+def _inside_unclosed_quote(
+    text: str, pos: int, *, allow_inline_dquotes: bool = False
+) -> bool:
     """Return True if ``pos`` is inside an unclosed guillemet or preceded by an ambiguous quote.
 
     Guillemets (``«``/``»``) have distinct opening and closing glyphs and do not double as
     apostrophes, arcminute marks, or inch marks, so balanced guillemet pairs in prior articles do
-    not block later repeals (unmatched ``«`` or ``»`` still fail closed). Double and single quote
-    glyphs (``"``, ``“``, ``”``, ``‘``, ``’``, ``'``) are ambiguous with inch/arcsecond marks,
-    arcminute marks, and trailing apostrophes, so any occurrence before ``pos`` fails closed
-    (ignoring only intra-word apostrophes with letters on both sides).
+    not block later repeals (unmatched ``«`` or ``»`` still fail closed). Curly double quotes and
+    single quote glyphs (``“``, ``”``, ``‘``, ``’``, ``'``) fail closed (ignoring only intra-word
+    apostrophes with letters on both sides). ASCII ``"`` fails closed unless
+    ``allow_inline_dquotes=True`` and every ``"`` in the entire document belongs to a closed
+    mid-line inline multi-letter term (1 to 3 alphabetic/hyphenated words) outside ``pos``.
     """
+    skip_ascii_dquote = False
+    if allow_inline_dquotes and '"' in text:
+        matched_dquotes = 0
+        for m in _RE_INLINE_DQUOTED_TERM.finditer(text):
+            if m.start() < pos < m.end():
+                return True
+            matched_dquotes += 2
+        if matched_dquotes != text.count('"'):
+            return True
+        skip_ascii_dquote = True
     guillemet = 0
     prefix = text[:pos]
     for i, ch in enumerate(prefix):
@@ -1255,6 +1287,8 @@ def _inside_unclosed_quote(text: str, pos: int) -> bool:
                 return True
             guillemet -= 1
         elif ch in _AMBIGUOUS_QUOTES:
+            if ch == '"' and skip_ascii_dquote:
+                continue
             return True
         elif ch in ("'", "’"):
             if not (
@@ -1268,7 +1302,12 @@ def _inside_unclosed_quote(text: str, pos: int) -> bool:
 
 
 def _find_operative_clause_start(
-    text: str, match_start: int, max_scan: int = 400
+    text: str,
+    match_start: int,
+    max_scan: int = 400,
+    *,
+    heading_re: re.Pattern[str] = _RE_LEADING_ARTICLE_HEADING,
+    allow_inline_dquotes: bool = False,
 ) -> tuple[int, bool]:
     """Scan backward from a repeal verb to an unquoted top-level ``Art.`` heading at line start.
 
@@ -1284,12 +1323,14 @@ def _find_operative_clause_start(
         if ch == "\n" or pos == floor:
             line_start = pos + 1 if ch == "\n" else pos
             if line_start == 0 or text[line_start - 1] == "\n":
-                m_head = _RE_LEADING_ARTICLE_HEADING.match(text[line_start:match_start])
+                m_head = heading_re.match(text[line_start:match_start])
                 if m_head:
                     start = line_start + m_head.end()
                     while start < match_start and text[start].isspace():
                         start += 1
-                    return start, not _inside_unclosed_quote(text, line_start)
+                    return start, not _inside_unclosed_quote(
+                        text, line_start, allow_inline_dquotes=allow_inline_dquotes
+                    )
         pos -= 1
     start = floor
     while start < match_start and text[start].isspace():
@@ -1327,6 +1368,60 @@ def _extend_operative_clause_end(
     while pos > match_end and text[pos - 1].isspace():
         pos -= 1
     return pos
+
+
+def _first_signature_end(body_text: str) -> re.Match[str] | None:
+    """Return the first signature block line not wrapped mid-sentence (e.g. 'Chefe de\\nGabinete do Prefeito')."""
+    for m in RE_SIGNATURE_END.finditer(body_text):
+        prev = body_text[max(0, m.start() - 40) : m.start()].rstrip()
+        if re.search(
+            r"(?:\b(?:de|do|da|dos|das|no|na|nos|nas|ao|à|pelo|pela|o|a|e)|[,;:])\s*$",
+            prev,
+            re.IGNORECASE,
+        ):
+            continue
+        return m
+    return None
+
+
+def _collect_enacting_spans(src: str) -> list[tuple[int, int]]:
+    """Collect enacting article body spans in `src`, excluding quoted and 'seguinte redação:' blocks."""
+    spans: list[tuple[int, int]] = []
+    matches = list(RE_ARTIGO_HEAD.finditer(src))
+    in_plural_amend = False
+    for idx, m in enumerate(matches):
+        art_head_start = m.start()
+        while art_head_start < m.end() and src[art_head_start].isspace():
+            art_head_start += 1
+        line_start = src.rfind("\n", 0, art_head_start) + 1
+        line_end = src.find("\n", art_head_start)
+        full_line = src[line_start : (line_end if line_end != -1 else len(src))]
+        if RE_ARTIGO_REF_LINE.match(full_line):
+            continue
+        prefix = src[line_start:art_head_start]
+        if '"' in prefix or "“" in prefix:
+            continue
+        prev_line = src[max(0, line_start - 40) : line_start].rstrip()
+        if re.search(
+            r"\b(?:do|da|no|na|ao|pelo|pela|o|a|e|,)\s*$", prev_line, re.IGNORECASE
+        ):
+            continue
+        if RE_SEGUINTE_REDACAO.search(src[max(0, line_start - 60) : line_start]):
+            continue
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(src)
+        body = src[m.start() : end]
+        if in_plural_amend:
+            if RE_VIGOR_CLAUSE.search(body[:160]) or RE_SEGUINTE_REDACAO.search(body):
+                in_plural_amend = False
+            else:
+                continue
+        if RE_PLURAL_REDACAO.search(body):
+            in_plural_amend = True
+        red_m = RE_SEGUINTE_REDACAO.search(body)
+        own_body = body[: red_m.start()] if red_m else body
+        if len(own_body) > (m.end() - m.start()):
+            spans.append((m.end(), m.start() + len(own_body)))
+    return spans
 
 
 def _article_at_offset(
@@ -1452,7 +1547,25 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
         or len(RE_VIGOR_CLAUSE.findall(articles_text)) >= 2
         or len(re.findall(r"seguinte\s+LEI\s*:", articles_text)) >= 2
     )
-    matches = list(RE_ARTIGO_HEAD.finditer(articles_text))
+    raw_matches = list(RE_ARTIGO_HEAD.finditer(articles_text))
+    matches: list[re.Match[str]] = []
+    for m in raw_matches:
+        art_head_start = m.start()
+        while art_head_start < m.end() and articles_text[art_head_start].isspace():
+            art_head_start += 1
+        line_start = articles_text.rfind("\n", 0, art_head_start) + 1
+        line_end = articles_text.find("\n", art_head_start)
+        full_line = articles_text[
+            line_start : (line_end if line_end != -1 else len(articles_text))
+        ]
+        if RE_ARTIGO_REF_LINE.match(full_line):
+            continue
+        prev_line = articles_text[max(0, line_start - 40) : line_start].rstrip()
+        if RE_ARTIGO_WRAPPED_CITATION.match(full_line) and re.search(
+            r"\b(?:do|da|no|na|ao|pelo|pela)\s*$", prev_line, re.IGNORECASE
+        ):
+            continue
+        matches.append(m)
     seen_artigos: dict[int, ParsedArtigo] = {}
     enacting_spans: list[tuple[int, int]] = []
     in_plural_amend = False
@@ -1463,12 +1576,6 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
             art_head_start += 1
         # Skip if preceded by an opening quote on the same line (amended text block)
         line_start = articles_text.rfind("\n", 0, art_head_start) + 1
-        line_end = articles_text.find("\n", art_head_start)
-        full_line = articles_text[
-            line_start : (line_end if line_end != -1 else len(articles_text))
-        ]
-        if RE_ARTIGO_REF_LINE.match(full_line):
-            continue
         prefix = articles_text[line_start:art_head_start]
         if '"' in prefix or "“" in prefix:
             continue
@@ -1517,8 +1624,13 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
         # Scan child headings in document order while resetting child scopes on parent transitions
         head_len = m.end() - m.start()
         raw_child_events: list[tuple[int, str, re.Match[str]]] = []
+        par_starts: set[int] = set()
         for pm in RE_PARAGRAFO_HEAD.finditer(own_body, head_len):
+            par_starts.add(pm.start())
             raw_child_events.append((pm.start(), "paragrafo", pm))
+        for pm in RE_PARAGRAFO_HEAD_FEM.finditer(own_body, head_len):
+            if pm.start() not in par_starts:
+                raw_child_events.append((pm.start(), "paragrafo_fem", pm))
         for bm in RE_BAD_PAR_HEAD.finditer(own_body, head_len):
             raw_child_events.append((bm.start(), "bad_paragrafo", bm))
         for im in RE_INCISO_HEAD.finditer(own_body, head_len):
@@ -1529,11 +1641,17 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
 
         child_events: list[tuple[int, str, re.Match[str]]] = []
         for ev_start, ev_kind, cm in raw_child_events:
-            is_par = ev_kind in ("paragrafo", "bad_paragrafo")
+            is_par = ev_kind in ("paragrafo", "paragrafo_fem", "bad_paragrafo")
             if _is_wrapped_child_heading(own_body, ev_start, is_paragraph=is_par):
                 continue
             if ev_kind == "paragrafo" and cm.group(1):
                 p_after = own_body[cm.end() : cm.end() + 16].lstrip()
+                if re.match(r"^(?:d[oa]s?|dest[ea]s?)\b", p_after, re.IGNORECASE):
+                    continue
+            if ev_kind == "paragrafo_fem":
+                if int(cm.group(1)) == 0:
+                    continue
+                p_after = own_body[cm.end() : cm.end() + 24].lstrip(" \t")
                 if re.match(r"^(?:d[oa]s?|dest[ea]s?)\b", p_after, re.IGNORECASE):
                     continue
             child_events.append((ev_start, ev_kind, cm))
@@ -1617,8 +1735,10 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
                 current_inc = None
                 continue
 
-            if ev_kind == "paragrafo":
-                if cm.group(1):
+            if ev_kind in ("paragrafo", "paragrafo_fem"):
+                if ev_kind == "paragrafo_fem":
+                    pdesig = encode_paragrafo(int(cm.group(1)), cm.group(2))
+                elif cm.group(1):
                     pdesig = encode_paragrafo(unico=True)
                 else:
                     pdesig = encode_paragrafo(int(cm.group(2)), cm.group(3))
@@ -1743,8 +1863,19 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
             occ.suspect_ocr = True
 
     # 2. Explicit repeals (article-level first, then norm-level)
+    real_sig = _first_signature_end(body_text)
+    if (real_sig.start() if real_sig else None) == (
+        sig_match.start() if sig_match else None
+    ):
+        repeal_enacting_spans = enacting_spans
+    else:
+        repeal_src = body_text[: real_sig.start()] if real_sig else body_text
+        repeal_enacting_spans = _collect_enacting_spans(repeal_src)
     repeal_spans: list[tuple[int, int]] = []
     for m in RE_REVOGA_ARTIGO.finditer(body_text):
+        art_num = int(m.group(1))
+        if art_num <= 0:
+            continue
         ano = _norm_year(m.group(5), m.group(6))
         if ano is None:
             continue
@@ -1760,7 +1891,7 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
                 target_tipo=_norm_tipo(m.group(3)),
                 target_numero=_norm_num(m.group(4)),
                 target_ano=ano,
-                artigo=encode_artigo(int(m.group(1)), m.group(2)),
+                artigo=encode_artigo(art_num, m.group(2)),
                 snippet=_snippet(body_text, clause_start, clause_end),
                 span=_make_span(text, line_starts, clause_start, clause_end),
                 clausula_inicio_provado=clause_start_proven,
@@ -1779,6 +1910,28 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
         clause_end = _extend_operative_clause_end(body_text, m.end())
         if clause_end < len(body_text) and body_text[clause_end] in _CLOSING_QUOTES:
             clause_start_proven = False
+        if not any(
+            s <= clause_start and clause_end <= e for s, e in repeal_enacting_spans
+        ):
+            clause_start_proven = False
+        cand_start, cand_proven = _find_operative_clause_start(
+            body_text,
+            m.start(),
+            heading_re=_RE_OPERATIVE_ARTICLE_HEADING,
+            allow_inline_dquotes=True,
+        )
+        if clause_end < len(body_text) and body_text[clause_end] in _CLOSING_QUOTES:
+            cand_proven = False
+        if not any(
+            s <= cand_start and clause_end <= e for s, e in repeal_enacting_spans
+        ):
+            cand_proven = False
+        span = _make_span(text, line_starts, clause_start, clause_end)
+        cand_span = (
+            _make_span(text, line_starts, cand_start, clause_end)
+            if cand_start != clause_start
+            else span
+        )
         repeal_spans.append((m.start(), m.end()))
         parsed.revogacoes.append(
             ParsedRevogacao(
@@ -1787,8 +1940,10 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
                 target_ano=ano,
                 artigo=0,
                 snippet=_snippet(body_text, clause_start, clause_end),
-                span=_make_span(text, line_starts, clause_start, clause_end),
+                span=span,
                 clausula_inicio_provado=clause_start_proven,
+                candidato_span=cand_span,
+                candidato_inicio_provado=cand_proven,
             )
         )
 

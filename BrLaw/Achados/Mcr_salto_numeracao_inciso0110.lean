@@ -65,10 +65,6 @@ theorem salto_inc_3ea474bff2d99410 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_3ea474bff2d99410_fim (by decide +kernel)
 
--- LO 5461/2023 | nao_verificada | Salto na numeração de incisos em Art. 2: VII seguido de IX
-def salto_inc_c399df451ebf0008_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-20;5461", sourceId := 11022, snapshot := "txt/11022.txt", sha256 := "35e3fe142916101b8482ef3224d5180f7309accbc479f97475a1f9ed838a99e1", trechoExato := "VII - Criar e manter um canal permanente de acesso a informação e diálogo", inicio := 2956, fim := 3029, linhaInicio := 47, linhaFim := 47, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-11-20;5461", sourceId := 11022, snapshot := "txt/11022.txt", sha256 := "35e3fe142916101b8482ef3224d5180f7309accbc479f97475a1f9ed838a99e1", trechoExato := "IX - Promover, no âmbito Municipal, o desenvolvimento econômico e a cria-", inicio := 3282, fim := 3355, linhaInicio := 51, linhaFim := 51, ponteiroJson := "" }]
-theorem salto_inc_c399df451ebf0008 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_c399df451ebf0008_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 700, 900, 1000]).contains (700, 900) = true) := by decide +kernel
-
 -- LO 4628/2013 | verificada_no_kernel | Salto na numeração de incisos em Art. 10, § 2º-O: III seguido de V
 def salto_inc_ce87315f3a86223b_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2013-12-19;4628", sourceId := 1673, snapshot := "txt/1673.txt", sha256 := "e2bf282ddff44ffc78e8b9502c9f4fb7b584942e5761e81f509e8e2af8f11f7a", trechoExato := "III - suplementar dotações com recursos de operações de crédito\nautorizadas:\nV - suplementar dotações para atender despesas com pessoal e encargos", inicio := 17405, fim := 17551, linhaInicio := 401, linhaFim := 403, ponteiroJson := "" }
 theorem salto_inc_ce87315f3a86223b : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_ce87315f3a86223b_evidencia .inciso 300 500 := by decide +kernel
@@ -107,9 +103,5 @@ theorem salto_inc_dfc3ad6d81ea5ffd : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_dfc3ad6d81ea5ffd_fim (by decide +kernel)
-
--- LO 4739/2015 | nao_verificada | Salto na numeração de incisos em Art. 13: XI seguido de XIII
-def salto_inc_fb63ca7d9737a038_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-03-16;4739", sourceId := 1834, snapshot := "txt/1834.txt", sha256 := "f351d041da8c969a67ba21f8609af7ce01e6f0df3427641a56f919c4544f0f5a", trechoExato := "XI - Realizar perícias, revisão de balanços e de escritas contábeis da", inicio := 11252, fim := 11322, linhaInicio := 206, linhaFim := 206, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-03-16;4739", sourceId := 1834, snapshot := "txt/1834.txt", sha256 := "f351d041da8c969a67ba21f8609af7ce01e6f0df3427641a56f919c4544f0f5a", trechoExato := "XIII - Remeter à Prefeitura, na época própria, para fins orçamentários, a", inicio := 11419, fim := 11492, linhaInicio := 210, linhaFim := 210, ponteiroJson := "" }]
-theorem salto_inc_fb63ca7d9737a038 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_fb63ca7d9737a038_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300]).contains (1100, 1300) = true) := by decide +kernel
 
 end BrLaw.Achados.Mcr

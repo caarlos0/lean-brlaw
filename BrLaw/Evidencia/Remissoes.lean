@@ -117,6 +117,7 @@ structure EventoRevogacaoDecodificado where
   artigo : Desig
   dataEscrita : Option Dia
   origem : OrigemRevogacao
+  ementaCitada : Option (List Tok) := none
 deriving Repr, DecidableEq
 
 /-! ## Parsers estritos de citações, revogações, cabeçalhos e artigos -/
@@ -220,7 +221,7 @@ private def consumirAnoOuData : List Tok → Option (Nat × Option Dia × List T
       | .word "de" :: .word mesStr :: .word "de" :: .num anoStr :: rest3 =>
         match decodificarNatDigitos diaStr 1 2, decodificarMesPt mesStr, decodificarNatDigitos anoStr 4 4 with
         | some dia, some mes, some ano =>
-          if BrLaw.Texto.dataValida dia mes ano then
+          if ano ≥ 1 && BrLaw.Texto.dataValida dia mes ano then
             some (ano, some (ano * 10000 + mes * 100 + dia), rest3)
           else none
         | _, _, _ => none
@@ -304,17 +305,24 @@ private def consumirDisposicoesContrarioEspecialmente : List Tok → Option (Lis
     else none
   | _ => none
 
+private def consumirModificadorIntegral : List Tok → Option (List Tok)
+  | .word "na" :: .word "integra" :: r => some r
+  | .word "integralmente" :: r => some r
+  | .word "em" :: .word "seu" :: .word "inteiro" :: .word "teor" :: r => some r
+  | .word "em" :: .word "sua" :: .word "totalidade" :: r => some r
+  | .word "totalmente" :: r => some r
+  | _ => none
+
 private def pularModificadorIntegral (ts : List Tok) : List Tok :=
-  let ts1 := pularVirgula ts
-  let ts2 :=
-    match ts1 with
-    | .word "na" :: .word "integra" :: r => r
-    | .word "integralmente" :: r => r
-    | .word "em" :: .word "seu" :: .word "inteiro" :: .word "teor" :: r => r
-    | .word "em" :: .word "sua" :: .word "totalidade" :: r => r
-    | .word "totalmente" :: r => r
-    | r => r
-  pularVirgula ts2
+  match ts with
+  | .sym ',' :: ts1 =>
+    match consumirModificadorIntegral ts1 with
+    | some ts2 => pularVirgula ts2
+    | none => ts
+  | _ =>
+    match consumirModificadorIntegral ts with
+    | some ts2 => pularVirgula ts2
+    | none => ts
 
 private def pularArtigoDefinido : List Tok → List Tok
   | .word "a" :: rest => rest
@@ -324,6 +332,175 @@ private def pularArtigoDefinido : List Tok → List Tok
 private def fimClausulaOperativa : List Tok → Bool
   | [.sym '.'] => true
   | _ => false
+
+private def consumirDataPorExtenso : List Tok → Option (Dia × List Tok)
+  | .num diaStr :: rest1 =>
+    let rest2 := pularOrdinal rest1
+    match rest2 with
+    | .word "de" :: .word mesStr :: .word "de" :: .num anoStr :: rest3 =>
+      match decodificarNatDigitos diaStr 1 2, decodificarMesPt mesStr, decodificarNatDigitos anoStr 4 4 with
+      | some dia, some mes, some ano =>
+        if ano ≥ 1 && BrLaw.Texto.dataValida dia mes ano then
+          some (ano * 10000 + mes * 100 + dia, rest3)
+        else none
+      | _, _, _ => none
+    | _ => none
+  | _ => none
+
+private def consumirPreambuloVigencia (ts : List Tok) : Option (List Tok) :=
+  let restSujeito? :=
+    match ts with
+    | .word "esta" :: .word "lei" :: .word "complementar" :: r => some r
+    | .word "esta" :: .word "lei" :: .word "municipal" :: r => some r
+    | .word "esta" :: .word "lei" :: .word "ordinaria" :: r => some r
+    | .word "esta" :: .word "lei" :: r => some r
+    | _ => none
+  match restSujeito? with
+  | none => none
+  | some rest1 =>
+    let restVerbo? :=
+      match rest1 with
+      | .word "entra" :: .word "em" :: .word "vigor" :: r => some r
+      | .word "entrara" :: .word "em" :: .word "vigor" :: r => some r
+      | _ => none
+    match restVerbo? with
+    | none => none
+    | some rest2 =>
+      let rest3 := pularVirgula rest2
+      let restMarco? :=
+        match rest3 with
+        | .word "na" :: .word "data" :: .word "de" :: .word "sua" :: .word "publicacao" :: r => some r
+        | .word "na" :: .word "data" :: .word "da" :: .word "sua" :: .word "publicacao" :: r => some r
+        | .word "no" :: .word "dia" :: r =>
+          match consumirDataPorExtenso r with
+          | some (_, r2) => some r2
+          | none => none
+        | .word "a" :: .word "partir" :: .word "de" :: r =>
+          match consumirDataPorExtenso r with
+          | some (_, r2) => some r2
+          | none => none
+        | .word "em" :: r =>
+          match consumirDataPorExtenso r with
+          | some (_, r2) => some r2
+          | none => none
+        | _ => none
+      match restMarco? with
+      | some (.sym ',' :: r) => some r
+      | _ => none
+
+private def consumirAtribuicaoAlteracoes : List Tok → Bool
+  | .sym ',' :: .word "com" :: .word "as" :: .word "alteracoes" :: .word "introduzidas" :: .word "a" :: .word "partir" :: rest =>
+    match consumirPreposicaoDoDa rest with
+    | some rest1 =>
+      match consumirRefLei rest1 with
+      | some (_, _, tail) => fimClausulaOperativa tail
+      | none => false
+    | none => false
+  | _ => false
+
+private def extrairEmentaAteFim : List Tok → List Tok → Option (List Tok)
+  | [], _ => none
+  | [.sym '.'], acc =>
+    let ementa := acc.reverse
+    if ementa.isEmpty then none else some ementa
+  | .sym ';' :: _, _ => none
+  | t :: more, acc =>
+    if consumirAtribuicaoAlteracoes (t :: more) then
+      let ementa := acc.reverse
+      if ementa.isEmpty then none else some ementa
+    else
+      extrairEmentaAteFim more (t :: acc)
+
+private def consumirCaudaEmentaAtribuicao : List Tok → Option (List Tok)
+  | .sym ',' :: .word "que" :: rest => extrairEmentaAteFim rest []
+  | _ => none
+
+private def fimClausulaRevogacaoNorma : List Tok → Bool
+  | [.sym '.'] => true
+  | [.word "e", .word "alteracoes", .word "posteriores", .sym '.'] => true
+  | [.sym ',', .word "e", .word "alteracoes", .word "posteriores", .sym '.'] => true
+  | [.word "e", .word "suas", .word "alteracoes", .word "posteriores", .sym '.'] => true
+  | [.sym ',', .word "e", .word "suas", .word "alteracoes", .word "posteriores", .sym '.'] => true
+  | [.word "e", .word "suas", .word "alteracoes", .sym '.'] => true
+  | [.sym ',', .word "e", .word "suas", .word "alteracoes", .sym '.'] => true
+  | [.word "e", .word "alteracoes", .sym '.'] => true
+  | [.sym ',', .word "e", .word "alteracoes", .sym '.'] => true
+  | [.sym ',', .word "e", .word "demais", .word "disposicoes", .word "em", .word "contrario", .sym '.'] => true
+  | [.word "e", .word "demais", .word "disposicoes", .word "em", .word "contrario", .sym '.'] => true
+  | [.sym ',', .word "e", .word "as", .word "demais", .word "disposicoes", .word "em", .word "contrario", .sym '.'] => true
+  | [.word "e", .word "as", .word "demais", .word "disposicoes", .word "em", .word "contrario", .sym '.'] => true
+  | _ => false
+
+private def consumirListaAlvosNormaAux :
+    Nat → List Tok → List EventoRevogacaoDecodificado → Option (List EventoRevogacaoDecodificado)
+  | 0, _, _ => none
+  | fuel + 1, tail, acc =>
+    if fimClausulaRevogacaoNorma tail then
+      some acc.reverse
+    else
+      let sepRest? :=
+        match tail with
+        | .sym ',' :: .word "e" :: r => some r
+        | .sym ',' :: r => some r
+        | .word "e" :: r => some r
+        | _ => none
+      match sepRest? with
+      | none => none
+      | some rest1 =>
+        let restNorm := pularArtigoDefinido (pularModificadorIntegral rest1)
+        match consumirRefLei restNorm with
+        | some (chave, dataEsc, tail2) =>
+          let ev : EventoRevogacaoDecodificado := {
+            alvo := chave
+            artigo := 0
+            dataEscrita := dataEsc
+            origem := .clausulaOperativa
+          }
+          consumirListaAlvosNormaAux fuel tail2 (ev :: acc)
+        | none => none
+
+/-- Decodifica estritamente uma cláusula operativa de revogação integral de uma ou mais normas.
+    Aceita preâmbulo fechado de vigência (`Esta Lei entra/entrará em vigor ...`), lista explícita
+    de normas com sufixo fechado (`e alterações posteriores.` / `, e demais disposições em contrário.`)
+    ou aposto de ementa (`..., que <ementa> [, com as alterações introduzidas a partir da <norma>].`),
+    falhando fechado diante de qualquer ressalva, qualificador parcial ou restrição por dispositivo. -/
+def decodificarClausulaRevogacaoNormas (s : String) : Option (List EventoRevogacaoDecodificado) :=
+  let ts0 := tokenizarTexto s
+  let tsAposPreambulo :=
+    match consumirPreambuloVigencia ts0 with
+    | some r => r
+    | none => ts0
+  let restAlvos? :=
+    match consumirVerboRevogacao tsAposPreambulo with
+    | some r => some r
+    | none => consumirDisposicoesContrarioEspecialmente tsAposPreambulo
+  match restAlvos? with
+  | none => none
+  | some rest1 =>
+    let restNorm := pularArtigoDefinido (pularModificadorIntegral rest1)
+    match consumirRefLei restNorm with
+    | none => none
+    | some (chave, dataEsc, tail1) =>
+      match tail1 with
+      | .sym ',' :: .word "que" :: _ =>
+        match consumirCaudaEmentaAtribuicao tail1 with
+        | some emToks =>
+          some [{
+            alvo := chave
+            artigo := 0
+            dataEscrita := dataEsc
+            origem := .clausulaOperativa
+            ementaCitada := some emToks
+          }]
+        | none => none
+      | _ =>
+        let ev1 : EventoRevogacaoDecodificado := {
+          alvo := chave
+          artigo := 0
+          dataEscrita := dataEsc
+          origem := .clausulaOperativa
+        }
+        consumirListaAlvosNormaAux (tail1.length + 1) tail1 [ev1]
 
 /-- Decodifica estritamente uma cláusula operativa de revogação (norma integral ou artigo).
     Exige ponto final explícito (`.`) para garantir que a cláusula não foi truncada nem
@@ -795,6 +972,7 @@ structure EvidenciaCatalogo where
   evData : FonteTrecho
   evDataPublicacao : Option FonteTrecho := none
   evMateriaId : Option FonteTrecho := none
+  evEmenta : Option FonteTrecho := none
 deriving Repr, DecidableEq
 
 /-- Metadados decodificados e vinculados de um registro do catálogo SAPL. -/
@@ -807,6 +985,7 @@ structure RegistroCatalogo where
   dataSancao : Option Dia
   dataPublicacao : Option Dia
   materiaId : Option Nat
+  ementa : Option String := none
 deriving Repr, DecidableEq
 
 private def mesmoRegistroCatalogo (base ev : FonteTrecho) : Bool :=
@@ -833,6 +1012,13 @@ private def decodificarNatPosOpcional (v : JVal) : Option (Option Nat) :=
   | .nat n => if n > 0 then some (some n) else none
   | _ => none
 
+private def decodificarStringNaoVaziaOpcional (v : JVal) : Option (Option String) :=
+  match v with
+  | .null => some none
+  | .str "" => some none
+  | .str s => some (some s)
+  | _ => none
+
 /-- Decodifica e amarra todos os campos de um mesmo registro do catálogo SAPL. -/
 def decodificarRegistroCatalogo (ec : EvidenciaCatalogo) : Option RegistroCatalogo :=
   let base := ec.evSourceId
@@ -852,7 +1038,10 @@ def decodificarRegistroCatalogo (ec : EvidenciaCatalogo) : Option RegistroCatalo
     let matOk := match ec.evMateriaId with
       | none => true
       | some ev => mesmoRegistroCatalogo base ev
-    if !pubOk || !matOk then none
+    let emOk := match ec.evEmenta with
+      | none => true
+      | some ev => mesmoRegistroCatalogo base ev
+    if !pubOk || !matOk || !emOk then none
     else
       match decodificarCampoCatalogo ec.evSourceId "source_id",
             decodificarCampoCatalogo ec.evUrn "urn",
@@ -879,8 +1068,15 @@ def decodificarRegistroCatalogo (ec : EvidenciaCatalogo) : Option RegistroCatalo
                 match decodificarCampoCatalogo evMat "materia_id" with
                 | some jMat => decodificarNatPosOpcional jMat
                 | none => none
-            match dataPub?, matId? with
-            | some dataPub, some matId =>
+            let ementa? : Option (Option String) :=
+              match ec.evEmenta with
+              | none => some none
+              | some evEm =>
+                match decodificarCampoCatalogo evEm "ementa" with
+                | some jEm => decodificarStringNaoVaziaOpcional jEm
+                | none => none
+            match dataPub?, matId?, ementa? with
+            | some dataPub, some matId, some ementa =>
               some {
                 sourceId := sid
                 urn := urnStr
@@ -890,8 +1086,9 @@ def decodificarRegistroCatalogo (ec : EvidenciaCatalogo) : Option RegistroCatalo
                 dataSancao := dataSanc
                 dataPublicacao := dataPub
                 materiaId := matId
+                ementa := ementa
               }
-            | _, _ => none
+            | _, _, _ => none
           | _, _, _ => none
       | _, _, _, _, _, _ => none
 
@@ -907,6 +1104,28 @@ private def dataEscritaConfereComCatalogo (dataEsc : Option Dia) (alvo : Registr
   match dataEsc with
   | none => true
   | some d => alvo.dataSancao == some d
+
+private def removerPontoFinal (ts : List Tok) : List Tok :=
+  match ts.reverse with
+  | .sym '.' :: revRest => revRest.reverse
+  | _ => ts
+
+private def ementaCitadaConfereComCatalogo (emCit : Option (List Tok)) (alvo : RegistroCatalogo) : Bool :=
+  match emCit with
+  | none => true
+  | some toks =>
+    match alvo.ementa with
+    | none => false
+    | some emStr => !toks.isEmpty && toks == removerPontoFinal (tokenizarTexto emStr)
+
+private def eventosRevogamAlvoIntegral (evs : List EventoRevogacaoDecodificado) (alvo : RegistroCatalogo) : Bool :=
+  let correspondentes := evs.filter (fun ev => ev.alvo == alvo.chave)
+  !correspondentes.isEmpty &&
+  correspondentes.all (fun ev =>
+    ev.origem == .clausulaOperativa &&
+    ev.artigo == 0 &&
+    dataEscritaConfereComCatalogo ev.dataEscrita alvo &&
+    ementaCitadaConfereComCatalogo ev.ementaCitada alvo)
 
 private def extrairDataPorBase (reg : RegistroCatalogo) (base : BaseData) : Option Dia :=
   match base with
@@ -931,14 +1150,13 @@ def checkRemissaoNormaRevogada
           decodificarRegistroCatalogo catAlvo,
           decodificarRegistroCatalogo catRevogadora,
           decodificarCitacao evRemissao.trechoExato,
-          decodificarClausulaRevogacao evRevogacao.trechoExato with
-    | some orig, some alvo, some revog, some cit, some evRev =>
+          decodificarClausulaRevogacaoNormas evRevogacao.trechoExato with
+    | some orig, some alvo, some revog, some cit, some evsRev =>
       if !trechoPertenceAoRegistro evRemissao orig || !trechoPertenceAoRegistro evRevogacao revog then false
       else if orig.urn == alvo.urn || orig.urn == revog.urn || alvo.urn == revog.urn then false
       else if cit.alvo != alvo.chave || cit.artigo != artigoEsperado || cit.paragrafo != paragrafoEsperado then false
       else if !dataEscritaConfereComCatalogo cit.dataEscrita alvo then false
-      else if evRev.origem != .clausulaOperativa || evRev.artigo != 0 || evRev.alvo != alvo.chave then false
-      else if !dataEscritaConfereComCatalogo evRev.dataEscrita alvo then false
+      else if !eventosRevogamAlvoIntegral evsRev alvo then false
       else
         match extrairDataPorBase orig baseData, extrairDataPorBase revog baseData with
         | some dOrig, some dRev =>
@@ -1078,14 +1296,11 @@ def checkRevogacaoDuplicada
   match decodificarRegistroCatalogo catAlvo,
         decodificarRegistroCatalogo catPrimeira,
         decodificarRegistroCatalogo catSegunda,
-        decodificarClausulaRevogacao evPrimeira.trechoExato,
-        decodificarClausulaRevogacao evSegunda.trechoExato with
-  | some alvo, some r1Cat, some r2Cat, some r1, some r2 =>
+        decodificarClausulaRevogacaoNormas evPrimeira.trechoExato,
+        decodificarClausulaRevogacaoNormas evSegunda.trechoExato with
+  | some alvo, some r1Cat, some r2Cat, some r1Evs, some r2Evs =>
     if !trechoPertenceAoRegistro evPrimeira r1Cat || !trechoPertenceAoRegistro evSegunda r2Cat then false
-    else if r1.origem != .clausulaOperativa || r2.origem != .clausulaOperativa then false
-    else if r1.artigo != 0 || r2.artigo != 0 then false
-    else if r1.alvo != alvo.chave || r2.alvo != alvo.chave then false
-    else if !dataEscritaConfereComCatalogo r1.dataEscrita alvo || !dataEscritaConfereComCatalogo r2.dataEscrita alvo then false
+    else if !eventosRevogamAlvoIntegral r1Evs alvo || !eventosRevogamAlvoIntegral r2Evs alvo then false
     else
       match extrairDataPorBase r1Cat baseData, extrairDataPorBase r2Cat baseData with
       | some d1, some d2 =>

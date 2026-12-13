@@ -26,10 +26,6 @@ theorem salto_inc_040df43f9e5acdb6 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_040df43f9e5acdb6_fim (by decide +kernel)
 
--- LO 3266/2000 | nao_verificada | Salto na numeração de incisos em Art. 33: I seguido de III
-def salto_inc_31a447a8039a5e4f_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2000-06-30;3266", sourceId := 15057, snapshot := "txt/15057.txt", sha256 := "ef298fded36077beb782d314ea72edfc9efcca74534d88b46ed08a0165a58a0a", trechoExato := "I - manter o Centro Cultural Municipal Prof. Eloi Umau;", inicio := 28819, fim := 28874, linhaInicio := 552, linhaFim := 552, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2000-06-30;3266", sourceId := 15057, snapshot := "txt/15057.txt", sha256 := "ef298fded36077beb782d314ea72edfc9efcca74534d88b46ed08a0165a58a0a", trechoExato := "III - construir e instalar a Casa da Cultura;", inicio := 29084, fim := 29129, linhaInicio := 562, linhaFim := 562, ponteiroJson := "" }]
-theorem salto_inc_31a447a8039a5e4f : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_31a447a8039a5e4f_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300]).contains (100, 300) = true) := by decide +kernel
-
 -- LO 5134/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 22: I seguido de IV
 private def salto_inc_3378bf3317ad715d_c0 : String := "I - regular (fiscalizar e propor medidas) os gastos públicos no que tange à\nlegalidade, moralidade, publicidade, eficiência e economicidade;\n"
 private def salto_inc_3378bf3317ad715d_c1 : String := "            I1I - zelar pelo cumprimento das normas e decisões emitidas pelo Tribunal de\nContas do Estado do Paraná, bem como pelo respeito à Lei de Responsabilidade Fiscale\n"
@@ -48,14 +44,6 @@ theorem salto_inc_3378bf3317ad715d : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_3378bf3317ad715d_fim (by decide +kernel)
 
--- LO 5720/2026 | nao_verificada | Salto na numeração de incisos em Art. 6: I seguido de III
-def salto_inc_71a0bef6edfca706_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-10-27;5720", sourceId := 15098, snapshot := "txt/15098.txt", sha256 := "458d043c9cd6c8de18d804ce90689041b9b33abe3dec0864ef3681918bdd134c", trechoExato := "I - atendimento digno, respeitoso, não discriminatório e livre de", inicio := 4898, fim := 4963, linhaInicio := 91, linhaFim := 91, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-10-27;5720", sourceId := 15098, snapshot := "txt/15098.txt", sha256 := "458d043c9cd6c8de18d804ce90689041b9b33abe3dec0864ef3681918bdd134c", trechoExato := "III - privacidade, sigilo e proteção de dados pessoais;", inicio := 5087, fim := 5142, linhaInicio := 95, linhaFim := 95, ponteiroJson := "" }]
-theorem salto_inc_71a0bef6edfca706 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_71a0bef6edfca706_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700]).contains (100, 300) = true) := by decide +kernel
-
--- LO 5725/2026 | nao_verificada | Salto na numeração de incisos em Art. 6: I seguido de III
-def salto_inc_87b2da66697a6361_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-12-03;5725", sourceId := 15982, snapshot := "txt/15982.txt", sha256 := "93c342935a9370e9182bf56fb38a463f412def21984eca2791ee52a6fd75062d", trechoExato := "I - os eixos condutores, conforme estabelecidos na Lei da Política Municipal", inicio := 11738, fim := 11814, linhaInicio := 204, linhaFim := 204, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-12-03;5725", sourceId := 15982, snapshot := "txt/15982.txt", sha256 := "93c342935a9370e9182bf56fb38a463f412def21984eca2791ee52a6fd75062d", trechoExato := "III - as medidas a serem adotadas para operacionalizar as ações", inicio := 12000, fim := 12063, linhaInicio := 209, linhaFim := 209, ponteiroJson := "" }]
-theorem salto_inc_87b2da66697a6361 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_87b2da66697a6361_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
-
 -- LO 5134/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 17, § 1º: II seguido de IV
 private def salto_inc_985323f8c1e54a86_c0 : String := "II - estiverem no 1 ° ano do estágio probatório;\n              111 -   tiverem sofrido penalizoção administrativa, civil ou penal transitada em\njulgado;\n"
 private def salto_inc_985323f8c1e54a86_c1 : String := "              IV - participarem, de qualquer forma, de atividade político-partidária; e"
@@ -72,10 +60,6 @@ theorem salto_inc_985323f8c1e54a86 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_985323f8c1e54a86_fim (by decide +kernel)
-
--- LC 136/2021 | nao_verificada | Salto na numeração de incisos em Art. 42: I seguido de III
-def salto_inc_b2c2996050c718e0_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;136", sourceId := 10482, snapshot := "txt/10482.txt", sha256 := "c0a198fbeb44501e511e71f59d5fa18db3c50fbf8cdd4db9d82a357805fb4aae", trechoExato := "I- Declividade ideal, determinada para cada tipo de solo e vegetação para", inicio := 41346, fim := 41419, linhaInicio := 718, linhaFim := 718, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei.complementar:2021-12-09;136", sourceId := 10482, snapshot := "txt/10482.txt", sha256 := "c0a198fbeb44501e511e71f59d5fa18db3c50fbf8cdd4db9d82a357805fb4aae", trechoExato := "III - Canaletas de drenagem para taludes com altura superior a 3,00m (três", inicio := 41588, fim := 41662, linhaInicio := 722, linhaFim := 722, ponteiroJson := "" }]
-theorem salto_inc_b2c2996050c718e0 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_b2c2996050c718e0_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
 
 -- LC 138/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 80: II seguido de IV
 private def salto_inc_d9bcc5a0072d76e7_c0 : String := "II - De permanência transitória: cozinhas, copas, instalações sanitárias, \nescritórios, salas comerciais, lojas, depósitos (de acordo com uso e sobrelojas e outros \nassemelhados; \n"
@@ -96,10 +80,6 @@ theorem salto_inc_d9bcc5a0072d76e7 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_d9bcc5a0072d76e7_fim (by decide +kernel)
-
--- LO 4819/2015 | nao_verificada | Salto na numeração de incisos em Art. 18: I seguido de III
-def salto_inc_e0a75fdd1b9d4da8_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-11-24;4819", sourceId := 1897, snapshot := "txt/1897.txt", sha256 := "62acbd763d7a6d027027be954021001f7f8c91273a9bf894f9129d66f2807d8d", trechoExato := "I - descrição do empreendimento ou atividade:", inicio := 25726, fim := 25771, linhaInicio := 384, linhaFim := 384, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-11-24;4819", sourceId := 1897, snapshot := "txt/1897.txt", sha256 := "62acbd763d7a6d027027be954021001f7f8c91273a9bf894f9129d66f2807d8d", trechoExato := "III - observadas as normas estabelecidas pelos órgãos do Sisnama,", inicio := 25951, fim := 26016, linhaInicio := 388, linhaFim := 388, ponteiroJson := "" }]
-theorem salto_inc_e0a75fdd1b9d4da8 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_e0a75fdd1b9d4da8_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
 
 -- LO 4659/2014 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: II seguido de IV
 private def salto_inc_e7efcd10b5d4e6b6_c0 : String := "II - auxílios, subvenções ou doações estaduais, federais ou privadas, dotações\norçamentárias e créditos adicionais que venham a ser autorizados por Lei ou mediante\nconvênios;\n"
