@@ -44,12 +44,13 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
             _touch(sites_dir / "ero" / "laws.json")
+            _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
             # Planned city and stale directory with complete files must be ignored.
-            _touch(sites_dir / "nsr" / "laws.json")
-            _touch(sites_dir / "nsr" / "index.html", "<html></html>")
+            _touch(sites_dir / "tol" / "laws.json")
+            _touch(sites_dir / "tol" / "index.html", "<html></html>")
             _touch(sites_dir / "stale-city" / "laws.json")
             _touch(sites_dir / "stale-city" / "index.html", "<html></html>")
 
@@ -110,6 +111,14 @@ class TestDeploySites(unittest.TestCase):
                         "deploy",
                         str(sites_dir / "ero"),
                         "--project-name=ero-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
+                        str(sites_dir / "nsr"),
+                        "--project-name=nsr-law-lean",
                     ],
                     [
                         "npx",
@@ -314,6 +323,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
             _touch(sites_dir / "ero" / "laws.json")
+            _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -355,6 +365,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
             _touch(sites_dir / "ero" / "laws.json")
+            _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")

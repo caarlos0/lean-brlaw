@@ -1,0 +1,545 @@
+{
+  "normas_no_catalogo": 2369,
+  "normas_com_texto": 1754,
+  "normas_revogadas_detectadas": 39,
+  "total_achados": 1490,
+  "por_categoria": {
+    "revogacao_duplicada": 1,
+    "colisao_normativa_simultanea": 1,
+    "clausula_revogacao_generica": 66,
+    "numeral_extenso_divergente": 12,
+    "paragrafo_duplicado": 25,
+    "vinculacao_salario_minimo": 6,
+    "anexo_normativo_ausente": 24,
+    "credito_adicional_sem_fonte_ou_ilimitado": 43,
+    "inciso_duplicado": 37,
+    "numeracao_duplicada": 13,
+    "salto_numeracao_inciso": 18,
+    "formatacao_artigo_lc95": 1142,
+    "paragrafo_unico_numerado": 31,
+    "salto_numeracao_artigo": 17,
+    "publicacao_anterior_sancao": 2,
+    "paragrafo_unico_com_numerado": 13,
+    "remissao_norma_revogada": 15,
+    "palavra_repetida": 1,
+    "anterioridade_e_irretroatividade_tributaria": 12,
+    "alinea_duplicada": 2,
+    "salto_numeracao_paragrafo": 3,
+    "remissao_artigo_revogado": 1,
+    "remissao_futura": 2,
+    "salto_numeracao_alinea": 1,
+    "despesa_pessoal_periodo_eleitoral_lrf": 2
+  },
+  "por_extracao": {
+    "nao_verificada": 110,
+    "verificada_no_kernel": 1380
+  },
+  "data_corte": 20261117,
+  "revogadas": {
+    "1698197552": "LO 2343/2026",
+    "741027653": "LO 2342/2026",
+    "1876311203": "LO 2330/2026",
+    "1507092306": "LO 2263/2025",
+    "895457003": "LO 2259/2025",
+    "1293996153": "LO 2210/2024, LO 2186/2023",
+    "1988075673": "LO 2199/2023",
+    "660015230": "LO 2193/2023",
+    "1290750674": "LO 2187/2023",
+    "2001342351": "LO 2169/2023",
+    "1070026312": "LO 2143/2022",
+    "483525844": "LO 2125/2022",
+    "944253499": "LO 2102/2021",
+    "1429997657": "LO 2059/2019",
+    "420484292": "LO 2050/2019",
+    "1403122041": "LO 2038/2019",
+    "213010683": "LO 2030/2019",
+    "1199427462": "LO 2005/2019",
+    "1545446912": "LO 1934/2017",
+    "1294135720": "LO 1865/2017",
+    "1264454102": "LO 1734/2015",
+    "142712775": "LO 1705/2015",
+    "768309654": "LO 1697/2014",
+    "856457668": "LO 1663/2014",
+    "2106107444": "LO 1642/2014",
+    "2138687617": "LO 1564/2013",
+    "1109676339": "LO 1296/2010",
+    "1478310481": "LO 1278/2009",
+    "1934394480": "LO 1248/2009",
+    "338763012": "LO 1140/2008",
+    "66107626": "LO 1082/2007",
+    "787670591": "LO 985/2006",
+    "1081108438": "LO 922/2005",
+    "1835081791": "LO 912/2005",
+    "1923048829": "LO 910/2005",
+    "2121722827": "LO 681/2000",
+    "1721498351": "LC 9/2009",
+    "1676043992": "LC 56/2026",
+    "1829744753": "LC 35/2018"
+  },
+  "faixas_multa": {
+    "total_ranges": 0,
+    "ordered_ranges": 0,
+    "inverted_ranges": 0,
+    "checked_pairs": 0,
+    "compatible_pairs": 0,
+    "incompatible_pairs": 0
+  },
+  "achados_por_legislatura": {
+    "versao": 1,
+    "fonte": {
+      "nome": "Prefeitura de Nova Santa Rosa (Ex-Prefeitos e Vereadores) e SAPL da Câmara Municipal",
+      "url": "https://novasantarosa.pr.gov.br/a-cidade/ex-prefeitos-vereadores/",
+      "capturado_em": "2026-12-12"
+    },
+    "fonte_prefeitos": {
+      "nome": "Prefeitura de Nova Santa Rosa (Ex-Prefeitos e Vereadores / Governo)",
+      "url": "https://novasantarosa.pr.gov.br/a-cidade/ex-prefeitos-vereadores/",
+      "capturado_em": "2026-12-12"
+    },
+    "dados_ate": "2026-11-17",
+    "overrides_aplicados": [
+      {
+        "source_id": 510443002,
+        "norma": "LO 1861/2016",
+        "data_catalogo": "0216-12-29",
+        "data_efetiva": "2016-12-29",
+        "motivo": "O PDF oficial registra publicação em 29/12/2016 (Edição nº 4434), enquanto a tabela HTML do portal registra erro de digitação 29/12/0216; ajuste aplicado apenas ao agrupamento por legislatura.",
+        "url_norma": "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/1861-2016_1483181723.pdf"
+      },
+      {
+        "source_id": 1344522549,
+        "norma": "LO 2004/2018",
+        "data_catalogo": "0018-12-28",
+        "data_efetiva": "2018-12-28",
+        "motivo": "O PDF oficial registra publicação em 28/12/2018 (Edição nº 4918), enquanto a tabela HTML do portal registra erro de digitação 28/12/0018; ajuste aplicado apenas ao agrupamento por legislatura.",
+        "url_norma": "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/2004-2018_1546452473.pdf"
+      }
+    ],
+    "legislaturas": [
+      {
+        "numero": 12,
+        "rotulo": "12ª Legislatura",
+        "data_inicio": "2025-01-01",
+        "data_fim": "2028-12-31",
+        "prefeitos": [
+          "Lari Hitz"
+        ],
+        "em_andamento": true,
+        "normas_catalogo": 96,
+        "normas_com_texto": 96,
+        "normas_afetadas": 17,
+        "achados": 22,
+        "achados_por_100_normas": 22.9,
+        "por_categoria": {
+          "anexo_normativo_ausente": 1,
+          "clausula_revogacao_generica": 6,
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "inciso_duplicado": 4,
+          "numeracao_duplicada": 3,
+          "numeral_extenso_divergente": 2,
+          "paragrafo_duplicado": 2,
+          "salto_numeracao_inciso": 2,
+          "vinculacao_salario_minimo": 1
+        },
+        "por_grau": {
+          "certo": 9,
+          "provavel": 13
+        }
+      },
+      {
+        "numero": 11,
+        "rotulo": "11ª Legislatura",
+        "data_inicio": "2021-01-01",
+        "data_fim": "2024-12-31",
+        "prefeitos": [
+          "Norberto Pinz"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 170,
+        "normas_com_texto": 170,
+        "normas_afetadas": 41,
+        "achados": 96,
+        "achados_por_100_normas": 56.5,
+        "por_categoria": {
+          "anexo_normativo_ausente": 3,
+          "clausula_revogacao_generica": 8,
+          "credito_adicional_sem_fonte_ou_ilimitado": 4,
+          "formatacao_artigo_lc95": 51,
+          "inciso_duplicado": 8,
+          "numeracao_duplicada": 1,
+          "numeral_extenso_divergente": 4,
+          "paragrafo_duplicado": 5,
+          "paragrafo_unico_com_numerado": 1,
+          "paragrafo_unico_numerado": 3,
+          "publicacao_anterior_sancao": 1,
+          "remissao_norma_revogada": 3,
+          "revogacao_duplicada": 1,
+          "salto_numeracao_artigo": 1,
+          "salto_numeracao_inciso": 2
+        },
+        "por_grau": {
+          "certo": 18,
+          "provavel": 78
+        }
+      },
+      {
+        "numero": 10,
+        "rotulo": "10ª Legislatura",
+        "data_inicio": "2017-01-01",
+        "data_fim": "2020-12-31",
+        "prefeitos": [
+          "Norberto Pinz"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 244,
+        "normas_com_texto": 243,
+        "normas_afetadas": 43,
+        "achados": 93,
+        "achados_por_100_normas": 38.1,
+        "por_categoria": {
+          "anexo_normativo_ausente": 4,
+          "anterioridade_e_irretroatividade_tributaria": 2,
+          "clausula_revogacao_generica": 7,
+          "formatacao_artigo_lc95": 42,
+          "inciso_duplicado": 6,
+          "numeral_extenso_divergente": 2,
+          "palavra_repetida": 1,
+          "paragrafo_duplicado": 9,
+          "paragrafo_unico_com_numerado": 11,
+          "paragrafo_unico_numerado": 4,
+          "remissao_norma_revogada": 1,
+          "salto_numeracao_alinea": 1,
+          "salto_numeracao_inciso": 2,
+          "salto_numeracao_paragrafo": 1
+        },
+        "por_grau": {
+          "certo": 25,
+          "provavel": 68
+        }
+      },
+      {
+        "numero": 9,
+        "rotulo": "9ª Legislatura",
+        "data_inicio": "2013-01-01",
+        "data_fim": "2016-12-31",
+        "prefeitos": [
+          "Rodrigo Fernandes da Silva"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 350,
+        "normas_com_texto": 350,
+        "normas_afetadas": 42,
+        "achados": 91,
+        "achados_por_100_normas": 26.0,
+        "por_categoria": {
+          "anterioridade_e_irretroatividade_tributaria": 2,
+          "clausula_revogacao_generica": 14,
+          "credito_adicional_sem_fonte_ou_ilimitado": 2,
+          "formatacao_artigo_lc95": 36,
+          "inciso_duplicado": 4,
+          "numeracao_duplicada": 1,
+          "paragrafo_duplicado": 5,
+          "paragrafo_unico_numerado": 8,
+          "remissao_norma_revogada": 6,
+          "salto_numeracao_artigo": 3,
+          "salto_numeracao_inciso": 5,
+          "salto_numeracao_paragrafo": 1,
+          "vinculacao_salario_minimo": 4
+        },
+        "por_grau": {
+          "certo": 22,
+          "provavel": 69
+        }
+      },
+      {
+        "numero": 8,
+        "rotulo": "8ª Legislatura",
+        "data_inicio": "2009-01-01",
+        "data_fim": "2012-12-31",
+        "prefeitos": [
+          "Norberto Pinz"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 309,
+        "normas_com_texto": 309,
+        "normas_afetadas": 232,
+        "achados": 376,
+        "achados_por_100_normas": 121.7,
+        "por_categoria": {
+          "alinea_duplicada": 1,
+          "anexo_normativo_ausente": 2,
+          "anterioridade_e_irretroatividade_tributaria": 1,
+          "clausula_revogacao_generica": 4,
+          "credito_adicional_sem_fonte_ou_ilimitado": 24,
+          "formatacao_artigo_lc95": 319,
+          "inciso_duplicado": 4,
+          "numeracao_duplicada": 1,
+          "numeral_extenso_divergente": 1,
+          "paragrafo_duplicado": 4,
+          "paragrafo_unico_numerado": 6,
+          "salto_numeracao_artigo": 7,
+          "salto_numeracao_inciso": 1,
+          "vinculacao_salario_minimo": 1
+        },
+        "por_grau": {
+          "certo": 32,
+          "provavel": 344
+        }
+      },
+      {
+        "numero": 7,
+        "rotulo": "7ª Legislatura",
+        "data_inicio": "2005-01-01",
+        "data_fim": "2008-12-31",
+        "prefeitos": [
+          "Norberto Pinz"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 354,
+        "normas_com_texto": 354,
+        "normas_afetadas": 114,
+        "achados": 329,
+        "achados_por_100_normas": 92.9,
+        "por_categoria": {
+          "alinea_duplicada": 1,
+          "anterioridade_e_irretroatividade_tributaria": 2,
+          "clausula_revogacao_generica": 13,
+          "credito_adicional_sem_fonte_ou_ilimitado": 11,
+          "formatacao_artigo_lc95": 275,
+          "inciso_duplicado": 5,
+          "numeracao_duplicada": 2,
+          "numeral_extenso_divergente": 3,
+          "paragrafo_unico_numerado": 3,
+          "remissao_norma_revogada": 5,
+          "salto_numeracao_artigo": 4,
+          "salto_numeracao_inciso": 5
+        },
+        "por_grau": {
+          "certo": 26,
+          "provavel": 303
+        }
+      },
+      {
+        "numero": 6,
+        "rotulo": "6ª Legislatura",
+        "data_inicio": "2001-01-01",
+        "data_fim": "2004-12-31",
+        "prefeitos": [
+          "Antônio Caldeira de Moura"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 197,
+        "normas_com_texto": 196,
+        "normas_afetadas": 86,
+        "achados": 367,
+        "achados_por_100_normas": 186.3,
+        "por_categoria": {
+          "anexo_normativo_ausente": 14,
+          "anterioridade_e_irretroatividade_tributaria": 4,
+          "clausula_revogacao_generica": 14,
+          "colisao_normativa_simultanea": 1,
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "despesa_pessoal_periodo_eleitoral_lrf": 2,
+          "formatacao_artigo_lc95": 309,
+          "inciso_duplicado": 5,
+          "numeracao_duplicada": 4,
+          "paragrafo_unico_com_numerado": 1,
+          "paragrafo_unico_numerado": 6,
+          "publicacao_anterior_sancao": 1,
+          "remissao_artigo_revogado": 1,
+          "salto_numeracao_artigo": 2,
+          "salto_numeracao_inciso": 1,
+          "salto_numeracao_paragrafo": 1
+        },
+        "por_grau": {
+          "certo": 38,
+          "provavel": 329
+        }
+      },
+      {
+        "numero": 5,
+        "rotulo": "5ª Legislatura",
+        "data_inicio": "1997-01-01",
+        "data_fim": "2000-12-31",
+        "prefeitos": [
+          "Daniel Wutzke"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 40,
+        "normas_com_texto": 39,
+        "normas_afetadas": 38,
+        "achados": 114,
+        "achados_por_100_normas": 285.0,
+        "por_categoria": {
+          "anterioridade_e_irretroatividade_tributaria": 1,
+          "formatacao_artigo_lc95": 110,
+          "inciso_duplicado": 1,
+          "numeracao_duplicada": 1,
+          "paragrafo_unico_numerado": 1
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 113
+        }
+      },
+      {
+        "numero": 4,
+        "rotulo": "4ª Legislatura",
+        "data_inicio": "1993-01-01",
+        "data_fim": "1996-12-31",
+        "prefeitos": [
+          "Jandir Dal'Moro"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 164,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": 0.0,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 3,
+        "rotulo": "3ª Legislatura",
+        "data_inicio": "1989-01-01",
+        "data_fim": "1992-12-31",
+        "prefeitos": [
+          "João Emílio Modes"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 251,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": 0.0,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 2,
+        "rotulo": "2ª Legislatura",
+        "data_inicio": "1983-02-01",
+        "data_fim": "1988-12-31",
+        "prefeitos": [
+          "Elio Migliorança"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 102,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": 0.0,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 1,
+        "rotulo": "1ª Legislatura",
+        "data_inicio": "1977-02-01",
+        "data_fim": "1983-01-31",
+        "prefeitos": [
+          "Armindo Fischer"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 92,
+        "normas_com_texto": 1,
+        "normas_afetadas": 1,
+        "achados": 2,
+        "achados_por_100_normas": 2.2,
+        "por_categoria": {
+          "remissao_futura": 2
+        },
+        "por_grau": {
+          "provavel": 2
+        }
+      }
+    ],
+    "periodo_nao_identificado": {
+      "rotulo": "Período não identificado",
+      "normas_catalogo": 0,
+      "normas_com_texto": 0,
+      "normas_afetadas": 0,
+      "achados": 0,
+      "achados_por_100_normas": null,
+      "por_categoria": {},
+      "por_grau": {}
+    },
+    "reconciliacao": {
+      "normas_catalogo_total": 2369,
+      "normas_com_texto_total": 1758,
+      "normas_afetadas_total": 614,
+      "achados_total": 1490,
+      "achados_nao_vinculados": 0
+    }
+  },
+  "extracao": {
+    "cached": 1758,
+    "pdftotext": 0,
+    "pypdf": 0,
+    "sapl_ta": 0,
+    "ocr": 0,
+    "reocr": 0,
+    "reocr_rejected": 0,
+    "ocr_error": 0,
+    "dry_run_accept": 0,
+    "dry_run_reject": 0,
+    "placeholder": 0,
+    "none": 0,
+    "no_pdf": 0,
+    "no_pdf_sem_url": 0,
+    "cached_none": 611,
+    "skip_download": true,
+    "sem_url_pdf": 0
+  },
+  "normas_por_ano": {
+    "1977": 31,
+    "1978": 26,
+    "1979": 11,
+    "1980": 12,
+    "1981": 6,
+    "1982": 7,
+    "1983": 10,
+    "1984": 11,
+    "1985": 19,
+    "1986": 27,
+    "1987": 15,
+    "1988": 20,
+    "1989": 50,
+    "1990": 69,
+    "1991": 56,
+    "1992": 75,
+    "1993": 68,
+    "1994": 50,
+    "1995": 29,
+    "1996": 17,
+    "1999": 3,
+    "2000": 37,
+    "2001": 59,
+    "2002": 50,
+    "2003": 49,
+    "2004": 39,
+    "2005": 71,
+    "2006": 64,
+    "2007": 107,
+    "2008": 112,
+    "2009": 75,
+    "2010": 57,
+    "2011": 75,
+    "2012": 102,
+    "2013": 91,
+    "2014": 98,
+    "2015": 101,
+    "2016": 60,
+    "2017": 92,
+    "2018": 61,
+    "2019": 61,
+    "2020": 30,
+    "2021": 28,
+    "2022": 27,
+    "2023": 65,
+    "2024": 50,
+    "2025": 44,
+    "2026": 52
+  }
+}
