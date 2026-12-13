@@ -12,7 +12,10 @@ from scripts.analyze import (
     _norm_key,
     catalog_field_evidence,
     catalog_record_evidence,
+    decode_collision_action_clause_strict,
+    decode_collision_vigencia_clause_strict,
     decode_repeal_clause_strict,
+    resolve_collision_effective_date_strict,
     text_span_evidence,
 )
 from scripts.analyzers.context import CorpusContext
@@ -281,9 +284,12 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                         vig_src,
                     )
                 )
-            intra_by_dev.setdefault((target_key_str, acao.dispositivo), {}).setdefault(
-                acao.op, (acao, alvo_id, alvo_urn, alvo_label, alvo_url)
-            )
+            dev_ops = intra_by_dev.setdefault((target_key_str, acao.dispositivo), {})
+            prev_op = dev_ops.get(acao.op)
+            if prev_op is None or (
+                not prev_op[0].clausula_inicio_provado and acao.clausula_inicio_provado
+            ):
+                dev_ops[acao.op] = (acao, alvo_id, alvo_urn, alvo_label, alvo_url)
 
         # Mode 2: intra-norm self-contradiction (same norm alters and repeals the exact same device)
         for (_, disp), ops_map in sorted(intra_by_dev.items()):
@@ -291,10 +297,63 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                 acao_alt, alvo_id, alvo_urn, alvo_label, alvo_url = ops_map["altera"]
                 acao_rev, _, _, _, _ = ops_map["revoga"]
                 label_m = f"{m_act.tipo_sigla} {m_act.numero}/{m_act.ano}"
+                t_meta = by_key.get(
+                    _norm_key(
+                        acao_alt.target_tipo,
+                        acao_alt.target_numero,
+                        acao_alt.target_ano,
+                    )
+                )
                 evidencias = [
                     text_span_evidence(m_act, p_act, acao_alt.span, "acao_altera"),
                     text_span_evidence(m_act, p_act, acao_rev.span, "acao_revoga"),
                 ]
+                extracao_mode = "nao_verificada"
+                extracao_motivo = ""
+                if t_meta is None:
+                    extracao_motivo = "alvo_fora_do_catalogo"
+                elif not (ctx.is_unique_key(m_act) and ctx.is_unique_key(t_meta)):
+                    extracao_motivo = "chave_catalogo_ambigua"
+                elif not (
+                    _catalog_meta_verifiable(m_act) and _catalog_meta_verifiable(t_meta)
+                ):
+                    extracao_motivo = "catalogo_incompleto_ou_invalido"
+                elif m_act.urn == t_meta.urn or m_act.source_id == t_meta.source_id:
+                    extracao_motivo = "emissor_invalido"
+                elif not (
+                    acao_alt.span is not None
+                    and acao_alt.clausula_inicio_provado
+                    and acao_rev.span is not None
+                    and acao_rev.clausula_inicio_provado
+                ):
+                    extracao_motivo = "clausula_incompleta"
+                elif not (
+                    acao_alt.span.fim <= acao_rev.span.inicio
+                    or acao_rev.span.fim <= acao_alt.span.inicio
+                ):
+                    extracao_motivo = "trechos_sobrepostos"
+                else:
+                    dec_alt = decode_collision_action_clause_strict(
+                        acao_alt.span.trecho_exato
+                    )
+                    dec_rev = decode_collision_action_clause_strict(
+                        acao_rev.span.trecho_exato
+                    )
+                    if (
+                        dec_alt is not None
+                        and dec_rev is not None
+                        and dec_alt["operacao"] == "altera"
+                        and dec_rev["operacao"] == "revoga"
+                        and dec_alt["dispositivo"] == disp
+                        and dec_rev["dispositivo"] == disp
+                        and _decoded_key_matches_meta(dec_alt, t_meta)
+                        and _decoded_key_matches_meta(dec_rev, t_meta)
+                    ):
+                        evidencias.extend(catalog_record_evidence(m_act, "cat_origem"))
+                        evidencias.extend(catalog_record_evidence(t_meta, "cat_alvo"))
+                        extracao_mode = "verificada_no_kernel"
+                    else:
+                        extracao_motivo = "clausula_acao_nao_decodificavel"
                 achados.append(
                     Achado(
                         prefixo="col_sim",
@@ -333,9 +392,17 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                             },
                         },
                         evidencias=evidencias,
-                        extracao="nao_verificada",
+                        extracao=extracao_mode,
+                        extracao_motivo=extracao_motivo,
                     )
                 )
+
+    def _entry_is_strict(a_e: object) -> bool:
+        return (
+            getattr(a_e, "span", None) is not None
+            and getattr(a_e, "clausula_inicio_provado", False)
+            and decode_collision_action_clause_strict(a_e.span.trecho_exato) is not None
+        )
 
     # Mode 1: same-effective-date collision across distinct norms on the same concrete target device
     pair_collisions: dict[
@@ -367,8 +434,19 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
         for entry in entries:
             m_e, _, a_e, _, _, _, _, _, _ = entry
             prev = by_norm.get(m_e.urn)
-            if prev is None or (prev[2].op != "altera" and a_e.op == "altera"):
+            if prev is None:
                 by_norm[m_e.urn] = entry
+            else:
+                prev_rank = (
+                    1 if prev[2].op == "altera" else 0,
+                    1 if _entry_is_strict(prev[2]) else 0,
+                )
+                cur_rank = (
+                    1 if a_e.op == "altera" else 0,
+                    1 if _entry_is_strict(a_e) else 0,
+                )
+                if cur_rank > prev_rank:
+                    by_norm[m_e.urn] = entry
         ordered_entries = sorted(
             by_norm.values(), key=lambda e: (e[0].source_id, e[0].urn)
         )
@@ -418,8 +496,133 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                     )
                 )
 
+    def _check_same_day_item(
+        it: tuple,
+    ) -> tuple[bool, str, NormaMeta | None, dict | None, dict | None]:
+        (
+            disp_c,
+            d_vig_c,
+            _,
+            m_a_c,
+            p_a_c,
+            a_a_c,
+            _,
+            m_b_c,
+            p_b_c,
+            a_b_c,
+            _,
+            _,
+            _,
+            _,
+            _,
+        ) = it
+        t_meta_c = by_key.get(
+            _norm_key(a_a_c.target_tipo, a_a_c.target_numero, a_a_c.target_ano)
+        )
+        if t_meta_c is None:
+            return False, "alvo_fora_do_catalogo", None, None, None
+        if not (
+            ctx.is_unique_key(m_a_c)
+            and ctx.is_unique_key(m_b_c)
+            and ctx.is_unique_key(t_meta_c)
+        ):
+            return False, "chave_catalogo_ambigua", t_meta_c, None, None
+        if not (
+            _catalog_meta_verifiable(m_a_c)
+            and _catalog_meta_verifiable(m_b_c)
+            and _catalog_meta_verifiable(t_meta_c)
+        ):
+            return False, "catalogo_incompleto_ou_invalido", t_meta_c, None, None
+        if (
+            len({m_a_c.urn, m_b_c.urn, t_meta_c.urn}) < 3
+            or len({m_a_c.source_id, m_b_c.source_id, t_meta_c.source_id}) < 3
+        ):
+            return False, "emissor_invalido", t_meta_c, None, None
+        if not (
+            a_a_c.span is not None
+            and a_a_c.clausula_inicio_provado
+            and a_b_c.span is not None
+            and a_b_c.clausula_inicio_provado
+            and p_a_c.vigencia_span is not None
+            and p_a_c.vigencia_inicio_provado
+            and p_b_c.vigencia_span is not None
+            and p_b_c.vigencia_inicio_provado
+        ):
+            return False, "clausula_incompleta", t_meta_c, None, None
+        if not (
+            (
+                a_a_c.span.fim <= p_a_c.vigencia_span.inicio
+                or p_a_c.vigencia_span.fim <= a_a_c.span.inicio
+            )
+            and (
+                a_b_c.span.fim <= p_b_c.vigencia_span.inicio
+                or p_b_c.vigencia_span.fim <= a_b_c.span.inicio
+            )
+        ):
+            return False, "trechos_sobrepostos", t_meta_c, None, None
+        dec_a_c = decode_collision_action_clause_strict(a_a_c.span.trecho_exato)
+        dec_b_c = decode_collision_action_clause_strict(a_b_c.span.trecho_exato)
+        if not (
+            dec_a_c is not None
+            and dec_b_c is not None
+            and dec_a_c["operacao"] == a_a_c.op
+            and dec_b_c["operacao"] == a_b_c.op
+            and (dec_a_c["operacao"] == "altera" or dec_b_c["operacao"] == "altera")
+            and dec_a_c["dispositivo"] == disp_c
+            and dec_b_c["dispositivo"] == disp_c
+            and _decoded_key_matches_meta(dec_a_c, t_meta_c)
+            and _decoded_key_matches_meta(dec_b_c, t_meta_c)
+        ):
+            return False, "clausula_acao_nao_decodificavel", t_meta_c, None, None
+        vig_a_c = decode_collision_vigencia_clause_strict(
+            p_a_c.vigencia_span.trecho_exato
+        )
+        vig_b_c = decode_collision_vigencia_clause_strict(
+            p_b_c.vigencia_span.trecho_exato
+        )
+        if vig_a_c is None or vig_b_c is None:
+            return False, "clausula_vigencia_nao_decodificavel", t_meta_c, None, None
+        eff_a_c = resolve_collision_effective_date_strict(
+            vig_a_c, m_a_c.data_publicacao
+        )
+        eff_b_c = resolve_collision_effective_date_strict(
+            vig_b_c, m_b_c.data_publicacao
+        )
+        if eff_a_c != d_vig_c or eff_b_c != d_vig_c:
+            return False, "data_vigencia_nao_resolvida", t_meta_c, vig_a_c, vig_b_c
+        return True, "", t_meta_c, vig_a_c, vig_b_c
+
     for _, items_pair in sorted(pair_collisions.items()):
-        primary = min(items_pair, key=lambda it: _dispositivo_scope_rank(it[0]))
+        ordered_items = sorted(
+            items_pair, key=lambda it: _dispositivo_scope_rank(it[0])
+        )
+        verified_choice: tuple[tuple, NormaMeta, dict, dict] | None = None
+        fallback_motivo = ""
+        for cand in ordered_items:
+            ok, motivo, t_meta_c, vig_a_c, vig_b_c = _check_same_day_item(cand)
+            if (
+                ok
+                and t_meta_c is not None
+                and vig_a_c is not None
+                and vig_b_c is not None
+            ):
+                verified_choice = (cand, t_meta_c, vig_a_c, vig_b_c)
+                break
+            if not fallback_motivo and motivo:
+                fallback_motivo = motivo
+
+        if verified_choice is not None:
+            primary, t_meta_v, vig_a_v, vig_b_v = verified_choice
+            extracao_mode = "verificada_no_kernel"
+            extracao_motivo = ""
+        else:
+            primary = ordered_items[0]
+            t_meta_v = None
+            vig_a_v = None
+            vig_b_v = None
+            extracao_mode = "nao_verificada"
+            extracao_motivo = fallback_motivo
+
         (
             disp,
             d_vig,
@@ -437,29 +640,68 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
             alvo_label,
             alvo_url,
         ) = primary
-        all_disps = sorted({it[0] for it in items_pair}, key=_dispositivo_scope_rank)
-        disps_fmt = ", ".join(all_disps)
         label_a = f"{m_a.tipo_sigla} {m_a.numero}/{m_a.ano}"
         label_b = f"{m_b.tipo_sigla} {m_b.numero}/{m_b.ano}"
-        evidencias = [
-            text_span_evidence(m_a, p_a, a_a.span, "acao_norma_a"),
-            text_span_evidence(m_b, p_b, a_b.span, "acao_norma_b"),
-        ]
-        if p_a.vigencia_span is not None:
-            evidencias.append(
-                text_span_evidence(m_a, p_a, p_a.vigencia_span, "clausula_vigencia_a")
+        if extracao_mode == "verificada_no_kernel" and t_meta_v is not None:
+            evidencias = [
+                text_span_evidence(m_a, p_a, a_a.span, "acao_norma_a"),
+                text_span_evidence(m_a, p_a, p_a.vigencia_span, "clausula_vigencia_a"),
+                text_span_evidence(m_b, p_b, a_b.span, "acao_norma_b"),
+                text_span_evidence(m_b, p_b, p_b.vigencia_span, "clausula_vigencia_b"),
+                *catalog_record_evidence(
+                    m_a,
+                    "cat_norma_a",
+                    include_pub=(
+                        vig_a_v is not None and vig_a_v["modo"] != "data_explicita"
+                    ),
+                ),
+                *catalog_record_evidence(
+                    m_b,
+                    "cat_norma_b",
+                    include_pub=(
+                        vig_b_v is not None and vig_b_v["modo"] != "data_explicita"
+                    ),
+                ),
+                *catalog_record_evidence(t_meta_v, "cat_alvo"),
+            ]
+            detalhe = (
+                f"{label_a} e {label_b} entram em vigor na mesma data ({vig_iso}) e "
+                f"atuam simultaneamente sobre {disp} de {alvo_label} "
+                f"(LINDB art. 2º, § 1º; LC 95/1998 arts. 9º e 12)"
             )
-        if vig_src_a == "data_publicacao":
-            evidencias.append(
-                catalog_field_evidence(m_a, "data_publicacao", "data_publicacao_a")
+        else:
+            all_disps = sorted(
+                {it[0] for it in items_pair}, key=_dispositivo_scope_rank
             )
-        if p_b.vigencia_span is not None:
-            evidencias.append(
-                text_span_evidence(m_b, p_b, p_b.vigencia_span, "clausula_vigencia_b")
-            )
-        if vig_src_b == "data_publicacao":
-            evidencias.append(
-                catalog_field_evidence(m_b, "data_publicacao", "data_publicacao_b")
+            disps_fmt = ", ".join(all_disps)
+            evidencias = [
+                text_span_evidence(m_a, p_a, a_a.span, "acao_norma_a"),
+                text_span_evidence(m_b, p_b, a_b.span, "acao_norma_b"),
+            ]
+            if p_a.vigencia_span is not None:
+                evidencias.append(
+                    text_span_evidence(
+                        m_a, p_a, p_a.vigencia_span, "clausula_vigencia_a"
+                    )
+                )
+            if vig_src_a == "data_publicacao":
+                evidencias.append(
+                    catalog_field_evidence(m_a, "data_publicacao", "data_publicacao_a")
+                )
+            if p_b.vigencia_span is not None:
+                evidencias.append(
+                    text_span_evidence(
+                        m_b, p_b, p_b.vigencia_span, "clausula_vigencia_b"
+                    )
+                )
+            if vig_src_b == "data_publicacao":
+                evidencias.append(
+                    catalog_field_evidence(m_b, "data_publicacao", "data_publicacao_b")
+                )
+            detalhe = (
+                f"{label_a} e {label_b} entram em vigor na mesma data ({vig_iso}) e "
+                f"atuam simultaneamente sobre {disps_fmt} de {alvo_label} "
+                f"(LINDB art. 2º, § 1º; LC 95/1998 arts. 9º e 12)"
             )
         achados.append(
             Achado(
@@ -474,11 +716,7 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                 url_alvo=alvo_url,
                 artigo=a_a.artigo,
                 paragrafo=a_a.paragrafo,
-                detalhe=(
-                    f"{label_a} e {label_b} entram em vigor na mesma data ({vig_iso}) e "
-                    f"atuam simultaneamente sobre {disps_fmt} de {alvo_label} sem revogação expressa entre si "
-                    f"(LINDB art. 2º, § 1º; LC 95/1998 arts. 9º e 12)"
-                ),
+                detalhe=detalhe,
                 trecho=f"{label_a}: {a_a.snippet} || {label_b}: {a_b.snippet}",
                 payload={
                     "modo": "mesma_data",
@@ -500,6 +738,7 @@ def analyze_repeals_and_collisions(ctx: CorpusContext, achados: list[Achado]) ->
                     },
                 },
                 evidencias=evidencias,
-                extracao="nao_verificada",
+                extracao=extracao_mode,
+                extracao_motivo=extracao_motivo,
             )
         )

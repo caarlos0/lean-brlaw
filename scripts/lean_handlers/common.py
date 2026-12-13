@@ -57,6 +57,12 @@ _CHUNKABLE_EVIDENCE_ROLES = frozenset(
         "fecho_norma",
         "clausula_multa_1",
         "clausula_multa_2",
+        "acao_norma_a",
+        "acao_norma_b",
+        "clausula_vigencia_a",
+        "clausula_vigencia_b",
+        "acao_altera",
+        "acao_revoga",
     }
 )
 _CAT_REQUIRED_FIELDS = ("source_id", "urn", "tipo_sigla", "numero", "ano", "data")

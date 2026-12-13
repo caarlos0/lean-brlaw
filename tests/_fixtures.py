@@ -1421,7 +1421,7 @@ def _build_negative_control_cases() -> list[dict]:
         {
             "name": "colisao_normativa_simultanea_mesma_data",
             "categoria": "colisao_normativa_simultanea",
-            "lean_token": "BrLaw.Regras.colisaoMesmaData",
+            "lean_token": "BrLaw.Evidencia.ColisaoMesmaDataConfere",
             "bad": [
                 (lc_target, "Art. 10. Dispositivo original.\n"),
                 (
@@ -1523,7 +1523,7 @@ def _build_negative_control_cases() -> list[dict]:
         {
             "name": "colisao_normativa_simultanea_mesmo_ato",
             "categoria": "colisao_normativa_simultanea",
-            "lean_token": "BrLaw.Regras.autocontradicaoMesmoAto",
+            "lean_token": "BrLaw.Evidencia.AutocontradicaoMesmoAtoConfere",
             "bad": [
                 (lc_target, "Art. 10. Dispositivo original.\n"),
                 (

@@ -59,6 +59,7 @@ _EVIDENCE_FAMILY = {
     "remissao_artigo_revogado": "Remissoes",
     "remissao_dispositivo_duplicado": "Remissoes",
     "hierarquia_normativa": "Remissoes",
+    "colisao_normativa_simultanea": "Remissoes",
     **dict.fromkeys(_DUP_CATEGORY_TIPO, "Estrutura"),
     **dict.fromkeys(_SALTO_CATEGORY_TIPO, "Estrutura"),
 }
@@ -66,7 +67,6 @@ VERIFIED_CATEGORIES = frozenset(_EVIDENCE_FAMILY) | {"quorum_insuficiente"}
 
 _RULE_ONLY_FAMILY = {
     "credito_adicional_sem_fonte_ou_ilimitado": "Valores",
-    "colisao_normativa_simultanea": "Remissoes",
     "remissao_artigo_inexistente": "Remissoes",
 }
 

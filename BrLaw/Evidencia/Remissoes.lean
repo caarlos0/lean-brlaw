@@ -1536,4 +1536,757 @@ theorem remissaoDispositivoDuplicadoConfere_of_partes
   simp [RemissaoDispositivoDuplicadoConfere, checkRemissaoDispositivoDuplicado,
         escanearRecorte, hPartes, hScan, hFim, hCit, hAlvo]
 
+/-! ## Colisão normativa simultânea (mesma data de vigência e autocontradição no mesmo ato) -/
+
+/-- Soma `dias` dias corridos a uma data `YYYYMMDD` no calendário gregoriano.
+    Retorna `none` para data inválida ou `dias > 3650`. -/
+def somarDiasDia (base : Dia) (dias : Nat) : Option Dia :=
+  let ano := base / 10000
+  let mes := (base / 100) % 100
+  let dia := base % 100
+  if ano < 1800 || ano > 2200 || !BrLaw.Texto.dataValida dia mes ano || dias > 3650 then
+    none
+  else
+    let rec go : Nat → Nat → Nat → Nat → Nat → Option Dia
+      | 0, d, m, a, rem => if rem == 0 then some (a * 10000 + m * 100 + d) else none
+      | fuel + 1, d, m, a, rem =>
+        let maxD := BrLaw.Texto.diasDoMes m a
+        let faltaNoMes := maxD - d
+        if rem ≤ faltaNoMes then
+          some (a * 10000 + m * 100 + (d + rem))
+        else
+          let rem' := rem - faltaNoMes - 1
+          if m == 12 then
+            go fuel 1 1 (a + 1) rem'
+          else
+            go fuel 1 (m + 1) a rem'
+    go (dias / 28 + 3) dia mes ano dias
+
+/-- Tipo de cláusula de vigência decodificada estritamente para `colisao_normativa_simultanea`. -/
+inductive ClausulaVigenciaColisao where
+  | naPublicacao
+  | dataExplicita (data : Dia)
+  | diasPosPublicacao (dias : Nat)
+deriving Repr, DecidableEq
+
+/-- Cláusula operativa de alteração ou revogação de dispositivo específico decodificada para
+    `colisao_normativa_simultanea`. -/
+structure ClausulaAcaoDispositivoDecodificada where
+  operacao : BrLaw.Regras.OpNormativa
+  alvo : ChaveNorma
+  dispositivo : String
+  dataEscrita : Option Dia
+deriving Repr, DecidableEq
+
+private def sufixoParaStr (suf : Nat) : String :=
+  if suf == 0 then ""
+  else "-" ++ String.ofList [Char.ofNat ('A'.toNat + suf - 1)]
+
+private def formatDesig (d : Desig) : String :=
+  toString (d / 100) ++ sufixoParaStr (d % 100)
+
+private def consumirVerboRevogacaoColisao : List Tok → Option (List Tok)
+  | .word "fica" :: .word w :: rest =>
+    if w == "revogada" || w == "revogado" || w == "revogadas" || w == "revogados" ||
+       w == "suprimida" || w == "suprimido" || w == "suprimidas" || w == "suprimidos" then
+      some rest
+    else none
+  | .word "ficam" :: .word w :: rest =>
+    if w == "revogadas" || w == "revogados" || w == "revogada" || w == "revogado" ||
+       w == "suprimidas" || w == "suprimidos" || w == "suprimida" || w == "suprimido" then
+      some rest
+    else none
+  | .word w :: .sym '-' :: .word "se" :: rest =>
+    if w == "revoga" || w == "revogam" || w == "suprime" || w == "suprimem" then
+      some rest
+    else none
+  | .word "revoga" :: rest | .word "revogam" :: rest | .word "suprime" :: rest | .word "suprimem" :: rest =>
+    some rest
+  | _ => none
+
+private def consumirVerboAcrescimoColisao : List Tok → Option (List Tok)
+  | .word "fica" :: .word w :: rest =>
+    if w == "acrescentado" || w == "acrescentada" || w == "acrescentados" || w == "acrescentadas" ||
+       w == "acrescido" || w == "acrescida" || w == "acrescidos" || w == "acrescidas" ||
+       w == "incluido" || w == "incluida" || w == "incluidos" || w == "incluidas" then
+      some rest
+    else none
+  | .word "ficam" :: .word w :: rest =>
+    if w == "acrescentados" || w == "acrescentadas" || w == "acrescentado" || w == "acrescentada" ||
+       w == "acrescidos" || w == "acrescidas" || w == "acrescido" || w == "acrescida" ||
+       w == "incluidos" || w == "incluidas" || w == "incluido" || w == "incluida" then
+      some rest
+    else none
+  | .word w :: .sym '-' :: .word "se" :: rest =>
+    if w == "acrescenta" || w == "acrescentam" || w == "acresce" || w == "acrescem" ||
+       w == "inclui" || w == "incluem" then
+      some rest
+    else none
+  | .word "acrescenta" :: rest | .word "acrescentam" :: rest |
+    .word "acresce" :: rest | .word "acrescem" :: rest |
+    .word "inclui" :: rest | .word "incluem" :: rest =>
+    some rest
+  | _ => none
+
+private def pularARedacaoDoDa : List Tok → List Tok
+  | .word "a" :: .word "redacao" :: .word prep :: rest =>
+    if prep == "do" || prep == "da" then rest
+    else .word "a" :: .word "redacao" :: .word prep :: rest
+  | ts => ts
+
+private def consumirPreposicaoColisao (permiteAcrescimo : Bool) (ts : List Tok) : Option (List Tok) :=
+  if permiteAcrescimo then consumirPreposicaoAcrescimoLei ts
+  else consumirPreposicaoDoDa ts
+
+private def consumirArtigoColisao (ts : List Tok) : Option (Desig × List Tok) :=
+  match consumirArtigo ts with
+  | some (art, rest) => if art ≥ 100 then some (art, rest) else none
+  | none => none
+
+private def consumirParagrafoColisao : List Tok → Option (Desig × List Tok)
+  | .word "paragrafo" :: .word "unico" :: rest => some (1, rest)
+  | .word "paragrafo" :: .num nStr :: rest =>
+    match decodificarNatDigitos nStr 1 3 with
+    | some n =>
+      if n > 0 then
+        let rest1 := pularOrdinal rest
+        let (suf, rest2) := consumirSufixoLetra rest1
+        some (n * 100 + suf, rest2)
+      else none
+    | none => none
+  | .sym '§' :: .num nStr :: rest =>
+    match decodificarNatDigitos nStr 1 3 with
+    | some n =>
+      if n > 0 then
+        let rest1 := pularOrdinal rest
+        let (suf, rest2) := consumirSufixoLetra rest1
+        some (n * 100 + suf, rest2)
+      else none
+    | none => none
+  | _ => none
+
+private def consumirIncisoColisao : List Tok → Option (String × Nat × List Tok)
+  | .word "inciso" :: .word rom :: rest =>
+    let romUpper := String.ofList ((BrLaw.Texto.stringToChars rom).map maiusculaAscii)
+    match decodificarRomanoCanonico romUpper with
+    | none => none
+    | some _ =>
+      let (suf, rest1) := consumirSufixoLetra rest
+      some (romUpper, suf, rest1)
+  | _ => none
+
+private def consumirAlineaColisao : List Tok → Option (Char × Nat × List Tok)
+  | .word "alinea" :: rest =>
+    let rest1 := pularAspaAlinea rest
+    match rest1 with
+    | .word w :: rest2 =>
+      match BrLaw.Texto.stringToChars w with
+      | [c] =>
+        if 'a' ≤ c && c ≤ 'z' then
+          let (suf, rest3) := consumirSufixoLetra rest2
+          let rest4 := pularFechaParen (pularAspaAlinea rest3)
+          some (c, suf, rest4)
+        else none
+      | _ => none
+    | _ => none
+  | _ => none
+
+private def consumirItemColisao : List Tok → Option (Nat × Nat × List Tok)
+  | .word "item" :: .num nStr :: rest =>
+    match decodificarNatDigitos nStr 1 4 with
+    | some n =>
+      if n > 0 then
+        let (suf, rest1) := consumirSufixoLetra rest
+        some (n, suf, rest1)
+      else none
+    | none => none
+  | _ => none
+
+private def ordinalLivro : String → Option String
+  | "primeiro" => some "1"
+  | "segundo" => some "2"
+  | "terceiro" => some "3"
+  | "quarto" => some "4"
+  | "quinto" => some "5"
+  | "sexto" => some "6"
+  | "setimo" => some "7"
+  | "oitavo" => some "8"
+  | "nono" => some "9"
+  | "decimo" => some "10"
+  | _ => none
+
+private def consumirValorDivisao (aceitaOrdinalLivro : Bool) : List Tok → Option (String × List Tok)
+  | .num nStr :: rest =>
+    match decodificarNatDigitos nStr 1 4 with
+    | some n => if n > 0 then some (toString n, pularOrdinal rest) else none
+    | none => none
+  | .word w :: rest =>
+    if aceitaOrdinalLivro then
+      match ordinalLivro w with
+      | some ord => some (ord, rest)
+      | none =>
+        let romUpper := String.ofList ((BrLaw.Texto.stringToChars w).map maiusculaAscii)
+        match decodificarRomanoCanonico romUpper with
+        | some _ => some (romUpper, rest)
+        | none => none
+    else
+      let romUpper := String.ofList ((BrLaw.Texto.stringToChars w).map maiusculaAscii)
+      match decodificarRomanoCanonico romUpper with
+      | some _ => some (romUpper, rest)
+      | none => none
+  | _ => none
+
+private def consumirDivisaoUnica (chave : String) (aceitaOrdinalLivro : Bool) :
+    List Tok → Option (String × List Tok)
+  | .word w :: rest =>
+    if w == chave then
+      match consumirValorDivisao aceitaOrdinalLivro rest with
+      | some (val, rest1) => some (chave ++ "." ++ val, rest1)
+      | none => none
+    else none
+  | _ => none
+
+private def consumirDispositivoArtigoColisao (permiteAcrescimo : Bool) (ts : List Tok) :
+    Option (String × ChaveNorma × Option Dia × List Tok) :=
+  let ts0 := pularArtigoDefinido ts
+  let stepItem : Option (Option (Nat × Nat) × List Tok) :=
+    match consumirItemColisao ts0 with
+    | some (n, suf, r) =>
+      match consumirPreposicaoColisao permiteAcrescimo (pularVirgula r) with
+      | some r2 => some (some (n, suf), r2)
+      | none => none
+    | none => some (none, ts0)
+  match stepItem with
+  | none => none
+  | some (itemPre, ts1) =>
+    let stepAli : Option (Option (Char × Nat) × List Tok) :=
+      match consumirAlineaColisao ts1 with
+      | some (ch, suf, r) =>
+        match consumirPreposicaoColisao permiteAcrescimo (pularVirgula r) with
+        | some r2 => some (some (ch, suf), r2)
+        | none => none
+      | none => some (none, ts1)
+    match stepAli with
+    | none => none
+    | some (aliPre, ts2) =>
+      let stepInc : Option (Option (String × Nat) × List Tok) :=
+        match consumirIncisoColisao ts2 with
+        | some (rom, suf, r) =>
+          match consumirPreposicaoColisao permiteAcrescimo (pularVirgula r) with
+          | some r2 => some (some (rom, suf), r2)
+          | none => none
+        | none => some (none, ts2)
+      match stepInc with
+      | none => none
+      | some (incPre, ts3) =>
+        let stepCapPar : Option (Bool × Desig × List Tok) :=
+          match consumirCaput ts3 with
+          | some r =>
+            match consumirPreposicaoColisao permiteAcrescimo (pularVirgula r) with
+            | some r2 => some (true, 0, r2)
+            | none => none
+          | none =>
+            match consumirParagrafoColisao ts3 with
+            | some (p, r) =>
+              match consumirPreposicaoColisao permiteAcrescimo (pularVirgula r) with
+              | some r2 => some (false, p, r2)
+              | none => none
+            | none => some (false, 0, ts3)
+        match stepCapPar with
+        | none => none
+        | some (capPre, parPre, ts4) =>
+          match consumirArtigoColisao ts4 with
+          | none => none
+          | some (art, ts5) =>
+            let r0 := pularVirgula ts5
+            let (capFinal, parFinal, r1) :=
+              if capPre || parPre != 0 then (capPre, parPre, r0)
+              else
+                match consumirCaput r0 with
+                | some rCap => (true, 0, pularVirgula rCap)
+                | none =>
+                  match consumirParagrafoColisao r0 with
+                  | some (p2, rPar) => (false, p2, pularVirgula rPar)
+                  | none => (false, 0, r0)
+            let (incFinal, r2) :=
+              match incPre with
+              | some _ => (incPre, r1)
+              | none =>
+                match consumirIncisoColisao r1 with
+                | some (rom, suf, rInc) => (some (rom, suf), pularVirgula rInc)
+                | none => (none, r1)
+            let (aliFinal, r3) :=
+              match aliPre with
+              | some _ => (aliPre, r2)
+              | none =>
+                match consumirAlineaColisao r2 with
+                | some (ch, suf, rAli) => (some (ch, suf), pularVirgula rAli)
+                | none => (none, r2)
+            let (itemFinal, r4) :=
+              match itemPre with
+              | some _ => (itemPre, r3)
+              | none =>
+                match consumirItemColisao r3 with
+                | some (n, suf, rIt) => (some (n, suf), pularVirgula rIt)
+                | none => (none, r3)
+            match consumirPreposicaoColisao permiteAcrescimo r4 with
+            | none => none
+            | some r5 =>
+              match consumirRefLei r5 with
+              | none => none
+              | some (chave, dataEsc, tail) =>
+                let base := "art." ++ formatDesig art
+                let s1 :=
+                  if capFinal then base ++ ":caput"
+                  else if parFinal == 1 then base ++ ":par.unico"
+                  else if parFinal ≥ 100 then base ++ ":par." ++ formatDesig parFinal
+                  else base
+                let s2 :=
+                  match incFinal with
+                  | some (rom, suf) => s1 ++ ":inc." ++ rom ++ sufixoParaStr suf
+                  | none => s1
+                let s3 :=
+                  match aliFinal with
+                  | some (ch, suf) => s2 ++ ":al." ++ String.ofList [ch] ++ sufixoParaStr suf
+                  | none => s2
+                let s4 :=
+                  match itemFinal with
+                  | some (n, suf) => s3 ++ ":item." ++ toString n ++ sufixoParaStr suf
+                  | none => s3
+                some (s4, chave, dataEsc, tail)
+
+private def consumirDispositivoDivisaoColisao (permiteAcrescimo : Bool) (ts : List Tok) :
+    Option (String × ChaveNorma × Option Dia × List Tok) :=
+  let ts0 := pularArtigoDefinido ts
+  let step (chave : String) (aceitaOrd : Bool) (acc : List String) (cur : List Tok) :
+      List String × List Tok :=
+    let cur1 := if acc.isEmpty then cur else pularVirgula cur
+    match consumirDivisaoUnica chave aceitaOrd cur1 with
+    | some (part, rest) => (acc ++ [part], rest)
+    | none => (acc, cur)
+  let (a1, r1) := step "livro" true [] ts0
+  let (a2, r2) := step "titulo" false a1 r1
+  let (a3, r3) := step "capitulo" false a2 r2
+  let (a4, r4) := step "secao" false a3 r3
+  let (a5, r5) := step "subsecao" false a4 r4
+  if a5.isEmpty then none
+  else
+    match consumirPreposicaoColisao permiteAcrescimo (pularVirgula r5) with
+    | none => none
+    | some r6 =>
+      match consumirRefLei r6 with
+      | none => none
+      | some (chave, dataEsc, tail) =>
+        some (String.intercalate ":" a5, chave, dataEsc, tail)
+
+private def consumirDispositivoColisao (permiteAcrescimo : Bool) (ts : List Tok) :
+    Option (String × ChaveNorma × Option Dia × List Tok) :=
+  match consumirDispositivoArtigoColisao permiteAcrescimo ts with
+  | some res => some res
+  | none => consumirDispositivoDivisaoColisao permiteAcrescimo ts
+
+private def fimComSeguinteRedacao : List Tok → Bool
+  | .word "com" :: .word "a" :: .word "seguinte" :: .word w :: [.sym ':'] =>
+    w == "redacao" || w == "alteracao"
+  | _ => false
+
+private def fimClausulaAlteracaoColisao : List Tok → Bool
+  | [.sym '.'] => true
+  | [.sym ':'] => true
+  | ts =>
+    let ts1 := pularVirgula ts
+    if fimComSeguinteRedacao ts1 then true
+    else
+      let ts2 :=
+        match ts1 with
+        | .word "que" :: r => r
+        | r => r
+      fimPassaAVigorar ts2
+
+/-- Decodifica estritamente uma cláusula operativa de alteração ou revogação de dispositivo
+    específico de norma nomeada para `colisao_normativa_simultanea`. Rejeita menções passivas,
+    trechos negados/citados, listas plurais, ruído de OCR em romanos, qualificadores e cláusulas
+    truncadas sem pontuação terminal (`.` ou `:`). -/
+def decodificarClausulaAcaoDispositivo (s : String) : Option ClausulaAcaoDispositivoDecodificada :=
+  let ts0 := tokenizarTexto s
+  match consumirVerboRevogacaoColisao ts0 with
+  | some r1 =>
+    match consumirDispositivoColisao false r1 with
+    | some (disp, chave, dataEsc, tail) =>
+      if fimClausulaOperativa tail then
+        some { operacao := .revoga, alvo := chave, dispositivo := disp, dataEscrita := dataEsc }
+      else none
+    | none => none
+  | none =>
+    match consumirVerboAlteracao ts0 with
+    | some r1 =>
+      match consumirDispositivoColisao false (pularARedacaoDoDa r1) with
+      | some (disp, chave, dataEsc, tail) =>
+        if fimClausulaAlteracaoColisao tail then
+          some { operacao := .altera, alvo := chave, dispositivo := disp, dataEscrita := dataEsc }
+        else none
+      | none => none
+    | none =>
+      match consumirVerboAcrescimoColisao ts0 with
+      | some r1 =>
+        match consumirDispositivoColisao true r1 with
+        | some (disp, chave, dataEsc, tail) =>
+          if fimClausulaAlteracaoColisao tail then
+            some { operacao := .altera, alvo := chave, dispositivo := disp, dataEscrita := dataEsc }
+          else none
+        | none => none
+      | none =>
+        match consumirDispositivoColisao false ts0 with
+        | some (disp, chave, dataEsc, tail) =>
+          if fimPassaAVigorar (pularVirgula tail) then
+            some { operacao := .altera, alvo := chave, dispositivo := disp, dataEscrita := dataEsc }
+          else none
+        | none => none
+
+private def consumirSujeitoVigencia : List Tok → Option (List Tok)
+  | .word "esta" :: rest =>
+    match rest with
+    | .word "lei" :: .word "complementar" :: .word "municipal" :: r => some r
+    | .word "lei" :: .word "complementar" :: r => some r
+    | .word "lei" :: .word "ordinaria" :: r => some r
+    | .word "lei" :: .word "municipal" :: r => some r
+    | .word "lei" :: r => some r
+    | .word "resolucao" :: r => some r
+    | .word "emenda" :: .word "a" :: .word "lei" :: .word "organica" :: .word "municipal" :: r => some r
+    | .word "emenda" :: .word "a" :: .word "lei" :: .word "organica" :: r => some r
+    | .word "emenda" :: r => some r
+    | _ => none
+  | .word "este" :: .word "decreto" :: r => some r
+  | .word "a" :: .word "presente" :: rest =>
+    match rest with
+    | .word "lei" :: .word "complementar" :: .word "municipal" :: r => some r
+    | .word "lei" :: .word "complementar" :: r => some r
+    | .word "lei" :: .word "ordinaria" :: r => some r
+    | .word "lei" :: .word "municipal" :: r => some r
+    | .word "lei" :: r => some r
+    | .word "resolucao" :: r => some r
+    | .word "emenda" :: .word "a" :: .word "lei" :: .word "organica" :: .word "municipal" :: r => some r
+    | .word "emenda" :: .word "a" :: .word "lei" :: .word "organica" :: r => some r
+    | .word "emenda" :: r => some r
+    | _ => none
+  | .word "o" :: .word "presente" :: .word "decreto" :: r => some r
+  | ts => some ts
+
+private def consumirVerboVigencia : List Tok → Option (List Tok)
+  | .word v :: .word "em" :: .word "vigor" :: rest =>
+    if v == "entra" || v == "entrara" then some rest else none
+  | .word v :: rest =>
+    if v == "vigora" || v == "vigorara" then some rest else none
+  | _ => none
+
+private def fimClausulaVigencia : List Tok → Bool
+  | [.sym '.'] => true
+  | ts =>
+    match pularVirgula ts with
+    | .word "revogadas" :: .word "as" :: .word "disposicoes" :: .word "em" :: .word "contrario" :: [.sym '.'] => true
+    | .word "revogada" :: .word "as" :: .word "disposicoes" :: .word "em" :: .word "contrario" :: [.sym '.'] => true
+    | .word "revogando" :: .sym '-' :: .word "se" :: .word "as" :: .word "disposicoes" :: .word "em" :: .word "contrario" :: [.sym '.'] => true
+    | _ => false
+
+private def consumirNaPublicacao : List Tok → Option (List Tok)
+  | .word "na" :: .word "data" :: .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "na" :: .word "data" :: .word "da" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "na" :: .word "data" :: .word "da" :: .word "publicacao" :: rest => some rest
+  | .word "a" :: .word "partir" :: .word "da" :: .word "data" :: .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "a" :: .word "partir" :: .word "da" :: .word "data" :: .word "da" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "a" :: .word "partir" :: .word "da" :: .word "data" :: .word "da" :: .word "publicacao" :: rest => some rest
+  | .word "a" :: .word "partir" :: .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "a" :: .word "partir" :: .word "da" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "a" :: .word "partir" :: .word "da" :: .word "publicacao" :: rest => some rest
+  | .word "no" :: .word "ato" :: .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | _ => none
+
+private def consumirExtensoParentetico (dias : Nat) : List Tok → Option (List Tok)
+  | .sym '(' :: rest =>
+    let rec lerPalavras : List Tok → List String → Option (List String × List Tok)
+      | .sym ')' :: tail, acc => if acc.isEmpty then none else some (acc.reverse, tail)
+      | .word w :: tail, acc => lerPalavras tail (w :: acc)
+      | _, _ => none
+    match lerPalavras rest [] with
+    | some (palavras, tail) =>
+      if BrLaw.Texto.decodificarCardinalSimples palavras == some dias then some tail else none
+    | none => none
+  | ts => some ts
+
+private def consumirCaudaPublicacaoDias : List Tok → Option (List Tok)
+  | .word "a" :: .word "contar" :: rest => consumirCaudaPublicacaoDias rest
+  | .word "contados" :: rest => consumirCaudaPublicacaoDias rest
+  | .word "a" :: .word "partir" :: rest => consumirCaudaPublicacaoDias rest
+  | .word "apos" :: .word "a" :: .word "data" :: .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "apos" :: .word "a" :: .word "data" :: .word "da" :: .word "publicacao" :: rest => some rest
+  | .word "apos" :: .word "a" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "apos" :: .word "a" :: .word "publicacao" :: rest => some rest
+  | .word "apos" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "da" :: .word "data" :: .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "da" :: .word "data" :: .word "da" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "da" :: .word "data" :: .word "da" :: .word "publicacao" :: rest => some rest
+  | .word "de" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "da" :: .word "sua" :: .word "publicacao" :: rest => some rest
+  | .word "da" :: .word "publicacao" :: rest => some rest
+  | _ => none
+
+private def consumirDiasPosPublicacao (ts : List Tok) : Option (Nat × List Tok) :=
+  let ts1 :=
+    match ts with
+    | .word "decorridos" :: r | .word "decorrido" :: r | .word "apos" :: r | .word "em" :: r => r
+    | .word "no" :: .word "prazo" :: .word "de" :: r => r
+    | r => r
+  match ts1 with
+  | .num nStr :: r1 =>
+    match decodificarNatDigitos nStr 1 4 with
+    | some dias =>
+      if dias == 0 || dias > 3650 then none
+      else
+        match consumirExtensoParentetico dias r1 with
+        | none => none
+        | some (.word unid :: r2) =>
+          let unidOk := (dias == 1 && unid == "dia") || (dias > 1 && unid == "dias")
+          if !unidOk then none
+          else
+            let r3 :=
+              match r2 with
+              | .word "corridos" :: r => r
+              | r => r
+            match consumirCaudaPublicacaoDias r3 with
+            | some tail => some (dias, tail)
+            | none => none
+        | some _ => none
+    | none => none
+  | _ => none
+
+private def consumirDataVigenciaExplicita (ts : List Tok) : Option (Dia × List Tok) :=
+  let ts1? :=
+    match ts with
+    | .word "em" :: r => some r
+    | .word "a" :: .word "partir" :: .word "do" :: .word "dia" :: r => some r
+    | .word "a" :: .word "partir" :: .word "de" :: r => some r
+    | .word "no" :: .word "dia" :: r => some r
+    | .word "na" :: .word "data" :: .word "de" :: r => some r
+    | _ => none
+  match ts1? with
+  | none => none
+  | some (.num dStr :: .sym '/' :: .num mStr :: .sym '/' :: .num aStr :: rest) =>
+    match decodificarNatDigitos dStr 1 2, decodificarNatDigitos mStr 1 2, decodificarNatDigitos aStr 4 4 with
+    | some d, some m, some a =>
+      if 1800 ≤ a && a ≤ 2200 && BrLaw.Texto.dataValida d m a then
+        some (a * 10000 + m * 100 + d, rest)
+      else none
+    | _, _, _ => none
+  | some (.num dStr :: r1) =>
+    match pularOrdinal r1 with
+    | .word "de" :: .word mesStr :: .word "de" :: .num aStr :: rest =>
+      match decodificarNatDigitos dStr 1 2, decodificarMesPt mesStr, decodificarNatDigitos aStr 4 4 with
+      | some d, some m, some a =>
+        if 1800 ≤ a && a ≤ 2200 && BrLaw.Texto.dataValida d m a then
+          some (a * 10000 + m * 100 + d, rest)
+        else none
+      | _, _, _ => none
+    | _ => none
+  | _ => none
+
+/-- Decodifica estritamente uma cláusula de vigência para `colisao_normativa_simultanea`.
+    Rejeita `;`, exceções/ressalvas (`salvo`, `exceto`, `retroagindo`, `efeitos`), dias úteis,
+    parentéticos inconsistentes e cláusulas sem ponto final. -/
+def decodificarClausulaVigenciaColisao (s : String) : Option ClausulaVigenciaColisao :=
+  match consumirSujeitoVigencia (tokenizarTexto s) with
+  | none => none
+  | some r1 =>
+    match consumirVerboVigencia r1 with
+    | none => none
+    | some r2 =>
+      match consumirNaPublicacao r2 with
+      | some tail => if fimClausulaVigencia tail then some .naPublicacao else none
+      | none =>
+        match consumirDiasPosPublicacao r2 with
+        | some (dias, tail) => if fimClausulaVigencia tail then some (.diasPosPublicacao dias) else none
+        | none =>
+          match consumirDataVigenciaExplicita r2 with
+          | some (d, tail) => if fimClausulaVigencia tail then some (.dataExplicita d) else none
+          | none => none
+
+/-- Resolve a data efetiva de vigência a partir da cláusula decodificada e do registro de catálogo. -/
+def resolverDataVigenciaColisao (cl : ClausulaVigenciaColisao) (reg : RegistroCatalogo) : Option Dia :=
+  match cl with
+  | .naPublicacao => reg.dataPublicacao
+  | .dataExplicita d => some d
+  | .diasPosPublicacao dias =>
+    match reg.dataPublicacao with
+    | some pub => somarDiasDia pub dias
+    | none => none
+
+private def textoDePartes (ev : FonteTrecho) : Option String :=
+  match ev.partesTexto with
+  | some [] => none
+  | some [s] => some s
+  | some ps => some (ps.foldl (· ++ ·) "")
+  | none => none
+
+private def trechoTextoEstritoPertenceAoRegistro (ev : FonteTrecho) (reg : RegistroCatalogo) : Option String :=
+  if !trechoPertenceAoRegistro ev reg || ev.ponteiroJson != "" || !(ev.inicio < ev.fim) then
+    none
+  else
+    match textoDePartes ev with
+    | none => none
+    | some txt =>
+      if (BrLaw.Texto.stringToChars txt).length == ev.fim - ev.inicio then
+        some txt
+      else
+        none
+
+/-- Verifica `colisao_normativa_simultanea` no modo `mesma_data` diretamente no kernel:
+    duas normas distintas (`catA`, `catB`, distintas entre si e da norma-alvo `catAlvo`), cada
+    uma com cláusula operativa sobre o mesmo dispositivo canônico da mesma norma-alvo (com ao
+    menos uma alteração) e cláusula de vigência cujo cálculo calendárico/publicação resulta na
+    mesma data efetiva `dataVigenciaEsperada`. Não pressupõe nem certifica ausência global de
+    revogação mútua (`revogaOutra`). -/
+def checkColisaoMesmaData
+    (evAcaoA evVigA : FonteTrecho) (catA : EvidenciaCatalogo)
+    (evAcaoB evVigB : FonteTrecho) (catB : EvidenciaCatalogo)
+    (catAlvo : EvidenciaCatalogo)
+    (opAEsperada opBEsperada : BrLaw.Regras.OpNormativa)
+    (dispositivoEsperado : String)
+    (dataVigenciaEsperada : Dia) : Bool :=
+  if dispositivoEsperado.isEmpty || dataVigenciaEsperada == 0 then false
+  else
+    match decodificarRegistroCatalogo catA,
+          decodificarRegistroCatalogo catB,
+          decodificarRegistroCatalogo catAlvo with
+    | some regA, some regB, some regAlvo =>
+      if regA.urn == regB.urn || regA.sourceId == regB.sourceId ||
+         regA.urn == regAlvo.urn || regA.sourceId == regAlvo.sourceId ||
+         regB.urn == regAlvo.urn || regB.sourceId == regAlvo.sourceId then
+        false
+      else if !mesmoTexto evAcaoA evVigA || !mesmoTexto evAcaoB evVigB then
+        false
+      else if !(evAcaoA.fim ≤ evVigA.inicio || evVigA.fim ≤ evAcaoA.inicio) ||
+              !(evAcaoB.fim ≤ evVigB.inicio || evVigB.fim ≤ evAcaoB.inicio) then
+        false
+      else
+        match trechoTextoEstritoPertenceAoRegistro evAcaoA regA,
+              trechoTextoEstritoPertenceAoRegistro evVigA regA,
+              trechoTextoEstritoPertenceAoRegistro evAcaoB regB,
+              trechoTextoEstritoPertenceAoRegistro evVigB regB with
+        | some txtAcaoA, some txtVigA, some txtAcaoB, some txtVigB =>
+          match decodificarClausulaAcaoDispositivo txtAcaoA,
+                decodificarClausulaVigenciaColisao txtVigA,
+                decodificarClausulaAcaoDispositivo txtAcaoB,
+                decodificarClausulaVigenciaColisao txtVigB with
+          | some clA, some vigA, some clB, some vigB =>
+            if clA.operacao != opAEsperada || clB.operacao != opBEsperada then false
+            else if clA.alvo != regAlvo.chave || clB.alvo != regAlvo.chave then false
+            else if !dataEscritaConfereComCatalogo clA.dataEscrita regAlvo ||
+                    !dataEscritaConfereComCatalogo clB.dataEscrita regAlvo then false
+            else if clA.dispositivo != dispositivoEsperado || clB.dispositivo != dispositivoEsperado then false
+            else
+              match resolverDataVigenciaColisao vigA regA, resolverDataVigenciaColisao vigB regB with
+              | some dA, some dB =>
+                if dA != dataVigenciaEsperada || dB != dataVigenciaEsperada then false
+                else
+                  let acaoA : BrLaw.Regras.AcaoDispositivo := {
+                    normaId := regA.sourceId
+                    dataVigencia := dA
+                    alvoId := regAlvo.sourceId
+                    dispositivo := clA.dispositivo
+                    op := clA.operacao
+                    revogaOutra := false
+                  }
+                  let acaoB : BrLaw.Regras.AcaoDispositivo := {
+                    normaId := regB.sourceId
+                    dataVigencia := dB
+                    alvoId := regAlvo.sourceId
+                    dispositivo := clB.dispositivo
+                    op := clB.operacao
+                    revogaOutra := false
+                  }
+                  BrLaw.Regras.coatuacaoMesmaData acaoA acaoB
+              | _, _ => false
+          | _, _, _, _ => false
+        | _, _, _, _ => false
+    | _, _, _ => false
+
+def ColisaoMesmaDataConfere
+    (evAcaoA evVigA : FonteTrecho) (catA : EvidenciaCatalogo)
+    (evAcaoB evVigB : FonteTrecho) (catB : EvidenciaCatalogo)
+    (catAlvo : EvidenciaCatalogo)
+    (opAEsperada opBEsperada : BrLaw.Regras.OpNormativa)
+    (dispositivoEsperado : String)
+    (dataVigenciaEsperada : Dia) : Prop :=
+  checkColisaoMesmaData evAcaoA evVigA catA evAcaoB evVigB catB catAlvo
+    opAEsperada opBEsperada dispositivoEsperado dataVigenciaEsperada = true
+
+instance (evAcaoA evVigA : FonteTrecho) (catA : EvidenciaCatalogo)
+    (evAcaoB evVigB : FonteTrecho) (catB : EvidenciaCatalogo)
+    (catAlvo : EvidenciaCatalogo)
+    (opAEsperada opBEsperada : BrLaw.Regras.OpNormativa)
+    (dispositivoEsperado : String)
+    (dataVigenciaEsperada : Dia) :
+    Decidable (ColisaoMesmaDataConfere evAcaoA evVigA catA evAcaoB evVigB catB catAlvo
+      opAEsperada opBEsperada dispositivoEsperado dataVigenciaEsperada) :=
+  inferInstanceAs (Decidable (_ = true))
+
+/-- Verifica `colisao_normativa_simultanea` no modo `mesmo_ato` diretamente no kernel:
+    dois trechos não sobrepostos do mesmo ato (`catOrigem`, distinto da norma-alvo `catAlvo`)
+    em que um altera e o outro revoga o mesmo dispositivo canônico da mesma norma-alvo. -/
+def checkAutocontradicaoMesmoAto
+    (evAltera evRevoga : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (dispositivoEsperado : String) : Bool :=
+  if dispositivoEsperado.isEmpty then false
+  else
+    match decodificarRegistroCatalogo catOrigem,
+          decodificarRegistroCatalogo catAlvo with
+    | some regOrig, some regAlvo =>
+      if regOrig.urn == regAlvo.urn || regOrig.sourceId == regAlvo.sourceId then false
+      else if !mesmoTexto evAltera evRevoga then false
+      else if !(evAltera.fim ≤ evRevoga.inicio || evRevoga.fim ≤ evAltera.inicio) then false
+      else
+        match trechoTextoEstritoPertenceAoRegistro evAltera regOrig,
+              trechoTextoEstritoPertenceAoRegistro evRevoga regOrig with
+        | some txtAltera, some txtRevoga =>
+          match decodificarClausulaAcaoDispositivo txtAltera,
+                decodificarClausulaAcaoDispositivo txtRevoga with
+          | some clAlt, some clRev =>
+            if clAlt.operacao != .altera || clRev.operacao != .revoga then false
+            else if clAlt.alvo != regAlvo.chave || clRev.alvo != regAlvo.chave then false
+            else if !dataEscritaConfereComCatalogo clAlt.dataEscrita regAlvo ||
+                    !dataEscritaConfereComCatalogo clRev.dataEscrita regAlvo then false
+            else if clAlt.dispositivo != dispositivoEsperado || clRev.dispositivo != dispositivoEsperado then false
+            else
+              let acaoAlt : BrLaw.Regras.AcaoDispositivo := {
+                normaId := regOrig.sourceId
+                dataVigencia := 0
+                alvoId := regAlvo.sourceId
+                dispositivo := clAlt.dispositivo
+                op := clAlt.operacao
+                revogaOutra := false
+              }
+              let acaoRev : BrLaw.Regras.AcaoDispositivo := {
+                normaId := regOrig.sourceId
+                dataVigencia := 0
+                alvoId := regAlvo.sourceId
+                dispositivo := clRev.dispositivo
+                op := clRev.operacao
+                revogaOutra := false
+              }
+              BrLaw.Regras.autocontradicaoMesmoAto acaoAlt acaoRev
+          | _, _ => false
+        | _, _ => false
+    | _, _ => false
+
+def AutocontradicaoMesmoAtoConfere
+    (evAltera evRevoga : FonteTrecho)
+    (catOrigem catAlvo : EvidenciaCatalogo)
+    (dispositivoEsperado : String) : Prop :=
+  checkAutocontradicaoMesmoAto evAltera evRevoga catOrigem catAlvo dispositivoEsperado = true
+
+instance (evAltera evRevoga : FonteTrecho) (catOrigem catAlvo : EvidenciaCatalogo)
+    (dispositivoEsperado : String) :
+    Decidable (AutocontradicaoMesmoAtoConfere evAltera evRevoga catOrigem catAlvo dispositivoEsperado) :=
+  inferInstanceAs (Decidable (_ = true))
+
 end BrLaw.Evidencia

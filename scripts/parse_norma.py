@@ -1018,6 +1018,7 @@ class ParsedAcaoDispositivo:
     paragrafo: int = 0
     snippet: str = ""
     span: TextSpan | None = None
+    clausula_inicio_provado: bool = False
 
 
 @dataclass
@@ -1107,6 +1108,7 @@ class ParsedNorma:
     vigencia_data: str | None = None
     vigencia_dias: int | None = None
     vigencia_span: TextSpan | None = None
+    vigencia_inicio_provado: bool = False
     comandos_alteradores_divergentes: list[ParsedComandoAlteradorDivergente] = field(
         default_factory=list
     )
@@ -2015,6 +2017,7 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
         parsed.vigencia_data,
         parsed.vigencia_dias,
         parsed.vigencia_span,
+        parsed.vigencia_inicio_provado,
     ) = _extract_vigencia_clause(body_text, text, line_starts, enacting_start)
 
     # 7. Generic repeal clause ("revogam-se as disposições em contrário")
