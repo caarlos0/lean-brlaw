@@ -183,3 +183,16 @@ import BrLaw.Achados.Mcr_salto_numeracao_inciso1111
 import BrLaw.Achados.Mcr_salto_numeracao_paragrafo
 import BrLaw.Achados.Mcr_vigencia_anterior_sancao
 import BrLaw.Achados.Mcr_vinculacao_salario_minimo
+import BrLaw.Achados.SthRoot
+import BrLaw.Achados.Sth_anterioridade_e_irretroatividade_tributaria
+import BrLaw.Achados.Sth_clausula_revogacao_generica
+import BrLaw.Achados.Sth_inciso_duplicado
+import BrLaw.Achados.Sth_numeral_extenso_divergente
+import BrLaw.Achados.Sth_palavra_repetida
+import BrLaw.Achados.Sth_paragrafo_duplicado
+import BrLaw.Achados.Sth_paragrafo_unico_com_numerado0
+import BrLaw.Achados.Sth_paragrafo_unico_com_numerado11100
+import BrLaw.Achados.Sth_paragrafo_unico_com_numerado11101
+import BrLaw.Achados.Sth_paragrafo_unico_numerado
+import BrLaw.Achados.Sth_publicacao_anterior_sancao
+import BrLaw.Achados.Sth_remissao_norma_revogada

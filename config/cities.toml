@@ -191,6 +191,80 @@ captured_at = "2026-12-12"
 prefeitura = "https://www.guaira.pr.gov.br/municipio/governomunicipal"
 historia_municipal = "https://www.guaira.pr.gov.br/municipio/historiamunicipal"
 
+[cities.sth]
+status = "active"
+name = "Santa Helena"
+uf = "PR"
+ibge = 4123501
+source_label = "SAPL"
+source_url = "https://sapl.santahelena.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [1, 4, 5, 3]
+default_act_type_id = 4
+organic_law_source_id = 707
+organic_law_amendment_ids = []
+hostname = "sth.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Santa Helena"
+site_description = "Pesquise as leis públicas da Câmara Municipal de Santa Helena (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "santa", "helena"]
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "O SAPL de Santa Helena publica atualmente a 15ª Legislatura (2025–2028) e normas legislativas a partir de 1999; os intervalos quadrienais da 8ª à 14ª Legislatura seguem o calendário municipal fixo a partir da 15ª.",
+    "2018-06-08: a Câmara Municipal cassou o mandato de Airton Antonio Copatti (6x3) e o vice-prefeito Evandro Miguel Grade (Zado) assinou o termo de posse no mesmo dia; o intervalo anterior encerra em 2018-06-07 para evitar sobreposição.",
+    "Substituições breves em licenças e férias (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 8, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 9, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 10, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 11, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 12, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 13, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 14, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 15, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Silom Schimidt", data_inicio = "1997-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["tse_hub", "ric_silom"] },
+    { nome = "Giovani Maffini", data_inicio = "2005-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["tse_hub", "tce_pr_2025"] },
+    { nome = "Rita Maria Schimidt", data_inicio = "2009-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["tce_pr_2025", "tse_hub"] },
+    { nome = "Jucerlei Sotoriva", data_inicio = "2013-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["tce_pr_2025", "uol_2012", "tse_hub"] },
+    { nome = "Airton Antonio Copatti", data_inicio = "2017-01-01", data_fim = "2018-06-07", tipo = "eleito", fontes = ["tse_hub", "g1_cassacao_2018"] },
+    { nome = "Evandro Miguel Grade", data_inicio = "2018-06-08", data_fim = "2020-12-31", tipo = "vice_efetivado", fontes = ["g1_cassacao_2018", "opresente_posse_2018", "tce_pr_2025"] },
+    { nome = "Evandro Miguel Grade", data_inicio = "2021-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["g1_posse_2021", "tse_hub", "tce_pr_2025"] },
+    { nome = "Clademar João Maraskin", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeito_atual", "tse_hub"] },
+]
+date_overrides = []
+
+[cities.sth.sapl]
+base_url = "https://sapl.santahelena.pr.leg.br"
+estado = "Paraná"
+municipio = "Santa Helena"
+esfera = "M"
+delay_seconds = 0.2
+tipo_sigla_aliases = { LEI = "LO" }
+
+[cities.sth.legislature_source]
+name = "SAPL Câmara Municipal de Santa Helena"
+url = "https://sapl.santahelena.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
+captured_at = "2026-12-12"
+
+[cities.sth.mayor_source]
+name = "Prefeitura de Santa Helena / Dados oficiais do TSE e TCE-PR"
+url = "https://santahelena.atende.net/cidadao/pagina/prefeito-municipal"
+captured_at = "2026-12-12"
+
+[cities.sth.prefeito_sources]
+prefeito_atual = "https://santahelena.atende.net/cidadao/pagina/prefeito-municipal"
+tce_pr_2025 = "https://viajuris.tce.pr.gov.br/Arquivos/2025/4/000197460.pdf"
+tse_hub = "https://hubpolitico.com.br/local/pr/santa-helena/eleicoes"
+uol_2012 = "https://placar.eleicoes.uol.com.br/2012/1turno/pr/santa-helena"
+ric_silom = "https://ric.com.br/politica/ex-prefeito-de-santa-helena-e-encontrado-morto-no-quintal-de-casa/"
+g1_cassacao_2018 = "https://g1.globo.com/pr/oeste-sudoeste/noticia/camara-de-vereadores-cassa-mandato-do-prefeito-de-santa-helena.ghtml"
+opresente_posse_2018 = "https://www.opresente.com.br/politica/zado-toma-posse-como-prefeito-e-pede-voto-de-confianca-da-populacao/"
+g1_posse_2021 = "https://g1.globo.com/pr/oeste-sudoeste/noticia/2021/01/01/prefeito-e-vereadores-de-santa-helena-tomam-posse-veja-lista-de-eleitos.ghtml"
+
 [cities.mer]
 status = "planned"
 name = "Mercedes"

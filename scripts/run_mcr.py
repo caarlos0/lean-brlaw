@@ -33,6 +33,7 @@ from scripts.city_config import (
     select_city,
 )
 from scripts.extract_text import (
+    ExtractionProvenance,
     extract_pdf_text_with_provenance,
     has_pending_ocr_retry,
     is_complete_ocr_result,
@@ -55,6 +56,8 @@ from scripts.quorum import (
 from scripts.sources.sapl import (
     NormaMeta,
     download_pdf,
+    fetch_texto_articulado_norma_ids,
+    fetch_texto_articulado_text,
     fetch_votacoes_materias,
     iter_normas,
     load_catalog,
@@ -95,10 +98,35 @@ def _process_one(
     verified_legal_values: list[str] | None = None,
     report_out: list[dict[str, object]] | None = None,
     report_lock: threading.Lock | None = None,
+    ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
 ) -> tuple[str, str | None, str]:
     pdf_path = pdf_dir / f"{meta.source_id}.pdf"
     txt_path = txt_dir / f"{meta.source_id}.txt"
     no_text_path = txt_dir / f"{meta.source_id}.notext"
+
+    def _try_ta_fallback() -> tuple[str, str, str] | None:
+        if dry_run or ta_fetcher is None:
+            return None
+        ta_text = ta_fetcher(meta)
+        if not ta_text or is_placeholder_text(ta_text):
+            return None
+        write_text_atomic(txt_path, ta_text)
+        write_provenance(
+            txt_path,
+            ExtractionProvenance(
+                source_pdf_sha256=None,
+                method="sapl_ta",
+                engine="sapl_texto_articulado",
+                engine_version=None,
+                settings={"url": f"{meta.url_norma.rstrip('/')}/ta"}
+                if meta.url_norma
+                else {},
+                text_sha256=hashlib.sha256(ta_text.encode("utf-8")).hexdigest(),
+            ),
+        )
+        if no_text_path.exists():
+            no_text_path.unlink()
+        return meta.urn, ta_text, "sapl_ta"
 
     def _record_report(entry: dict[str, object]) -> None:
         if report_out is None:
@@ -203,9 +231,15 @@ def _process_one(
         download_pdf(meta.url_pdf, pdf_path, delay_seconds=0.1)
 
     if not pdf_path.exists():
+        ta_res = _try_ta_fallback()
+        if ta_res is not None:
+            return ta_res
         return meta.urn, None, "no_pdf"
 
     if no_text_path.exists() and not ocr:
+        ta_res = _try_ta_fallback()
+        if ta_res is not None:
+            return ta_res
         return meta.urn, None, "cached_none"
 
     result = extract_pdf_text_with_provenance(
@@ -223,6 +257,10 @@ def _process_one(
 
     engine_errors = ocr_engine_errors(result.provenance)
     if engine_errors:
+        if not (result.text and result.method in {"pdftotext", "pypdf"}):
+            ta_res = _try_ta_fallback()
+            if ta_res is not None:
+                return ta_res
         _record_report(
             {
                 "source_id": meta.source_id,
@@ -256,6 +294,10 @@ def _process_one(
             no_text_path.unlink()
         return meta.urn, result.text, result.method
 
+    ta_res = _try_ta_fallback()
+    if ta_res is not None:
+        return ta_res
+
     if not dry_run:
         no_text_path.parent.mkdir(parents=True, exist_ok=True)
         no_text_path.write_text("", encoding="utf-8")
@@ -282,12 +324,14 @@ def extract_corpus_texts(
     allow_eng_fallback: bool = False,
     verified_legal_values: list[str] | None = None,
     report_out: list[dict[str, object]] | None = None,
+    ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
 ) -> tuple[dict[str, ParsedNorma], set[int], dict[str, int | bool]]:
     parsed_by_urn: dict[str, ParsedNorma] = {}
     counts: dict[str, int | bool] = {
         "cached": 0,
         "pdftotext": 0,
         "pypdf": 0,
+        "sapl_ta": 0,
         "ocr": 0,
         "reocr": 0,
         "reocr_rejected": 0,
@@ -334,6 +378,7 @@ def extract_corpus_texts(
                 if (report_out is not None and (dry_run or use_ocr or meta_reocr))
                 else None,
                 report_lock=report_lock,
+                ta_fetcher=ta_fetcher,
             )
             future_to_meta[fut] = meta
         done = 0
@@ -692,6 +737,30 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         f"[2/4] Downloading PDFs and extracting text (workers={args.workers}, ocr={use_ocr})...",
         flush=True,
     )
+    ta_fetcher: Callable[[NormaMeta], str | None] | None = None
+    if not args.dry_run and not args.skip_download:
+        missing_txt = any(
+            not (txt_dir / f"{m.source_id}.txt").exists() for m in work_catalog
+        )
+        if missing_txt:
+            ta_norma_ids = fetch_texto_articulado_norma_ids(city.sapl)
+            if ta_norma_ids:
+                print(
+                    f"      SAPL TextoArticulado available for {len(ta_norma_ids)} norms",
+                    flush=True,
+                )
+
+                def _fetch_ta(meta: NormaMeta) -> str | None:
+                    if meta.source_id not in ta_norma_ids:
+                        return None
+                    return fetch_texto_articulado_text(
+                        city.sapl.base_url,
+                        meta.source_id,
+                        delay_seconds=0.05,
+                    )
+
+                ta_fetcher = _fetch_ta
+
     report_entries: list[dict[str, object]] = []
     parsed_by_urn, usable_text_source_ids, counts = extract_corpus_texts(
         work_catalog,
@@ -712,6 +781,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         allow_eng_fallback=args.allow_eng_fallback,
         verified_legal_values=args.verified_field,
         report_out=report_entries,
+        ta_fetcher=ta_fetcher,
     )
 
     if args.dry_run:
