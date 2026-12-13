@@ -1,10 +1,37 @@
 {
-  "total_ranges": 0,
-  "ordered_ranges": 0,
+  "total_ranges": 1,
+  "ordered_ranges": 1,
   "inverted_ranges": 0,
   "checked_pairs": 0,
   "compatible_pairs": 0,
   "incompatible_pairs": 0,
-  "ranges": [],
+  "ranges": [
+    {
+      "urn": "urn:lex:br;parana;guaira:municipal:lei:2023-04-27;2279",
+      "norma": "LO 2279/2023",
+      "url": "https://sapl.guaira.pr.leg.br/norma/37",
+      "artigo": 11000,
+      "paragrafo": 0,
+      "inciso": 0,
+      "min_value": 600000,
+      "max_value": 6000000000,
+      "unit": "BRL",
+      "raw_min": "R$ 6.000,00",
+      "raw_max": "R$ 60.000.000,00",
+      "raw_range": "multa será calculada entre R$ 6.000,00 (seis mil reais) e R$ 60.000.000,00 (sessenta milhões de reais)",
+      "clause_start": 40903,
+      "clause_end": 41153,
+      "range_start": 41049,
+      "range_end": 41151,
+      "start_line": 370,
+      "end_line": 370,
+      "offense_key": null,
+      "liable_party": "pessoa_juridica",
+      "qualifiers": [],
+      "operative": true,
+      "ordered": true,
+      "snippet": "aturamento bruto da pessoa jurídica no ano anterior ao da instauração do PAR, a multa será calculada entre R$ 6.000,00 (seis mil reais) e R$ 60.000.000,00 (sessenta milhões de reais). § 2º Em qualquer hipótese, o valor final da multa não poderá exceder a 3 (três"
+    }
+  ],
   "pairs": []
 }

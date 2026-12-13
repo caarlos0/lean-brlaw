@@ -19,18 +19,18 @@
       "raw_min": "3",
       "raw_max": "36 Valores de Referência",
       "raw_range": "Multa, que pode variar de 3 a 36 Valores de Referência",
-      "clause_start": 9903,
-      "clause_end": 10057,
-      "range_start": 9908,
-      "range_end": 9962,
-      "start_line": 287,
-      "end_line": 287,
+      "clause_start": 10663,
+      "clause_end": 10819,
+      "range_start": 10673,
+      "range_end": 10727,
+      "start_line": 264,
+      "end_line": 264,
       "offense_key": null,
       "liable_party": null,
       "qualifiers": [],
       "operative": true,
       "ordered": true,
-      "snippet": "@mercedes.pr.gov.br – CNPJ 95.719.373/0001-23 www.mercedes.pr.gov.br II - Multa, que pode variar de 3 a 36 Valores de Referência (VR) do Município, vigentes na data da infração, nos casos não compreendidos n"
+      "snippet": "ercedes Estado do Paraná II - Multa, que pode variar de 3 a 36 Valores de Referência (VR) do Município, vigentes na data da infração, nos casos não compreendidos no"
     }
   ],
   "pairs": []
