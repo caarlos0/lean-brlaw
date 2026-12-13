@@ -33,6 +33,12 @@ RE_ARTIGO_REF_LINE = re.compile(
     r"^\s*Art(?:igo)?\.?\s*\d+[º°o]?\s*,\s*(?:Par\.?|§|inciso|al[íi]nea)(?=\s|\d|$)",
     re.IGNORECASE,
 )
+# Wrapped inline citation continuing after a preposition, e.g. "prevista no\nArt. 37, X, da Constituição Federal"
+RE_ARTIGO_WRAPPED_CITATION = re.compile(
+    r"^\s*Art(?:igo)?\.?\s*\d+[º°o]?\s*,\s*(?:[IVXLCDM]+\s*,\s*)?"
+    r"(?:da\s+Constitui[çc][ãa]o|d[ao]\s+Lei|desta\s+Lei)\b",
+    re.IGNORECASE,
+)
 # Enacting / closing formulas; appearing 2+ times indicates a double-scanned or dual-copy PDF
 RE_ENACTING_FORMULA = re.compile(
     r"\b(?:sanciono|promulg[ao])\s+as?\s+seguintes?\s+(?:projeto\s+de\s+)?(?:l[ei][it]|emendas?|resolu)\b",
@@ -82,6 +88,10 @@ RE_CONSOLIDATED_HISTORY = re.compile(
 # Paragraph heading at line start: "§ 1º", "§ 2º-A", "§ 1º - A", "Parágrafo único."
 RE_PARAGRAFO_HEAD = re.compile(
     r"(?im)^\s*(?:(Par[áa]grafo\s+[úu]nico)|§\s*(\d{1,3})(?:\s*[º°o])?(?:[ \t]*-[ \t]*([A-Z])(?![A-Za-zÀ-ÖØ-öø-ÿ]))?)\b"
+)
+# Narrow feminine ordinal paragraph heading ("§ 2ª A ...") matching Lean/Python strict decoder
+RE_PARAGRAFO_HEAD_FEM = re.compile(
+    r"(?m)^[ \t]*§[ \t]*(\d{1,3})ª(?:-([A-Z])(?![A-Za-zÀ-ÖØ-öø-ÿ]))?(?=[ \t]+[A-Z])"
 )
 RE_BAD_PAR_HEAD = re.compile(r"(?m)^\s*§\s*[a-zA-Z]\b")
 
@@ -1427,7 +1437,25 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
         or len(RE_VIGOR_CLAUSE.findall(articles_text)) >= 2
         or len(re.findall(r"seguinte\s+LEI\s*:", articles_text)) >= 2
     )
-    matches = list(RE_ARTIGO_HEAD.finditer(articles_text))
+    raw_matches = list(RE_ARTIGO_HEAD.finditer(articles_text))
+    matches: list[re.Match[str]] = []
+    for m in raw_matches:
+        art_head_start = m.start()
+        while art_head_start < m.end() and articles_text[art_head_start].isspace():
+            art_head_start += 1
+        line_start = articles_text.rfind("\n", 0, art_head_start) + 1
+        line_end = articles_text.find("\n", art_head_start)
+        full_line = articles_text[
+            line_start : (line_end if line_end != -1 else len(articles_text))
+        ]
+        if RE_ARTIGO_REF_LINE.match(full_line):
+            continue
+        prev_line = articles_text[max(0, line_start - 40) : line_start].rstrip()
+        if RE_ARTIGO_WRAPPED_CITATION.match(full_line) and re.search(
+            r"\b(?:do|da|no|na|ao|pelo|pela)\s*$", prev_line, re.IGNORECASE
+        ):
+            continue
+        matches.append(m)
     seen_artigos: dict[int, ParsedArtigo] = {}
     enacting_spans: list[tuple[int, int]] = []
     in_plural_amend = False
@@ -1438,12 +1466,6 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
             art_head_start += 1
         # Skip if preceded by an opening quote on the same line (amended text block)
         line_start = articles_text.rfind("\n", 0, art_head_start) + 1
-        line_end = articles_text.find("\n", art_head_start)
-        full_line = articles_text[
-            line_start : (line_end if line_end != -1 else len(articles_text))
-        ]
-        if RE_ARTIGO_REF_LINE.match(full_line):
-            continue
         prefix = articles_text[line_start:art_head_start]
         if '"' in prefix or "“" in prefix:
             continue
@@ -1492,8 +1514,13 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
         # Scan child headings in document order while resetting child scopes on parent transitions
         head_len = m.end() - m.start()
         raw_child_events: list[tuple[int, str, re.Match[str]]] = []
+        par_starts: set[int] = set()
         for pm in RE_PARAGRAFO_HEAD.finditer(own_body, head_len):
+            par_starts.add(pm.start())
             raw_child_events.append((pm.start(), "paragrafo", pm))
+        for pm in RE_PARAGRAFO_HEAD_FEM.finditer(own_body, head_len):
+            if pm.start() not in par_starts:
+                raw_child_events.append((pm.start(), "paragrafo_fem", pm))
         for bm in RE_BAD_PAR_HEAD.finditer(own_body, head_len):
             raw_child_events.append((bm.start(), "bad_paragrafo", bm))
         for im in RE_INCISO_HEAD.finditer(own_body, head_len):
@@ -1504,11 +1531,17 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
 
         child_events: list[tuple[int, str, re.Match[str]]] = []
         for ev_start, ev_kind, cm in raw_child_events:
-            is_par = ev_kind in ("paragrafo", "bad_paragrafo")
+            is_par = ev_kind in ("paragrafo", "paragrafo_fem", "bad_paragrafo")
             if _is_wrapped_child_heading(own_body, ev_start, is_paragraph=is_par):
                 continue
             if ev_kind == "paragrafo" and cm.group(1):
                 p_after = own_body[cm.end() : cm.end() + 16].lstrip()
+                if re.match(r"^(?:d[oa]s?|dest[ea]s?)\b", p_after, re.IGNORECASE):
+                    continue
+            if ev_kind == "paragrafo_fem":
+                if int(cm.group(1)) == 0:
+                    continue
+                p_after = own_body[cm.end() : cm.end() + 24].lstrip(" \t")
                 if re.match(r"^(?:d[oa]s?|dest[ea]s?)\b", p_after, re.IGNORECASE):
                     continue
             child_events.append((ev_start, ev_kind, cm))
@@ -1592,8 +1625,10 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
                 current_inc = None
                 continue
 
-            if ev_kind == "paragrafo":
-                if cm.group(1):
+            if ev_kind in ("paragrafo", "paragrafo_fem"):
+                if ev_kind == "paragrafo_fem":
+                    pdesig = encode_paragrafo(int(cm.group(1)), cm.group(2))
+                elif cm.group(1):
                     pdesig = encode_paragrafo(unico=True)
                 else:
                     pdesig = encode_paragrafo(int(cm.group(2)), cm.group(3))

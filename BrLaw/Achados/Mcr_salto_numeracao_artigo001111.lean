@@ -26,8 +26,4 @@ theorem salto_art_b4352ce22a20484b : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_b4352ce22a20484b_fim (by decide +kernel)
 
--- LO 5346/2022 | nao_verificada | Salto na numeração de artigos: Art. 10 seguido de Art. 12
-def salto_art_bb0459fe4bffd51c_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-06-06;5346", sourceId := 10642, snapshot := "txt/10642.txt", sha256 := "8f86390d72cb6d4f4de9de4285ece05643075ed8e334b087a0715f4ddfd5dd77", trechoExato := "Art. 10. O descumprimento de quaisquer das normas insertas nesta Lei impli-", inicio := 9423, fim := 9498, linhaInicio := 151, linhaFim := 151, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-06-06;5346", sourceId := 10642, snapshot := "txt/10642.txt", sha256 := "8f86390d72cb6d4f4de9de4285ece05643075ed8e334b087a0715f4ddfd5dd77", trechoExato := "Art. 12. Revogam-se as disposições em contrário, em especial a Lei Municipal", inicio := 13380, fim := 13456, linhaInicio := 216, linhaFim := 216, ponteiroJson := "" }]
-theorem salto_art_bb0459fe4bffd51c : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_bb0459fe4bffd51c_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1300]).contains (1000, 1200) = true) := by decide +kernel
-
 end BrLaw.Achados.Mcr

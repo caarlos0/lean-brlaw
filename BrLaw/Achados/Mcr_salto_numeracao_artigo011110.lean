@@ -35,8 +35,4 @@ theorem salto_art_81b80beae0b25c2f : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_81b80beae0b25c2f_fim (by decide +kernel)
 
--- LO 5186/2020 | nao_verificada | Salto na numeração de artigos: Art. 2 seguido de Art. 4
-def salto_art_a498a83aa1760abd_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2020-07-21;5186", sourceId := 10077, snapshot := "txt/10077.txt", sha256 := "3b948e00de55299780b0e34fbb3f79e750540521d3d5da68741bdd5998c61f39", trechoExato := "Art. 2º Durante o acesso à base de dados deverão constar, para fins de", inicio := 662, fim := 732, linhaInicio := 22, linhaFim := 22, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2020-07-21;5186", sourceId := 10077, snapshot := "txt/10077.txt", sha256 := "3b948e00de55299780b0e34fbb3f79e750540521d3d5da68741bdd5998c61f39", trechoExato := "Art. 4º Esta Lei entra em vigor na data da sua publicação.", inicio := 1529, fim := 1587, linhaInicio := 49, linhaFim := 49, ponteiroJson := "" }]
-theorem salto_art_a498a83aa1760abd : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_a498a83aa1760abd_evidencias ((BrLaw.saltos [100, 200, 400]).contains (200, 400) = true) := by decide +kernel
-
 end BrLaw.Achados.Mcr

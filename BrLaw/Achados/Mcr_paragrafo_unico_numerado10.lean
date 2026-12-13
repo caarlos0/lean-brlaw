@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5523/2024 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_01735d75c1a71268_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2024-06-04;5523", sourceId := 11197, snapshot := "txt/11197.txt", sha256 := "5e8f33f66d07faab4b75256d2ecbe336622fa3f4e5469dc0fafd04ebf63d635d", trechoExato := "§ 1° Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 22227, fim := 22294, linhaInicio := 387, linhaFim := 387, ponteiroJson := "" }]
-theorem par_isolado_01735d75c1a71268 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_01735d75c1a71268_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LO 5023/2018 | verificada_no_kernel | Art. 87 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_018cf8c7e4ea2314_c0 : String := "Art. 87. Apresentadas as alegações finais, a Comissão de Processo\nDisciplinar elaborará relatório descrevendo suas conclusões, devendo, necessariamente,\n"
 private def par_isolado_018cf8c7e4ea2314_c1 : String := "opinar pela absolvição ou pela aplicação das sanções elencadas no art. 71, I, II e III,\ndesta Lei.\n§ 1° O relatório final será encaminhado ao Presidente do Conselho\n"
@@ -55,10 +51,6 @@ theorem par_isolado_6f5237bb007657f1 : BrLaw.Evidencia.ParagrafoUnicoNumeradoCon
   exact BrLaw.Evidencia.paragrafoUnicoNumeradoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 par_isolado_6f5237bb007657f1_fim (by decide +kernel)
-
--- LO 5132/2019 | nao_verificada | Art. 33 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_8dbfb51009698332_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-07-09;5132", sourceId := 9829, snapshot := "txt/9829.txt", sha256 := "b5122490e5f364d1d041069c80e06ed0b41a66ea89460908e3092d7829a608cc", trechoExato := "§ 1º Exclui-se das exigências estabelecidas neste artigo, a despesa", inicio := 22413, fim := 22480, linhaInicio := 400, linhaFim := 400, ponteiroJson := "" }]
-theorem par_isolado_8dbfb51009698332 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_8dbfb51009698332_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
 -- LO 5423/2023 | verificada_no_kernel | Art. 1 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_91e1f0e89d2ba77c_c0 : String := "Art. 1° Fica instituído o \"REFIS 2023\" - Programa de Arrecadação de Créditos\nTributários e Não Tributários de competência do Município de Marechal Cândido Rondon, com\n"

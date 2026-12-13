@@ -35,10 +35,6 @@ theorem salto_art_16e73840e607a034 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_16e73840e607a034_fim (by decide +kernel)
 
--- LO 5051/2018 | nao_verificada | Salto na numeração de artigos: Art. 1 seguido de Art. 4
-def salto_art_c4d97fd50fa30ac0_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-05-22;5051", sourceId := 9448, snapshot := "txt/9448.txt", sha256 := "c5e9b74e8c29a07a14143cc2937f5bc1bc872d8121b0fb769c4ee6a7ee084f90", trechoExato := "Art. 1º Fica o Poder Executivo Municipal autorizado a alocar recursos em", inicio := 501, fim := 573, linhaInicio := 22, linhaFim := 22, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2018-05-22;5051", sourceId := 9448, snapshot := "txt/9448.txt", sha256 := "c5e9b74e8c29a07a14143cc2937f5bc1bc872d8121b0fb769c4ee6a7ee084f90", trechoExato := "Art. 4º Esta Lei entra em vigor na data de sua publicação.", inicio := 2885, fim := 2943, linhaInicio := 77, linhaFim := 77, ponteiroJson := "" }]
-theorem salto_art_c4d97fd50fa30ac0 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_c4d97fd50fa30ac0_evidencias ((BrLaw.saltos [100, 400]).contains (100, 400) = true) := by decide +kernel
-
 -- LO 5023/2018 | verificada_no_kernel | Salto na numeração de artigos: Art. 41 seguido de Art. 43
 private def salto_art_fbc44adc2311ee82_c0 : String := "Art. 41. Ao procurar o Conselho Tutelar, a pessoa será atendida pelo\nConselheiro que estiver disponível, mesmo que o atendimento anterior não tenha sido\nteito por ele.\n"
 private def salto_art_fbc44adc2311ee82_c1 : String := "Parágrafo único - Fica assegurado o direito a pessoa atendida no Conselho\nTutelar à solicitação de substituição de Conselheiro de referência, cabendo a decisão ao\n"

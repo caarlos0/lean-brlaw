@@ -94,8 +94,4 @@ theorem salto_inc_7b8f6dca8902e496 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_7b8f6dca8902e496_fim (by decide +kernel)
 
--- LO 5236/2021 | nao_verificada | Salto na numeração de incisos em Art. 4: I seguido de III
-def salto_inc_f0a2945a3b21906a_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-04-14;5236", sourceId := 10294, snapshot := "txt/10294.txt", sha256 := "920fa502f770768ff953d5f3519fa0d786258639cbc582f33c6c55fe50fd9ada", trechoExato := "I - caso o crédito tributário esteja sendo cobrado judicialmente, o contribuinte", inicio := 5838, fim := 5918, linhaInicio := 86, linhaFim := 86, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-04-14;5236", sourceId := 10294, snapshot := "txt/10294.txt", sha256 := "920fa502f770768ff953d5f3519fa0d786258639cbc582f33c6c55fe50fd9ada", trechoExato := "III - caso haja impugnação manejado pelo requerente/interessado e", inicio := 6785, fim := 6850, linhaInicio := 102, linhaFim := 102, ponteiroJson := "" }]
-theorem salto_inc_f0a2945a3b21906a : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_f0a2945a3b21906a_evidencias ((BrLaw.saltos [100, 300]).contains (100, 300) = true) := by decide +kernel
-
 end BrLaw.Achados.Mcr

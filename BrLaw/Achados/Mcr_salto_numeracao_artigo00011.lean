@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5401/2023 | nao_verificada | Salto na numeração de artigos: Art. 21 seguido de Art. 23
-def salto_art_04b9e9d096a62e4b_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401", sourceId := 10841, snapshot := "txt/10841.txt", sha256 := "01708d82f93fd5aeea70e87c4ff68c09dd87d4d6e3480d896e99c85c8ca04c5c", trechoExato := "Art. 21. O candidato classificado que, quando da publicação do Edital", inicio := 11576, fim := 11645, linhaInicio := 211, linhaFim := 211, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-03-16;5401", sourceId := 10841, snapshot := "txt/10841.txt", sha256 := "01708d82f93fd5aeea70e87c4ff68c09dd87d4d6e3480d896e99c85c8ca04c5c", trechoExato := "Art. 23. Caso o candidato convocado para assumir vaga de estágio", inicio := 14373, fim := 14437, linhaInicio := 258, linhaFim := 258, ponteiroJson := "" }]
-theorem salto_art_04b9e9d096a62e4b : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_04b9e9d096a62e4b_evidencias ((BrLaw.saltos [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700]).contains (2100, 2300) = true) := by decide +kernel
-
 -- LC 154/2024 | verificada_no_kernel | Salto na numeração de artigos: Art. 32 seguido de Art. 34
 private def salto_art_12e0a617a5592123_c0 : String := "Art. 32. Vantagens pecuniárias são os acréscimos de estipêndios do servidor,\nconcedidos em caráter permanente ou temporário.\n"
 private def salto_art_12e0a617a5592123_c1 : String := "§ 1° Vantagem permanente é aquela atribuída ao servidor, em caráter\nvitalicio, inerente ao cargo ou ao servidor.\n"
@@ -41,10 +37,6 @@ theorem salto_art_12e0a617a5592123 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_art_12e0a617a5592123_fim (by decide +kernel)
-
--- LO 5643/2025 | nao_verificada | Salto na numeração de artigos: Art. 1 seguido de Art. 3
-def salto_art_354875ade7cf0f41_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "artigo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-11-27;5643", sourceId := 11574, snapshot := "txt/11574.txt", sha256 := "a56c5f7d265ef027a4780d18b3eb4d84f4b3bded699870929a666e2ccb45efef", trechoExato := "Art. 1° Em cumprimento ao disposto no § 2°, do Art. 165, da Constituição", inicio := 528, fim := 600, linhaInicio := 14, linhaFim := 14, ponteiroJson := "" }, { papel := "artigo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-11-27;5643", sourceId := 11574, snapshot := "txt/11574.txt", sha256 := "a56c5f7d265ef027a4780d18b3eb4d84f4b3bded699870929a666e2ccb45efef", trechoExato := "Art. 3° Com objetivo da melhoria da qualidade de vida do cidadão, o", inicio := 1299, fim := 1366, linhaInicio := 25, linhaFim := 25, ponteiroJson := "" }]
-theorem salto_art_354875ade7cf0f41 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_art_354875ade7cf0f41_evidencias ((BrLaw.saltos [100, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800, 5900, 6000, 6100, 6200, 6300, 6400, 6500]).contains (100, 300) = true) := by decide +kernel
 
 -- LO 4467/2012 | verificada_no_kernel | Salto na numeração de artigos: Art. 14 seguido de Art. 16
 private def salto_art_594e49e1f1232f60_c0 : String := "Art. 14 - As diárias serão restituídas ao erário nas seguintes hipóteses:\n1 - não realização do deslocamento, com devolução integral do valor\n"

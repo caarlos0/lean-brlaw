@@ -1822,6 +1822,20 @@ def _decode_paragraph_heading_strict(line: str) -> int | None:
         num = int(trimmed[d_start:i])
         if num == 0:
             return None
+        if i < len(trimmed) and trimmed[i] == "ª":
+            suf_res = _parse_coupled_suffix(trimmed, i + 1)
+            if suf_res is None:
+                return None
+            suf, i = suf_res
+            if i >= len(trimmed) or not _is_hspace(trimmed[i]):
+                return None
+            j = _skip_hspace(trimmed, i + 1)
+            if j >= len(trimmed) or not ("A" <= trimmed[j] <= "Z"):
+                return None
+            w = _leading_word_no_accent(trimmed, j)
+            if w in ("do", "da", "dos", "das", "deste", "desta", "destes", "destas"):
+                return None
+            return num * 100 + suf
         j = _skip_hspace(trimmed, i)
         if j < len(trimmed) and trimmed[j] in ("º", "°"):
             i = j + 1

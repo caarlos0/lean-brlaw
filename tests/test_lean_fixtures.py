@@ -3603,6 +3603,107 @@ end BrLaw.TestNegRemissaoArtInex
                 neg_res.returncode, 0, neg_res.stdout + "\n" + neg_res.stderr
             )
 
+    def test_wave1_feminine_paragraph_heading_under_lean(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self, "verify Lean kernel decoding of feminine § Nª headings"
+        )
+        lean_src = """import BrLaw.Evidencia
+
+namespace BrLaw.TestWave1FemininePar
+
+theorem pos_par_2_fem :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo
+      "§ 2ª A penalidade de multa será aplicada cumulativamente." = some 200 := by
+  decide +kernel
+
+theorem pos_par_2a_fem :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo
+      "§ 2ª-A Para que as ações possam manter compatibilidade." = some 201 := by
+  decide +kernel
+
+theorem neg_ref_da_lrf_lower :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo "§ 3ª da LRF" = none := by
+  decide +kernel
+
+theorem neg_ref_da_lrf_upper :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo "§ 3ª DA LRF" = none := by
+  decide +kernel
+
+theorem neg_ref_deste_artigo :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo "§ 2ª deste artigo" = none := by
+  decide +kernel
+
+theorem neg_ref_deste_upper :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo "§ 2ª DESTE artigo" = none := by
+  decide +kernel
+
+theorem neg_lowercase_continuation :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo "§ 2ª para fins desta lei" = none := by
+  decide +kernel
+
+theorem neg_no_space_after_fem :
+    BrLaw.Evidencia.decodificarCabecalhoParagrafo "§ 2ªA penalidade" = none := by
+  decide +kernel
+
+private def recorteFemPar : BrLaw.Evidencia.FonteTrecho := {
+  papel := "recorte_estrutural"
+  tipoFonte := .textoExtraido
+  urn := "urn:lex:br;pr;mcr:lei:2022;5346"
+  sourceId := 5346
+  snapshot := "txt/5346.txt"
+  sha256 := "abc"
+  trechoExato := "Art. 10. Caput.\\n§ 1º Primeiro.\\n§ 2ª A penalidade de multa.\\n§ 3º Terceiro."
+  inicio := 0
+  fim := 76
+  linhaInicio := 1
+  linhaFim := 4
+  ponteiroJson := ""
+}
+
+theorem neg_salto_paragrafo_when_fem_present :
+    ¬ BrLaw.Evidencia.SaltoExtraidoConfere recorteFemPar .paragrafo 100 300 := by
+  decide +kernel
+
+private def recorteLoneParBase : BrLaw.Evidencia.FonteTrecho := {
+  recorteFemPar with
+  trechoExato := "Art. 10. Caput.\\n§ 1º Primeiro.\\nArt. 11. Vigência."
+}
+
+private def recorteLoneParWithFem : BrLaw.Evidencia.FonteTrecho := {
+  recorteFemPar with
+  trechoExato := "Art. 10. Caput.\\n§ 1º Primeiro.\\n§ 2ª A penalidade de multa.\\nArt. 11. Vigência."
+}
+
+theorem pos_lone_paragrafo_without_fem :
+    BrLaw.Evidencia.ParagrafoUnicoNumeradoConfere recorteLoneParBase 1000 := by
+  decide +kernel
+
+theorem neg_lone_paragrafo_when_fem_present :
+    ¬ BrLaw.Evidencia.ParagrafoUnicoNumeradoConfere recorteLoneParWithFem 1000 := by
+  decide +kernel
+
+private def recorteArtWithFemPar : BrLaw.Evidencia.FonteTrecho := {
+  recorteFemPar with
+  trechoExato := "Art. 10. Caput.\\n§ 1º Primeiro.\\n§ 2ª A penalidade de multa.\\nArt. 12. Vigência."
+}
+
+theorem pos_salto_artigo_enclosing_fem_par :
+    BrLaw.Evidencia.SaltoExtraidoConfere recorteArtWithFemPar .artigo 1000 1200 := by
+  decide +kernel
+
+end BrLaw.TestWave1FemininePar
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            lean_file = Path(tmp) / "wave1_fem_par.lean"
+            lean_file.write_text(lean_src, encoding="utf-8")
+            res = subprocess.run(
+                [lake, "env", "lean", str(lean_file)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + "\n" + res.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
