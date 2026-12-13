@@ -63,25 +63,18 @@ def assert_shared_pipeline_diagram(
 ) -> None:
     """Validate the shared CSS-only animated pipeline HTML and both inline SVGs."""
     test_case.assertIn('<div class="pipeline-diagram">', section_html)
-    test_case.assertIn("<figure", section_html)
+    test_case.assertIn('<figure class="pipeline-figure">', section_html)
     test_case.assertIn('<figcaption class="pipeline-caption">', section_html)
-    test_case.assertEqual(section_html.count('id="pipeline-pause"'), 1)
-    test_case.assertRegex(
-        section_html,
-        r'<input\b[^>]*type="checkbox"[^>]*id="pipeline-pause"[^>]*class="pipeline-pause-input"[^>]*/?>',
-    )
-    test_case.assertRegex(
-        section_html,
-        re.compile(
-            r'<label\b[^>]*class="pipeline-pause-label"[^>]*for="pipeline-pause"[^>]*>.*?Pausar animação.*?</label>',
-            flags=re.S,
-        ),
-    )
-    idx_input = section_html.index('id="pipeline-pause"')
-    idx_toolbar = section_html.index('class="pipeline-toolbar"')
-    idx_figure = section_html.index('class="pipeline-figure"')
-    test_case.assertLess(idx_input, idx_toolbar)
-    test_case.assertLess(idx_toolbar, idx_figure)
+    for removed_control in (
+        'id="pipeline-pause"',
+        "pipeline-pause-input",
+        "pipeline-toolbar",
+        "pipeline-pause-label",
+        "pipeline-pause-box",
+        "Pausar animação",
+    ):
+        test_case.assertNotIn(removed_control, section_html)
+    test_case.assertNotRegex(section_html, r"<input\b")
     test_case.assertIsNone(_BANNED_ARROW_RE.search(section_html))
 
     svg_blocks = re.findall(r"<svg\b.*?</svg>", section_html, flags=re.S)
@@ -210,6 +203,18 @@ def assert_shared_pipeline_diagram(
                     f"{figure_id} stage {stage!r} missing {label!r}",
                 )
 
+        kicker_texts: list[str] = []
+        for text_el in root_el.iter(f"{svg_ns}text"):
+            text_value = " ".join("".join(text_el.itertext()).split())
+            if "hp-kicker" in text_el.attrib.get("class", "").split():
+                kicker_texts.append(text_value)
+            test_case.assertNotRegex(
+                text_value,
+                r"\b0[1-5]\s*·",
+                f"{figure_id} must not include numbered phase label: {text_value!r}",
+            )
+        test_case.assertEqual(kicker_texts, ["FLUXO DE AUDITORIA"])
+
     test_case.assertEqual(seen_figures, ["pipeline-desktop", "pipeline-mobile"])
 
 
@@ -246,6 +251,10 @@ def assert_shared_pipeline_css(
         ".pl-bg",
         ".pl-frame",
         ".pl-bypass-label",
+        ".pipeline-pause-input",
+        ".pipeline-toolbar",
+        ".pipeline-pause-label",
+        ".pipeline-pause-box",
     ):
         test_case.assertNotIn(stale_token, css)
 
@@ -263,8 +272,10 @@ def assert_shared_pipeline_css(
     ):
         test_case.assertIn(expected_token, pipeline_css)
     test_case.assertNotRegex(pipeline_css, r"#[0-9a-fA-F]{3,8}\b")
+    test_case.assertIn(".hp-kicker", pipeline_css)
+    test_case.assertNotIn("animation-play-state", pipeline_css)
 
-    # Strict prefers-reduced-motion gating and checkbox pause controls.
+    # Strict prefers-reduced-motion gating.
     test_case.assertIn("@media (prefers-reduced-motion: no-preference)", pipeline_css)
     test_case.assertIn("@media (prefers-reduced-motion: reduce)", pipeline_css)
     no_pref_match = re.search(
@@ -281,8 +292,6 @@ def assert_shared_pipeline_css(
         "animation: hp-kernel-card",
         "animation: hp-panel-arrive",
         "animation: hp-dot-beat",
-        ".pipeline-pause-input:checked ~ .pipeline-figure",
-        "animation-play-state: paused",
     ):
         test_case.assertIn(required, no_pref_body)
 
@@ -306,8 +315,6 @@ def assert_shared_pipeline_css(
     assert reduce_match is not None
     reduce_body = reduce_match.group(1)
     for hidden_sel in (
-        ".pipeline-pause-input",
-        ".pipeline-toolbar",
         ".hp-pulse",
         ".hp-kernel-ring",
     ):

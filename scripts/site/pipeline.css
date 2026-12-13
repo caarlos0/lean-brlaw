@@ -1,73 +1,7 @@
 .pipeline-diagram {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   min-width: 0;
   container-type: inline-size;
   container-name: pipeline-diagram;
-}
-
-.pipeline-pause-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.pipeline-toolbar {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.pipeline-pause-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  user-select: none;
-}
-
-.pipeline-pause-label:hover {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.pipeline-pause-box {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  flex-shrink: 0;
-}
-
-.pipeline-pause-input:focus-visible + .pipeline-toolbar .pipeline-pause-label {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.pipeline-pause-input:checked + .pipeline-toolbar .pipeline-pause-label {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-.pipeline-pause-input:checked + .pipeline-toolbar .pipeline-pause-box {
-  border-color: var(--accent);
-  background: var(--accent);
 }
 
 .pipeline-figure {
@@ -380,19 +314,9 @@
   .hp-dot-panel {
     --hp-delay: 5.6s;
   }
-
-  .pipeline-pause-input:checked ~ .pipeline-figure .hp-pulse,
-  .pipeline-pause-input:checked ~ .pipeline-figure .hp-kernel-ring,
-  .pipeline-pause-input:checked ~ .pipeline-figure .hp-card-kernel,
-  .pipeline-pause-input:checked ~ .pipeline-figure .hp-card-panel,
-  .pipeline-pause-input:checked ~ .pipeline-figure .hp-dot {
-    animation-play-state: paused;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pipeline-pause-input,
-  .pipeline-toolbar,
   .hp-pulse,
   .hp-kernel-ring {
     display: none;
