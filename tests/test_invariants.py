@@ -971,6 +971,59 @@ class TestDocsAndUiInvariants(unittest.TestCase):
             f"Generated site static assets must not be tracked under docs/: {tracked_generated}",
         )
 
+    def test_frontend_lint_is_shared_by_task_and_ci(self) -> None:
+        helper_path = REPO_ROOT / "scripts" / "frontend-lint.sh"
+        self.assertTrue(
+            helper_path.is_file(),
+            f"Missing shared frontend lint helper {helper_path.relative_to(REPO_ROOT)}",
+        )
+
+        taskfile_path = REPO_ROOT / "Taskfile.yaml"
+        ci_path = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+        taskfile = taskfile_path.read_text(encoding="utf-8")
+        ci_yml = ci_path.read_text(encoding="utf-8")
+
+        lint_block = re.search(r"(?ms)^  lint:\n(.*?)(?=^  \S|\Z)", taskfile)
+        self.assertIsNotNone(
+            lint_block,
+            f"Missing 'lint' task block in {taskfile_path.relative_to(REPO_ROOT)}",
+        )
+        assert lint_block is not None
+
+        ci_frontend = re.search(
+            r"(?m)^      - name: Lint and format check \(Frontend\)\n"
+            r"        run: ([^\n]+)$",
+            ci_yml,
+        )
+        self.assertIsNotNone(
+            ci_frontend,
+            f"Missing scalar 'Lint and format check (Frontend)' run command in "
+            f"{ci_path.relative_to(REPO_ROOT)}",
+        )
+        assert ci_frontend is not None
+
+        expected_cmd = "sh scripts/frontend-lint.sh --check"
+        task_frontend_cmds = [
+            match.group(1).strip()
+            for match in re.finditer(
+                r"(?m)^      - (sh scripts/frontend-lint\.sh(?:\s+[^\n]+)?)$",
+                lint_block.group(1),
+            )
+        ]
+        self.assertEqual(
+            task_frontend_cmds,
+            [expected_cmd],
+            f"{taskfile_path.relative_to(REPO_ROOT)} lint task must invoke "
+            f"{expected_cmd!r} once, found: {task_frontend_cmds}",
+        )
+        ci_cmd = ci_frontend.group(1).strip()
+        self.assertEqual(
+            ci_cmd,
+            task_frontend_cmds[0],
+            f"{ci_path.relative_to(REPO_ROOT)} Frontend lint step must match "
+            f"Taskfile.yaml lint command ({task_frontend_cmds[0]!r}), got {ci_cmd!r}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
