@@ -27,6 +27,15 @@ from scripts.sources.sapl import (
 )
 
 REGISTRY = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
+SYNTHETIC_PLANNED_TOML = (
+    "[cities.pln]\n"
+    'status = "planned"\n'
+    'name = "Cidade Planejada"\n'
+    'uf = "PR"\n'
+    "ibge = 4199998\n"
+    'source_label = "SAPL (planejado)"\n'
+    'source_url = "https://sapl.pln.example/"\n'
+)
 
 
 class TestCityConfig(unittest.TestCase):
@@ -40,7 +49,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
             [c.slug for c in load_active_cities()],
-            ["mcr", "gua", "sth", "mer", "ero", "nsr", "cac"],
+            ["mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac"],
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -126,6 +135,22 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(nsr.prefeitos), 10)
         self.assertEqual(len(nsr.prefeitura_html.sections), 6)
 
+        tol = load_city("tol")
+        self.assertEqual(tol.slug, "tol")
+        self.assertEqual(tol.lean_module_prefix, "Tol")
+        self.assertEqual(tol.ibge, 4127700)
+        self.assertEqual(tol.source_label, "SAPL")
+        self.assertEqual(tol.source_url, "https://sapl.toledo.pr.leg.br/")
+        self.assertEqual(tol.sapl.base_url, "https://sapl.toledo.pr.leg.br")
+        self.assertEqual(tol.sapl.municipio, "Toledo")
+        self.assertEqual(tol.act_type_ids, (1, 2, 7))
+        self.assertEqual(tol.default_act_type_id, 1)
+        self.assertEqual(dict(tol.sapl.tipo_sigla_aliases), {"Lei": "LO", "LR": "LO"})
+        self.assertEqual(tol.organic_law_source_id, 2334)
+        self.assertEqual(len(tol.organic_law_amendment_ids), 17)
+        self.assertEqual(len(tol.legislaturas), 18)
+        self.assertEqual(len(tol.prefeitos), 18)
+
         cac = load_city("cac")
         self.assertEqual(cac.slug, "cac")
         self.assertEqual(cac.lean_module_prefix, "Cac")
@@ -141,9 +166,14 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(cac.legislaturas), 7)
         self.assertEqual(len(cac.prefeitos), 5)
 
-        for slug in ("tol",):
-            with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "planned"):
-                load_city(slug)
+        self.assertEqual(dict(registry.planned), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            planned_path = Path(tmp) / "cities.toml"
+            planned_path.write_text(
+                REGISTRY + "\n" + SYNTHETIC_PLANNED_TOML, encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "planned"):
+                load_city("pln", path=planned_path)
         with self.assertRaisesRegex(ValueError, "Unknown city"):
             load_city("mrc")
 
@@ -199,7 +229,7 @@ class TestCityConfig(unittest.TestCase):
             ),
             (
                 'default_city = "mcr"',
-                'default_city = "tol"',
+                'default_city = "pln"',
                 "must name an active city",
             ),
             ("[cities.cac]", '[cities."../cac"]', "Invalid city slug"),
@@ -255,12 +285,12 @@ class TestCityConfig(unittest.TestCase):
                 "SAPL tipo_sigla_aliases must map non-empty strings",
             ),
             (
-                'source_url = "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"',
+                'source_url = "https://sapl.pln.example/"',
                 'source_url = "javascript:alert(1)"',
                 "Invalid URL",
             ),
             (
-                'source_label = "SAPL (legado)"\n',
+                'source_label = "SAPL (planejado)"\n',
                 "",
                 "Missing fields: \\['source_label'\\]",
             ),
@@ -291,12 +321,15 @@ class TestCityConfig(unittest.TestCase):
                 "collides with 'foo-root'",
             ),
         )
+        base_registry = REGISTRY + "\n" + SYNTHETIC_PLANNED_TOML
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "cities.toml"
             for old, new, error in cases:
                 with self.subTest(error=error):
-                    self.assertIn(old, REGISTRY)
-                    path.write_text(REGISTRY.replace(old, new, 1), encoding="utf-8")
+                    self.assertIn(old, base_registry)
+                    path.write_text(
+                        base_registry.replace(old, new, 1), encoding="utf-8"
+                    )
                     with self.assertRaisesRegex(ValueError, error) as ctx:
                         load_city("mcr", path=path)
                     self.assertIn(str(path), str(ctx.exception))

@@ -1,0 +1,84 @@
+import BrLaw.Evidencia.Base
+import BrLaw.Evidencia.Estrutura
+
+/-!
+# BrLaw.Achados.Tol
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Tol
+
+-- LO 73/2017 | verificada_no_kernel | Inciso duplicado em Art. 18: I, IV, V, VI
+private def inc_dup_0916ecabe50770ef_c0 : String := "I- o equilíbrio entre receitas e despesas;\n\nH - as normas relativas ao controle de custos e a avaliação dos resultados dos\nprogramas financiados com recursos orçamentários;\n\n"
+private def inc_dup_0916ecabe50770ef_c1 : String := "HI - as condições e exigências para transferências de recursos a instituições\npúblicas e privadas;\n\nIV - a forma de utilização e o montante da reserva de contingência;\n\n"
+private def inc_dup_0916ecabe50770ef_c2 : String := "V — as condições e exigências para o custeio de despesas de outros entes da\nFederação;\n\nVI - as normas do Tribunal de Contas do Estado do Paraná e da Secretaria do\n"
+private def inc_dup_0916ecabe50770ef_c3 : String := "Tesouro Nacional quanto à aplicação da classificação institucional, classificação funcional\n"
+private def inc_dup_0916ecabe50770ef_c4 : String := "programática, classificação das naturezas de despesa, classificação da receita, fontes de\nrecurso, modalidades de aplicação, indicadores de uso e grupos de arrecadação nos\n"
+private def inc_dup_0916ecabe50770ef_c5 : String := "orçamentos fiscal e da seguridade social.\n\nS$ 1º - O montante da despesa a ser empenhada em 2018 não ultrapassará a\nrealização da receita orçamentária no mesmo período.\n\n"
+private def inc_dup_0916ecabe50770ef_c6 : String := "EMEA MUNICIPIO DE TOLEDO\nVar Estado do Paraná\n\nS 2º - Se verificado que a realização da receita poderá não comportar o\n"
+private def inc_dup_0916ecabe50770ef_c7 : String := "cumprimento das metas de resultado primário ou nominal estabelecidas no Anexo de Metas\nFiscais, o Executivo promoverá a limitação de empenhos e movimentação financeira,\n"
+private def inc_dup_0916ecabe50770ef_c8 : String := "conforme os seguintes critérios:\n\nI - redução dos investimentos realizados com recursos próprios;\n\nH - redução dos serviços extras (horas-extras) executados pelos servidores\npúblicos;\n"
+private def inc_dup_0916ecabe50770ef_c9 : String := "\nHI - redução do número de estagiários contratados;\n\nIV - redução das despesas com os serviços de energia elétrica, telefone,\nágua e esgoto;\n\n"
+private def inc_dup_0916ecabe50770ef_c10 : String := "V — redução dos custos de manutenção dos veículos automotores;\n\nVI - redução do custo com serviços terceirizados para manutenção da"
+def inc_dup_0916ecabe50770ef_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2017-08-30;73", sourceId := 1084, snapshot := "txt/1084.txt", sha256 := "ce1dcd0753187c504948cee541740e2d535d7b3d3f4c0309e0b4f43d2cff0611", trechoExato := "", inicio := 15576, fim := 17262, linhaInicio := 354, linhaFim := 396, ponteiroJson := "", trechoPartes := [inc_dup_0916ecabe50770ef_c0, inc_dup_0916ecabe50770ef_c1, inc_dup_0916ecabe50770ef_c2, inc_dup_0916ecabe50770ef_c3, inc_dup_0916ecabe50770ef_c4, inc_dup_0916ecabe50770ef_c5, inc_dup_0916ecabe50770ef_c6, inc_dup_0916ecabe50770ef_c7, inc_dup_0916ecabe50770ef_c8, inc_dup_0916ecabe50770ef_c9, inc_dup_0916ecabe50770ef_c10] }
+private def inc_dup_0916ecabe50770ef_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 174, lineCount := 5, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_0916ecabe50770ef_c0 = some (inc_dup_0916ecabe50770ef_s0, [(.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 343, lineCount := 10, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p1 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s0 inc_dup_0916ecabe50770ef_c1 = some (inc_dup_0916ecabe50770ef_s1, [(.texto, false), (.texto, false), (.texto, false), (.cabecalho .inciso 400 false, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 507, lineCount := 14, prevRefArt := true, prevRefSub := true }
+private theorem inc_dup_0916ecabe50770ef_p2 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s1 inc_dup_0916ecabe50770ef_c2 = some (inc_dup_0916ecabe50770ef_s2, [(.cabecalho .inciso 500 false, false), (.texto, false), (.texto, false), (.cabecalho .inciso 600 false, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 599, lineCount := 15, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p3 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s2 inc_dup_0916ecabe50770ef_c3 = some (inc_dup_0916ecabe50770ef_s3, [(.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s4 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 771, lineCount := 17, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p4 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s3 inc_dup_0916ecabe50770ef_c4 = some (inc_dup_0916ecabe50770ef_s4, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s5 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 941, lineCount := 22, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p5 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s4 inc_dup_0916ecabe50770ef_c5 = some (inc_dup_0916ecabe50770ef_s5, [(.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s6 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1060, lineCount := 26, prevRefArt := true, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p6 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s5 inc_dup_0916ecabe50770ef_c6 = some (inc_dup_0916ecabe50770ef_s6, [(.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s7 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1229, lineCount := 28, prevRefArt := true, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p7 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s6 inc_dup_0916ecabe50770ef_c7 = some (inc_dup_0916ecabe50770ef_s7, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s8 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1413, lineCount := 34, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p8 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s7 inc_dup_0916ecabe50770ef_c8 = some (inc_dup_0916ecabe50770ef_s8, [(.texto, false), (.texto, false), (.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s9 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1555, lineCount := 40, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p9 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s8 inc_dup_0916ecabe50770ef_c9 = some (inc_dup_0916ecabe50770ef_s9, [(.texto, false), (.texto, false), (.texto, false), (.cabecalho .inciso 400 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_0916ecabe50770ef_s10 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 97, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 110, Char.ofNat 101, Char.ofNat 116, Char.ofNat 117, Char.ofNat 110, Char.ofNat 97, Char.ofNat 109, Char.ofNat 32, Char.ofNat 97, Char.ofNat 114, Char.ofNat 97, Char.ofNat 112, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 100, Char.ofNat 97, Char.ofNat 122, Char.ofNat 105, Char.ofNat 114, Char.ofNat 105, Char.ofNat 101, Char.ofNat 99, Char.ofNat 114, Char.ofNat 101, Char.ofNat 116, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 231, Char.ofNat 105, Char.ofNat 118, Char.ofNat 114, Char.ofNat 101, Char.ofNat 115, Char.ofNat 32, Char.ofNat 109, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 111, Char.ofNat 116, Char.ofNat 115, Char.ofNat 117, Char.ofNat 99, Char.ofNat 32, Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 117, Char.ofNat 100, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 73, Char.ofNat 86]], charCount := 1686, lineCount := 42, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_0916ecabe50770ef_p10 : BrLaw.Evidencia.escanearParte inc_dup_0916ecabe50770ef_s9 inc_dup_0916ecabe50770ef_c10 = some (inc_dup_0916ecabe50770ef_s10, [(.cabecalho .inciso 500 false, false), (.texto, false)]) := by decide +kernel
+private theorem inc_dup_0916ecabe50770ef_fim : BrLaw.Evidencia.finalizarScan inc_dup_0916ecabe50770ef_s10 = some (.cabecalho .inciso 600 false, false) := by decide +kernel
+theorem inc_dup_0916ecabe50770ef : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_0916ecabe50770ef_evidencia .inciso [100, 400, 500, 600] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p3 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p4 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p5 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p6 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p7 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p8 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p9 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0916ecabe50770ef_p10 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_0916ecabe50770ef_s10))))))))))))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 inc_dup_0916ecabe50770ef_fim (by decide +kernel)
+
+-- LO 2447/2022 | nao_verificada | Inciso duplicado em Art. 3: I
+def inc_dup_181888dda109fb82_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2022-06-14;2447", sourceId := 2280, snapshot := "txt/2280.txt", sha256 := "e8b270f69c0fb2a59ffcc4ae94ee103aa4887193ff764199079019ff9e0cb11a", trechoExato := "I- no orçamento da administração direta:", inicio := 18960, fim := 19000, linhaInicio := 240, linhaFim := 240, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2022-06-14;2447", sourceId := 2280, snapshot := "txt/2280.txt", sha256 := "e8b270f69c0fb2a59ffcc4ae94ee103aa4887193ff764199079019ff9e0cb11a", trechoExato := "I - no orçamento do Fundo de Reequipamento do Corpo de Bombeiros", inicio := 23298, fim := 23362, linhaInicio := 296, linhaFim := 296, ponteiroJson := "" }]
+theorem inc_dup_181888dda109fb82 : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_181888dda109fb82_evidencias (BrLaw.todosDuplicados [100, 100] [100] = true) := by decide +kernel
+
+-- LC 20/2016 | verificada_no_kernel | Inciso duplicado em Art. 65: I
+def inc_dup_2774865339eaf1c4_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei.complementar:2016-09-16;20", sourceId := 896, snapshot := "txt/896.txt", sha256 := "b7dcbbe6f58e386b4864525fd4cfaff0667c5eb8fd9fffaadbbf84364bbd8bc6", trechoExato := "I— a fórmula de cálculo da cobrança;\n\nI — os casos passíveis de isenção do pagamento da outorga;", inicio := 55546, fim := 55642, linhaInicio := 1432, linhaFim := 1434, ponteiroJson := "" }
+theorem inc_dup_2774865339eaf1c4 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_2774865339eaf1c4_evidencia .inciso [100] := by decide +kernel
+
+-- LO 120/2014 | verificada_no_kernel | Inciso duplicado em Art. 25: VII
+def inc_dup_2a52b9c5a57e7cbb_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-09-19;120", sourceId := 297, snapshot := "txt/297.txt", sha256 := "f1bc5aa267dbaeb61a70dba2c108879e07b8f6091a29d1d77c4a714e11803993", trechoExato := "VII — Demonstrativo VII — Estimativa e Compensação da Renúncia\nde Receita;\n\nVII — Demonstrativo VIII — Margem de Expansão das Despesas", inicio := 22756, fim := 22890, linhaInicio := 536, linhaFim := 539, ponteiroJson := "" }
+theorem inc_dup_2a52b9c5a57e7cbb : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_2a52b9c5a57e7cbb_evidencia .inciso [700] := by decide +kernel
+
+-- LO 2659/2023 | verificada_no_kernel | Inciso duplicado em Art. 8: II
+def inc_dup_4d425a8b6b000196_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-09-27;2659", sourceId := 2533, snapshot := "txt/2533.txt", sha256 := "ca68175878b109e1fb37240c71b5a9b0908a70310918dd86969a54ff3592c3d8", trechoExato := "II - orçamento do custo das obras;\n\nII - determinação da parcela do custo das obras a ser ressarcida pela", inicio := 9578, fim := 9683, linhaInicio := 210, linhaFim := 212, ponteiroJson := "" }
+theorem inc_dup_4d425a8b6b000196 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_4d425a8b6b000196_evidencia .inciso [200] := by decide +kernel
+
+-- LO 24/2019 | verificada_no_kernel | Inciso duplicado em Art. 9, parágrafo único: II
+def inc_dup_a100b9ce23a0aa39_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24", sourceId := 1396, snapshot := "txt/1396.txt", sha256 := "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198", trechoExato := "II — ao cálculo dos índices atribuídos;\n\nII — ao valor da contribuição;", inicio := 6157, fim := 6228, linhaInicio := 133, linhaFim := 135, ponteiroJson := "" }
+theorem inc_dup_a100b9ce23a0aa39 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_a100b9ce23a0aa39_evidencia .inciso [200] := by decide +kernel
+
+-- LO 2659/2023 | verificada_no_kernel | Inciso duplicado em Art. 2, parágrafo único: VII
+def inc_dup_bba89da4a2557637_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-09-27;2659", sourceId := 2533, snapshot := "txt/2533.txt", sha256 := "ca68175878b109e1fb37240c71b5a9b0908a70310918dd86969a54ff3592c3d8", trechoExato := "VII - Anexo IX - URBANIZAÇÃO — RUA ESTEFANO SECCHI —\nTOLEDO/PR —- PROJETO DE PAVIMENTAÇÃO — PRANCHA 07/08;\n\nVII - Anexo X - URBANIZAÇÃO — RUA ESTEFANO SECCHI —", inicio := 1697, fim := 1856, linhaInicio := 53, linhaFim := 56, ponteiroJson := "" }
+theorem inc_dup_bba89da4a2557637 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_bba89da4a2557637_evidencia .inciso [700] := by decide +kernel
+
+-- LO 2233/2016 | verificada_no_kernel | Inciso duplicado em Art. 4: I
+def inc_dup_eef8da418ae469e6_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2016-09-16;2233", sourceId := 895, snapshot := "txt/895.txt", sha256 := "bb5f73257348eee83871838b4beb23ed374adc24ef87c3aef4b32fff66350d81", trechoExato := "I— na concessão de alvarás de construção;\n\nI — na concessão de alvarás de localização de usos e atividades urbanas;", inicio := 2047, fim := 2162, linhaInicio := 55, linhaFim := 57, ponteiroJson := "" }
+theorem inc_dup_eef8da418ae469e6 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_eef8da418ae469e6_evidencia .inciso [100] := by decide +kernel
+
+end BrLaw.Achados.Tol

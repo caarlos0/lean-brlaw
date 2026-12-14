@@ -28,12 +28,29 @@ from tests._fixtures import (
 )
 from tests.test_invariants import _BANNED_ARROW_RE
 
+
+def _planned_city_toml(
+    *,
+    slug: str = "tol",
+    name: str = "Toledo",
+    ibge: int = 4127700,
+    source_label: str = "SAPL (legado)",
+    source_url: str = "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0",
+) -> str:
+    return (
+        f"[cities.{slug}]\n"
+        'status = "planned"\n'
+        f'name = "{name}"\n'
+        'uf = "PR"\n'
+        f"ibge = {ibge}\n"
+        f'source_label = "{source_label}"\n'
+        f'source_url = "{source_url}"\n'
+    )
+
+
 REGISTRY_TEXT = city_config.REGISTRY_PATH.read_text(encoding="utf-8")
 SINGLE_ACTIVE_REGISTRY_TEXT = (
-    REGISTRY_TEXT[: REGISTRY_TEXT.index("[cities.gua]")]
-    + REGISTRY_TEXT[
-        REGISTRY_TEXT.index("[cities.tol]") : REGISTRY_TEXT.index("[cities.cac]")
-    ]
+    REGISTRY_TEXT[: REGISTRY_TEXT.index("[cities.gua]")] + "\n" + _planned_city_toml()
 )
 
 _SHARED_PIPELINE_EXPECTED_EDGES = {
@@ -566,11 +583,11 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
         self.assertEqual(registry.default_city, "mcr")
         self.assertEqual(
             tuple(registry.active.keys()),
-            ("mcr", "gua", "sth", "mer", "ero", "nsr", "cac"),
+            ("mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac"),
         )
         self.assertEqual(
             tuple(registry.planned.keys()),
-            ("tol",),
+            (),
         )
         self.assertEqual(
             registry.order,
@@ -631,6 +648,14 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     "https://novasantarosa.pr.gov.br/legislacao/leis/",
                 ),
                 (
+                    "tol",
+                    "Toledo",
+                    "PR",
+                    4127700,
+                    "SAPL",
+                    "https://sapl.toledo.pr.leg.br/",
+                ),
+                (
                     "cac",
                     "Cascavel",
                     "PR",
@@ -640,40 +665,30 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 ),
             ],
         )
-        self.assertEqual(
-            [
-                (c.slug, c.name, c.uf, c.ibge, c.source_label, c.source_url)
-                for c in registry.planned_cities()
-            ],
-            [
-                (
-                    "tol",
-                    "Toledo",
-                    "PR",
-                    4127700,
-                    "SAPL (legado)",
-                    "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0",
-                ),
-            ],
-        )
+        self.assertEqual(registry.planned_cities(), ())
 
     def test_load_registry_rejects_reserved_hub_slug_and_bad_planned_metadata(
         self,
     ) -> None:
+        base_registry = (
+            REGISTRY_TEXT
+            + "\n"
+            + _planned_city_toml(slug="pln", name="Planejada", ibge=4199998)
+        )
         cases = (
             (
-                "[cities.tol]",
+                "[cities.pln]",
                 "[cities.hub]",
                 "Reserved city slug",
             ),
             (
-                'name = "Toledo"\n',
+                'name = "Planejada"\n',
                 "",
                 "Missing fields: \\['name'\\]",
             ),
             (
-                'name = "Toledo"\nuf = "PR"',
-                'name = "Toledo"\nuf = "pr"',
+                'name = "Planejada"\nuf = "PR"',
+                'name = "Planejada"\nuf = "pr"',
                 "Invalid UF",
             ),
         )
@@ -682,7 +697,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             for old, new, err in cases:
                 with self.subTest(err=err):
                     path.write_text(
-                        REGISTRY_TEXT.replace(old, new, 1), encoding="utf-8"
+                        base_registry.replace(old, new, 1), encoding="utf-8"
                     )
                     with self.assertRaisesRegex(ValueError, err):
                         load_registry(path=path)
@@ -1158,8 +1173,23 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         f"{asset_prefix}assets/flags/nsr.svg?v={flag_hashes['nsr.svg']}",
                     )
 
-                    # 7: other active city (cac)
-                    cac_item = switcher.items[7]
+                    # 7: other active city (tol)
+                    tol_item = switcher.items[7]
+                    self.assertEqual(tol_item["text"], "Toledo")
+                    self.assertEqual(len(tol_item["links"]), 1)
+                    self.assertEqual(
+                        tol_item["links"][0].get("href"),
+                        "https://tol.lean.caarlos0.dev/",
+                    )
+                    self.assertNotIn("aria-current", tol_item["links"][0])
+                    self.assertEqual(len(tol_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        tol_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/tol.png?v={flag_hashes['tol.png']}",
+                    )
+
+                    # 8: other active city (cac)
+                    cac_item = switcher.items[8]
                     self.assertEqual(cac_item["text"], "Cascavel")
                     self.assertEqual(len(cac_item["links"]), 1)
                     self.assertEqual(
@@ -1172,21 +1202,6 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         cac_item["imgs"][0],
                         f"{asset_prefix}assets/flags/cac.svg?v={flag_hashes['cac.svg']}",
                     )
-
-                    # 8: planned cities in registry order
-                    expected_planned = (("Toledo", "tol.png"),)
-                    for item, (name, filename) in zip(
-                        switcher.items[8:], expected_planned, strict=True
-                    ):
-                        self.assertEqual(item["links"], [])
-                        self.assertEqual(item["buttons"], [])
-                        self.assertEqual(item["tabindexes"], [])
-                        self.assertEqual(item["text"], f"{name} Em breve")
-                        self.assertEqual(len(item["imgs"]), 1)
-                        self._assert_flag_img(
-                            item["imgs"][0],
-                            f"{asset_prefix}assets/flags/{filename}?v={flag_hashes[filename]}",
-                        )
 
             fallback_404 = (out_dir / "404.html").read_text(encoding="utf-8")
             self.assertIn('<details class="city-switcher">', fallback_404)
@@ -1851,18 +1866,20 @@ class TestHubGenerator(unittest.TestCase):
             root = Path(tmp)
             reg_path = root / "cities.toml"
             raw_toml = (
-                REGISTRY_TEXT.replace(
-                    'name = "Toledo"', 'name = "Toledo & <Oeste>"', 1
-                ).replace(
-                    'source_label = "SAPL (legado)"',
-                    'source_label = "SAPL <Legado> & Portal"',
-                    1,
-                )
+                REGISTRY_TEXT
                 + "\n"
                 + _alt_city_toml(name="Cidade <Segura> & Cia")
+                + "\n"
+                + _planned_city_toml(
+                    slug="pln",
+                    name="Planejada & <Oeste>",
+                    ibge=4199998,
+                    source_label="SAPL <Legado> & Portal",
+                    source_url="https://sapl.pln.example/",
+                )
             )
             reg_path.write_text(raw_toml, encoding="utf-8")
-            flags_dir = self._make_flags_dir(root, extra_slugs=("alt",))
+            flags_dir = self._make_flags_dir(root, extra_slugs=("alt", "pln"))
 
             # Active city mcr: all kernel_verified.
             self._write_summary(
@@ -1927,6 +1944,16 @@ class TestHubGenerator(unittest.TestCase):
                 dados_ate="2026-12-12",
                 achados=[{"id": "1", "evidencia": "kernel_verified"}],
             )
+            # Active city tol: all kernel_verified.
+            self._write_summary(
+                root,
+                "tol",
+                normas=150,
+                com_texto=140,
+                total_achados=1,
+                dados_ate="2026-12-12",
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
             # Active city cac: all kernel_verified.
             self._write_summary(
                 root,
@@ -1953,7 +1980,7 @@ class TestHubGenerator(unittest.TestCase):
             # Stray summary for a planned city must NOT turn it active/completed.
             self._write_summary(
                 root,
-                "tol",
+                "pln",
                 normas=7777,
                 com_texto=7777,
                 total_achados=10,
@@ -1967,10 +1994,10 @@ class TestHubGenerator(unittest.TestCase):
                 registry_path=reg_path,
                 flags_dir=flags_dir,
             )
-            self.assertEqual(summary.active_count, 8)
+            self.assertEqual(summary.active_count, 9)
             self.assertEqual(summary.planned_count, 1)
-            self.assertEqual(summary.total_norms, 2150)
-            self.assertEqual(summary.total_findings, 10)
+            self.assertEqual(summary.total_norms, 2300)
+            self.assertEqual(summary.total_findings, 11)
 
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             head = _HeadParser()
@@ -2018,7 +2045,7 @@ class TestHubGenerator(unittest.TestCase):
                 html,
             )
             self.assertIn(
-                '<h4 class="city-name">Toledo &amp; &lt;Oeste&gt;</h4>',
+                '<h4 class="city-name">Planejada &amp; &lt;Oeste&gt;</h4>',
                 html,
             )
             self.assertNotIn("(PR)", html)
@@ -2038,19 +2065,21 @@ class TestHubGenerator(unittest.TestCase):
                 html,
             )
             self.assertIn(
-                'href="https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"',
+                'href="https://sapl.toledo.pr.leg.br/"',
                 html,
             )
+            self.assertIn('href="https://tol.lean.caarlos0.dev/"', html)
             self.assertIn(
                 'href="https://sapl.cascavel.pr.leg.br/"',
                 html,
             )
             self.assertIn('href="https://cac.lean.caarlos0.dev/"', html)
+            self.assertIn('href="https://sapl.pln.example/"', html)
             self.assertIn("Prefeitura de Nova Santa Rosa", html)
 
             # All city flags are self-hosted local assets under ./assets/flags/.
             flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
-            self.assertEqual(len(flag_srcs), 9)
+            self.assertEqual(len(flag_srcs), 10)
             for src in flag_srcs:
                 self.assertTrue(src.startswith("./assets/flags/"), src)
                 rel_path = src.split("?", 1)[0].removeprefix("./")
@@ -2058,9 +2087,11 @@ class TestHubGenerator(unittest.TestCase):
 
             # Planned cities have no panel links and stay planned even with stray summary.
             self.assertIn("nsr.lean.caarlos0.dev", html)
-            self.assertNotIn("tol.lean.caarlos0.dev", html)
+            self.assertIn("tol.lean.caarlos0.dev", html)
+            self.assertNotIn("pln.lean.caarlos0.dev", html)
             self.assertIn('data-city="tol"', html)
             self.assertIn('data-city="cac"', html)
+            self.assertIn('data-city="pln"', html)
             self.assertNotIn("7.777", html)
 
             repo_url = "https://github.com/caarlos0/lean-brlaw"
@@ -2131,7 +2162,7 @@ class TestHubGenerator(unittest.TestCase):
             assert parser.list_attrs is not None
             self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
 
-            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/cac, 1 planned.
+            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac, 0 planned.
             self.assertEqual(len(parser.items), 9)
             hub_row = parser.items[0]
             self.assertEqual(hub_row["text"], gen_site.HUB_SWITCHER_LABEL)
@@ -2188,19 +2219,21 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertNotIn("aria-current", nsr_row["links"][0])
 
-            cac_row = parser.items[7]
+            tol_row = parser.items[7]
+            self.assertEqual(tol_row["text"], "Toledo")
+            self.assertEqual(len(tol_row["links"]), 1)
+            self.assertEqual(
+                tol_row["links"][0].get("href"), "https://tol.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", tol_row["links"][0])
+
+            cac_row = parser.items[8]
             self.assertEqual(cac_row["text"], "Cascavel")
             self.assertEqual(len(cac_row["links"]), 1)
             self.assertEqual(
                 cac_row["links"][0].get("href"), "https://cac.lean.caarlos0.dev/"
             )
             self.assertNotIn("aria-current", cac_row["links"][0])
-
-            for planned_item in parser.items[8:]:
-                self.assertEqual(planned_item["links"], [])
-                self.assertEqual(planned_item["buttons"], [])
-                self.assertEqual(planned_item["tabindexes"], [])
-                self.assertIn("Em breve", str(planned_item["text"]))
 
             # Switcher flag URLs match the exact versioned flag URLs in the hub city cards.
             card_flags = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
