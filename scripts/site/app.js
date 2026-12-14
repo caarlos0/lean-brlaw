@@ -473,6 +473,19 @@ function qualityBand(law) {
   if (!law || !law.x || !law.q || !law.q.b) return "sem_texto";
   return QUALITY_BAND_META[law.q.b] ? law.q.b : "sem_texto";
 }
+function qualityScoreValue(law) {
+  if (qualityBand(law) === "sem_texto") return null;
+  const score = law.q.s;
+  if (
+    typeof score !== "number" ||
+    !Number.isFinite(score) ||
+    score < 0 ||
+    score > 100
+  ) {
+    return null;
+  }
+  return score;
+}
 function qualityBadgeHtml(law) {
   const band = qualityBand(law);
   const meta = QUALITY_BAND_META[band] || QUALITY_BAND_META.sem_texto;
@@ -949,6 +962,8 @@ function parseFindingsParams(queryStr) {
 const CATALOG_SORT_DEFAULTS = new Map([
   ["norma", "asc"],
   ["data", "desc"],
+  ["status", "desc"],
+  ["qualidade", "desc"],
   ["ia", "desc"],
   ["achados", "desc"],
 ]);
@@ -3411,6 +3426,17 @@ function compareCatalogLaws(a, b, key, dir) {
     if (!da) return 1;
     if (!db) return -1;
     if (da !== db) return (da < db ? -1 : 1) * mult;
+  } else if (key === "status") {
+    const cmp = Number(!a.r) - Number(!b.r);
+    if (cmp !== 0) return cmp * mult;
+  } else if (key === "qualidade") {
+    const qa = qualityScoreValue(a);
+    const qb = qualityScoreValue(b);
+    if (qa === null && qb === null)
+      return (Number(a.id) || 0) - (Number(b.id) || 0);
+    if (qa === null) return 1;
+    if (qb === null) return -1;
+    if (qa !== qb) return (qa - qb) * mult;
   } else if (key === "ia") {
     const sa = aiScoreValue(a);
     const sb = aiScoreValue(b);

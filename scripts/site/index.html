@@ -269,6 +269,14 @@
           <option value="achados:asc">Achados: menos primeiro</option>
           <option value="ia:desc">Sinais de IA: maior primeiro</option>
           <option value="ia:asc">Sinais de IA: menor primeiro</option>
+          <option value="qualidade:desc">
+            Qualidade do texto: maior primeiro
+          </option>
+          <option value="qualidade:asc">
+            Qualidade do texto: menor primeiro
+          </option>
+          <option value="status:desc">Situação: em vigor primeiro</option>
+          <option value="status:asc">Situação: revogadas primeiro</option>
           <option value="data:desc">Data: mais recentes</option>
           <option value="data:asc">Data: mais antigas</option>
           <option value="norma:asc">Norma: A–Z / crescente</option>
@@ -293,8 +301,8 @@
           <col style="width: 124px" />
           <col style="width: 104px" />
           <col />
-          <col style="width: 102px" />
-          <col style="width: 158px" />
+          <col style="width: 116px" />
+          <col style="width: 192px" />
           <col style="width: 136px" />
           <col style="width: 112px" />
         </colgroup>
@@ -323,8 +331,28 @@
               </button>
             </th>
             <th scope="col">Ementa</th>
-            <th scope="col">Situação</th>
-            <th scope="col">Qualidade do texto</th>
+            <th scope="col" id="cat-th-status" aria-sort="none">
+              <button
+                class="sort-btn"
+                id="cat-sort-status"
+                type="button"
+                data-sort-key="status"
+              >
+                <span>Situação</span>
+                <span class="sort-ind" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" id="cat-th-qualidade" aria-sort="none">
+              <button
+                class="sort-btn"
+                id="cat-sort-qualidade"
+                type="button"
+                data-sort-key="qualidade"
+              >
+                <span>Qualidade do texto</span>
+                <span class="sort-ind" aria-hidden="true"></span>
+              </button>
+            </th>
             <th scope="col" id="cat-th-ia" aria-sort="none">
               <button
                 class="sort-btn"
