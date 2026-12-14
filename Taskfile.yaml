@@ -5,7 +5,6 @@ vars:
   TIPOS: "all"
   CF_PROJECT: "mcr-law-lean"
   PORT: "8000"
-  PRETTIER_VERSION: "3.10.2"
 
 tasks:
   default:
@@ -27,9 +26,7 @@ tasks:
       - uv run --locked ruff check .
       - uv run --locked ruff format --check .
       - task: check:node:version
-      - node --check scripts/site/city-switcher.js
-      - node --check scripts/site/app.js
-      - npx --yes prettier@{{.PRETTIER_VERSION}} --check scripts/site/shell.html scripts/site/not-found.html scripts/site/overlays.html scripts/site/index.html scripts/site/city-switcher.html scripts/site/pipeline.html scripts/site/shared.css scripts/site/styles.css scripts/site/footer.css scripts/site/pipeline.css scripts/site/city-switcher.js scripts/site/app.js scripts/site/hub/index.html scripts/site/hub/styles.css
+      - sh scripts/frontend-lint.sh --check
 
   fmt:
     desc: Auto-fix and format Python and frontend source files
@@ -37,7 +34,7 @@ tasks:
       - uv run --locked ruff check --fix .
       - uv run --locked ruff format .
       - task: check:node:version
-      - npx --yes prettier@{{.PRETTIER_VERSION}} --write scripts/site/shell.html scripts/site/not-found.html scripts/site/overlays.html scripts/site/index.html scripts/site/city-switcher.html scripts/site/pipeline.html scripts/site/shared.css scripts/site/styles.css scripts/site/footer.css scripts/site/pipeline.css scripts/site/city-switcher.js scripts/site/app.js scripts/site/hub/index.html scripts/site/hub/styles.css
+      - sh scripts/frontend-lint.sh --write
 
   test:
     desc: Run Python unit tests
