@@ -11,6 +11,10 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mer
 
+-- LC 52/2019 | verificada_no_kernel | Inciso duplicado em Art. 35: V
+def inc_dup_59e602feeaa35b10_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;52", sourceId := 534137720587, snapshot := "txt/534137720587.txt", sha256 := "2774098fe0981fd91e6715a303ad111456904836eeaa3a3027a4ee26b92388da", trechoExato := "V- Em caso de danos à calçada, esta for refeita conforme o padrão do\nloteamento, incluindo arborização;\n\nV- Possuir Laudo de Vistoria expedido pelo Corpo de Bombeiros, quando", inicio := 21752, fim := 21926, linhaInicio := 542, linhaFim := 545, ponteiroJson := "" }
+theorem inc_dup_59e602feeaa35b10 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_59e602feeaa35b10_evidencia .inciso [500] := by decide +kernel
+
 -- LO 1363/2015 | verificada_no_kernel | Inciso duplicado em Art. 1: I, IV, VIII, IX
 private def inc_dup_6f2ce33a88827237_c0 : String := "I - atuar na busca de recursos públicos e privados para alavancar a produção\n                 local, objetivando o aumento da renda e criação de empregos sempre no viés\n"
 private def inc_dup_6f2ce33a88827237_c1 : String := "                do desenvolvimento sustentàvel;\n\n\n                 11 - ser agente articulador e mediador com todos os atores locais;\n\n\n"
@@ -70,5 +74,23 @@ theorem inc_dup_6f2ce33a88827237 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_6f2ce33a88827237_fim (by decide +kernel)
+
+-- LC 51/2019 | verificada_no_kernel | Inciso duplicado em Art. 9: V
+private def inc_dup_cadb8387cab3db92_c0 : String := "V- Vias Locais:\n\na) Caixa da Via: 20m (vinte metros);\n\nb) Pista de Rolamento: 6,00m (seis metros) com duas faixas de rolamento\nde 3,00m (três metros) cada;\n\n"
+private def inc_dup_cadb8387cab3db92_c1 : String := "c) Estacionamento: uma faixa de estacionamento de 3,00m (três metros)\nO em um dos lados;\n\nd) Calçadas: duas calçadas de 5,50m (cinco metros e cinquenta\n"
+private def inc_dup_cadb8387cab3db92_c2 : String := "centímetros) cada, com 1,50m (um metro e cinquenta centímetros) de passeio e\n4,00m (quatro metros) de faixa de grama;\n\nV- | Estradas Vicinais:"
+def inc_dup_cadb8387cab3db92_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;51", sourceId := 302628005718, snapshot := "txt/302628005718.txt", sha256 := "018ba7202838c760629cb011599805f97cd8ccebeba1a482c7091ef88a68d404", trechoExato := "", inicio := 11233, fim := 11684, linhaInicio := 317, linhaFim := 331, ponteiroJson := "", trechoPartes := [inc_dup_cadb8387cab3db92_c0, inc_dup_cadb8387cab3db92_c1, inc_dup_cadb8387cab3db92_c2] }
+private def inc_dup_cadb8387cab3db92_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 157, lineCount := 7, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_cadb8387cab3db92_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_cadb8387cab3db92_c0 = some (inc_dup_cadb8387cab3db92_s0, [(.cabecalho .inciso 500 false, false), (.texto, false), (.cabecalho .alinea 100 false, false), (.texto, false), (.cabecalho .alinea 200 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_cadb8387cab3db92_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 309, lineCount := 11, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_cadb8387cab3db92_p1 : BrLaw.Evidencia.escanearParte inc_dup_cadb8387cab3db92_s0 inc_dup_cadb8387cab3db92_c1 = some (inc_dup_cadb8387cab3db92_s1, [(.cabecalho .alinea 300 false, false), (.texto, false), (.texto, false), (.cabecalho .alinea 400 false, false)]) := by decide +kernel
+private def inc_dup_cadb8387cab3db92_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 58, Char.ofNat 115, Char.ofNat 105, Char.ofNat 97, Char.ofNat 110, Char.ofNat 105, Char.ofNat 99, Char.ofNat 105, Char.ofNat 86, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 97, Char.ofNat 114, Char.ofNat 116, Char.ofNat 115, Char.ofNat 69, Char.ofNat 32, Char.ofNat 124, Char.ofNat 32, Char.ofNat 45, Char.ofNat 86]], charCount := 451, lineCount := 14, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_cadb8387cab3db92_p2 : BrLaw.Evidencia.escanearParte inc_dup_cadb8387cab3db92_s1 inc_dup_cadb8387cab3db92_c2 = some (inc_dup_cadb8387cab3db92_s2, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private theorem inc_dup_cadb8387cab3db92_fim : BrLaw.Evidencia.finalizarScan inc_dup_cadb8387cab3db92_s2 = some (.cabecalho .inciso 500 false, false) := by decide +kernel
+theorem inc_dup_cadb8387cab3db92 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_cadb8387cab3db92_evidencia .inciso [500] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_cadb8387cab3db92_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_cadb8387cab3db92_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_cadb8387cab3db92_p2 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_cadb8387cab3db92_s2))))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 inc_dup_cadb8387cab3db92_fim (by decide +kernel)
 
 end BrLaw.Achados.Mer

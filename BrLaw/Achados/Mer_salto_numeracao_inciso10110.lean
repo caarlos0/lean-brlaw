@@ -34,6 +34,21 @@ theorem salto_inc_0173ec9ccd1799bc : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_0173ec9ccd1799bc_fim (by decide +kernel)
 
+-- LO 1672/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 5: II seguido de IV
+private def salto_inc_073c2c25f1b06a7e_c0 : String := "II-\nH-\nViunicipal;\n\n- São impedidos de integrar o Conselho Municipal de Educação:\n\ncônjuge e parentes consanguíneos ou afins, até terceiro grau, do Prefeito e do Vice-\n\n"
+private def salto_inc_073c2c25f1b06a7e_c1 : String := "estudantes que não sejam maiores, ou emancipados, na forma da Lei;\n\npais de alunos que prestem serviços terceirizados, no âmbito do poder Executivo\n\nIV- “qualquer Secretário Municipal;"
+def salto_inc_073c2c25f1b06a7e_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2021-03-16;1672", sourceId := 849963277370, snapshot := "txt/849963277370.txt", sha256 := "1358f90ae5dc9f8f9fc118634987690917dd2f929275309f159ae903796701f5", trechoExato := "", inicio := 5823, fim := 6176, linhaInicio := 135, linhaFim := 147, ponteiroJson := "", trechoPartes := [salto_inc_073c2c25f1b06a7e_c0, salto_inc_073c2c25f1b06a7e_c1] }
+private def salto_inc_073c2c25f1b06a7e_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 169, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_073c2c25f1b06a7e_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_073c2c25f1b06a7e_c0 = some (salto_inc_073c2c25f1b06a7e_s0, [(.cabecalho .inciso 200 false, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_073c2c25f1b06a7e_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 59, Char.ofNat 108, Char.ofNat 97, Char.ofNat 112, Char.ofNat 105, Char.ofNat 99, Char.ofNat 105, Char.ofNat 110, Char.ofNat 117, Char.ofNat 77, Char.ofNat 32, Char.ofNat 111, Char.ofNat 105, Char.ofNat 114, Char.ofNat 225, Char.ofNat 116, Char.ofNat 101, Char.ofNat 114, Char.ofNat 99, Char.ofNat 101, Char.ofNat 83, Char.ofNat 32, Char.ofNat 114, Char.ofNat 101, Char.ofNat 117, Char.ofNat 113, Char.ofNat 108, Char.ofNat 97, Char.ofNat 117, Char.ofNat 113, Char.ofNat 8220, Char.ofNat 32, Char.ofNat 45, Char.ofNat 86, Char.ofNat 73]], charCount := 353, lineCount := 12, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_073c2c25f1b06a7e_p1 : BrLaw.Evidencia.escanearParte salto_inc_073c2c25f1b06a7e_s0 salto_inc_073c2c25f1b06a7e_c1 = some (salto_inc_073c2c25f1b06a7e_s1, [(.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private theorem salto_inc_073c2c25f1b06a7e_fim : BrLaw.Evidencia.finalizarScan salto_inc_073c2c25f1b06a7e_s1 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
+theorem salto_inc_073c2c25f1b06a7e : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_073c2c25f1b06a7e_evidencia .inciso 200 400 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_073c2c25f1b06a7e_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_073c2c25f1b06a7e_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_073c2c25f1b06a7e_s1)))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_073c2c25f1b06a7e_fim (by decide +kernel)
+
 -- LO 263/1999 | verificada_no_kernel | Salto na numeração de incisos em Art. 30: I seguido de III
 private def salto_inc_2e6a11b1c8643570_c0 : String := "I. a carga de trabalho estimada para o ex\x1fpara o qual se elaborou\n           o Orçamento;                                     \x1f\n\x0c•   •\n\n\n\n"
 private def salto_inc_2e6a11b1c8643570_c1 : String := "                           Prefeitura do                Municfpio            de       Mercedes\n                                                     Estado do     Para\",\n\n\n\n\n"

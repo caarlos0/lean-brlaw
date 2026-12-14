@@ -57,4 +57,28 @@ theorem ali_dup_6a7bca3ff30c5b1e : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 ali_dup_6a7bca3ff30c5b1e_fim (by decide +kernel)
 
+-- ELO 5/2004 | verificada_no_kernel | Alínea duplicada em Art. 554, inciso II: a), b)
+private def ali_dup_7769210a993f6498_c0 : String := "a) qualquer das proibições estabelecidas no art. 36 desta Lei\n\nOrgânica;\n\nb) o disposto no inciso V do art. 56 desta Lei Orgânica;\n\n"
+private def ali_dup_7769210a993f6498_c1 : String := "HI — por extinção, declarada pela Mesa da Câmara Municipal, quando:\n\na) sofrer condenação judicial em sentença transitada em julgado;\n\n"
+private def ali_dup_7769210a993f6498_c2 : String := "b) perder ou tiver suspensos os direitos políticos;"
+def ali_dup_7769210a993f6498_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:emenda.lei.organica:2004-08-19;5", sourceId := 1320, snapshot := "txt/1320.txt", sha256 := "db2b65f54266b0890863313ab2fcd11d4562bf5907c11b93bbb69cf154c48bbf", trechoExato := "", inicio := 8945, fim := 9263, linhaInicio := 252, linhaFim := 262, ponteiroJson := "", trechoPartes := [ali_dup_7769210a993f6498_c0, ali_dup_7769210a993f6498_c1, ali_dup_7769210a993f6498_c2] }
+private def ali_dup_7769210a993f6498_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 132, lineCount := 6, prevRefArt := false, prevRefSub := false }
+private theorem ali_dup_7769210a993f6498_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial ali_dup_7769210a993f6498_c0 = some (ali_dup_7769210a993f6498_s0, [(.cabecalho .alinea 100 false, false), (.texto, false), (.texto, false), (.texto, false), (.cabecalho .alinea 200 false, false), (.texto, false)]) := by decide +kernel
+private def ali_dup_7769210a993f6498_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 267, lineCount := 10, prevRefArt := false, prevRefSub := false }
+private theorem ali_dup_7769210a993f6498_p1 : BrLaw.Evidencia.escanearParte ali_dup_7769210a993f6498_s0 ali_dup_7769210a993f6498_c1 = some (ali_dup_7769210a993f6498_s1, [(.texto, false), (.texto, false), (.cabecalho .alinea 100 false, false), (.texto, false)]) := by decide +kernel
+private def ali_dup_7769210a993f6498_f2 : List Char := [Char.ofNat 59, Char.ofNat 115, Char.ofNat 111, Char.ofNat 99, Char.ofNat 105, Char.ofNat 116, Char.ofNat 237, Char.ofNat 108, Char.ofNat 111, Char.ofNat 112, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 116, Char.ofNat 105, Char.ofNat 101, Char.ofNat 114, Char.ofNat 105, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 115, Char.ofNat 110, Char.ofNat 101, Char.ofNat 112, Char.ofNat 115, Char.ofNat 117, Char.ofNat 115, Char.ofNat 32, Char.ofNat 114, Char.ofNat 101, Char.ofNat 118, Char.ofNat 105, Char.ofNat 116, Char.ofNat 32, Char.ofNat 117, Char.ofNat 111, Char.ofNat 32, Char.ofNat 114, Char.ofNat 101, Char.ofNat 100, Char.ofNat 114, Char.ofNat 101, Char.ofNat 112, Char.ofNat 32, Char.ofNat 41, Char.ofNat 98]
+private def ali_dup_7769210a993f6498_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := ali_dup_7769210a993f6498_f2 :: ali_dup_7769210a993f6498_s1.curFragsRev, charCount := 318, lineCount := 10, prevRefArt := false, prevRefSub := false }
+private theorem ali_dup_7769210a993f6498_p2 : BrLaw.Evidencia.escanearParte ali_dup_7769210a993f6498_s1 ali_dup_7769210a993f6498_c2 = some (ali_dup_7769210a993f6498_s2, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := ali_dup_7769210a993f6498_s1) (p := ali_dup_7769210a993f6498_c2) (frag := ali_dup_7769210a993f6498_f2) (n := 51) (by decide +kernel) rfl (by decide)
+private theorem ali_dup_7769210a993f6498_fim : BrLaw.Evidencia.finalizarScan ali_dup_7769210a993f6498_s2 = some (.cabecalho .alinea 200 false, false) := by decide +kernel
+theorem ali_dup_7769210a993f6498 : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_dup_7769210a993f6498_evidencia .alinea [100, 200] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty ali_dup_7769210a993f6498_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty ali_dup_7769210a993f6498_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty ali_dup_7769210a993f6498_p2 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty ali_dup_7769210a993f6498_s2))))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 ali_dup_7769210a993f6498_fim (by decide +kernel)
+
+-- LC 51/2019 | verificada_no_kernel | Alínea duplicada em Art. 23, inciso I: a)
+def ali_dup_9e6c7444495c9676_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;51", sourceId := 302628005718, snapshot := "txt/302628005718.txt", sha256 := "018ba7202838c760629cb011599805f97cd8ccebeba1a482c7091ef88a68d404", trechoExato := "a) Vias coletoras.\n\nWll- Classe 3 - Tráfego leve, compreendendo:\na) Vias locais;", inicio := 22825, fim := 22905, linhaInicio := 613, linhaFim := 616, ponteiroJson := "" }
+theorem ali_dup_9e6c7444495c9676 : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_dup_9e6c7444495c9676_evidencia .alinea [100] := by decide +kernel
+
 end BrLaw.Achados.Mer

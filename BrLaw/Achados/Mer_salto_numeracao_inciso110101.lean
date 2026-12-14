@@ -38,10 +38,6 @@ theorem salto_inc_293bb28a0ec39b7d : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_293bb28a0ec39b7d_fim (by decide +kernel)
 
--- LO 890/2009 | verificada_no_kernel | Salto na numeração de incisos em Art. 1: XIII seguido de XIX
-def salto_inc_cbf5953ea593eec9_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2009-08-13;890", sourceId := 737182302436, snapshot := "txt/737182302436.txt", sha256 := "90928ca030c3a5d7ac95200e37146dd3f2739784e3ceff1f91e0d571a5461d17", trechoExato := "XIII - dos órgãos de imprensa local;\n\nXIX - dos clubes de serviço e demais parceiros.                  '-------", inicio := 2480, fim := 2591, linhaInicio := 55, linhaFim := 57, ponteiroJson := "" }
-theorem salto_inc_cbf5953ea593eec9 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_cbf5953ea593eec9_evidencia .inciso 1300 1900 := by decide +kernel
-
 -- LO 994/2010 | verificada_no_kernel | Salto na numeração de incisos em Art. 4: IV seguido de VI
 def salto_inc_f711d6cdf9b099d0_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2010-06-24;994", sourceId := 162596752160, snapshot := "txt/162596752160.txt", sha256 := "22934ffd4aa719327538daa4abee20655df32953098d5c3b1608868489cb9267", trechoExato := "IV - buscar constantemente a formac;:ao de parcerlas entre entidades Iigadas ao\nsetor agropecuario;\n\n\n       VI - manifestar-se. quando consultado pelo Poder Executivo Municipal, e", inicio := 4520, fim := 4700, linhaInicio := 116, linhaFim := 120, ponteiroJson := "" }
 theorem salto_inc_f711d6cdf9b099d0 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_f711d6cdf9b099d0_evidencia .inciso 400 600 := by decide +kernel

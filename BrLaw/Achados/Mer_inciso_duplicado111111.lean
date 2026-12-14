@@ -11,6 +11,10 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mer
 
+-- LC 52/2019 | verificada_no_kernel | Inciso duplicado em Art. 63: I
+def inc_dup_40546bb67c862fc5_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;52", sourceId := 534137720587, snapshot := "txt/534137720587.txt", sha256 := "2774098fe0981fd91e6715a303ad111456904836eeaa3a3027a4ee26b92388da", trechoExato := "I- movimentação de terra com mais de 500mº (quinhentos metros\ncúbicos) de material;\n\nI- movimentação de terra com mais de 100mº (cem metros cúbicos) de", inicio := 36557, fim := 36708, linhaInicio := 917, linhaFim := 920, ponteiroJson := "" }
+theorem inc_dup_40546bb67c862fc5 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_40546bb67c862fc5_evidencia .inciso [100] := by decide +kernel
+
 -- LO 1348/2015 | verificada_no_kernel | Inciso duplicado em Art. 37: I
 private def inc_dup_a3ff3058b67b212d_c0 : String := "I - exercer a coordenac;;ao geral do Sistema Municipal de Cultura - SMC;\n\n\n  II - promover a integrac;;ao do Municipio ao Sistema Nacional de Cultura - SNC e ao\n"
 private def inc_dup_a3ff3058b67b212d_c1 : String := "Sistema Estadual de Cultura - SEC, por meio da assinatura dos respectivos termos de\nadesao voluntária;\n\n\n"

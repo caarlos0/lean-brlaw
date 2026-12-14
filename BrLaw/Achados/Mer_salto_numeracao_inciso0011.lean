@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mer
 
--- LO 263/1999 | nao_verificada | Salto na numeração de incisos em Art. 20: II seguido de V
-def salto_inc_4f64d4551a4f2b45_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:1999-07-06;263", sourceId := 714359714300, snapshot := "txt/714359714300.txt", sha256 := "c8c8537458fb1942eae7d077eddcb7c2dc67ffd1898cc3b77c1c1561f9262206", trechoExato := "II - Construir, equipar,    ampliar e manter os complexos esportivos já", inicio := 20007, fim := 20078, linhaInicio := 723, linhaFim := 723, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:1999-07-06;263", sourceId := 714359714300, snapshot := "txt/714359714300.txt", sha256 := "c8c8537458fb1942eae7d077eddcb7c2dc67ffd1898cc3b77c1c1561f9262206", trechoExato := "V   -   Organizar   novas   atividades   e    competi\x1fes            esportivas   e   dar", inicio := 20420, fim := 20508, linhaInicio := 736, linhaFim := 736, ponteiroJson := "" }]
-theorem salto_inc_4f64d4551a4f2b45 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_4f64d4551a4f2b45_evidencias ((BrLaw.saltos [100, 200, 500]).contains (200, 500) = true) := by decide +kernel
-
 -- LO 956/2010 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: I seguido de IV
 private def salto_inc_6e008e128240c600_c0 : String := "I - aten90es necessarias a gestante e ao nascituro;\n                  11 - aten90es necessarias 80S cuidados do recem nascido;\n"
 private def salto_inc_6e008e128240c600_c1 : String := "                  1II - apoio a mae no casa de morte do recem-nascido;\n                  IV - apoio a familia no casa da morte da mae."
@@ -69,5 +65,9 @@ theorem salto_inc_a667a6aac5b1022c : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_a667a6aac5b1022c_fim (by decide +kernel)
+
+-- LO 1498/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 26: II seguido de IV
+def salto_inc_e5e795750cbce690_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2018-05-08;1498", sourceId := 207879947734, snapshot := "txt/207879947734.txt", sha256 := "3b02bb0047b870d6e3011847a52fb962d4bf451441e9f3ff7ec682f342b6553a", trechoExato := "II — Diretoria Jurídica;\n\nHI - Departamentos Técnicos;\nIV - Controladoria Interna.", inicio := 33478, fim := 33560, linhaInicio := 775, linhaFim := 778, ponteiroJson := "" }
+theorem salto_inc_e5e795750cbce690 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_e5e795750cbce690_evidencia .inciso 200 400 := by decide +kernel
 
 end BrLaw.Achados.Mer

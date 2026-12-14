@@ -11,6 +11,14 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mer
 
+-- LC 52/2019 | verificada_no_kernel | Inciso duplicado em Art. 26: I
+def inc_dup_2684550feb83308a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;52", sourceId := 534137720587, snapshot := "txt/534137720587.txt", sha256 := "2774098fe0981fd91e6715a303ad111456904836eeaa3a3027a4ee26b92388da", trechoExato := "I- Ofereçam risco à saúde da população ou sejam potencialmente\ncausadores de dano ao meio ambiente;\n\nI- Sejam potencialmente causadoras de impacto na vizinhança ou", inicio := 10992, fim := 11155, linhaInicio := 256, linhaFim := 259, ponteiroJson := "" }
+theorem inc_dup_2684550feb83308a : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_2684550feb83308a_evidencia .inciso [100] := by decide +kernel
+
+-- LO 1550/2019 | nao_verificada | Inciso duplicado em Art. 1: IV
+def inc_dup_36845f2bf34e5bcd_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2019-04-10;1550", sourceId := 689821121478, snapshot := "txt/689821121478.txt", sha256 := "e0fe2130750ee6f305a5b1f046ec9957b3b823105b91e47afb6a7c64814c3ada", trechoExato := "IV — Departamento de Engenharia.” (NR)", inicio := 612, fim := 650, linhaInicio := 25, linhaFim := 25, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2019-04-10;1550", sourceId := 689821121478, snapshot := "txt/689821121478.txt", sha256 := "e0fe2130750ee6f305a5b1f046ec9957b3b823105b91e47afb6a7c64814c3ada", trechoExato := "IV — estudar, projetar, coordenar e executar, diretamente ou mediante", inicio := 1855, fim := 1924, linhaInicio := 63, linhaFim := 63, ponteiroJson := "" }]
+theorem inc_dup_36845f2bf34e5bcd : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_36845f2bf34e5bcd_evidencias (BrLaw.todosDuplicados [400, 900, 300, 400, 500] [400] = true) := by decide +kernel
+
 -- LO 437/2005 | verificada_no_kernel | Inciso duplicado em Art. 29: VI
 private def inc_dup_425508a2260f1434_c0 : String := "VI - Adendo 6: Dеmопstгэс;оеs da аvаliэс;зо da situзс;ао financeira е atual do\n    Fundo Previdenciario Рг6ргјо;\n\n\n"
 private def inc_dup_425508a2260f1434_c1 : String := "    VI - Adendo 7: Demonstrativo da estimativa е compensac;ao da renuncia de"

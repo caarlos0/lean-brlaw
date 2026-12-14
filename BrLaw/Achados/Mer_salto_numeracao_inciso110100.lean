@@ -11,6 +11,26 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mer
 
+-- LO 1498/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 16: I seguido de IV
+private def salto_inc_096940f2b942ca08_c0 : String := "I - repasse de valores dos Municípios consorciados e do SUS;\n\nIH - os auxílios, contratos, contribuições, convênios e subvenções celebrados por órgãos\n"
+private def salto_inc_096940f2b942ca08_c1 : String := "ou entidades públicas e privadas, nacionais, estrangeiras e internacionais;\n\nHH - as rendas de seu patrimônio, bem como, os rendimentos provenientes de aplicações\nfinanceiras;\n\n"
+private def salto_inc_096940f2b942ca08_c2 : String := "IV - os saldos dos exercícios financeiros;"
+def salto_inc_096940f2b942ca08_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2018-05-08;1498", sourceId := 207879947734, snapshot := "txt/207879947734.txt", sha256 := "3b02bb0047b870d6e3011847a52fb962d4bf451441e9f3ff7ec682f342b6553a", trechoExato := "", inicio := 21464, fim := 21834, linhaInicio := 465, linhaFim := 473, ponteiroJson := "", trechoPartes := [salto_inc_096940f2b942ca08_c0, salto_inc_096940f2b942ca08_c1, salto_inc_096940f2b942ca08_c2] }
+private def salto_inc_096940f2b942ca08_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 151, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_096940f2b942ca08_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_096940f2b942ca08_c0 = some (salto_inc_096940f2b942ca08_s0, [(.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_096940f2b942ca08_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 328, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_096940f2b942ca08_p1 : BrLaw.Evidencia.escanearParte salto_inc_096940f2b942ca08_s0 salto_inc_096940f2b942ca08_c1 = some (salto_inc_096940f2b942ca08_s1, [(.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_096940f2b942ca08_f2 : List Char := [Char.ofNat 59, Char.ofNat 115, Char.ofNat 111, Char.ofNat 114, Char.ofNat 105, Char.ofNat 101, Char.ofNat 99, Char.ofNat 110, Char.ofNat 97, Char.ofNat 110, Char.ofNat 105, Char.ofNat 102, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 105, Char.ofNat 99, Char.ofNat 237, Char.ofNat 99, Char.ofNat 114, Char.ofNat 101, Char.ofNat 120, Char.ofNat 101, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 100, Char.ofNat 108, Char.ofNat 97, Char.ofNat 115, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 86, Char.ofNat 73]
+private def salto_inc_096940f2b942ca08_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := salto_inc_096940f2b942ca08_f2 :: salto_inc_096940f2b942ca08_s1.curFragsRev, charCount := 370, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_096940f2b942ca08_p2 : BrLaw.Evidencia.escanearParte salto_inc_096940f2b942ca08_s1 salto_inc_096940f2b942ca08_c2 = some (salto_inc_096940f2b942ca08_s2, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := salto_inc_096940f2b942ca08_s1) (p := salto_inc_096940f2b942ca08_c2) (frag := salto_inc_096940f2b942ca08_f2) (n := 42) (by decide +kernel) rfl (by decide)
+private theorem salto_inc_096940f2b942ca08_fim : BrLaw.Evidencia.finalizarScan salto_inc_096940f2b942ca08_s2 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
+theorem salto_inc_096940f2b942ca08 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_096940f2b942ca08_evidencia .inciso 100 400 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_096940f2b942ca08_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_096940f2b942ca08_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_096940f2b942ca08_p2 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_096940f2b942ca08_s2))))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_096940f2b942ca08_fim (by decide +kernel)
+
 -- LO 1169/2012 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: I seguido de IV
 private def salto_inc_55227747784cb907_c0 : String := "I   -   implementação    de   melhorias    sanrtárias   donniciliares,   desenvolvimento   de\nprogramas de educação sanitária e ambiental, sem prejuízo de que os entes consorciados\n"
 private def salto_inc_55227747784cb907_c1 : String := "desenvolvam ações e programas iguais ou assemelhados;\n\n\n        11 - a capacitação técnica do pessoal encarregado da prestação dos serviços de\nsaneamento nos Municípios consorciados;\n"

@@ -6,7 +6,7 @@
   "model": "jev-1.14.0",
   "prompt_version": "v3",
   "max_chars": 24000,
-  "generated_at": "2026-12-13T04:25:08Z",
+  "generated_at": "2026-12-14T18:22:57Z",
   "years": [
     2022,
     2023,
@@ -18,20 +18,19 @@
   "calibration": null,
   "summary": {
     "total": 297,
-    "scored": 230,
-    "cached": 0,
-    "skipped": 67,
+    "scored": 260,
+    "cached": 229,
+    "skipped": 37,
     "skipped_by_reason": {
-      "missing_text": 31,
-      "oversized": 36
+      "oversized": 37
     },
     "errors": 0,
-    "flagged": 19,
-    "total_state_chars": 1074092,
-    "total_input_tokens": 474639,
-    "total_output_tokens": 23230,
-    "uncached_input_tokens": 474639,
-    "estimated_cost_usd": 0.019935
+    "flagged": 20,
+    "total_state_chars": 1183759,
+    "total_input_tokens": 542471,
+    "total_output_tokens": 26260,
+    "uncached_input_tokens": 71194,
+    "estimated_cost_usd": 0.00299
   },
   "items": [
     {
@@ -51,7 +50,7 @@
       "cache_key": "1b69fbb946a2bc52508ea880c58ba3299f6b5809572808778b4e99e8ba7d9235",
       "estimated_input_tokens": 1022,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.53,
@@ -82,7 +81,7 @@
       "cache_key": "9be04c449077f4e3338c9eb27a3669371247482008b0ac30b13da3c03b7e3f22",
       "estimated_input_tokens": 989,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.56,
@@ -108,8 +107,11 @@
       "ementa": "Altera Dispositivos",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1732___Altera_Dispositivos.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1732___Altera_Dispositivos.pdf",
+      "text_chars": 24331,
+      "text_sha256": "9150400b9ed86a3748243c53f6fb8256c4517db79374c07400307fabcc9faac7",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -146,7 +148,7 @@
       "cache_key": "6d032b2814a6d27a5714afadfb32bc26b79e6187203845a197f197be35058a7d",
       "estimated_input_tokens": 1047,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.7,
@@ -177,7 +179,7 @@
       "cache_key": "418bdb107b0451b037f1824d2ec1c28637f3e083451d390cd1c09439cbb041d5",
       "estimated_input_tokens": 932,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.54,
@@ -221,8 +223,24 @@
       "ementa": "Altera Lei ordinária N.º 1437",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1744___Altera_Lei_Ordinaria_n.o._1437..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1744___Altera_Lei_Ordinaria_n.o._1437..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 996,
+      "text_sha256": "caab31bc89d03d4ec94c32349e79f94bb1602ec8bb34cced134f90c90c0c0fb8",
+      "cache_key": "0b59ffa2246068c5d02547ab19ddbd558edcd3d9c9826e5e408541bcf36b131f",
+      "estimated_input_tokens": 669,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.4,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1185,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -241,7 +259,7 @@
       "cache_key": "3e9e3e889e5b33ef0700e2d8beb03f40b4dd492bb0f0b005fddcbfc7af0cdcd2",
       "estimated_input_tokens": 1652,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.92,
@@ -267,14 +285,30 @@
       "ementa": "Dispõe sobre autorização para abertura de crédito adicional especial",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1745___Dispoe_sobre_autorizacao_para_abertura_de_credito_adicional_especial..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1745___Dispoe_sobre_autorizacao_para_abertura_de_credito_adicional_especial..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1978,
+      "text_sha256": "a8c943086a3c0a564901e30e2ec9d236b524bc7297813f66be1d15bcef7fc4bd",
+      "cache_key": "819eff153a74d2e0862f0d50c96072c6899cfc1eb6d7575279ded1aec404f1ac",
+      "estimated_input_tokens": 915,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.54,
+        "ai_likelihood": 0.52,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1601,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
       "target": "norma_text",
       "norma_source_id": 201395200330,
-      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:0000-00-00;62",
+      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:2022-05-03;62",
       "tipo_sigla": "LC",
       "tipo": "Lei Complementar",
       "numero": "62",
@@ -282,8 +316,24 @@
       "ementa": "Autoriza enviar protesto as certidões de divida ativa",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar_062___Autoriza_enviar_protesto_as_certidoes_de_divida_ativa.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar_062___Autoriza_enviar_protesto_as_certidoes_de_divida_ativa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5523,
+      "text_sha256": "5ab4b6cfc8acd9c3d8a093b649149bf56e337e15db5e5d535e0876ec5be2cc6a",
+      "cache_key": "23077cf9d9def48a857ecc3d1b5dc92971de132ea12a7e6e77ba5b3339cf273a",
+      "estimated_input_tokens": 1801,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.69,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2622,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -297,8 +347,24 @@
       "ementa": "Refixando gratificação Controle Interno",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1746__Refixando_gratificacao_Controle_Interno.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1746__Refixando_gratificacao_Controle_Interno.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1252,
+      "text_sha256": "28a0f89713687b6811bcd20318a48070c67bb164c26c8faf02f1ac43cf280ebd",
+      "cache_key": "782d5fa4e44ed6e7a40b2790004e2b8c5650f14e2e153d62f5353cd5760f2bda",
+      "estimated_input_tokens": 733,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.14,
+        "ai_likelihood": 0.52,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.62,
+        "ocr_artifacts": 0.9
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1286,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -317,7 +383,7 @@
       "cache_key": "85643fce58ac236f0bd717ae5ab6284a545574153f46d968d9e0584b5a3ba6a1",
       "estimated_input_tokens": 994,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.54,
@@ -343,8 +409,24 @@
       "ementa": "Dispõe sobre revisão dos subsídios",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1734___Dispoe_sobre_revisao_dos_subsidios.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1734___Dispoe_sobre_revisao_dos_subsidios.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1582,
+      "text_sha256": "739e5132e7439b2db85c8fb9ea42f235531e98fc6aa6f563f3c71f41d3efa42b",
+      "cache_key": "595fa5d7d054478c48220689f38753160ff7e82043f594635eedaaffc1bbd4f7",
+      "estimated_input_tokens": 816,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.51,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1387,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -358,8 +440,24 @@
       "ementa": "Dispõe sobre subsídios dos vereadores",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1737___Dispoe_sobre_subsidios_dos_vereadores.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1737___Dispoe_sobre_subsidios_dos_vereadores.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1865,
+      "text_sha256": "ff00db1bfdac9a215c4fa2f6f6389c9f74352932b64800b8e2e7d7dc2f511698",
+      "cache_key": "12b72313933f59811c8e3fb7df20c73fc3b92772de612c8995f56d90aa62272d",
+      "estimated_input_tokens": 887,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.53,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.74,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1442,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -373,8 +471,24 @@
       "ementa": "Institui a semana municipal de conscientização e combate à violencia contra a pessoa idosa.",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Leis1747___Institui_a_semana_municipal_de_conscientizacao_e_combate_a_violencia_contra_a_pessoa_idosa..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Leis1747___Institui_a_semana_municipal_de_conscientizacao_e_combate_a_violencia_contra_a_pessoa_idosa..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4374,
+      "text_sha256": "fdb1b75a0ae7d2dcd726c998eb15f48a8d8db1ea7ab95834f84a4647cfb04230",
+      "cache_key": "e915e297c34aec0e76bb18a40d9de56b35e5328ae14ab76cf25c81d31152bf69",
+      "estimated_input_tokens": 1514,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.48,
+        "ai_likelihood": 1.33,
+        "llm_prose_style": 0.5,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2132,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -388,8 +502,24 @@
       "ementa": "Autoriza abertura de crédito adicional",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1735___Autoriza_abertura_de_credito_adicional.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1735___Autoriza_abertura_de_credito_adicional.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2025,
+      "text_sha256": "2721738e78328c184cd8c2f4275815ab16923dfea080bbc54cb894c195591138",
+      "cache_key": "04efff5045d016440360dd3169c168ee96c70a8312aae4897c74612306f2ec24",
+      "estimated_input_tokens": 927,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.42,
+        "ai_likelihood": 0.46,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1649,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -408,7 +538,7 @@
       "cache_key": "ddfa883b2df95fb60467cb26748ef404f4778dbde3ec787b5fc6785672b0ed70",
       "estimated_input_tokens": 1578,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.46,
@@ -439,7 +569,7 @@
       "cache_key": "e0e61048efa3b6bbda38f93cc35bf25962914808a688ae2f2c2a849cc42ad235",
       "estimated_input_tokens": 1065,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.66,
@@ -470,7 +600,7 @@
       "cache_key": "cb141d1f8c66be5d57dce858c182c5f03f89c3fa2f9b73ee3eccbf1d920b5841",
       "estimated_input_tokens": 1026,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.7,
@@ -496,8 +626,24 @@
       "ementa": "Altera Lei Complementar n° 050, de 19 de Setembro de 2019",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/02/Lei_Complementar_057___Altera_Lei_Complementar_n_deg__050._de_19_de_Setembro_de_2019.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/02/Lei_Complementar_057___Altera_Lei_Complementar_n_deg__050._de_19_de_Setembro_de_2019.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2003,
+      "text_sha256": "c04653a3dc42b110ea08cf1f92c348affe672b5b1bdf76bcee5f621d302d09e7",
+      "cache_key": "98c55a0997c631b31af125b6745d35278149dc60d75da22dd9236adad593ac16",
+      "estimated_input_tokens": 921,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.42,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.65,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1712,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -516,7 +662,7 @@
       "cache_key": "8786f38277852d6e144250271a799a9547fab3f7799e64febb1caea0c063f57d",
       "estimated_input_tokens": 1596,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.41,
@@ -547,7 +693,7 @@
       "cache_key": "923d163f2a4b942422a5e744be1041cd7440c3dbc9b6723d500d2eb3207a048c",
       "estimated_input_tokens": 1793,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.21,
@@ -591,8 +737,24 @@
       "ementa": "CISCOPAR",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1728___CISCOPAR.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1728___CISCOPAR.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1401,
+      "text_sha256": "39308c42f35006c573ba0a5cdb0af0da6e74e85859f342de12bdf90fc88bc537",
+      "cache_key": "e9abb0c6db1a2db3cef7dd2a7ec0baa9be6a20abb7ecee728f0dd6920f634a1d",
+      "estimated_input_tokens": 771,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.16,
+        "ai_likelihood": 0.42,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.75,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1329,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -606,22 +768,22 @@
       "ementa": "Constituição Serviço de Inspeção Municipal SIM",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/09/LEI_1763___Constituicao_Servico_de_Inspecao_Municipal_SIM.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/09/LEI_1763___Constituicao_Servico_de_Inspecao_Municipal_SIM.pdf",
-      "text_chars": 9171,
-      "text_sha256": "de4785b280f0b9cd3032d50a102d569e4b1597d3ff4b54e199bc98c6d58d7ed9",
-      "cache_key": "233464b3aefeb32fedb43fb9d094cd35ca7925145d39005fef093fd201ce54f6",
-      "estimated_input_tokens": 2713,
+      "text_chars": 7592,
+      "text_sha256": "c4eecbb2850f9187468d21e1e192b10e3c55209ab7ba70c6d5592c9ec1312499",
+      "cache_key": "63431b031e4be5b4fe9aba28005afca37cc0860b5a3e4d7844b05df62edd0129",
+      "estimated_input_tokens": 2318,
       "status": "ok",
       "cached": false,
       "scores": {
         "ai_drafted": 0.45,
-        "ai_likelihood": 1.47,
+        "ai_likelihood": 1.51,
         "llm_prose_style": 0.47,
-        "federal_or_model_template": 0.83,
-        "ocr_artifacts": 0.96
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.95
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 3362,
+        "input_tokens": 3229,
         "output_tokens": 101
       }
     },
@@ -642,7 +804,7 @@
       "cache_key": "4995b8a593a8061d08893dd0606a722eba74a714ec291c7f8b57455201a2aa6b",
       "estimated_input_tokens": 1415,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.45,
@@ -673,7 +835,7 @@
       "cache_key": "19d988653c4c8e812c55651176b2095072228376078a37165fb5c0f438cc25bb",
       "estimated_input_tokens": 1063,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.74,
@@ -704,7 +866,7 @@
       "cache_key": "6463539fb3f349675a4a21cad84101c359941db59bb076384641ec2d0ac3d04c",
       "estimated_input_tokens": 1250,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.43,
@@ -735,7 +897,7 @@
       "cache_key": "743358918089dc812f1394ccf15bee751fb79c6a50b6b8d9cf4ec604af68383a",
       "estimated_input_tokens": 817,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.43,
@@ -766,7 +928,7 @@
       "cache_key": "72596ce6aaeb1fc45339cee6856e884fad90a0c98e341efe128791a85a0a243b",
       "estimated_input_tokens": 1152,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.41,
@@ -792,8 +954,24 @@
       "ementa": "Altera Lei 1143-2012",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1727___Altera_Lei_1143_2012.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1727___Altera_Lei_1143_2012.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1303,
+      "text_sha256": "f7d63a864495f15114a2793ac72ec87ed9905b0c05b45c09d11a04c6138d3481",
+      "cache_key": "00a4d387916bfde5ac07741778deb3843101b937345b33809994dc366f82a9ed",
+      "estimated_input_tokens": 746,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.52,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.61,
+        "ocr_artifacts": 0.83
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1289,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -812,7 +990,7 @@
       "cache_key": "1fb26c2acd9ebc528e85dc22dac11b151454f91012562063018d26e578d0de69",
       "estimated_input_tokens": 2014,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.6,
@@ -830,7 +1008,7 @@
       "evidencia": "heuristic_unverified",
       "target": "norma_text",
       "norma_source_id": 604457340659,
-      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:0000-00-00;61",
+      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:2022-04-18;61",
       "tipo_sigla": "LC",
       "tipo": "Lei Complementar",
       "numero": "61",
@@ -838,8 +1016,24 @@
       "ementa": "Altera Lei complementar 9 de 2008",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar_061___Altera_Lei_complementar_9_de_2008.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar_061___Altera_Lei_complementar_9_de_2008.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4708,
+      "text_sha256": "ec2037f345d2e77dbe22fdd984981fab6a83e429ed72ebd89b460b543ed6c321",
+      "cache_key": "ab0c68e7ea3ab6a8590a9af82354cf6957c7bf664abf0e92d9765a8be3e67394",
+      "estimated_input_tokens": 1597,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.96,
+        "llm_prose_style": 0.19,
+        "federal_or_model_template": 0.74,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2326,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -858,7 +1052,7 @@
       "cache_key": "5de558964dd873b3e30c7dd1a46f12a2ab9884a288ac025b4358fc0884e9aeec",
       "estimated_input_tokens": 938,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.76,
@@ -884,8 +1078,24 @@
       "ementa": "Autoriza recebimento de doação de lote rural",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1726___Autoriza_recebimento_de_doacao_de_lote_rural.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1726___Autoriza_recebimento_de_doacao_de_lote_rural.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1294,
+      "text_sha256": "8cfb786d50f98f0165c67cae4b044c948aabb01fbdac246a2a52ee1fcc8f734d",
+      "cache_key": "9379bbb0d2ce5632ea1093aac4a5d6a49126950773bdf3714efaaaf1b175510d",
+      "estimated_input_tokens": 744,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.15,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1278,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -899,8 +1109,24 @@
       "ementa": "Autoriza o pagamento de diferenças remuneratórias ao servidor que especifíca",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1741___Autoriza_Pagamento_de_diferencas_remuneratorias_ao_servidor_que_especifica..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1741___Autoriza_Pagamento_de_diferencas_remuneratorias_ao_servidor_que_especifica..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1241,
+      "text_sha256": "281150ad16ff6b7cf5b70fbf737b0a7999a54a3992b7b598882abe0a294a593c",
+      "cache_key": "8679ca6941faaa30721d3b772d9a9d31c8f319b2a8dca37ddb92b958adb77d77",
+      "estimated_input_tokens": 731,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.13,
+        "ai_likelihood": 0.4,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.69,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1251,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -914,8 +1140,24 @@
       "ementa": "Autoriza a outorga de concessão de direito real de uso",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1742___Autoriza_a_outorga_de_concessao_de_direito_real_de_uso..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1742___Autoriza_a_outorga_de_concessao_de_direito_real_de_uso..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2389,
+      "text_sha256": "cb66c52f6278d20d7231f24ff94dee7ffe6b783e155c89fbcf5c7d52e92d2912",
+      "cache_key": "4f88db57b23994b9ed36496d8b031875cef974db9dc6eb4e70159c16183b2181",
+      "estimated_input_tokens": 1018,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1609,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -934,7 +1176,7 @@
       "cache_key": "5a8b2c2fc0aaacf44381724da1972b9f7e9b416ebf127afb259de0c02d80294f",
       "estimated_input_tokens": 1125,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.42,
@@ -960,8 +1202,24 @@
       "ementa": "Altera Lei Complementar n° 9/2008.",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei_Complementar_059___Altera_Lei_complementar_9_de_2008.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei_Complementar_059___Altera_Lei_complementar_9_de_2008.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2148,
+      "text_sha256": "cff8b10ba42c7b700b31549fd072b714d7db80ca9109ac23e7263da044f0d2b9",
+      "cache_key": "d2294d4cff2827a4baebd578360efaaad416101f391b7325a3e269d4f9b33763",
+      "estimated_input_tokens": 957,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.58,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1524,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -975,8 +1233,24 @@
       "ementa": "Autoriza pagamento de diferenças remuneratórias",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1731___Autoriza_pagamento_de_diferencas_remuneratorias.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1731___Autoriza_pagamento_de_diferencas_remuneratorias.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1313,
+      "text_sha256": "74df8090af4e687398dbcc55021c2f513e21f100e736a27b4cae3127d8f6c4a1",
+      "cache_key": "1ee3bce26290fa86100b875af8df211cfb09bb1719c79a70f86981490cd7a53d",
+      "estimated_input_tokens": 749,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.15,
+        "ai_likelihood": 0.45,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1269,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -990,8 +1264,24 @@
       "ementa": "Concede revisão aos servidores",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1733___Concede_revisao_aos_servidores.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1733___Concede_revisao_aos_servidores.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1263,
+      "text_sha256": "e4f960d9246bc814ec4c49b66e8902347296dcbf44ee74a12d87d02512908fe1",
+      "cache_key": "181240dd782c5910965df13b669f6bc57d23fab8cc397bf5d4c16a3d0fde4163",
+      "estimated_input_tokens": 736,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.25,
+        "ai_likelihood": 0.53,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1256,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1010,7 +1300,7 @@
       "cache_key": "c0010ca4296dbc83dfe6e02659d29c907ae3ddbde372601f637dd82a84b2aa5b",
       "estimated_input_tokens": 902,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.59,
@@ -1028,7 +1318,7 @@
       "evidencia": "heuristic_unverified",
       "target": "norma_text",
       "norma_source_id": 716900450569,
-      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:0000-00-00;63",
+      "urn": "urn:lex:br;parana;mercedes:municipal:lei.complementar:2022-06-28;63",
       "tipo_sigla": "LC",
       "tipo": "Lei Complementar",
       "numero": "63",
@@ -1036,8 +1326,24 @@
       "ementa": "Altera dispositivo da Lei complementar 10 de 2008",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar__063___Altera_dispositivo_da_Lei_complementar_10_de_2008.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar__063___Altera_dispositivo_da_Lei_complementar_10_de_2008.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 18044,
+      "text_sha256": "a2cdf248af4f89b13f0741c41af20e3ef42d456f016544e3980a92457c39d3ab",
+      "cache_key": "3e7dac84e0b7bb0e4f5a7f14840b7fac6231f60bed615cb3e7a98538f487f5dd",
+      "estimated_input_tokens": 4931,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.38,
+        "ai_likelihood": 0.82,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.81,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 6393,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1074,7 +1380,7 @@
       "cache_key": "758d59eb7bd456b76697394f9b1341ba9a04565c82938dc770b3cd3a733fce84",
       "estimated_input_tokens": 1264,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.44,
@@ -1100,8 +1406,24 @@
       "ementa": "Altera Lei Ordinária N.º 1336",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1740___Altera_Lei_Ordinaria_n.o._1336..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1740___Altera_Lei_Ordinaria_n.o._1336..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1992,
+      "text_sha256": "9014a7ce3faf266b216ec04bac279bfb724baf4f018fab25dab2b723c9c72053",
+      "cache_key": "b81d4d236c4519250a129534aca6291d064877056ab0f37812b5d5ce9a878c0a",
+      "estimated_input_tokens": 918,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.5,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.4,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1521,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1120,7 +1442,7 @@
       "cache_key": "9d86f34aef47f6670b1dd30c1304e7cca04a0a3662a6e79ad8cf1bd6ae16797b",
       "estimated_input_tokens": 1455,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 1.23,
@@ -1151,7 +1473,7 @@
       "cache_key": "84f3c6f52a2e6a102fe52d13c4986c7bad38b07b53006b145fe4693f6e89bcee",
       "estimated_input_tokens": 1280,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.36,
@@ -1182,7 +1504,7 @@
       "cache_key": "025f7c57f9a9a2d4f881fad4a3df7abbb1a1e0ba2ebcc7ddd421c3f02c56116e",
       "estimated_input_tokens": 936,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.5,
@@ -1213,7 +1535,7 @@
       "cache_key": "667963ff51ad54f8869595cba522372b088a5a77b21fc32eabb6fd122de01e16",
       "estimated_input_tokens": 3191,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.57,
@@ -1244,7 +1566,7 @@
       "cache_key": "1c35057bce54b9baadff7844cde630428473f74669d244cf998ce4b250711786",
       "estimated_input_tokens": 2090,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.8,
@@ -1275,7 +1597,7 @@
       "cache_key": "feb3c826a22d73a4eba0f56ed9962795c19745f9a7b7bb9605cb9899c9b9008d",
       "estimated_input_tokens": 1016,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.53,
@@ -1306,7 +1628,7 @@
       "cache_key": "a7a0e46f55d14066a7fc9892d76717aa4b017f6743ca79a1fa5ac654793c55ff",
       "estimated_input_tokens": 914,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.49,
@@ -1332,8 +1654,24 @@
       "ementa": "Concede revisão aos servidores",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1736___Concede_revisao_aos_servidores.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1736___Concede_revisao_aos_servidores.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3128,
+      "text_sha256": "b11dc4656efa5df9142aa9052edb17fb4888cd3040ddb51e2ade2eeaa35431ff",
+      "cache_key": "8c4419fac614b93ee4b9aefa7d23f475c481289ce2143a4b989db09121afb9a6",
+      "estimated_input_tokens": 1202,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1906,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1347,8 +1685,24 @@
       "ementa": "Desafeta Bens Públicos Móveis do Município",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1743__Desafeta_Bens_Publicos_Moveis_do_Municipio..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1743__Desafeta_Bens_Publicos_Moveis_do_Municipio..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1480,
+      "text_sha256": "393170d0da4b5a259a29bd16ae9bd4c4d71e02b8fc22eeec7514995d8fa49e12",
+      "cache_key": "a268f3672beaea20e16af39eb19af4b9a210493cb091c93e9509525574b15ade",
+      "estimated_input_tokens": 790,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1469,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1362,8 +1716,24 @@
       "ementa": "Autoriza o Executivo Municipal a fornecer lanche para pacientes do SUS",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1739___Autoriza_o_executivo_municipal_a_fornecer_lanche_para_pacientes_do_SUS.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1739___Autoriza_o_executivo_municipal_a_fornecer_lanche_para_pacientes_do_SUS.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3210,
+      "text_sha256": "979f0bfe7b4fddc0f1ba1f3af7132be0c595bbb5d1fcf71555dfaba01fa62e46",
+      "cache_key": "4e412dae92c4689ef19337b624a46440807eb59254b4ebd8bf9b716f302c4c4a",
+      "estimated_input_tokens": 1223,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.38,
+        "ai_likelihood": 1.18,
+        "llm_prose_style": 0.29,
+        "federal_or_model_template": 0.42,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1812,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1377,8 +1747,24 @@
       "ementa": "Altera Código Tributário",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar_060___Altera_Codigo_Tributario.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Lei__Complementar_060___Altera_Codigo_Tributario.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1461,
+      "text_sha256": "9e75bf30386d9c9ee6f12d2e44180f850512179e285e83fb3505fdee4c795f4b",
+      "cache_key": "2f9fd74589f2e08e9c797aef175661d5cc40e921233c7e17ab511000c587f28c",
+      "estimated_input_tokens": 786,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.49,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.63,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1313,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1392,8 +1778,24 @@
       "ementa": "Abertura de crédito adicional suplementar",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/07/Lei_1749___Abertura_de_credito_adicional_suplementar.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/07/Lei_1749___Abertura_de_credito_adicional_suplementar.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2582,
+      "text_sha256": "ccd71a830dd69d3fc2014fcbaf6dbc61bfbc9b28925ca613d9ab0b01ef84538d",
+      "cache_key": "33026653ff29ecd902024c68873ba5cfd6a38f33dba2d75028d4dfdf6c4e81d5",
+      "estimated_input_tokens": 1066,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.24,
+        "ai_likelihood": 0.41,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.9,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1967,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1412,7 +1814,7 @@
       "cache_key": "b440f63824e18d2876fb81762abf8011c50702afeee9b233a0d8a747e5e2268a",
       "estimated_input_tokens": 1223,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.81,
@@ -1438,8 +1840,24 @@
       "ementa": "Autoriza a concessão de auxílio financeiro a jurados convidados em certames pelo Município",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1738___Autoriza_a_concessao_de_auxilio_financeiro_a_jurados_convidados_em_certames_pelo_Municipio.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/LEI_1738___Autoriza_a_concessao_de_auxilio_financeiro_a_jurados_convidados_em_certames_pelo_Municipio.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1316,
+      "text_sha256": "19326a4c8a74567eab6476d50be0fb3940d41976ca23cd4f787e8d6f6dc4d3f8",
+      "cache_key": "f07c27d74b97bda311f533a358e072884f1685a33db5af07641a322c67a2bd0c",
+      "estimated_input_tokens": 749,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.18,
+        "ai_likelihood": 0.67,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1244,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1471,8 +1889,24 @@
       "ementa": "Altera Lei Complementar n° 052, de 19 de setembro de 2019.",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/02/Lei_Complementar_058___Altera_Lei_Complementar_n_deg__052._de_19_de_setembro_de_2019..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/02/Lei_Complementar_058___Altera_Lei_Complementar_n_deg__052._de_19_de_setembro_de_2019..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5425,
+      "text_sha256": "8e4bd0d1532edbe4ff97813e4165431e7517578b42e9d014afdf2b471873f80d",
+      "cache_key": "8724ae88245b4d4a3ffc2bad893301daf75fae6ff67f1dd677b12b42a421a80e",
+      "estimated_input_tokens": 1777,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.4,
+        "ai_likelihood": 0.7,
+        "llm_prose_style": 0.21,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2694,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1491,7 +1925,7 @@
       "cache_key": "a49eabb1020d7886edd15548490482be403e631144be63e83bb71c3f6ecefc14",
       "estimated_input_tokens": 999,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.91,
@@ -1517,8 +1951,24 @@
       "ementa": "Cria vagas",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1730___Cria_vagas.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/04/LEI_1730___Cria_vagas.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1526,
+      "text_sha256": "192e982dd4c477eae90d482959e93bd340e9a4e1c8546ac4e80919b806f4c1f2",
+      "cache_key": "446d5cbd865a2e7b8b5d04fc9e9b91a8f9482915f4ecc38a8e9cb6f8bc20d9eb",
+      "estimated_input_tokens": 802,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.15,
+        "ai_likelihood": 0.44,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1368,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1555,7 +2005,7 @@
       "cache_key": "2eb5b6d23fd4b66e75ddf86b37b09e1fcdebabdccd2847758f20e22c6949e9ff",
       "estimated_input_tokens": 1077,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 0.79,
@@ -1581,8 +2031,24 @@
       "ementa": "Altera anexo II da Lei 1688.",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Leis1748___Altera_anexo_II_da_Lei_1688..pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/06/Leis1748___Altera_anexo_II_da_Lei_1688..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 20836,
+      "text_sha256": "c2ceb2f7cee84437f99cab03329be3df55148301c0f5b93c4f7eda2f0a8d05fa",
+      "cache_key": "04f520dd005db6a17ef3ae08775103491d3d771d8864c8dc0813d789605e0dfe",
+      "estimated_input_tokens": 5629,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.44,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.69,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 13413,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1619,7 +2085,7 @@
       "cache_key": "fa997188d83a671b830ec036e2473222d3008e2b4ffe6eb9fdac074cb05dd1cf",
       "estimated_input_tokens": 838,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.39,
@@ -1645,8 +2111,24 @@
       "ementa": "cria cargos",
       "url_norma": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1729___cria_cargos.pdf",
       "url_pdf": "https://www.mercedes.pr.gov.br/arquivos/legislacao/2022/03/LEI_1729___cria_cargos.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 11588,
+      "text_sha256": "ae422a1155b6e896fc58b32a2528384f7cebb5a5a8d7f088d88d2689a30000a0",
+      "cache_key": "63e653eed0b704af9759c316d6c7e6fc0db60f2b1b1bb49c5a51d9d16ed27e1b",
+      "estimated_input_tokens": 3317,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.49,
+        "ai_likelihood": 0.83,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4718,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1665,7 +2147,7 @@
       "cache_key": "4cb9666b1bd7a7e6f39e6b8f37fa3f38f399fcbc881c24d6dbe5514a58924271",
       "estimated_input_tokens": 1254,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.62,
@@ -1696,7 +2178,7 @@
       "cache_key": "9a8c55b3c7ffa23425ac34450e0889f4e2350d20e6752d5b69cee532441320b8",
       "estimated_input_tokens": 1422,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.78,
@@ -1727,7 +2209,7 @@
       "cache_key": "e0e10ba307f9d0d475c498f6f49498c2662fbff77fbf4d170ed79188f0c9f3fc",
       "estimated_input_tokens": 1253,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.46,
@@ -1758,7 +2240,7 @@
       "cache_key": "700d648d4b91a3928ff78c5729e7ddfb16f54a29aca745a9c1a01ff10c0bba76",
       "estimated_input_tokens": 1280,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.66,
@@ -1789,7 +2271,7 @@
       "cache_key": "ca8af329e90eb86af2123bfa8458dee655e21022bfe4b5bc60ae4cc4c7c3a0d5",
       "estimated_input_tokens": 825,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.46,
@@ -1820,7 +2302,7 @@
       "cache_key": "ebbe6c84d890eb38bb2a8ad6ff5fec36fdfe8578d37c4378c13d1918274b8ae7",
       "estimated_input_tokens": 1645,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.63,
@@ -1851,7 +2333,7 @@
       "cache_key": "d412a62791fb9aabd7074de371b1c633e97b458b3fd8ff481bda9d3fb08a87e3",
       "estimated_input_tokens": 1446,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.8,
@@ -1882,7 +2364,7 @@
       "cache_key": "473cfd33718cf012b6e276ddc70e8a28de1b31082c608a256dda0bc32599f4c3",
       "estimated_input_tokens": 904,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.49,
@@ -1913,7 +2395,7 @@
       "cache_key": "cb4b52db8c8116e7f00488e69c9d100cab730b38560ba9ef117455c7184fd66d",
       "estimated_input_tokens": 1144,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.43,
@@ -1944,7 +2426,7 @@
       "cache_key": "9cce10a251c49d03250ab17263c3bd1d5a308f0ecfb76ba3e64fd88b649ffc1d",
       "estimated_input_tokens": 1520,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.46,
@@ -1975,7 +2457,7 @@
       "cache_key": "3be612e3bd2ce7d60fb4bc13ad8f2eccda20afa7b9920a994062998925d19124",
       "estimated_input_tokens": 1125,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.55,
@@ -2006,7 +2488,7 @@
       "cache_key": "895cbf215c1655e33f03642b60e944755c13fac0a77e71eba7d2245a1070e762",
       "estimated_input_tokens": 1132,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.38,
@@ -2037,7 +2519,7 @@
       "cache_key": "744ebbb9f825726bb21c56a8f8784e704799098f6e4b03c2fb1158f522c7119e",
       "estimated_input_tokens": 1326,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.4,
@@ -2068,7 +2550,7 @@
       "cache_key": "8664d339e17b9adf7462cecbe61567755579b2dad48aa78d4ce2aa0608ae2766",
       "estimated_input_tokens": 1717,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.41,
@@ -2099,7 +2581,7 @@
       "cache_key": "3f68b8669bc48fbac8965a49047dbcadc6e987e7c817d37469d4cee460f2175f",
       "estimated_input_tokens": 810,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.52,
@@ -2130,7 +2612,7 @@
       "cache_key": "68cf2db8d39e6b7556c55feb0e607036f9739a23b4fd3f8a1b6e5f301953dccc",
       "estimated_input_tokens": 4353,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.64,
@@ -2161,7 +2643,7 @@
       "cache_key": "31439a6bfc6dbae9d41ed8e8e12addfc60cec562c521b52c72cb7d17f2984c57",
       "estimated_input_tokens": 1017,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.44,
@@ -2192,7 +2674,7 @@
       "cache_key": "8c9e502728f8ec5b8043c2e77cf76646c12e8db08b251a781a22118dcacacc66",
       "estimated_input_tokens": 1154,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.63,
@@ -2223,7 +2705,7 @@
       "cache_key": "ed56ab480f68a88a84dbaa6de70e0694596c6242f3ed6b7203a2aee5518a2141",
       "estimated_input_tokens": 864,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.48,
@@ -2272,7 +2754,7 @@
       "cache_key": "9a6fcb9ad34ee7bb90a48702ef190fdc195b84d850e4deb6fecf9018171a4c60",
       "estimated_input_tokens": 989,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.77,
@@ -2303,7 +2785,7 @@
       "cache_key": "67b96cec98a8485bc15779e6a7ec48fe3bceda558b480eae5ec4439967762ead",
       "estimated_input_tokens": 1024,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.54,
@@ -2334,7 +2816,7 @@
       "cache_key": "b3a984087706272fd83d027c3fe171439cc83248a49f838a1965784ac218c466",
       "estimated_input_tokens": 1392,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.65,
@@ -2383,7 +2865,7 @@
       "cache_key": "0332e8564324b86119ed2a685cb3b24f9ab7fcaab0e26671390bec46e090ca5a",
       "estimated_input_tokens": 1764,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.6,
@@ -2414,7 +2896,7 @@
       "cache_key": "06022945cd334988707b936819c0fa61820890e0df35c7318af6ba9d23dc619d",
       "estimated_input_tokens": 1480,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.62,
@@ -2463,7 +2945,7 @@
       "cache_key": "d82fdc3f15df9a04efb114fc02bca9d68332970fb3caccfe4dd196a2e8c86e07",
       "estimated_input_tokens": 812,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.58,
@@ -2494,7 +2976,7 @@
       "cache_key": "30b50d6c86eb5c058bf580badd7b6cbc82c063dc35840e1b111b63e3bd50b441",
       "estimated_input_tokens": 1024,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.5,
@@ -2525,7 +3007,7 @@
       "cache_key": "a176a2a232cc2e86891bcc2eddc89fd7efa45a1903d350e2123c4a89ad8b1f3c",
       "estimated_input_tokens": 1146,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.6,
@@ -2556,7 +3038,7 @@
       "cache_key": "0a6e30454331a489247acf719e3177628dba81d326ee8aad1954c2ad86202abd",
       "estimated_input_tokens": 1415,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.4,
@@ -2587,7 +3069,7 @@
       "cache_key": "c10b687fe6f287172812b12ddf30dac4dfe56a39b62b6904a53d550256eb636c",
       "estimated_input_tokens": 1017,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.44,
@@ -2618,7 +3100,7 @@
       "cache_key": "dd9405a9dfa68953f3d9f26a967810659743b3075c5d14f9ba09511e59c67553",
       "estimated_input_tokens": 894,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.45,
@@ -2649,7 +3131,7 @@
       "cache_key": "826004b7e97bdfa4e2c6c3c5b78da3520795115ce52c4fc713ee40aeeda92811",
       "estimated_input_tokens": 749,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.44,
@@ -2698,7 +3180,7 @@
       "cache_key": "281959dd5eafbc25e72675d7f866ae60e8c7b55570932882a1731392ad1eff79",
       "estimated_input_tokens": 1340,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.86,
@@ -2729,7 +3211,7 @@
       "cache_key": "2ea2b342ba00013b7c153fa5ea56063500a69d95ff3ad7e683048b24fda1d94f",
       "estimated_input_tokens": 994,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.45,
@@ -2760,7 +3242,7 @@
       "cache_key": "d3e8fbad5ff1b50e5f38471f8d482b26336826732d8367d82d956f147e878459",
       "estimated_input_tokens": 1474,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.37,
@@ -2809,7 +3291,7 @@
       "cache_key": "5209e4f408e71e368809b7265bc58415c00d449ed58928376079cd8a1c31e9e9",
       "estimated_input_tokens": 1150,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.43,
@@ -2840,7 +3322,7 @@
       "cache_key": "0c1541a86c216132bec7dd0f2fec912a1544c55cac9adb0540b8a99cc9296d09",
       "estimated_input_tokens": 1220,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.7,
@@ -2871,7 +3353,7 @@
       "cache_key": "9557b90f4c6438e98c85ed2b3731440981c6c123646c0e379e0377db9917852e",
       "estimated_input_tokens": 1508,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.46,
@@ -2902,7 +3384,7 @@
       "cache_key": "1f5d661f7b161023745c54a286f2f4fc47558dd5a84ff4d8d23a1615b9682e43",
       "estimated_input_tokens": 1569,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.77,
@@ -2969,7 +3451,7 @@
       "cache_key": "b5ea19c665ccedb00e4b7fe056f72f6f35f035492666a83c707823bb6e26e7f0",
       "estimated_input_tokens": 981,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.54,
@@ -3000,7 +3482,7 @@
       "cache_key": "e719ca38894e570cca74f7899b355f58513928c3863e679e7512310f1a80936d",
       "estimated_input_tokens": 1085,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.54,
@@ -3031,7 +3513,7 @@
       "cache_key": "8c42d29ae770dd3d88d948493eae5f42dbb3a43ad094619c9aa38b010c216821",
       "estimated_input_tokens": 1034,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.63,
@@ -3062,7 +3544,7 @@
       "cache_key": "008b64635386d09023b5f942b4434e18e948b6d36c95d4c3a101affe881ee6e0",
       "estimated_input_tokens": 2281,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.45,
@@ -3093,7 +3575,7 @@
       "cache_key": "d11c5e45b93bae3637d1d0145398168e38b930eaf37fddfe881cb3a898ab5273",
       "estimated_input_tokens": 1122,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.45,
@@ -3124,7 +3606,7 @@
       "cache_key": "889bf597dd691d8209c30dad780c4a8e0cd0cd858beb4fa525ae962fb0f349c0",
       "estimated_input_tokens": 1021,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.55,
@@ -3155,7 +3637,7 @@
       "cache_key": "7440b7d9b2747bb7485ea67d8f0c1cc34c33d257de442819bea1375778a11838",
       "estimated_input_tokens": 5749,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.32,
@@ -3222,7 +3704,7 @@
       "cache_key": "ddfb9ad05dd75de20e737a2f73f5734d85c86aeb77e59371d9059d4a66d9b331",
       "estimated_input_tokens": 2853,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.83,
@@ -3253,7 +3735,7 @@
       "cache_key": "53cca47c059e3ec780df615407c4c7e5eff70cb50d1b49a5bbffed6e7712873a",
       "estimated_input_tokens": 4904,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.53,
@@ -3284,7 +3766,7 @@
       "cache_key": "df853064c37412c9ecc46e7e37ae9f91e40e1cf80d1cb8dc8965a4a7ba2e84e9",
       "estimated_input_tokens": 975,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.65,
@@ -3315,7 +3797,7 @@
       "cache_key": "5fa1425f0f8ea00e799d968b4e7970516da38f0445fdf5279a843e1617cd5fd4",
       "estimated_input_tokens": 1256,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.47,
@@ -3346,7 +3828,7 @@
       "cache_key": "e6537187a49214bd05d35e9f3e6fa82f7c4aa82ea1d0ff38ebfe87375ebd9141",
       "estimated_input_tokens": 1169,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.85,
@@ -3377,7 +3859,7 @@
       "cache_key": "36a0225eda2baf15377b7ba2e0f6e8d0fdcff144002669e4e608469aaa60d381",
       "estimated_input_tokens": 1106,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.72,
@@ -3408,7 +3890,7 @@
       "cache_key": "8478aeddfad8d695b50f371b16f0df7aa10af00c1ca2b01b13672542d0168c89",
       "estimated_input_tokens": 1146,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.49,
@@ -3439,7 +3921,7 @@
       "cache_key": "88f0f36f4c943fa94dea2f349626f9f6c2aa0ce2aa7f21edf00d419b1fb0098d",
       "estimated_input_tokens": 1578,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.88,
@@ -3470,7 +3952,7 @@
       "cache_key": "b293a57c1435db6d5d4fd88918dd11c5fddea2273fb626395589a8a8c7ed911c",
       "estimated_input_tokens": 1312,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.49,
@@ -3501,7 +3983,7 @@
       "cache_key": "d4ac40e2ac011fff1dabd4849bcdfa675450bb895efa8f98edb85859a2a30216",
       "estimated_input_tokens": 1163,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.46,
@@ -3532,7 +4014,7 @@
       "cache_key": "e3d4930ac80324bdaa5808355479097b332ce9c919783da94765dbe76efa3caf",
       "estimated_input_tokens": 890,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.48,
@@ -3563,7 +4045,7 @@
       "cache_key": "f389f16bdefdfafca4fdad4d27866ce2c837b98004f45beee74fe65e24cc38cc",
       "estimated_input_tokens": 993,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 1.47,
@@ -3612,7 +4094,7 @@
       "cache_key": "c4695ddf0ab33e04dcae10439869e3cebe34e921af8439e1e5aee8aff23f5d71",
       "estimated_input_tokens": 1371,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.44,
@@ -3643,7 +4125,7 @@
       "cache_key": "acde2235583a1864ce3c2a1f64fdef7ffbee145a724db88f01e95c47bd21205a",
       "estimated_input_tokens": 1475,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.52,
@@ -3674,7 +4156,7 @@
       "cache_key": "49c099297aed5f90fdfed33e60958516e0bf77b413fb397a573d0f18cc475f2c",
       "estimated_input_tokens": 1434,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.6,
@@ -3705,7 +4187,7 @@
       "cache_key": "a0f0656e5ed55a23753adb6f206cba86658246a6a872d0436e8e886e4bdf1f38",
       "estimated_input_tokens": 1053,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.56,
@@ -3736,7 +4218,7 @@
       "cache_key": "dbe250b9c5f9833ff47374684f72522791832df228e7bba42df086b82eb98f8f",
       "estimated_input_tokens": 1127,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.46,
@@ -3785,7 +4267,7 @@
       "cache_key": "7abdb484e35751597eb1b9aa93120fc57778aa75dd9e8f42cff854cb316680dc",
       "estimated_input_tokens": 1574,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.52,
@@ -3816,7 +4298,7 @@
       "cache_key": "b5888e1cd962d3851987faf83169cc01c79a8245ce744ce4a08c3b968065adbb",
       "estimated_input_tokens": 893,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.47,
@@ -3847,7 +4329,7 @@
       "cache_key": "6463fef1271253fceca6b094e8d9c32e1cd6f696c8d172b378c499e09ab113f6",
       "estimated_input_tokens": 2114,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.46,
@@ -3878,7 +4360,7 @@
       "cache_key": "187184a787d69c6ee890ba2338c856f2709bc7c54e3d381a6b5ed659cc940695",
       "estimated_input_tokens": 1941,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.5,
@@ -3927,7 +4409,7 @@
       "cache_key": "063b001c600c7c939bc09bc489ff21a1b587605ec1ea98624cb9153b22d120a0",
       "estimated_input_tokens": 924,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.12,
         "ai_likelihood": 0.51,
@@ -3958,7 +4440,7 @@
       "cache_key": "2199e4724e034c29ba9e8ae66f4749fd5467c5c911768bc9d7ee12a19edb3da1",
       "estimated_input_tokens": 968,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.44,
@@ -3989,7 +4471,7 @@
       "cache_key": "ba6216638b2955c9afaf8aa10add4f5b34d370990d34fc567cb4b80b40667892",
       "estimated_input_tokens": 3077,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 1.76,
@@ -4020,7 +4502,7 @@
       "cache_key": "cfa9b32c50a6ffd070705a9bf14da2d094c97caae661f81c618f8c4e9d3e4605",
       "estimated_input_tokens": 1383,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.66,
@@ -4051,7 +4533,7 @@
       "cache_key": "3717acf239d6e9b177c4a4276a48e7b8f9016b030ae54509043eb46c0f734d9f",
       "estimated_input_tokens": 1862,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 1.01,
@@ -4082,7 +4564,7 @@
       "cache_key": "e04096427146c1bde223e2b87c17cec14782b14c6f35fa2d36161f20d632afa1",
       "estimated_input_tokens": 1365,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.65,
@@ -4113,7 +4595,7 @@
       "cache_key": "fe039f5a88e0a2958bafe1f636b35f236b25da9adf2c81a746227ae0e8668c38",
       "estimated_input_tokens": 1469,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.85,
@@ -4144,7 +4626,7 @@
       "cache_key": "7d4ac926ef3c5d1d900c0c4c0493d49d045b01a07ed586593c3aaaa9a8851dee",
       "estimated_input_tokens": 941,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.79,
@@ -4175,7 +4657,7 @@
       "cache_key": "9cfd5cf04579187413608e0589dbfba24e7c9c34efe1d16ca8d44976385974ce",
       "estimated_input_tokens": 1002,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.5,
@@ -4224,7 +4706,7 @@
       "cache_key": "8fd5439451cbcd439d5410feb7ed08bf2729be5259aebcd363d1b87c8327c877",
       "estimated_input_tokens": 1044,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.73,
@@ -4255,7 +4737,7 @@
       "cache_key": "b94a43a4df5991ed6700caa12b40de152d0df5d82bb42b760d788021cd6d054e",
       "estimated_input_tokens": 2494,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 1.07,
@@ -4286,7 +4768,7 @@
       "cache_key": "4d86a94127f4b307c5baf2ed85037fbf69cf7f4c0c5051c3c1ec4bf0cc0fa1f1",
       "estimated_input_tokens": 1594,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 2.08,
@@ -4317,7 +4799,7 @@
       "cache_key": "a0fe1791e1ae13ee6c07f383eac43e25aa1a8b56429ca61cf2e40d4595ee70a2",
       "estimated_input_tokens": 1369,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.47,
@@ -4348,7 +4830,7 @@
       "cache_key": "1b81c9b5e4df0c0018a240d0d3d3e17aafff713886bba313c6b09696b3469978",
       "estimated_input_tokens": 922,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.58,
@@ -4379,7 +4861,7 @@
       "cache_key": "280a1914515d34c28bcc74b10e718472639c6a22d3894c6ee33d36bdf4f21822",
       "estimated_input_tokens": 1147,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.46,
@@ -4410,7 +4892,7 @@
       "cache_key": "d09cecf3a31a4bf674af4f7400cc2dc731abe334df77b52ae3b17d4a84171782",
       "estimated_input_tokens": 1417,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.79,
@@ -4441,7 +4923,7 @@
       "cache_key": "f6d1d4f409d98616d57dde02707559561598b62b2f09d864d308fb86e985cafb",
       "estimated_input_tokens": 1717,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.6,
         "ai_likelihood": 1.35,
@@ -4472,7 +4954,7 @@
       "cache_key": "db034c5a04183ea302cdcab0295f422822ee2ac2cee3baa92ae862c4f39f4a9c",
       "estimated_input_tokens": 1478,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 1.41,
@@ -4521,7 +5003,7 @@
       "cache_key": "6bcd5dce064ff473d3697aae2924f49c4443215c8c2d70a20b4d1318f9b22912",
       "estimated_input_tokens": 1165,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.54,
@@ -4570,7 +5052,7 @@
       "cache_key": "462b31ae65cfe6cb6c69f35e81fc82552703d5ba7f07603a4fcbf3f7f0a647ff",
       "estimated_input_tokens": 2821,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.98,
@@ -4601,7 +5083,7 @@
       "cache_key": "1dd0f6b5654c63d5fb5d35923b40c3b496765958e6411703a4e8ceda70f59a34",
       "estimated_input_tokens": 1478,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.73,
@@ -4632,7 +5114,7 @@
       "cache_key": "1ebdc99cf232fa5b2275a74651f4d7a95d72f08e102fd11bcd48f44e9e3215c6",
       "estimated_input_tokens": 2818,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.99,
@@ -4663,7 +5145,7 @@
       "cache_key": "13a877f834dd776fe950e98adff484eb33685b137211f6cbfd78d7cc045ca250",
       "estimated_input_tokens": 1242,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.79,
@@ -4694,7 +5176,7 @@
       "cache_key": "09ab9739ff2a6a234ca71ae1bb326c53cd58c85bdf450b4d0331d6ba70c402cf",
       "estimated_input_tokens": 928,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.61,
@@ -4725,7 +5207,7 @@
       "cache_key": "97cebf78b2e67a6fb099a50f4a425bf4b5382ab471ba20e9fb0a77bc7341b9ac",
       "estimated_input_tokens": 1138,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.58,
@@ -4756,7 +5238,7 @@
       "cache_key": "a0e80c99f28672e327a4f05d1369cde2ea497b6ade7c1e65f10a719e0304bfb5",
       "estimated_input_tokens": 3099,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.2,
@@ -4787,7 +5269,7 @@
       "cache_key": "b7e4b5ebf57f008ca49bba6b45bce8f1065dc6d3be35dad3cb39bdc97dac9a40",
       "estimated_input_tokens": 1591,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.91,
@@ -4818,7 +5300,7 @@
       "cache_key": "c9b511f466e0264b59d3258b2a3f23714b73204af3c8ca71936d9ac26c843971",
       "estimated_input_tokens": 1744,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.51,
@@ -4867,7 +5349,7 @@
       "cache_key": "2b5ec848dea98ee52bb60b3064696e168a462204357972cffacec578779a6b8f",
       "estimated_input_tokens": 1206,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.47,
@@ -4898,7 +5380,7 @@
       "cache_key": "11e408b0074f98e9bab1f1f518b2cd042284590100ce5539cd1d8a5b906107d9",
       "estimated_input_tokens": 3918,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.19,
@@ -4929,7 +5411,7 @@
       "cache_key": "c1b05ad8ef363f1bde80c4ae1108bebdefa3828a975842123ac5609ed25e0979",
       "estimated_input_tokens": 1438,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.57,
@@ -4960,7 +5442,7 @@
       "cache_key": "b29ca8a086a1219af2c009c72f993729cf1f31ab5318e5d5d1b2f2d06b057a47",
       "estimated_input_tokens": 1108,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 0.82,
@@ -4991,7 +5473,7 @@
       "cache_key": "cf47f3e44fdc128739ab07727e5b051e27975322c4c1a291e09d4ed1d20cf9ad",
       "estimated_input_tokens": 901,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.7,
@@ -5022,7 +5504,7 @@
       "cache_key": "963ad4c0ff494e299965b376850f8b61ec5140140a134d6516a972e9f060fbb8",
       "estimated_input_tokens": 1874,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.5,
         "ai_likelihood": 0.87,
@@ -5053,7 +5535,7 @@
       "cache_key": "a85505090a919cc03ebb1c8a282bcfa256fa1c1732c8a8d7e846ec3b82b2cf13",
       "estimated_input_tokens": 1045,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.18,
@@ -5084,7 +5566,7 @@
       "cache_key": "5ea5f46d478607f04bef33623da95cca85ebc5ed99e3dd4ce226990ebd88d587",
       "estimated_input_tokens": 1406,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.94,
@@ -5115,7 +5597,7 @@
       "cache_key": "ee6f4c7755df5949639ca2f9c556da8cfe957b177c9ee0fc1ab5cc3dbefdc761",
       "estimated_input_tokens": 1159,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.5,
         "ai_likelihood": 1.65,
@@ -5146,7 +5628,7 @@
       "cache_key": "bf4cb8ea219d9b6cd51d21753d1c8a9310c5d23ddc48722cca59c145373ebcdc",
       "estimated_input_tokens": 2044,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.05,
@@ -5177,7 +5659,7 @@
       "cache_key": "ab40e5616a397a89ab6df70064da37c79342e249a70cf161a4842bf73efd05cf",
       "estimated_input_tokens": 1121,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.57,
@@ -5208,7 +5690,7 @@
       "cache_key": "2bc20297ce9bbcbc60a1c74b46e0e1e887960e1e962d83298d46dbdb4bc62871",
       "estimated_input_tokens": 1302,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.78,
@@ -5239,7 +5721,7 @@
       "cache_key": "deafbd5e89f3a47be2ef149869ffa4916fcf136efd016542bbea40e1fc7afa55",
       "estimated_input_tokens": 1062,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.68,
@@ -5270,7 +5752,7 @@
       "cache_key": "f14e05315ae508892dbace9a3f983d84753c2d797f616352fe1cf36351ace8de",
       "estimated_input_tokens": 1568,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.39,
@@ -5319,7 +5801,7 @@
       "cache_key": "9961d1feb9859d21a5e07918cdba549fabad3e6b130abf4ee1f3ba8a9d527221",
       "estimated_input_tokens": 907,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.59,
@@ -5368,7 +5850,7 @@
       "cache_key": "f41f85e617ed049d657c8ae3e6f8a76f1110112d025d1dbb62e560534254a145",
       "estimated_input_tokens": 2656,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.59,
         "ai_likelihood": 2.21,
@@ -5399,7 +5881,7 @@
       "cache_key": "f25f14605bc70df4456849a68f4827081b88d87d78462c1ecc510a1c41c2f6de",
       "estimated_input_tokens": 1165,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.48,
@@ -5430,7 +5912,7 @@
       "cache_key": "040fe9c3f228108f46ce522669cbaf7d4652393dc3672007ac26fc5f90e142b1",
       "estimated_input_tokens": 2085,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.29,
@@ -5461,7 +5943,7 @@
       "cache_key": "4f215220ac6fd14482c7acddb342378d5152667e26425a78390ff9281da6d3e8",
       "estimated_input_tokens": 1043,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.82,
@@ -5492,7 +5974,7 @@
       "cache_key": "24e872c24da924dedeaaab3255e48e023937fd2d862204693e9e09469385585c",
       "estimated_input_tokens": 1130,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.54,
@@ -5523,7 +6005,7 @@
       "cache_key": "670ec877b08edfe617dae037eb50916076e8892cfc6b1da27a37dd45a1d72460",
       "estimated_input_tokens": 1466,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.26,
@@ -5554,7 +6036,7 @@
       "cache_key": "b7936a2cbafbc01467d4f7ad03ac1db535a8230216d151f0ab0f644209d95fdb",
       "estimated_input_tokens": 4704,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.61,
@@ -5585,7 +6067,7 @@
       "cache_key": "6b48025a3b5a7a5c2e586a853f306f0a8d3d518911d20c20f251f55ecdba6ec7",
       "estimated_input_tokens": 1012,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.72,
@@ -5616,7 +6098,7 @@
       "cache_key": "aa61b2bf221bd0428e5df0abcb00529bb053479d48e3fdd691f18c94d9f49d4a",
       "estimated_input_tokens": 5373,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.51,
@@ -5647,7 +6129,7 @@
       "cache_key": "795971115e398ca7f5465a414fe68308558e04da2fb3c83fe69b32e48e2e8e60",
       "estimated_input_tokens": 1046,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.81,
@@ -5678,7 +6160,7 @@
       "cache_key": "8e9d724fd5c1a002a9118a5ec5f804fc8cfa98251b38a6a9fe6a53d6b141eef6",
       "estimated_input_tokens": 3517,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.86,
@@ -5709,7 +6191,7 @@
       "cache_key": "32cbf64c376d8faa2ae41ac775dc1cd43ec68317d27486f2edff23d938d60037",
       "estimated_input_tokens": 1306,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.56,
@@ -5740,7 +6222,7 @@
       "cache_key": "6b5c198026ccea2d32b5fa13ebd85b4902d2414e5450b300e16e41c554b5b888",
       "estimated_input_tokens": 1203,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.53,
@@ -5771,7 +6253,7 @@
       "cache_key": "8e1bc8e73c45db28ec6419597e74d58ce233701d9542989e93f1c2db57c2b865",
       "estimated_input_tokens": 891,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.52,
@@ -5802,7 +6284,7 @@
       "cache_key": "01f3e42c6173bb970f2b0438e301e919a44471ef795ac69dd901e281c0a3fba4",
       "estimated_input_tokens": 2691,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.91,
@@ -5833,7 +6315,7 @@
       "cache_key": "77428b679856ea060251c4c4d0ba5ffb94c384be8cc58a658669da0f62e74813",
       "estimated_input_tokens": 962,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.6,
@@ -5864,7 +6346,7 @@
       "cache_key": "a522bd5ed7a5156d3ade09c02d56df072a23adcbb21a4c094b1a0fc8451edfe7",
       "estimated_input_tokens": 878,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.51,
@@ -5895,7 +6377,7 @@
       "cache_key": "87c4bdbb139dd3a9a53dff971a50e0f17b45e52450c0d923dafffe2445daf66a",
       "estimated_input_tokens": 945,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.54,
@@ -5926,7 +6408,7 @@
       "cache_key": "3b835647aedfcd9f673f4019bea06b5b56620d4fed06212ff29d2eb9f5cab7ab",
       "estimated_input_tokens": 1304,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.08,
@@ -5957,7 +6439,7 @@
       "cache_key": "8fe0f472e277ed2229d81765215a545e13a0c314562a573379cee06b27ae7e55",
       "estimated_input_tokens": 938,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.73,
@@ -5988,7 +6470,7 @@
       "cache_key": "cc2f3d72f406d4e6e1b003e27119b6f28567b27c035bf2e9404f6d7f72ca6a01",
       "estimated_input_tokens": 1093,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.87,
@@ -6019,7 +6501,7 @@
       "cache_key": "0b7e1b2916bd0188d3da4b5bc33de39dcf2da3ad6a1961ad7525b2eab172b85f",
       "estimated_input_tokens": 2431,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.51,
@@ -6050,7 +6532,7 @@
       "cache_key": "94551de0a74242f2749cbc64c9ccd89bb3ea24e3064e82f4408133bb089954a1",
       "estimated_input_tokens": 2753,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.08,
@@ -6081,7 +6563,7 @@
       "cache_key": "75e37e50408cebfb0c903fc4e0d3f346bf7c2e0b52c5a0821a22565efdd0fedf",
       "estimated_input_tokens": 1068,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.75,
@@ -6112,7 +6594,7 @@
       "cache_key": "d9950f6d55b4268727f6405a78f253ca75a02d1320c9da510e2124a9bb3c6042",
       "estimated_input_tokens": 2842,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.67,
@@ -6161,7 +6643,7 @@
       "cache_key": "f8fe3bdfcf9bac3dd54c3b15a0aaed7132c7dd7ad3f72d78de7df0c272b284c8",
       "estimated_input_tokens": 5594,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 2.5,
@@ -6192,7 +6674,7 @@
       "cache_key": "22b8bab65650eaea175f91d06868aa8bc942d88fc1149d0504031a2334b188dc",
       "estimated_input_tokens": 909,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.5,
@@ -6223,7 +6705,7 @@
       "cache_key": "e98b90c831050a67ea963ad35b413bcf22ab58a4965031475a19827fd9f09ff7",
       "estimated_input_tokens": 1545,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.24,
@@ -6254,7 +6736,7 @@
       "cache_key": "172c2b626c7aadaa11149cc1b03a8fa1c097ac40652c1e351a99e2607f903d44",
       "estimated_input_tokens": 1367,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.82,
@@ -6285,7 +6767,7 @@
       "cache_key": "3e74051522b058c23bdec9ee8c949ef2d46291f95b2aa0fdd216b8e84d130d62",
       "estimated_input_tokens": 951,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.74,
@@ -6316,7 +6798,7 @@
       "cache_key": "3a3a8408e4b36bd54e3ea97adbc1eb68f8c8373a966da6269fc33dea2fb39600",
       "estimated_input_tokens": 5339,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.43,
@@ -6347,7 +6829,7 @@
       "cache_key": "a2b2f0cd35452a1a7fb62597176d51411dedfd5e12e17711b34abe0602478621",
       "estimated_input_tokens": 1422,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.34,
@@ -6396,7 +6878,7 @@
       "cache_key": "607c064d2249e6a87ff3a17231bd8789496470ba067de5ed94a9c48dbf2dc471",
       "estimated_input_tokens": 1611,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.5,
@@ -6427,7 +6909,7 @@
       "cache_key": "d0df37f84f4d7160214547b574494f71870b8d0702023c4c74eb9d73d02f6ecf",
       "estimated_input_tokens": 1094,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.55,
@@ -6458,7 +6940,7 @@
       "cache_key": "e62dbcdbe764de77abdaef2027251399918e87c7fde2b47daf0dc033dd92f7a7",
       "estimated_input_tokens": 1302,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.47,
@@ -6489,7 +6971,7 @@
       "cache_key": "7cc0ba73aa2aaf8b987f87c4e535fdd9e3cf1dd83dd425d6759ce70f367d06d2",
       "estimated_input_tokens": 1377,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.33,
@@ -6520,7 +7002,7 @@
       "cache_key": "65eb7f2bdbade96658bb1e7b27774b7b38c950ec90d2f2cde172deaa8fb0df97",
       "estimated_input_tokens": 1221,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.67,
@@ -6551,7 +7033,7 @@
       "cache_key": "abe2d11c5f2df0cb4a4c839208141b18e9bc68120bba89b2db6169dc1602723e",
       "estimated_input_tokens": 2168,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.03,
@@ -6582,7 +7064,7 @@
       "cache_key": "57be8ca0fec5af674b0c2bfc1544f14d5ae20c24bc233bf74cfa333c6a02446b",
       "estimated_input_tokens": 5766,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.38,
@@ -6613,7 +7095,7 @@
       "cache_key": "f9e90413af46732e31f041304c604691c6620fd3c6e62b5f087cba5e3464957b",
       "estimated_input_tokens": 2615,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.53,
@@ -6644,7 +7126,7 @@
       "cache_key": "78f51b72b343fe028ed742796475c8370664af27e3d236f9325c25b3f5251904",
       "estimated_input_tokens": 1238,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.52,
@@ -6675,7 +7157,7 @@
       "cache_key": "abfd2879a2222c5b917b84cbde79fdca483312f389ec5bd168efd7b897aa869f",
       "estimated_input_tokens": 1177,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.51,
@@ -6724,7 +7206,7 @@
       "cache_key": "f44724aba2f8fd73dcb4536916162a531e5b2e633189572c7bd3f2538d7daf8d",
       "estimated_input_tokens": 752,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.87,
@@ -6773,7 +7255,7 @@
       "cache_key": "51568dfee8a0f1cd38ff9e56658abc786de1cbb7417787e973e891136c968939",
       "estimated_input_tokens": 1201,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.58,
@@ -6804,7 +7286,7 @@
       "cache_key": "27469dc785b718cfb06273ed12c6582b487dfb0fa5b8cde363e14bbd8ba66bcf",
       "estimated_input_tokens": 1393,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.08,
@@ -6835,7 +7317,7 @@
       "cache_key": "120976e0adf1666d7b94b49de29ac593d7c67798bde0cacc66a0ad9d930b9e20",
       "estimated_input_tokens": 1737,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.6,
@@ -6866,7 +7348,7 @@
       "cache_key": "57017ca467cd602abfaa64aac215fc6f4c93e9dfdfea319806f55f62991216b3",
       "estimated_input_tokens": 1176,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.56,
@@ -6897,7 +7379,7 @@
       "cache_key": "35c3df8b6e2eb83f4faa65c623fdef6d2dee6471a38926d62a7e81dde21745d7",
       "estimated_input_tokens": 1037,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.85,
@@ -6928,7 +7410,7 @@
       "cache_key": "4e9f2bcfe8999335ae825fe10caa3549fd464447ea246c8cf00390a454437e6f",
       "estimated_input_tokens": 2557,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.38,
@@ -6959,7 +7441,7 @@
       "cache_key": "fa6cddea61601b0ef70bae3eb4b536b77ea03e3c7710518c650fd18f72273e78",
       "estimated_input_tokens": 5067,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 2.03,
@@ -6990,7 +7472,7 @@
       "cache_key": "97ff32f46ba445d2e6e59cee2698fd3ae7ff27f39cf2c1407a9c9172060986cb",
       "estimated_input_tokens": 1193,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.21,
@@ -7021,7 +7503,7 @@
       "cache_key": "93e03549d4ce843276c1af2c68ca61a19217a0c8864d3da800c6af0d2981ed76",
       "estimated_input_tokens": 923,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.57,
@@ -7106,7 +7588,7 @@
       "cache_key": "d243f93abca531034481e4a1a440d5a394accf6bd3c8fe46c04c8bebc76facfa",
       "estimated_input_tokens": 1241,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.8,
@@ -7137,7 +7619,7 @@
       "cache_key": "0e3f2ff4bbff6725627f0d8cacb8a25ecc906c0126468c2ff37e9b21121a6f77",
       "estimated_input_tokens": 853,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.56,
@@ -7168,7 +7650,7 @@
       "cache_key": "c8b60335328e99d112d08c43239906e3195c9a8ff4d17faadddf94d593aab5bb",
       "estimated_input_tokens": 1098,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.84,
@@ -7217,7 +7699,7 @@
       "cache_key": "2bd2dddd45bd26396386229e9c08393549898f7480096526ce98d184507209ad",
       "estimated_input_tokens": 1677,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.92,
@@ -7248,7 +7730,7 @@
       "cache_key": "7af1197daf3807ef3df2362c9a9eccd57a51d104bc75139232264c64ba488e65",
       "estimated_input_tokens": 2071,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.64,
@@ -7279,7 +7761,7 @@
       "cache_key": "00c79720561786f691f88856b9caedd4e43b87bdd537f6d32ada31d85ee6ebd7",
       "estimated_input_tokens": 1161,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.6,
@@ -7310,7 +7792,7 @@
       "cache_key": "72700355192f9c87dad996294a99a0a72884152d7b817340d654d3ee46d4e9fb",
       "estimated_input_tokens": 3534,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.62,
@@ -7359,7 +7841,7 @@
       "cache_key": "e410afcb012c5f7a5d1e220927d39cea4c18b1b5e1e2ae1c02d68ac1d24e3e99",
       "estimated_input_tokens": 1981,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 0.6,
@@ -7390,7 +7872,7 @@
       "cache_key": "e9ee853528805be35716fd0610ffde23bd649e6ffe7d639c9c52ba3bc01f780b",
       "estimated_input_tokens": 863,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.63,
@@ -7421,7 +7903,7 @@
       "cache_key": "c6c3c1562991fab6e939d0fa0422066ce014a578339613375c0231c8ae6b6efd",
       "estimated_input_tokens": 1242,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.54,
@@ -7452,7 +7934,7 @@
       "cache_key": "2342990da3f405488e6c37bee18c279ab267726fb3b6f2dcbcd7c2ed6dcf8d41",
       "estimated_input_tokens": 1166,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.7,
@@ -7483,7 +7965,7 @@
       "cache_key": "b2c4f81d1cca1eed3948b68bb47bfafd9c4eccabf62fb66e3e80b4b2e227bef1",
       "estimated_input_tokens": 960,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.75,
@@ -7514,7 +7996,7 @@
       "cache_key": "dc7867f1af044de89901331055f4215b847b263b59eb476c4caf0d446f074e5e",
       "estimated_input_tokens": 899,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.52,
@@ -7545,7 +8027,7 @@
       "cache_key": "726b2769da28a78639c0ca04a60a1ded0a24262637b7b3e098695122b19cfb1a",
       "estimated_input_tokens": 969,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.8,
@@ -7576,7 +8058,7 @@
       "cache_key": "fb498e152e8700021b6c5b8aaf12376cce483a93a9cb720ce0327ff803e45dd4",
       "estimated_input_tokens": 1091,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.6,
@@ -7607,7 +8089,7 @@
       "cache_key": "83807c19d60c4a5661fd4a111dd9f96dcbda0a469127058822d6207d52650647",
       "estimated_input_tokens": 1242,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.05,
@@ -7638,7 +8120,7 @@
       "cache_key": "cec3a8dd1c65eb34946d3ab4e15682148313d88eab30b3b5716dc5da7cb4ee0a",
       "estimated_input_tokens": 984,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.96,
@@ -7669,7 +8151,7 @@
       "cache_key": "5f437cfb30f5bbecbf890fc3498daf821f6f7ab6a0cbc24baf1e76094f796d18",
       "estimated_input_tokens": 3202,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.22,
@@ -7700,7 +8182,7 @@
       "cache_key": "8021e0f6863876523bb3e99fd396ad5f34530d4d550f43ec7200add23547fe5c",
       "estimated_input_tokens": 977,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.55,
@@ -7731,7 +8213,7 @@
       "cache_key": "f19f8409cd33fc40bb8c2e6c8de139d3b2bf5db3ab84fe51b34379f8549fb1c7",
       "estimated_input_tokens": 4155,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 1.84,
@@ -7762,7 +8244,7 @@
       "cache_key": "c27b7c205c6e96f2214ac8c9b685f2206b8ce05241907b331fd5223953cfb606",
       "estimated_input_tokens": 3536,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 1.77,
@@ -7793,7 +8275,7 @@
       "cache_key": "ee6097c3eb0d78d8dd7da87d5d44c664b1b2fcec17cc1414e41a3a4aecc698d1",
       "estimated_input_tokens": 1808,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.52,
@@ -7824,7 +8306,7 @@
       "cache_key": "3a9072309a48bc049ec71b06a0adefd7448a273dbd3c5b0d1aab372867f15fac",
       "estimated_input_tokens": 1239,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.57,
@@ -7873,7 +8355,7 @@
       "cache_key": "63bdfd66e3998130329d81a9452c59b67e46ab1c5ecbd04efc6811420cf7dbb0",
       "estimated_input_tokens": 1034,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.67,
@@ -7904,7 +8386,7 @@
       "cache_key": "2ca0ea2cca8c7b5e0a3a359acd6be014f20026044a0b0c206d592477b16bced1",
       "estimated_input_tokens": 1728,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 0.8,
@@ -7935,7 +8417,7 @@
       "cache_key": "cd0e87d39978513862feb79cb28e52fe5fac16f543cf3efa762d01699e17abba",
       "estimated_input_tokens": 1027,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.98,
@@ -7966,7 +8448,7 @@
       "cache_key": "15c55cc8b166f2061b3752f1c08280ace85a021c9466c728e1fcd94ff0e421af",
       "estimated_input_tokens": 910,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.55,
@@ -7997,7 +8479,7 @@
       "cache_key": "0f2f428469d6eabf6bcedc6fde65c0096fddeefabd9c61304b94d57dc62a10d5",
       "estimated_input_tokens": 1583,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.83,
@@ -8028,7 +8510,7 @@
       "cache_key": "fff2b5e2ba7995ed687a57f55d53d809f6b2ef9885599442f05bc49b4ddb9d74",
       "estimated_input_tokens": 4400,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.77,
@@ -8059,7 +8541,7 @@
       "cache_key": "44187881dc11154126b07384305d698127dcb6de8cb978a51f52c908f3d1d63a",
       "estimated_input_tokens": 4221,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.89,
@@ -8090,7 +8572,7 @@
       "cache_key": "98d6632bcdf969a04a6e5ffdcfdd769ed909283d47bed8450ff8bdbc5fddbd3c",
       "estimated_input_tokens": 1414,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.8,
@@ -8121,7 +8603,7 @@
       "cache_key": "cb9fc5d023b61c7342a86af50297ba373b08b3bf9acd8c8d511f699604320c5b",
       "estimated_input_tokens": 835,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.48,
@@ -8170,7 +8652,7 @@
       "cache_key": "9b174f356b5de33aa8673a46e65eb91e065ce091afca7985b80112d40114434f",
       "estimated_input_tokens": 2772,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.49,
@@ -8201,7 +8683,7 @@
       "cache_key": "7cb30132cbfc1f3861e6acd95b14d54da2098acfb33cb325dafd69acf22e91d7",
       "estimated_input_tokens": 882,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.55,
@@ -8232,7 +8714,7 @@
       "cache_key": "3f6232c532de93e2e342dec07fb82fa108726ee5594ac50df31860d4e9637f15",
       "estimated_input_tokens": 971,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.61,
@@ -8263,7 +8745,7 @@
       "cache_key": "fd28e246885dc2c9d754449d434fbdd56dd3ae1d708090b2c87c51fef7325c44",
       "estimated_input_tokens": 878,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.55,

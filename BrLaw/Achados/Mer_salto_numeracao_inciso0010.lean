@@ -11,6 +11,10 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mer
 
+-- LC 50/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 11, parágrafo único: I seguido de V
+def salto_inc_36a2fc1cf39fe221_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;50", sourceId := 647198485247, snapshot := "txt/647198485247.txt", sha256 := "9a3a33e664ad90379128af08926e6aa85979f8f03c6c2046772e16b9c9508262", trechoExato := "I- Possam poluir o solo, o ar e os cursos d'água;\n\nWl- | Possam dar origem a explosão, incêndio e trepidação;\n\nV- — Produzam gases, poeiras e detritos;", inicio := 8105, fim := 8256, linhaInicio := 224, linhaFim := 228, ponteiroJson := "" }
+theorem salto_inc_36a2fc1cf39fe221 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_36a2fc1cf39fe221_evidencia .inciso 100 500 := by decide +kernel
+
 -- LO 411/2004 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: VI seguido de VIII
 private def salto_inc_38eca2553e3de494_c0 : String := "VI - A      criac;:do de sistemas           de    injormac;:6es sobre a politica e         os\n"
 private def salto_inc_38eca2553e3de494_c1 : String := "recursos        existentes      na           comunidade,       bem      como     seus      respectivos\ndesempenhos;\n\n\n"

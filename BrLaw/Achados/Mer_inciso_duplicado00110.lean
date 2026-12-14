@@ -80,4 +80,12 @@ theorem inc_dup_04e68069209726ee : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_04e68069209726ee_fim (by decide +kernel)
 
+-- LO 1498/2018 | verificada_no_kernel | Inciso duplicado em Art. 17: II
+def inc_dup_66c63fe5504271df_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei:2018-05-08;1498", sourceId := 207879947734, snapshot := "txt/207879947734.txt", sha256 := "3b02bb0047b870d6e3011847a52fb962d4bf451441e9f3ff7ec682f342b6553a", trechoExato := "II — Diretoria Executiva;\n\nII — Conselho Fiscal;", inicio := 22645, fim := 22693, linhaInicio := 499, linhaFim := 501, ponteiroJson := "" }
+theorem inc_dup_66c63fe5504271df : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_66c63fe5504271df_evidencia .inciso [200] := by decide +kernel
+
+-- LC 49/2019 | verificada_no_kernel | Inciso duplicado em Art. 26: V
+def inc_dup_ee3e444d145c2d91_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;mercedes:municipal:lei.complementar:2019-09-19;49", sourceId := 564053339373, snapshot := "txt/564053339373.txt", sha256 := "7642e7749b9baec79325a9190947d12d8df448b8c1578c8cab69e58af68c7028", trechoExato := "V- Rede de abastecimento de água potável de acordo com as normas da\nrespectiva concessionária;\n\nV- Rede de saneamento de acordo com as normas da respectiva", inicio := 19188, fim := 19343, linhaInicio := 479, linhaFim := 482, ponteiroJson := "" }
+theorem inc_dup_ee3e444d145c2d91 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_ee3e444d145c2d91_evidencia .inciso [500] := by decide +kernel
+
 end BrLaw.Achados.Mer
