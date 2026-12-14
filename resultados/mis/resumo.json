@@ -1,0 +1,332 @@
+{
+  "normas_no_catalogo": 892,
+  "normas_com_texto": 882,
+  "normas_revogadas_detectadas": 0,
+  "total_achados": 250,
+  "por_categoria": {
+    "salto_numeracao_inciso": 35,
+    "formatacao_artigo_lc95": 20,
+    "salto_numeracao_artigo": 1,
+    "numeracao_duplicada": 8,
+    "clausula_revogacao_generica": 174,
+    "inciso_duplicado": 11,
+    "numeral_extenso_divergente": 1
+  },
+  "por_extracao": {
+    "verificada_no_kernel": 249,
+    "nao_verificada": 1
+  },
+  "data_corte": 20261203,
+  "revogadas": {},
+  "faixas_multa": {
+    "total_ranges": 0,
+    "ordered_ranges": 0,
+    "inverted_ranges": 0,
+    "checked_pairs": 0,
+    "compatible_pairs": 0,
+    "incompatible_pairs": 0
+  },
+  "achados_por_legislatura": {
+    "versao": 1,
+    "fonte": {
+      "nome": "SAPL Câmara Municipal de Missal",
+      "url": "https://sapl.missal.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100",
+      "capturado_em": "2026-12-14"
+    },
+    "fonte_prefeitos": {
+      "nome": "Câmara Municipal e Prefeitura de Missal / TSE (Arquivo do Voto)",
+      "url": "https://www.missal.pr.leg.br/institucional/historia",
+      "capturado_em": "2026-12-14"
+    },
+    "dados_ate": "2026-12-03",
+    "overrides_aplicados": [],
+    "legislaturas": [
+      {
+        "numero": 11,
+        "rotulo": "11ª Legislatura",
+        "data_inicio": "2025-01-01",
+        "data_fim": "2028-12-31",
+        "prefeitos": [
+          "Adilto Luis Ferrari"
+        ],
+        "em_andamento": true,
+        "normas_catalogo": 177,
+        "normas_com_texto": 176,
+        "normas_afetadas": 20,
+        "achados": 61,
+        "achados_por_100_normas": 34.5,
+        "por_categoria": {
+          "clausula_revogacao_generica": 8,
+          "formatacao_artigo_lc95": 13,
+          "inciso_duplicado": 10,
+          "numeracao_duplicada": 1,
+          "salto_numeracao_artigo": 1,
+          "salto_numeracao_inciso": 28
+        },
+        "por_grau": {
+          "certo": 8,
+          "provavel": 53
+        }
+      },
+      {
+        "numero": 10,
+        "rotulo": "10ª Legislatura",
+        "data_inicio": "2021-01-01",
+        "data_fim": "2024-12-31",
+        "prefeitos": [
+          "Adilto Luis Ferrari"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 279,
+        "normas_com_texto": 279,
+        "normas_afetadas": 25,
+        "achados": 26,
+        "achados_por_100_normas": 9.3,
+        "por_categoria": {
+          "clausula_revogacao_generica": 10,
+          "formatacao_artigo_lc95": 2,
+          "inciso_duplicado": 1,
+          "numeracao_duplicada": 5,
+          "numeral_extenso_divergente": 1,
+          "salto_numeracao_inciso": 7
+        },
+        "por_grau": {
+          "certo": 10,
+          "provavel": 16
+        }
+      },
+      {
+        "numero": 9,
+        "rotulo": "9ª Legislatura",
+        "data_inicio": "2017-01-01",
+        "data_fim": "2020-12-31",
+        "prefeitos": [
+          "Hilário Jacó Willers"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 181,
+        "normas_com_texto": 180,
+        "normas_afetadas": 31,
+        "achados": 32,
+        "achados_por_100_normas": 17.7,
+        "por_categoria": {
+          "clausula_revogacao_generica": 28,
+          "formatacao_artigo_lc95": 2,
+          "numeracao_duplicada": 2
+        },
+        "por_grau": {
+          "certo": 28,
+          "provavel": 4
+        }
+      },
+      {
+        "numero": 8,
+        "rotulo": "8ª Legislatura",
+        "data_inicio": "2013-01-01",
+        "data_fim": "2016-12-31",
+        "prefeitos": [
+          "Adilto Luis Ferrari"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 215,
+        "normas_com_texto": 214,
+        "normas_afetadas": 117,
+        "achados": 117,
+        "achados_por_100_normas": 54.4,
+        "por_categoria": {
+          "clausula_revogacao_generica": 115,
+          "formatacao_artigo_lc95": 2
+        },
+        "por_grau": {
+          "certo": 115,
+          "provavel": 2
+        }
+      },
+      {
+        "numero": 7,
+        "rotulo": "7ª Legislatura",
+        "data_inicio": "2009-01-01",
+        "data_fim": "2012-12-31",
+        "prefeitos": [
+          "Adilto Luis Ferrari"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 37,
+        "normas_com_texto": 30,
+        "normas_afetadas": 11,
+        "achados": 11,
+        "achados_por_100_normas": 29.7,
+        "por_categoria": {
+          "clausula_revogacao_generica": 10,
+          "formatacao_artigo_lc95": 1
+        },
+        "por_grau": {
+          "certo": 10,
+          "provavel": 1
+        }
+      },
+      {
+        "numero": 6,
+        "rotulo": "6ª Legislatura",
+        "data_inicio": "2005-01-01",
+        "data_fim": "2008-12-31",
+        "prefeitos": [
+          "Plínio Stuani"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 3,
+        "normas_com_texto": 3,
+        "normas_afetadas": 3,
+        "achados": 3,
+        "achados_por_100_normas": 100.0,
+        "por_categoria": {
+          "clausula_revogacao_generica": 3
+        },
+        "por_grau": {
+          "certo": 3
+        }
+      },
+      {
+        "numero": 5,
+        "rotulo": "5ª Legislatura",
+        "data_inicio": "2001-01-01",
+        "data_fim": "2004-12-31",
+        "prefeitos": [
+          "Laci Dionísio Giehl"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 0,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": null,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 4,
+        "rotulo": "4ª Legislatura",
+        "data_inicio": "1997-01-01",
+        "data_fim": "2000-12-31",
+        "prefeitos": [
+          "Laci Dionísio Giehl"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 0,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": null,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 3,
+        "rotulo": "3ª Legislatura",
+        "data_inicio": "1993-01-01",
+        "data_fim": "1996-12-31",
+        "prefeitos": [
+          "Luciano Kreutz"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 0,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": null,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 2,
+        "rotulo": "2ª Legislatura",
+        "data_inicio": "1989-01-01",
+        "data_fim": "1992-12-31",
+        "prefeitos": [
+          "Laci Dionísio Giehl"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 0,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": null,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 1,
+        "rotulo": "1ª Legislatura",
+        "data_inicio": "1983-01-01",
+        "data_fim": "1988-12-31",
+        "prefeitos": [
+          "Luciano Kreutz"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 0,
+        "normas_com_texto": 0,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": null,
+        "por_categoria": {},
+        "por_grau": {}
+      }
+    ],
+    "periodo_nao_identificado": {
+      "rotulo": "Período não identificado",
+      "normas_catalogo": 0,
+      "normas_com_texto": 0,
+      "normas_afetadas": 0,
+      "achados": 0,
+      "achados_por_100_normas": null,
+      "por_categoria": {},
+      "por_grau": {}
+    },
+    "reconciliacao": {
+      "normas_catalogo_total": 892,
+      "normas_com_texto_total": 882,
+      "normas_afetadas_total": 207,
+      "achados_total": 250,
+      "achados_nao_vinculados": 0
+    }
+  },
+  "extracao": {
+    "cached": 882,
+    "pdftotext": 0,
+    "pypdf": 0,
+    "sapl_ta": 0,
+    "ocr": 0,
+    "reocr": 0,
+    "reocr_rejected": 0,
+    "ocr_error": 0,
+    "dry_run_accept": 0,
+    "dry_run_reject": 0,
+    "placeholder": 0,
+    "none": 0,
+    "no_pdf": 10,
+    "no_pdf_sem_url": 1,
+    "cached_none": 0,
+    "skip_download": true,
+    "sem_url_pdf": 1
+  },
+  "normas_por_ano": {
+    "2007": 3,
+    "2010": 7,
+    "2011": 14,
+    "2012": 16,
+    "2013": 14,
+    "2014": 26,
+    "2015": 119,
+    "2016": 56,
+    "2017": 51,
+    "2018": 53,
+    "2019": 45,
+    "2020": 32,
+    "2021": 59,
+    "2022": 57,
+    "2023": 88,
+    "2024": 75,
+    "2025": 89,
+    "2026": 88
+  }
+}

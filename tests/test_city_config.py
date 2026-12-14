@@ -49,7 +49,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
             [c.slug for c in load_active_cities()],
-            ["mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac"],
+            ["mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis"],
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -165,6 +165,25 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(cac.organic_law_amendment_ids, (469, 407, 385, 350))
         self.assertEqual(len(cac.legislaturas), 7)
         self.assertEqual(len(cac.prefeitos), 5)
+
+        mis = load_city("mis")
+        self.assertEqual(mis.slug, "mis")
+        self.assertEqual(mis.lean_module_prefix, "Mis")
+        self.assertEqual(mis.ibge, 4116059)
+        self.assertEqual(mis.adapter, "sapl")
+        self.assertTrue(mis.is_sapl_only)
+        self.assertEqual(mis.source_label, "SAPL da Câmara (cobertura parcial)")
+        self.assertEqual(mis.source_url, "https://sapl.missal.pr.leg.br/")
+        self.assertEqual(mis.hostname, "mis.lean.caarlos0.dev")
+        self.assertEqual(mis.sapl.base_url, "https://sapl.missal.pr.leg.br")
+        self.assertEqual(mis.sapl.municipio, "Missal")
+        self.assertEqual(dict(mis.sapl.tipo_sigla_aliases), {"DEC": "DL"})
+        self.assertEqual(mis.act_type_ids, (4, 5, 6, 9, 10))
+        self.assertEqual(mis.default_act_type_id, 5)
+        self.assertEqual(mis.organic_law_source_id, 890)
+        self.assertEqual(mis.organic_law_amendment_ids, ())
+        self.assertEqual(len(mis.legislaturas), 11)
+        self.assertEqual(len(mis.prefeitos), 9)
 
         self.assertEqual(dict(registry.planned), {})
         with tempfile.TemporaryDirectory() as tmp:
@@ -494,6 +513,36 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(
             normas[0].urn,
             "urn:lex:br;parana;santa.helena:municipal:lei:2022-05-10;2951",
+        )
+
+        mis_cfg = load_city("mis").sapl
+        assert mis_cfg is not None
+        mis_tipos = {6: ("DEC", "Decreto Legislativo")}
+        mis_page = {
+            "results": [
+                {
+                    "id": 893,
+                    "tipo": 6,
+                    "numero": "149",
+                    "ano": 2026,
+                    "data": "2026-12-03",
+                    "data_publicacao": "2026-12-03",
+                    "ementa": "Aprova contas.",
+                    "texto_integral": None,
+                }
+            ],
+            "pagination": {"next_page": None},
+        }
+        with (
+            mock.patch("scripts.sources.sapl.fetch_tipos", return_value=mis_tipos),
+            mock.patch("scripts.sources.sapl._get_json", return_value=mis_page),
+        ):
+            mis_normas = list(iter_normas(mis_cfg, tipo_ids=[6]))
+        self.assertEqual(len(mis_normas), 1)
+        self.assertEqual(mis_normas[0].tipo_sigla, "DL")
+        self.assertEqual(
+            mis_normas[0].urn,
+            "urn:lex:br;parana;missal:municipal:decreto.legislativo:2026-12-03;149",
         )
 
         ta_html = """
