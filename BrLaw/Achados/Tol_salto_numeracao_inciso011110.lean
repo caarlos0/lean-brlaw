@@ -1,0 +1,80 @@
+import BrLaw.Evidencia.Base
+import BrLaw.Evidencia.Estrutura
+
+/-!
+# BrLaw.Achados.Tol
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Tol
+
+-- LO 2295/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: I seguido de V
+private def salto_inc_0010d25f867344cf_c0 : String := "I – Domicílio Eletrônico do Contribuinte de Toledo – DEC: portal de\nserviços e comunicações eletrônicas do Município de Toledo disponível na rede\nmundial de computadores;\n"
+private def salto_inc_0010d25f867344cf_c1 : String := "              II − Meio Eletrônico: qualquer forma de armazenamento ou tráfego de\ndocumentos e arquivos digitais;\n"
+private def salto_inc_0010d25f867344cf_c2 : String := "              III − Transmissão Eletrônica: toda forma de comunicação à distância\ncom a utilização de redes de comunicação, preferencialmente a rede mundial de\ncomputadores;\n"
+private def salto_inc_0010d25f867344cf_c3 : String := "              IV − Assinatura Eletrônica: aquela que possibilite a identificação\ninequívoca do signatário e utilize certificado digital emitido por Autoridade\n"
+private def salto_inc_0010d25f867344cf_c4 : String := "Certificadora credenciada pela Infraestrutura de Chaves Públicas Brasileira – ICP\nBrasil, nos termos da lei federal específica, na seguinte conformidade:\n"
+private def salto_inc_0010d25f867344cf_c5 : String := "              a) o certificado digital deverá conter o número de inscrição no\nCadastro Nacional da Pessoa Jurídica − CNPJ ou o número de inscrição no\n"
+private def salto_inc_0010d25f867344cf_c6 : String := "Cadastro de Pessoas Físicas – CPF;\n              b) será exigido um certificado digital para cada raiz do número de\ninscrição no Cadastro Nacional da Pessoa Jurídica – CNPJ.\n"
+private def salto_inc_0010d25f867344cf_c7 : String := "              V – Sujeito Passivo: o sujeito eleito pela legislação para o"
+def salto_inc_0010d25f867344cf_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-06-19;2295", sourceId := 1437, snapshot := "txt/1437.txt", sha256 := "98433f590ecabf596e5763bc52f8c62b3687d1cec87bdfa8035d89c7db644991", trechoExato := "", inicio := 1059, fim := 2229, linhaInicio := 26, linhaFim := 43, ponteiroJson := "", trechoPartes := [salto_inc_0010d25f867344cf_c0, salto_inc_0010d25f867344cf_c1, salto_inc_0010d25f867344cf_c2, salto_inc_0010d25f867344cf_c3, salto_inc_0010d25f867344cf_c4, salto_inc_0010d25f867344cf_c5, salto_inc_0010d25f867344cf_c6, salto_inc_0010d25f867344cf_c7] }
+private def salto_inc_0010d25f867344cf_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 171, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_0010d25f867344cf_c0 = some (salto_inc_0010d25f867344cf_s0, [(.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 285, lineCount := 5, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p1 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s0 salto_inc_0010d25f867344cf_c1 = some (salto_inc_0010d25f867344cf_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 459, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p2 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s1 salto_inc_0010d25f867344cf_c2 = some (salto_inc_0010d25f867344cf_s2, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 618, lineCount := 10, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p3 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s2 salto_inc_0010d25f867344cf_c3 = some (salto_inc_0010d25f867344cf_s3, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_s4 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 772, lineCount := 12, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p4 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s3 salto_inc_0010d25f867344cf_c4 = some (salto_inc_0010d25f867344cf_s4, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_s5 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 922, lineCount := 14, prevRefArt := true, prevRefSub := true }
+private theorem salto_inc_0010d25f867344cf_p5 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s4 salto_inc_0010d25f867344cf_c5 = some (salto_inc_0010d25f867344cf_s5, [(.cabecalho .alinea 100 false, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_s6 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1096, lineCount := 17, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p6 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s5 salto_inc_0010d25f867344cf_c6 = some (salto_inc_0010d25f867344cf_s6, [(.texto, false), (.cabecalho .alinea 200 false, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_0010d25f867344cf_f7 : List Char := [Char.ofNat 111, Char.ofNat 32, Char.ofNat 97, Char.ofNat 114, Char.ofNat 97, Char.ofNat 112, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 97, Char.ofNat 108, Char.ofNat 115, Char.ofNat 105, Char.ofNat 103, Char.ofNat 101, Char.ofNat 108, Char.ofNat 32, Char.ofNat 97, Char.ofNat 108, Char.ofNat 101, Char.ofNat 112, Char.ofNat 32, Char.ofNat 111, Char.ofNat 116, Char.ofNat 105, Char.ofNat 101, Char.ofNat 108, Char.ofNat 101, Char.ofNat 32, Char.ofNat 111, Char.ofNat 116, Char.ofNat 105, Char.ofNat 101, Char.ofNat 106, Char.ofNat 117, Char.ofNat 115, Char.ofNat 32, Char.ofNat 111, Char.ofNat 32, Char.ofNat 58, Char.ofNat 111, Char.ofNat 118, Char.ofNat 105, Char.ofNat 115, Char.ofNat 115, Char.ofNat 97, Char.ofNat 80, Char.ofNat 32, Char.ofNat 111, Char.ofNat 116, Char.ofNat 105, Char.ofNat 101, Char.ofNat 106, Char.ofNat 117, Char.ofNat 83, Char.ofNat 32, Char.ofNat 8211, Char.ofNat 32, Char.ofNat 86, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]
+private def salto_inc_0010d25f867344cf_s7 : BrLaw.Evidencia.CursorScan := { curFragsRev := salto_inc_0010d25f867344cf_f7 :: salto_inc_0010d25f867344cf_s6.curFragsRev, charCount := 1170, lineCount := 17, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_0010d25f867344cf_p7 : BrLaw.Evidencia.escanearParte salto_inc_0010d25f867344cf_s6 salto_inc_0010d25f867344cf_c7 = some (salto_inc_0010d25f867344cf_s7, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := salto_inc_0010d25f867344cf_s6) (p := salto_inc_0010d25f867344cf_c7) (frag := salto_inc_0010d25f867344cf_f7) (n := 74) (by decide +kernel) rfl (by decide)
+private theorem salto_inc_0010d25f867344cf_fim : BrLaw.Evidencia.finalizarScan salto_inc_0010d25f867344cf_s7 = some (.cabecalho .inciso 500 false, false) := by decide +kernel
+theorem salto_inc_0010d25f867344cf : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_0010d25f867344cf_evidencia .inciso 100 500 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p3 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p4 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p5 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p6 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0010d25f867344cf_p7 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_0010d25f867344cf_s7)))))))))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_0010d25f867344cf_fim (by decide +kernel)
+
+-- LO 97/2015 | verificada_no_kernel | Salto na numeração de incisos em Art. 4: I seguido de IV
+private def salto_inc_6f4460bc3f8528fc_c0 : String := "I — Atividade, um instrumento de programação para alcançar o objetivo de\num programa, envolvendo um conjunto de operações que se realizam de modo contínuo e\n"
+private def salto_inc_6f4460bc3f8528fc_c1 : String := "permanente, das quais resulta um produto necessário à manutenção da ação de governo;\n\nIH — Projeto, um instrumento de programação para alcançar o objetivo de um\n"
+private def salto_inc_6f4460bc3f8528fc_c2 : String := "programa envolvendo um conjunto de operações, limitadas no tempo, das quais resulta um\nproduto que concorre para a expansão ou aperfeiçoamento da ação de governo;\n\n"
+private def salto_inc_6f4460bc3f8528fc_c3 : String := "IV — Operação Especial, despesas que não contribuem para a manutenção das"
+def salto_inc_6f4460bc3f8528fc_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2015-08-31;97", sourceId := 684, snapshot := "txt/684.txt", sha256 := "555afba48a7ef818c5004edc50540bfeef05e522a3bf7e074d35d800e155c0a7", trechoExato := "", inicio := 3838, fim := 4393, linhaInicio := 105, linhaFim := 113, ponteiroJson := "", trechoPartes := [salto_inc_6f4460bc3f8528fc_c0, salto_inc_6f4460bc3f8528fc_c1, salto_inc_6f4460bc3f8528fc_c2, salto_inc_6f4460bc3f8528fc_c3] }
+private def salto_inc_6f4460bc3f8528fc_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 157, lineCount := 2, prevRefArt := true, prevRefSub := false }
+private theorem salto_inc_6f4460bc3f8528fc_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_6f4460bc3f8528fc_c0 = some (salto_inc_6f4460bc3f8528fc_s0, [(.cabecalho .inciso 100 false, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_6f4460bc3f8528fc_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 318, lineCount := 5, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_6f4460bc3f8528fc_p1 : BrLaw.Evidencia.escanearParte salto_inc_6f4460bc3f8528fc_s0 salto_inc_6f4460bc3f8528fc_c1 = some (salto_inc_6f4460bc3f8528fc_s1, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_6f4460bc3f8528fc_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 482, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_6f4460bc3f8528fc_p2 : BrLaw.Evidencia.escanearParte salto_inc_6f4460bc3f8528fc_s1 salto_inc_6f4460bc3f8528fc_c2 = some (salto_inc_6f4460bc3f8528fc_s2, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_6f4460bc3f8528fc_f3 : List Char := [Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 110, Char.ofNat 101, Char.ofNat 116, Char.ofNat 117, Char.ofNat 110, Char.ofNat 97, Char.ofNat 109, Char.ofNat 32, Char.ofNat 97, Char.ofNat 32, Char.ofNat 97, Char.ofNat 114, Char.ofNat 97, Char.ofNat 112, Char.ofNat 32, Char.ofNat 109, Char.ofNat 101, Char.ofNat 117, Char.ofNat 98, Char.ofNat 105, Char.ofNat 114, Char.ofNat 116, Char.ofNat 110, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 110, Char.ofNat 32, Char.ofNat 101, Char.ofNat 117, Char.ofNat 113, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 115, Char.ofNat 101, Char.ofNat 112, Char.ofNat 115, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 44, Char.ofNat 108, Char.ofNat 97, Char.ofNat 105, Char.ofNat 99, Char.ofNat 101, Char.ofNat 112, Char.ofNat 115, Char.ofNat 69, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 97, Char.ofNat 114, Char.ofNat 101, Char.ofNat 112, Char.ofNat 79, Char.ofNat 32, Char.ofNat 8212, Char.ofNat 32, Char.ofNat 86, Char.ofNat 73]
+private def salto_inc_6f4460bc3f8528fc_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := salto_inc_6f4460bc3f8528fc_f3 :: salto_inc_6f4460bc3f8528fc_s2.curFragsRev, charCount := 555, lineCount := 8, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_6f4460bc3f8528fc_p3 : BrLaw.Evidencia.escanearParte salto_inc_6f4460bc3f8528fc_s2 salto_inc_6f4460bc3f8528fc_c3 = some (salto_inc_6f4460bc3f8528fc_s3, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := salto_inc_6f4460bc3f8528fc_s2) (p := salto_inc_6f4460bc3f8528fc_c3) (frag := salto_inc_6f4460bc3f8528fc_f3) (n := 73) (by decide +kernel) rfl (by decide)
+private theorem salto_inc_6f4460bc3f8528fc_fim : BrLaw.Evidencia.finalizarScan salto_inc_6f4460bc3f8528fc_s3 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
+theorem salto_inc_6f4460bc3f8528fc : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_6f4460bc3f8528fc_evidencia .inciso 100 400 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_6f4460bc3f8528fc_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_6f4460bc3f8528fc_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_6f4460bc3f8528fc_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_6f4460bc3f8528fc_p3 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_6f4460bc3f8528fc_s3)))))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_6f4460bc3f8528fc_fim (by decide +kernel)
+
+-- LO 59/2017 | verificada_no_kernel | Salto na numeração de incisos em Art. 4: VII seguido de IX
+def salto_inc_80ff0a67875137d5_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2017-07-20;59", sourceId := 1052, snapshot := "txt/1052.txt", sha256 := "a53c5f2bc11eb07fa5831182cf50516034e7ad63d0010512e886b5b2ccf25eec", trechoExato := "VII - o Anexo de Riscos Fiscais;\nIX - as disposições gerais.", inicio := 4718, fim := 4778, linhaInicio := 119, linhaFim := 120, ponteiroJson := "" }
+theorem salto_inc_80ff0a67875137d5 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_80ff0a67875137d5_evidencia .inciso 700 900 := by decide +kernel
+
+-- LC 20/2016 | verificada_no_kernel | Salto na numeração de incisos em Art. 32: VII seguido de IX
+def salto_inc_fb1415b37397258e_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei.complementar:2016-09-16;20", sourceId := 896, snapshot := "txt/896.txt", sha256 := "b7dcbbe6f58e386b4864525fd4cfaff0667c5eb8fd9fffaadbbf84364bbd8bc6", trechoExato := "VII — valorização das tradições étnicas presentes no Município;\n\nIX — implantação de projetos e ações de intercâmbio internacional, em", inicio := 30466, fim := 30600, linhaInicio := 773, linhaFim := 775, ponteiroJson := "" }
+theorem salto_inc_fb1415b37397258e : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_fb1415b37397258e_evidencia .inciso 700 900 := by decide +kernel
+
+end BrLaw.Achados.Tol

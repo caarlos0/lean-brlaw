@@ -539,12 +539,96 @@ motivo = "O PDF oficial registra publicação em 29/12/2016 (Edição nº 4434),
 url_norma = "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/1861-2016_1483181723.pdf"
 
 [cities.tol]
-status = "planned"
+status = "active"
 name = "Toledo"
 uf = "PR"
 ibge = 4127700
-source_label = "SAPL (legado)"
-source_url = "https://www.toledo.pr.gov.br/sapl/generico/norma_juridica_pesquisar_form?incluir=0"
+source_label = "SAPL"
+source_url = "https://sapl.toledo.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [1, 2, 7]
+default_act_type_id = 1
+organic_law_source_id = 2334
+organic_law_amendment_ids = [2631, 2559, 2335, 1077, 892, 758, 542, 2185, 833, 2184, 2183, 2182, 2181, 2180, 2179, 2178, 2177]
+hostname = "tol.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Toledo"
+site_description = "Pesquise as leis públicas da Câmara Municipal de Toledo (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "toledo"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "O acervo analisado usa a API oficial do SAPL v3 da Câmara Municipal de Toledo para Leis Ordinárias (tipo 1, sigla Lei), Leis Complementares (tipo 2, sigla LC) e Leis Ordinárias \"R\" (tipo 7, sigla LR), normalizando Lei e LR como LO para análise e verificação em Lean 4.",
+    "A Lei Orgânica Municipal de 1990-03-27 (norma SAPL v3 nº 2334) possui PDF de 73,4 MB (acima do limite de 50 MiB do coletor) e 17 Emendas à Lei Orgânica (ELO nº 1/1999 a nº 17/2026); o portal legado oficial da Prefeitura disponibiliza a LOM consolidada com as 17 emendas em PDF leve (https://www.toledo.pr.gov.br/sapl/sapl_documentos/norma_juridica/451_texto_integral).",
+    "A API do SAPL de Toledo publica as legislaturas 14ª a 18ª (2009–2028); os intervalos históricos da 1ª à 13ª legislatura acompanham a instalação do município em 1952-12-14 (Lei Estadual nº 790/1951) e a sequência contínua da 1ª–7ª (1952–1982), 8ª (1983–1988) e 9ª–12ª (1989–2004), reconciliando o lapso editorial da página histórica municipal que grafa 2005 como 11ª legislatura.",
+    "Substituições breves em licenças (ex.: interinidade de Clécio Zenni em 1958 ou licenças temporárias de vice-prefeito) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1952-12-14", data_fim = "1956-12-13" },
+    { numero = 2, data_inicio = "1956-12-14", data_fim = "1960-12-13" },
+    { numero = 3, data_inicio = "1960-12-14", data_fim = "1964-12-13" },
+    { numero = 4, data_inicio = "1964-12-14", data_fim = "1969-01-30" },
+    { numero = 5, data_inicio = "1969-01-31", data_fim = "1973-01-30" },
+    { numero = 6, data_inicio = "1973-01-31", data_fim = "1977-01-30" },
+    { numero = 7, data_inicio = "1977-01-31", data_fim = "1983-01-31" },
+    { numero = 8, data_inicio = "1983-02-01", data_fim = "1988-12-31" },
+    { numero = 9, data_inicio = "1989-01-01", data_fim = "1992-12-31" },
+    { numero = 10, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 11, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 12, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 13, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 14, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 15, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 16, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 17, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 18, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Ernesto Dall'Oglio", data_inicio = "1952-12-14", data_fim = "1956-12-13", tipo = "eleito", fontes = ["historia_municipal", "wikipedia_prefeitos"] },
+    { nome = "Egon Pudell", data_inicio = "1956-12-14", data_fim = "1960-12-13", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Willy Barth", data_inicio = "1960-12-14", data_fim = "1962-10-24", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Ernesto Dall'Oglio", data_inicio = "1962-10-25", data_fim = "1964-12-13", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Avelino Campagnolo", data_inicio = "1964-12-14", data_fim = "1969-01-30", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Egon Pudell", data_inicio = "1969-01-31", data_fim = "1973-01-30", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Wilson Carlos Kuhn", data_inicio = "1973-01-31", data_fim = "1977-01-30", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Duílio Genari", data_inicio = "1977-01-31", data_fim = "1982-05-14", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Arnoldo Bohnen", data_inicio = "1982-05-15", data_fim = "1983-01-31", tipo = "vice_efetivado", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Albino Corazza Neto", data_inicio = "1983-02-01", data_fim = "1988-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Luiz Alberto de Araújo", data_inicio = "1989-01-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Albino Corazza Neto", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Derli Antônio Donin", data_inicio = "1997-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "José Carlos Schiavinato", data_inicio = "2005-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos", "prefeitura_homenagem"] },
+    { nome = "Luis Adalberto Beto Lunitti Pagnussatt", data_inicio = "2013-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Lúcio de Marchi", data_inicio = "2017-01-01", data_fim = "2020-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Luis Adalberto Beto Lunitti Pagnussatt", data_inicio = "2021-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["wikipedia_prefeitos"] },
+    { nome = "Mario César Costenaro", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["g1_posse_2025", "prefeito_atual"] },
+]
+
+[cities.tol.sapl]
+base_url = "https://sapl.toledo.pr.leg.br"
+estado = "Paraná"
+municipio = "Toledo"
+esfera = "M"
+delay_seconds = 0.2
+tipo_sigla_aliases = { Lei = "LO", LR = "LO" }
+
+[cities.tol.legislature_source]
+name = "SAPL Câmara Municipal de Toledo e História Municipal"
+url = "https://sapl.toledo.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=30"
+captured_at = "2026-12-14"
+
+[cities.tol.mayor_source]
+name = "Prefeitura de Toledo / Dados históricos eleitorais"
+url = "https://www.toledo.pr.gov.br/municipio/historia"
+captured_at = "2026-12-14"
+
+[cities.tol.prefeito_sources]
+historia_municipal = "https://www.toledo.pr.gov.br/municipio/historia"
+prefeito_atual = "https://www.toledo.pr.gov.br/noticias/gabinete/presidente-da-acit-visita-prefeitura-de-toledo-para-reforcar-parceria"
+prefeitura_homenagem = "https://www.toledo.pr.gov.br/noticias/assistencia-social/prefeitura-de-toledo-anuncia-construcao-do-complexo-social-cidade-da"
+g1_posse_2025 = "https://g1.globo.com/pr/oeste-sudoeste/eleicoes/2024/noticia/2024/12/31/prefeito-de-toledo-pr-toma-posse-nesta-quarta-1o-veja-lista-de-vereadores-eleitos.ghtml"
+wikipedia_prefeitos = "https://pt.wikipedia.org/wiki/Lista_de_prefeitos_de_Toledo_(Paran%C3%A1)"
 
 [cities.cac]
 status = "active"
