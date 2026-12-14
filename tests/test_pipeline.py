@@ -29,6 +29,7 @@ from scripts.analyze import (
     verify_salto_recorte_strict,
     write_results,
 )
+from scripts.analyzers.estrutura import _has_displaced_dash_inciso_run
 from scripts.categorize import categorize_law
 from scripts.extract_text import has_ocr_noise, looks_like_bad_ocr
 from scripts.gen_lean import _render_module, generate_lean
@@ -41,7 +42,7 @@ from scripts.gen_site import (
     generate_catalog_assets,
     generate_site,
 )
-from scripts.parse_norma import parse_norma_text
+from scripts.parse_norma import TextSpan, parse_norma_text
 from scripts.sources.sapl import NormaMeta, save_catalog, save_votacoes_cache
 from tests._fixtures import (
     _extract_css_block,
@@ -1792,6 +1793,270 @@ III - terceiro.
             ),
         )
         self.assertEqual((r3.artigo, r3.paragrafo, r3.inciso), (200, 0, 900))
+
+    def test_displaced_dash_inciso_guard_positive_cases(self) -> None:
+        # Synthetic Art. 8 (Missal RES 9/2026): VI -> VIII with page furniture, form feed,
+        # displaced VII dash, and blank lines after the dash.
+        art8_text = (
+            "Art. 8° Compete à Mesa Diretora:\n"
+            "I - coordenar o procedimento de avaliação;\n"
+            "II - estabelecer cronograma;\n"
+            "III - acompanhar as etapas;\n"
+            "IV - deliberar sobre pedidos;\n"
+            "V - encaminhar relatórios;\n"
+            "VI       -   assegurar o registro formal das avaliações realizadas;\n"
+            "\n\n\n"
+            "              Fone/whats: (45) 3244-1183 I e-mail: contato@camara.pr.gov.br\n"
+            "                               Rua Marechal Floriano Peixoto, nº 50\n"
+            "                           Centro I Missal I Paraná | CEP 85.736-023\n"
+            "\f                               Câmara Municipal de Missal\n"
+            "                                                       www.missal.pr.leg.br\n"
+            "                    012-63\n"
+            "         MISSA\n\n\n"
+            "VII   determinar a divulgação dos resultados no Portal Institucional da Câmara\n"
+            "         -\n"
+            "\n\n\n\n"
+            "Municipal; e\n"
+            "VIII      -   adotar     as   providências administrativas necessárias à execução desta.\n"
+        )
+        # Synthetic Art. 12 (Missal RES 9/2026): V -> VIII with two displaced markers VI and VII.
+        art12_text = (
+            "Art. 12. Compete à Comissão responsável:\n"
+            "I - analisar a norma selecionada;\n"
+            "II - aplicar os critérios de avaliação;\n"
+            "III - ouvir os interessados;\n"
+            "IV - consolidar os dados;\n"
+            "V- avaliar a efetividade e os resultados da norma, quando aplicável;\n\n"
+            "VI    solicitar informações aos órgãos e entidades responsáveis pela execução da\n"
+            "      -\n"
+            "\n\n\n\n"
+            "política pública relacionada à norma;\n"
+            "VII   registrar a metodologia, os critérios, o universo ou amostra analisada e os\n"
+            "         -\n"
+            "\n\n\n\n"
+            "resultados obtidos;\n\n"
+            "VIII      -   elaborar o respectivo relatório; e\n"
+            "IX - encaminhar o relatório à Mesa Diretora.\n"
+        )
+        # CRLF + alternate dashes (– and —) + form feed before the pair inside a paragraph scope.
+        crlf_text = (
+            "Art. 1º Disposições:\r\n"
+            "§ 1º No parágrafo:\r\n"
+            "I - primeiro;\r\n"
+            "II - segundo;\r\n"
+            "\fIII   terceiro com travessão curto\r\n"
+            "      –\r\n"
+            "IV   quarto com travessão longo\r\n"
+            "   —   \r\n"
+            "V - quinto.\r\n"
+            "Art. 2º Lista normal inalterada:\r\n"
+            "I - um;\r\n"
+            "II - dois;\r\n"
+            "III - três.\r\n"
+        )
+
+        parsed8 = parse_norma_text(art8_text)
+        occ8 = parsed8.artigo_ocorrencias[0]
+        # parse_norma_text remains unchanged and strict mirror still accepts the raw quote.
+        self.assertEqual(
+            [i.desig for i in occ8.incisos], [100, 200, 300, 400, 500, 600, 800]
+        )
+        quote8 = art8_text[occ8.incisos[5].span.inicio : occ8.incisos[6].span.fim]
+        self.assertTrue(verify_salto_recorte_strict(quote8, "inciso", 600, 800))
+
+        parsed12 = parse_norma_text(art12_text)
+        occ12 = parsed12.artigo_ocorrencias[0]
+        self.assertEqual(
+            [i.desig for i in occ12.incisos], [100, 200, 300, 400, 500, 800, 900]
+        )
+        quote12 = art12_text[occ12.incisos[4].span.inicio : occ12.incisos[5].span.fim]
+        self.assertTrue(verify_salto_recorte_strict(quote12, "inciso", 500, 800))
+
+        parsed_crlf = parse_norma_text(crlf_text)
+        self.assertEqual(
+            [i.desig for i in parsed_crlf.artigo_ocorrencias[0].paragrafos[0].incisos],
+            [100, 200, 500],
+        )
+        self.assertEqual(
+            [i.desig for i in parsed_crlf.artigo_ocorrencias[1].incisos],
+            [100, 200, 300],
+        )
+
+        for norm_id, parsed in (
+            (8820, parsed8),
+            (8821, parsed12),
+            (8822, parsed_crlf),
+        ):
+            meta = self._mk_meta(norm_id)
+            achados, _ = analyze_corpus([meta], {meta.urn: parsed})
+            gaps = [a for a in achados if a.categoria == "salto_numeracao_inciso"]
+            self.assertEqual(gaps, [], f"unexpected inciso gap for norm {norm_id}")
+
+    def test_displaced_dash_inciso_guard_negative_cases(self) -> None:
+        def _inciso_gaps(text: str, norm_id: int) -> list[tuple[int, int, str]]:
+            meta = self._mk_meta(norm_id)
+            achados, _ = analyze_corpus([meta], {meta.urn: parse_norma_text(text)})
+            return [
+                (a.payload["anterior"], a.payload["posterior"], a.extracao)
+                for a in achados
+                if a.categoria == "salto_numeracao_inciso"
+            ]
+
+        prefix_vi = (
+            "Art. 1º Lista:\n"
+            "I - um;\nII - dois;\nIII - três;\nIV - quatro;\nV - cinco;\nVI - seis;\n"
+        )
+        prefix_v = (
+            "Art. 1º Lista:\n"
+            "I - um;\nII - dois;\nIII - três;\nIV - quatro;\nV - cinco;\n"
+        )
+
+        cases: list[tuple[str, str, tuple[int, int]]] = [
+            (
+                "genuine_skip_with_roman_prose",
+                prefix_vi
+                + "VII determinações gerais sem traço isolado na linha seguinte;\n"
+                + "VIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "dash_across_form_feed_on_dash_line",
+                prefix_vi + "VII   determinar divulgação\n\f      -\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "dash_across_form_feed_end_of_clause",
+                prefix_vi + "VII   determinar divulgação\f\n      -\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "dash_across_intervening_blank_line",
+                prefix_vi + "VII   determinar divulgação\n\n      -\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "dash_across_intervening_text_line",
+                prefix_vi
+                + "VII   determinar divulgação\ncontinua na linha seguinte;\n      -\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "wrapped_citation",
+                "Art. 1º Lista:\n"
+                "I - um;\nII - dois;\nIII - três;\nIV - quatro;\nV - cinco;\n"
+                "VI - conforme o inciso\n"
+                "VII   da Lei Orgânica Municipal\n"
+                "      -\n"
+                "VIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "quoted_candidate",
+                prefix_vi + '"VII   determinar divulgação"\n      -\nVIII - oito.\n',
+                (600, 800),
+            ),
+            (
+                "duplicate_ordinal",
+                prefix_vi
+                + "VII   primeiro sete\n      -\n"
+                + "VII   segundo sete\n      -\n"
+                + "VIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "out_of_order_ordinals",
+                prefix_v
+                + "VII   sete antes de seis\n      -\n"
+                + "VI    seis depois de sete\n      -\n"
+                + "VIII - oito.\n",
+                (500, 800),
+            ),
+            (
+                "partial_run_v_to_viii_only_vi",
+                prefix_v + "VI    somente seis deslocado\n      -\n" + "VIII - oito.\n",
+                (500, 800),
+            ),
+            (
+                "unparsed_ocr_paragraph_boundary",
+                prefix_vi
+                + "$ 1º Novo parágrafo com ruído de OCR:\n"
+                + "VII   determinar divulgação\n"
+                + "      -\n"
+                + "VIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "unparsed_article_boundary",
+                prefix_vi
+                + "Ar. 2º Outro artigo com ruído de OCR:\n"
+                + "VII   determinar divulgação\n"
+                + "      -\n"
+                + "VIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "numeral_only_multiline_layout",
+                prefix_vi + "VII\n      -\ndeterminar divulgação;\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "suffixed_roman_not_unsuffixed",
+                prefix_vi + "VII-A   determinar divulgação\n      -\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "unicode_minus_u2212_not_supported",
+                prefix_vi + "VII   determinar divulgação\n      \u2212\nVIII - oito.\n",
+                (600, 800),
+            ),
+            (
+                "doubled_dash_not_supported",
+                prefix_vi + "VII   determinar divulgação\n      --\nVIII - oito.\n",
+                (600, 800),
+            ),
+        ]
+
+        for idx, (label, text, expected_pair) in enumerate(cases):
+            with self.subTest(case=label):
+                gaps = _inciso_gaps(text, 8830 + idx)
+                self.assertEqual(len(gaps), 1, f"{label}: got {gaps}")
+                self.assertEqual((gaps[0][0], gaps[0][1]), expected_pair)
+
+        # Direct helper checks for explicit parent/truncation boundaries between anchors.
+        for label, middle in (
+            ("explicit_paragraph_heading", "§ 1º Outro parágrafo:\n"),
+            ("explicit_paragrafo_unico", "Parágrafo único. Outro parágrafo:\n"),
+            ("explicit_article_heading", "Art. 9º Outro artigo:\n"),
+            ("truncation_ellipsis", "...\n"),
+            ("amendment_seguinte_redacao", "passa a vigorar com a seguinte redação:\n"),
+            ("norm_end_anexo", "ANEXO I\n"),
+        ):
+            with self.subTest(direct_boundary=label):
+                raw = (
+                    "VI - seis;\n"
+                    + middle
+                    + "VII   determinar divulgação\n      -\n"
+                    + "VIII - oito.\n"
+                )
+                s_vi = raw.index("VI - seis;")
+                s_viii = raw.index("VIII - oito.")
+                span_vi = TextSpan(
+                    trecho_exato="VI - seis;",
+                    inicio=s_vi,
+                    fim=s_vi + len("VI - seis;"),
+                    linha_inicio=1,
+                    linha_fim=1,
+                )
+                span_viii = TextSpan(
+                    trecho_exato="VIII - oito.",
+                    inicio=s_viii,
+                    fim=s_viii + len("VIII - oito."),
+                    linha_inicio=4,
+                    linha_fim=4,
+                )
+                self.assertFalse(
+                    _has_displaced_dash_inciso_run(raw, span_vi, span_viii, 600, 800)
+                )
 
     def test_wave1_structural_duplicates_positive_and_negative(self) -> None:
         def _run_cats(
