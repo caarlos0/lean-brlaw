@@ -7,6 +7,7 @@ import io
 import json
 import tempfile
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -477,6 +478,76 @@ class TestCityConfig(unittest.TestCase):
                     "mcr",
                 )
                 self.assertFalse((root / "resultados/achados.json").exists())
+
+    def test_skip_fetch_fails_fast_when_catalog_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for slug in ("mcr", "mer", "nsr"):
+                with self.subTest(city=slug):
+                    catalog_path = root / "data" / slug / "catalog.json"
+                    stdout = io.StringIO()
+                    with (
+                        mock.patch.object(
+                            urllib.request.OpenerDirector,
+                            "open",
+                            side_effect=AssertionError("unexpected HTTP request"),
+                        ) as http_open,
+                        contextlib.redirect_stdout(stdout),
+                        self.assertRaises(SystemExit) as ctx,
+                    ):
+                        run_mcr.main(
+                            [
+                                "--city",
+                                slug,
+                                "--skip-fetch",
+                                "--skip-download",
+                                "--no-ocr",
+                                "--dry-run",
+                            ],
+                            repo_root=root,
+                        )
+                    http_open.assert_not_called()
+                    self.assertIsInstance(ctx.exception.code, str)
+                    msg = str(ctx.exception.code)
+                    self.assertIn("--skip-fetch", msg)
+                    self.assertIn(str(catalog_path), msg)
+                    self.assertIn("without --skip-fetch", msg)
+                    self.assertEqual(stdout.getvalue(), "")
+                    self.assertFalse(catalog_path.exists())
+                    self.assertFalse((root / "resultados" / slug).exists())
+
+    def test_skip_fetch_uses_cached_catalog_without_http(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog_path = root / "data" / "mcr" / "catalog.json"
+            catalog_path.parent.mkdir(parents=True)
+            catalog_path.write_text("[]", encoding="utf-8")
+            stdout = io.StringIO()
+            with (
+                mock.patch.object(
+                    urllib.request.OpenerDirector,
+                    "open",
+                    side_effect=AssertionError("unexpected HTTP request"),
+                ) as http_open,
+                contextlib.redirect_stdout(stdout),
+            ):
+                run_mcr.main(
+                    [
+                        "--city",
+                        "mcr",
+                        "--skip-fetch",
+                        "--skip-download",
+                        "--no-ocr",
+                        "--dry-run",
+                    ],
+                    repo_root=root,
+                )
+            http_open.assert_not_called()
+            output = stdout.getvalue()
+            payload = json.loads(output[output.index("{") :])
+            self.assertTrue(payload["dry_run"])
+            self.assertEqual(payload["entries"], [])
+            self.assertFalse((root / "resultados" / "mcr").exists())
 
     def test_sapl_tipo_sigla_aliases_and_texto_articulado(self) -> None:
         from scripts.parse_norma import parse_norma_text

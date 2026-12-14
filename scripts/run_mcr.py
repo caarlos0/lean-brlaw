@@ -662,7 +662,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
     parser.add_argument(
         "--skip-fetch",
         action="store_true",
-        help="Reuse the city's cached catalog.json.",
+        help="Reuse the city's cached catalog.json (must already exist).",
     )
     parser.add_argument(
         "--skip-download", action="store_true", help="Do not download missing PDFs."
@@ -772,8 +772,14 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
             parser.error("--tipos expects comma-separated SAPL IDs or 'all'")
 
     ementario_path = data_dir / "ementario.pdf"
-    if args.skip_fetch and catalog_path.exists():
-        catalog = load_catalog(catalog_path)
+    if args.skip_fetch:
+        try:
+            catalog = load_catalog(catalog_path)
+        except FileNotFoundError:
+            sys.exit(
+                f"Error: --skip-fetch requires a cached catalog at {catalog_path}. "
+                "Rerun without --skip-fetch to fetch it."
+            )
     elif city.adapter == "prefeitura_sapl":
         assert city.prefeitura is not None
         print(
