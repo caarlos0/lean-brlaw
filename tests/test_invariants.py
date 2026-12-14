@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import subprocess
@@ -18,7 +19,7 @@ from scripts.city_config import (
 )
 from scripts.gen_hub import generate_hub
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
-from scripts.gen_site import generate_site, write_site_static_assets
+from scripts.gen_site import CATEGORY_META, generate_site, write_site_static_assets
 from scripts.lean_handlers import CATEGORY_HANDLERS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -528,6 +529,51 @@ end BrLaw.Achados.Mcr
         self.assertFalse(_is_valid_achados_proof(protected_extracted[1][2]))
 
 
+def _extract_analyzer_categories(
+    paths: list[Path], *, root: Path = REPO_ROOT
+) -> tuple[set[str], list[str]]:
+    categories: set[str] = set()
+    violations: list[tuple[str, int, str]] = []
+    for path in paths:
+        rel = path.relative_to(root).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            is_achado = (isinstance(func, ast.Name) and func.id == "Achado") or (
+                isinstance(func, ast.Attribute) and func.attr == "Achado"
+            )
+            cat_kw = next(
+                (kw for kw in node.keywords if kw.arg == "categoria"),
+                None,
+            )
+            if cat_kw is None:
+                if is_achado:
+                    violations.append(
+                        (
+                            rel,
+                            node.lineno,
+                            "Achado call missing explicit categoria keyword",
+                        )
+                    )
+                continue
+            if isinstance(cat_kw.value, ast.Constant) and isinstance(
+                cat_kw.value.value, str
+            ):
+                categories.add(cat_kw.value.value)
+            else:
+                violations.append(
+                    (
+                        rel,
+                        cat_kw.lineno,
+                        f"categoria must be a string literal, got {ast.unparse(cat_kw.value)}",
+                    )
+                )
+    violations.sort()
+    return categories, [f"{rel}:{lineno}: {msg}" for rel, lineno, msg in violations]
+
+
 class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
     def test_lake_manifest_has_no_external_packages(self) -> None:
         manifest = json.loads(
@@ -753,6 +799,105 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
                 regras_families,
                 f"_RULE_ONLY_FAMILY[{cat!r}] references missing BrLaw/Regras/{family}.lean",
             )
+
+    def _assert_category_parity(
+        self, registry_name: str, emitted: set[str], registry: set[str]
+    ) -> None:
+        missing = sorted(emitted - registry)
+        extra = sorted(registry - emitted)
+        self.assertEqual(
+            emitted,
+            registry,
+            f"{registry_name} out of sync with scripts/analyzers/: "
+            f"missing={missing}, extra={extra}",
+        )
+
+    def test_analyzer_category_parity(self) -> None:
+        analyzer_files = sorted((REPO_ROOT / "scripts" / "analyzers").rglob("*.py"))
+        self.assertTrue(
+            analyzer_files, "Expected Python files under scripts/analyzers/"
+        )
+        emitted, violations = _extract_analyzer_categories(analyzer_files)
+        self.assertEqual(violations, [], "\n".join(violations))
+        self.assertTrue(emitted, "Expected emitted categoria literals in analyzers")
+
+        registries = (
+            ("CATEGORY_HANDLERS", set(CATEGORY_HANDLERS)),
+            (
+                "_EVIDENCE_FAMILY | _RULE_ONLY_FAMILY | {'quorum_insuficiente'}",
+                set(_EVIDENCE_FAMILY)
+                | set(_RULE_ONLY_FAMILY)
+                | {"quorum_insuficiente"},
+            ),
+            ("CATEGORY_META", set(CATEGORY_META)),
+        )
+        for name, registry in registries:
+            with self.subTest(registry=name):
+                self._assert_category_parity(name, emitted, registry)
+
+    def test_analyzer_category_parity_helpers_catch_drift_and_dynamic_calls(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            analyzers_dir = root / "scripts" / "analyzers"
+            analyzers_dir.mkdir(parents=True)
+            sample_b = analyzers_dir / "b.py"
+            sample_a = analyzers_dir / "a.py"
+            sample_b.write_text("Achado(categoria=dyn_b)\n", encoding="utf-8")
+            sample_a.write_text(
+                "\n".join(
+                    [
+                        'Achado(categoria="cat_a")',
+                        'emit_finding(categoria="cat_b")',
+                        "Achado(categoria=dynamic_cat)",
+                        'Achado(categoria=f"dyn_{x}")',
+                        "Achado(categoria=123)",
+                        'Achado("positional_only")',
+                        "mod.Achado(**kwargs)",
+                        "emit_finding(categoria=other_dyn)",
+                        "pass",
+                        "Achado(categoria=line_ten_dyn)",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            emitted, violations = _extract_analyzer_categories(
+                [sample_b, sample_a], root=root
+            )
+            self.assertEqual(emitted, {"cat_a", "cat_b"})
+            self.assertEqual(
+                violations,
+                [
+                    "scripts/analyzers/a.py:3: categoria must be a string literal, got dynamic_cat",
+                    "scripts/analyzers/a.py:4: categoria must be a string literal, got f'dyn_{x}'",
+                    "scripts/analyzers/a.py:5: categoria must be a string literal, got 123",
+                    "scripts/analyzers/a.py:6: Achado call missing explicit categoria keyword",
+                    "scripts/analyzers/a.py:7: Achado call missing explicit categoria keyword",
+                    "scripts/analyzers/a.py:8: categoria must be a string literal, got other_dyn",
+                    "scripts/analyzers/a.py:10: categoria must be a string literal, got line_ten_dyn",
+                    "scripts/analyzers/b.py:1: categoria must be a string literal, got dyn_b",
+                ],
+            )
+
+        with self.assertRaises(AssertionError) as missing_ctx:
+            self._assert_category_parity(
+                "CATEGORY_HANDLERS",
+                {"cat_a", "analyzer_only"},
+                {"cat_a"},
+            )
+        self.assertIn("missing=['analyzer_only']", str(missing_ctx.exception))
+        self.assertIn("extra=[]", str(missing_ctx.exception))
+
+        with self.assertRaises(AssertionError) as extra_ctx:
+            self._assert_category_parity(
+                "CATEGORY_META",
+                {"cat_a"},
+                {"cat_a", "registry_only"},
+            )
+        self.assertIn("missing=[]", str(extra_ctx.exception))
+        self.assertIn("extra=['registry_only']", str(extra_ctx.exception))
 
     def test_gen_lean_preserves_legacy_decoder_reexports(self) -> None:
         import scripts.analyze as analyze_mod
