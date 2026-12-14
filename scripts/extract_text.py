@@ -19,8 +19,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 EXTRACTION_VERSION = 1
+DEFAULT_OCR_PSM = 4
 
 RE_BAD_ART_HEAD = re.compile(r"(?m)^\s*Art(?:igo)?\.?\s+[a-z]\b")
+RE_CORRUPTED_ART_HEAD = re.compile(
+    r"(?m)^[ \t]*(?:"
+    r"(?:[АA][пП]|[Aa][rn]|Arm|Ant|4rt|Ar[1l])[.,]"
+    r"|Art[ \t]*,"
+    r"|[|!][ \t]+Art\.?"
+    r")[ \t]*(\d{1,4})(?!\d)"
+    r"(?:[ \t]*\.?[ \t]*[º°o])?(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?"
+    r"(?:[ \t.,\-–—]|(?<=[º°])[A-ZÀ-Ú]|$)"
+)
 RE_BASE_ART = re.compile(r"(?m)^\s*Art(?:igo)?\.?\s*(\d{1,3})(?:\s*[º°o])?[\.,\s\-–—]")
 RE_PLACEHOLDER_LEI = re.compile(r"^\s*Lei\s+proveniente\s+do\(a\)\s+", re.IGNORECASE)
 RE_PLACEHOLDER_HTML = re.compile(r"^\s*<html\b", re.IGNORECASE)
@@ -29,7 +39,11 @@ RE_KEEP_PREFIX = re.compile(
     re.IGNORECASE,
 )
 RE_ALPHA_WORD = re.compile(r"[A-Za-zÀ-ÿ]+")
-RE_BROKEN_GLYPH = re.compile(r"¢|\ufffd|[A-Za-zÀ-ÿ][?|][A-Za-zÀ-ÿ]")
+RE_CYRILLIC = re.compile(r"[\u0400-\u04ff]")
+RE_CONTROL_CHAR = re.compile(r"[\x00-\x08\x0b\x0e-\x1f]")
+RE_BROKEN_GLYPH = re.compile(
+    r"¢|\ufffd|[\u0400-\u04ff]|[\x00-\x08\x0b\x0e-\x1f]|[A-Za-zÀ-ÿ][?|][A-Za-zÀ-ÿ]"
+)
 RE_DATE_DAY_SWAP = re.compile(
     r"\b[Il|][0-9]\s+d[eé]\s+(?:jan|fev|mar|abr|mai|jun|jul|ag[oô]|ac[oô]s|set|out|nov|dez)[A-Za-zÀ-ÿ]*",
     re.IGNORECASE,
@@ -256,6 +270,26 @@ def _is_mixed_case_ocr_word(word: str) -> bool:
     return True
 
 
+def _is_severe_mixed_case_ocr_word(word: str) -> bool:
+    """Return True for a single word with unmistakable mid-word OCR case corruption (e.g. cAPirULO)."""
+    transitions = 0
+    max_upper_run = 0
+    upper_run = 0
+    prev_upper: bool | None = None
+    for ch in word:
+        is_up = ch.isupper()
+        if prev_upper is not None and is_up != prev_upper:
+            transitions += 1
+        if is_up:
+            upper_run += 1
+            if upper_run > max_upper_run:
+                max_upper_run = upper_run
+        else:
+            upper_run = 0
+        prev_upper = is_up
+    return transitions >= 3 and max_upper_run >= 2
+
+
 def count_mixed_case_ocr_words(text: str) -> int:
     """Count alphabetic words with abnormal mid-word case transitions (e.g. PreFetTO, MuniGiPAL)."""
     return sum(
@@ -300,7 +334,7 @@ def count_digit_letter_swaps(text: str) -> int:
 
 
 def count_broken_glyphs(text: str) -> int:
-    """Count broken OCR glyph artifacts (cent sign, replacement char, mid-word ? or |)."""
+    """Count broken OCR glyph artifacts (cent sign, replacement char, Cyrillic, control chars, mid-word ? or |)."""
     return sum(1 for _ in RE_BROKEN_GLYPH.finditer(text))
 
 
@@ -459,8 +493,20 @@ def looks_like_bad_ocr(text: str) -> bool:
         return True
     if has_ocr_noise(text):
         return True
+    if (
+        "\ufffd" in text
+        or RE_CYRILLIC.search(text)
+        or RE_CONTROL_CHAR.search(text)
+        or RE_CORRUPTED_ART_HEAD.search(text)
+    ):
+        return True
     words = RE_ALPHA_WORD.findall(text)
-    mixed_case = sum(1 for w in words if _is_mixed_case_ocr_word(w))
+    mixed_case = 0
+    for w in words:
+        if _is_mixed_case_ocr_word(w):
+            if _is_severe_mixed_case_ocr_word(w):
+                return True
+            mixed_case += 1
     if mixed_case >= 2 and (mixed_case / max(len(words), 1) >= 0.02 or mixed_case >= 4):
         return True
     if count_digit_letter_swaps(text) >= 1:
@@ -566,7 +612,7 @@ def ocr_engine_errors(provenance: ExtractionProvenance | None) -> list[str]:
 
 
 def has_pending_ocr_retry(txt_path: Path) -> bool:
-    """Return True when a cached embedded-text snapshot came from a run whose OCR retry failed."""
+    """Return True when a cached embedded-text snapshot was flagged as bad OCR or had an OCR retry error."""
     meta_path = provenance_path_for(txt_path)
     if not meta_path.exists():
         return False
@@ -581,6 +627,9 @@ def has_pending_ocr_retry(txt_path: Path) -> bool:
     warnings = data.get("warnings")
     if not isinstance(warnings, list):
         return False
+    warning_strs = [str(w) for w in warnings]
+    if "embedded_text_looks_like_bad_ocr" in warning_strs:
+        return True
     prov = ExtractionProvenance(
         source_pdf_sha256=str(data.get("source_pdf_sha256") or ""),
         method=str(data.get("method") or ""),
@@ -588,13 +637,46 @@ def has_pending_ocr_retry(txt_path: Path) -> bool:
         engine_version=str(data["engine_version"])
         if data.get("engine_version") is not None
         else None,
-        warnings=[str(w) for w in warnings],
+        warnings=warning_strs,
     )
     return bool(ocr_engine_errors(prov))
 
 
+def _has_full_page_coverage(
+    pages_total: int | None,
+    pages_expected: int | None,
+    pages_processed: int,
+    pages_with_text: int,
+    max_pages: int | None = None,
+) -> bool:
+    """Return True only when OCR has positive evidence of covering every page of the PDF."""
+    if pages_total is not None and pages_total > 0:
+        if pages_expected is not None and pages_expected < pages_total:
+            return False
+        return pages_with_text >= pages_total
+    if pages_expected is not None and pages_expected > 0:
+        if max_pages is not None and pages_expected >= max_pages:
+            return False
+        return pages_with_text >= pages_expected
+    if max_pages is not None and 0 < pages_processed < max_pages:
+        return pages_with_text >= pages_processed
+    return False
+
+
+def _provenance_covers_all_pages(prov: ExtractionProvenance) -> bool:
+    raw_max = prov.settings.get("max_pages")
+    max_pages = raw_max if isinstance(raw_max, int) else None
+    return _has_full_page_coverage(
+        prov.pages_total,
+        prov.pages_expected,
+        prov.pages_processed,
+        prov.pages_with_text,
+        max_pages=max_pages,
+    )
+
+
 def is_complete_ocr_result(result: ExtractionResult) -> bool:
-    """Return True when OCR ran without engine errors, produced usable non-placeholder text, and covered all expected pages."""
+    """Return True when OCR ran without engine errors, produced usable non-placeholder text, and covered all pages."""
     if ocr_engine_errors(result.provenance):
         return False
     if (
@@ -603,12 +685,8 @@ def is_complete_ocr_result(result: ExtractionResult) -> bool:
         or is_placeholder_text(result.text)
     ):
         return False
-    prov = result.provenance
-    if (
-        prov is not None
-        and prov.pages_expected is not None
-        and prov.pages_expected > 0
-        and prov.pages_with_text < prov.pages_expected
+    if result.provenance is not None and not _provenance_covers_all_pages(
+        result.provenance
     ):
         return False
     return True
@@ -653,11 +731,8 @@ def should_replace_cached_text(
 
     candidate_metrics = score_ocr_quality(cleaned)
 
-    if (
-        candidate_provenance is not None
-        and candidate_provenance.pages_expected is not None
-        and candidate_provenance.pages_expected > 0
-        and candidate_provenance.pages_with_text < candidate_provenance.pages_expected
+    if candidate_provenance is not None and not _provenance_covers_all_pages(
+        candidate_provenance
     ):
         return False, "incomplete_page_coverage", existing_metrics, candidate_metrics
 
@@ -865,7 +940,7 @@ def _tesseract_ocr_pdf(
     lang: str = "por",
     max_pages: int = 30,
     dpi: int = 220,
-    psm: int = 6,
+    psm: int = DEFAULT_OCR_PSM,
     grayscale: bool = False,
     allow_eng_fallback: bool = False,
 ) -> _OcrAttempt:
@@ -1036,7 +1111,7 @@ def _ocr_pdf_attempt(
     lang: str = "por",
     max_pages: int = 30,
     dpi: int = 220,
-    psm: int = 6,
+    psm: int = DEFAULT_OCR_PSM,
     engine: str = "auto",
     grayscale: bool = False,
     allow_eng_fallback: bool = False,
@@ -1073,7 +1148,7 @@ def _ocr_pdf(
     lang: str = "por",
     max_pages: int = 30,
     dpi: int = 220,
-    psm: int = 6,
+    psm: int = DEFAULT_OCR_PSM,
     engine: str = "auto",
     grayscale: bool = False,
     allow_eng_fallback: bool = False,
@@ -1186,7 +1261,7 @@ def extract_pdf_text_with_provenance(
     ocr_lang: str = "por",
     ocr_max_pages: int = 30,
     ocr_dpi: int = 220,
-    ocr_psm: int = 6,
+    ocr_psm: int = DEFAULT_OCR_PSM,
     ocr_engine: str = "auto",
     ocr_grayscale: bool = False,
     allow_eng_fallback: bool = False,
@@ -1254,7 +1329,21 @@ def extract_pdf_text_with_provenance(
                 combined_warnings = (
                     warnings + ["embedded_text_looks_like_bad_ocr"] + attempt.warnings
                 )
-                if attempt.text:
+                effective_pages_total = (
+                    pages_total if pages_total is not None else attempt.pages_total
+                )
+                covers_all_pages = _has_full_page_coverage(
+                    effective_pages_total,
+                    attempt.pages_expected,
+                    attempt.pages_processed,
+                    attempt.pages_with_text,
+                    max_pages=ocr_max_pages,
+                )
+                not_truncated = bool(attempt.text) and (
+                    len(cleaned) < 200
+                    or len(attempt.text.strip()) >= int(len(cleaned) * 0.70)
+                )
+                if attempt.complete and covers_all_pages and not_truncated:
                     return _ocr_result(
                         pdf_sha256, attempt, pages_total, combined_warnings
                     )
@@ -1320,7 +1409,7 @@ def extract_pdf_text(
     ocr_lang: str = "por",
     ocr_max_pages: int = 30,
     ocr_dpi: int = 220,
-    ocr_psm: int = 6,
+    ocr_psm: int = DEFAULT_OCR_PSM,
     ocr_engine: str = "auto",
     ocr_grayscale: bool = False,
     allow_eng_fallback: bool = False,

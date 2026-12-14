@@ -1378,6 +1378,34 @@ Art. 2º Esta Lei entra em vigor na data de sua publicação.
                     [],
                 )
 
+    def test_salto_numeracao_artigo_suppresses_ocr_corrupted_article_labels_but_keeps_genuine_gaps(
+        self,
+    ) -> None:
+        text = (
+            "Art. 1º O servidor terá direito ao vencimento básico mensal.\n"
+            "Ап. 2\n"
+            "O vencimento será pago até o quinto dia útil.\n"
+            "Art. 3º Fica assegurado o adicional por tempo de serviço.\n"
+            "Ar. 4º O adicional será calculado sobre o vencimento básico.\n"
+            "Art. 5º O auxílio-transporte observará o regulamento vigente.\n"
+            "An. 6\n"
+            "A concessão dependerá de requerimento formal.\n"
+            "Art. 7º As férias serão gozadas em período contínuo.\n"
+            "Art, 8º O período aquisitivo corresponde a doze meses.\n"
+            "Art. 9º Aplica-se o disposto no\n"
+            "Ar. 10 desta Lei para fins de controle interno.\n"
+            "Art. 11. Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        meta = self._mk_meta(740)
+        achados, _ = analyze_corpus([meta], {meta.urn: parse_norma_text(text)})
+        art_gaps = [a for a in achados if a.categoria == "salto_numeracao_artigo"]
+        self.assertEqual(len(art_gaps), 1)
+        self.assertEqual(
+            (art_gaps[0].payload["anterior"], art_gaps[0].payload["posterior"]),
+            (900, 1100),
+        )
+        self.assertEqual(art_gaps[0].extracao, "verificada_no_kernel")
+
     def test_lc95_child_scopes_paragraphs_incisos_alineas_and_orphans(self) -> None:
         # Distinct parents reuse labels without colliding; orphan alíneas do not attach to prior inciso;
         # duplicate article occurrences stay separate; noncanonical Roman incisos rejected.
