@@ -12,6 +12,7 @@ from scripts.analyze import (
     _decode_inciso_heading_strict,
     _decode_paragraph_heading_strict,
     _find_dups,
+    _is_norm_end_line_strict,
     _scope_label,
     _try_append_structural_slice,
     catalog_field_evidence,
@@ -38,12 +39,16 @@ from scripts.parse_norma import (
     RE_ARTIGO_HEAD,
     RE_ARTIGO_REF_LINE,
     RE_ARTIGO_WRAPPED_CITATION,
+    RE_BAD_PAR_HEAD,
     RE_INCISO_HEAD,
     RE_PARAGRAFO_HEAD,
     RE_PARAGRAFO_HEAD_FEM,
+    RE_SEGUINTE_REDACAO,
+    RE_TRUNCATION,
     ParsedArtigoOccurrence,
     ParsedNorma,
     TextSpan,
+    _is_wrapped_child_heading,
 )
 from scripts.sources.sapl import NormaMeta
 
@@ -89,6 +94,15 @@ _RE_PAR_REF_TAIL = re.compile(r"^[\s,]*(?:d[oa]s?|dest[ea]s?)\b", re.IGNORECASE)
 _RE_INC_LINE_CANDIDATE = re.compile(
     r"(?m)^[ \t]*([IVXLCDMivxlcdm|]{1,15}|H[lI]{1,4})"
     r"(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?[ \t]*([-–—.)])(?=\s|$)"
+)
+_RE_DISPLACED_DASH_INCISO_LINE = re.compile(
+    r"^[ \t]*\f?[ \t]*(?P<roman>[IVXLCDM]{1,10})[ \t]+(?P<clause>[^\s\-–—\u2212.)][^\r\n\f]*)$"
+)
+_RE_STANDALONE_DASH_LINE = re.compile(r"^[ \t]*[-–—][ \t]*$")
+_RE_STRUCTURAL_DIVISION_LINE = re.compile(
+    r"^[ \t]*(?:T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O|LIVRO)"
+    r"[ \t]+[IVXLCDM\d]+[ \t]*(?:[-–—:]|$)",
+    re.IGNORECASE,
 )
 _RE_ALI_LINE_CANDIDATE = re.compile(
     r"(?m)^[ \t]*([a-z])(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?\)\.?(?=\s|$)"
@@ -420,6 +434,112 @@ def _truncate_items_at_boundary(
         for it in items
         if getattr(it, "span", None) is None or it.span.inicio < boundary
     ]
+
+
+def _has_interval_structural_boundary(
+    text: str,
+    mid_start: int,
+    end_pos: int,
+    lines: list[tuple[int, str]],
+) -> bool:
+    """Return True if a structural/parent boundary or truncation occurs inside an inciso gap."""
+    mid_slice = text[mid_start:end_pos]
+    if RE_TRUNCATION.search(mid_slice) or RE_SEGUINTE_REDACAO.search(mid_slice):
+        return True
+    if (
+        _first_scope_boundary(
+            text,
+            mid_start,
+            end_pos,
+            check_plural_amendment=True,
+            check_midline_article=True,
+            check_ocr_paragraph=True,
+        )
+        is not None
+    ):
+        return True
+    for line_pos, ln in lines:
+        clean = ln.lstrip(" \t\f")
+        if not clean:
+            continue
+        if _is_norm_end_line_strict(clean):
+            return True
+        am = RE_ARTIGO_HEAD.match(clean)
+        if am is not None and not (
+            RE_ARTIGO_REF_LINE.match(clean)
+            or RE_ARTIGO_WRAPPED_CITATION.match(clean)
+            or _RE_ART_INLINE_REF_TAIL.match(clean[am.end() : am.end() + 48])
+        ):
+            return True
+        cm = RE_CORRUPTED_ART_HEAD.match(clean)
+        if cm is not None and not _RE_ART_INLINE_REF_TAIL.match(
+            clean[cm.end() : cm.end() + 48]
+        ):
+            return True
+        head_abs = line_pos + (len(ln) - len(clean))
+        pm = RE_PARAGRAFO_HEAD.match(clean)
+        is_par_ref = (
+            pm is not None
+            and bool(pm.group(1))
+            and bool(_RE_PAR_REF_TAIL.match(clean[pm.end() : pm.end() + 24]))
+        )
+        if (
+            (pm is not None and not is_par_ref)
+            or RE_PARAGRAFO_HEAD_FEM.match(clean) is not None
+            or RE_BAD_PAR_HEAD.match(clean) is not None
+            or _RE_STRUCTURAL_DIVISION_LINE.match(clean) is not None
+        ) and not _is_wrapped_child_heading(text, head_abs, is_paragraph=True):
+            return True
+    return False
+
+
+def _has_displaced_dash_inciso_run(
+    text: str,
+    a_span: TextSpan | None,
+    b_span: TextSpan | None,
+    a_desig: int,
+    b_desig: int,
+) -> bool:
+    """Return True if the exact missing Roman inciso run appears with displaced next-line dashes."""
+    na, nb = a_desig // 100, b_desig // 100
+    if na < 1 or nb <= na + 1 or a_span is None or b_span is None:
+        return False
+    end_pos = b_span.inicio
+    lines_slice, mid_slice = _gap_interval_slices(text, "inciso", a_span, end_pos)
+    if not lines_slice or "\n" not in lines_slice:
+        return False
+
+    slice_start = end_pos - len(lines_slice)
+    mid_start = end_pos - len(mid_slice)
+    raw_lines = lines_slice.split("\n")
+    lines: list[tuple[int, str]] = []
+    pos = slice_start
+    for raw in raw_lines[:-1]:
+        ln = raw[:-1] if raw.endswith("\r") else raw
+        lines.append((pos, ln))
+        pos += len(raw) + 1
+
+    if _has_interval_structural_boundary(text, mid_start, end_pos, lines):
+        return False
+
+    found: list[int] = []
+    idx = 0
+    while idx + 1 < len(lines):
+        line_pos, ln = lines[idx]
+        m = _RE_DISPLACED_DASH_INCISO_LINE.match(ln)
+        if (
+            m is not None
+            and any(ch.isalnum() for ch in m.group("clause"))
+            and (val := roman_to_int(m.group("roman"), strict=True)) is not None
+            and _RE_STANDALONE_DASH_LINE.match(lines[idx + 1][1]) is not None
+            and not _is_wrapped_child_heading(text, line_pos + m.start("roman"))
+        ):
+            found.append(val)
+            idx += 2
+            continue
+        idx += 1
+
+    return found == list(range(na + 1, nb))
 
 
 def _is_wrapped_par_unico_citation(text: str, span: TextSpan | None) -> bool:
@@ -1206,6 +1326,8 @@ def analyze_norma_estrutura(
             if not scope_unparsed and not scope_trunc and not parsed.has_truncation:
                 for i1, i2 in _iter_bounded_gap_pairs(scope_incs, max_step=10):
                     a, b = i1.desig, i2.desig
+                    if _has_displaced_dash_inciso_run(src, i1.span, i2.span, a, b):
+                        continue
                     gap_inc_evs: list[EvidenciaFonte] = []
                     gap_inc_start: int | None = None
                     gap_inc_end: int | None = None
