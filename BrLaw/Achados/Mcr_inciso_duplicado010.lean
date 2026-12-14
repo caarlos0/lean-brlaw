@@ -15,10 +15,6 @@ namespace BrLaw.Achados.Mcr
 def inc_dup_11b3706e78c71d0a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2026-10-27;5720", sourceId := 15098, snapshot := "txt/15098.txt", sha256 := "458d043c9cd6c8de18d804ce90689041b9b33abe3dec0864ef3681918bdd134c", trechoExato := "V - metas;\nV- ações;", inicio := 19741, fim := 19761, linhaInicio := 356, linhaFim := 357, ponteiroJson := "" }
 theorem inc_dup_11b3706e78c71d0a : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_11b3706e78c71d0a_evidencia .inciso [500] := by decide +kernel
 
--- LO 5319/2022 | verificada_no_kernel | Inciso duplicado em Art. 2: I
-def inc_dup_2699a0f2e945dd23_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2022-02-22;5319", sourceId := 10528, snapshot := "txt/10528.txt", sha256 := "9bee9cb557b1063ef2031036a9b3365d18d673dcb44f709573da8e51fa0918e0", trechoExato := "I - bares, restaurantes, lanchonetes e similares;\n              I - pousadas, hotéis, pensões, motéis, que prestem serviço de hospedagem;", inicio := 1205, fim := 1342, linhaInicio := 29, linhaFim := 30, ponteiroJson := "" }
-theorem inc_dup_2699a0f2e945dd23 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_2699a0f2e945dd23_evidencia .inciso [100] := by decide +kernel
-
 -- LO 5273/2021 | verificada_no_kernel | Inciso duplicado em Art. 6: V
 def inc_dup_3d5e2f821f8a526c_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2021-10-06;5273", sourceId := 10430, snapshot := "txt/10430.txt", sha256 := "b98bdcd7c321120969798141d094d722bfcee9f33fafd60f18bfc957dfa6be9f", trechoExato := "V - das Receitas;\nV - das Despesas;", inicio := 4510, fim := 4545, linhaInicio := 87, linhaFim := 88, ponteiroJson := "" }
 theorem inc_dup_3d5e2f821f8a526c : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_3d5e2f821f8a526c_evidencia .inciso [500] := by decide +kernel
@@ -45,6 +41,10 @@ theorem inc_dup_5477600bb0021434 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_5477600bb0021434_fim (by decide +kernel)
+
+-- LO 5417/2023 | verificada_no_kernel | Inciso duplicado em Art. 4: VII
+def inc_dup_5df0612ae19458ba_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2023-05-09;5417", sourceId := 10889, snapshot := "txt/10889.txt", sha256 := "0b137ad04a443ec103beb7872b936f40c59c7c59f038bfe21eadbf1af45b14e5", trechoExato := "VII - Pilates;\nVII - Quiropraxia;", inicio := 1455, fim := 1488, linhaInicio := 43, linhaFim := 44, ponteiroJson := "" }
+theorem inc_dup_5df0612ae19458ba : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_5df0612ae19458ba_evidencia .inciso [700] := by decide +kernel
 
 -- LO 5008/2017 | verificada_no_kernel | Inciso duplicado em Art. 2: VI
 private def inc_dup_76cbe70d11881201_c0 : String := "VI. parcelamento em até 60 (sessenta) prestações mensais: redução de\n50% (cinquenta por cento) dos valores referentes às multas juros de mora;\n"
@@ -110,5 +110,22 @@ theorem inc_dup_c9016327fdac9be2 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_c9016327fdac9be2_fim (by decide +kernel)
+
+-- LO 4761/2015 | verificada_no_kernel | Inciso duplicado em Art. 6: VI
+private def inc_dup_dd9d3bb69c0c6d84_c0 : String := "VI - Regulamentar sistema de estacionamento público nas principais vias do\ncentro da cidade, com possibilidade de lançar cobrança pela utilização.\n\n"
+private def inc_dup_dd9d3bb69c0c6d84_c1 : String := "VI- Apoiar ações voltadas ao combate ao uso indiscriminado de drogas e"
+def inc_dup_dd9d3bb69c0c6d84_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761", sourceId := 1836, snapshot := "txt/1836.txt", sha256 := "2fd32ddaae85e6708173fd6d6d9499dfd2458bfd7d070a9549663883ca15dd14", trechoExato := "", inicio := 8488, fim := 8706, linhaInicio := 216, linhaFim := 219, ponteiroJson := "", trechoPartes := [inc_dup_dd9d3bb69c0c6d84_c0, inc_dup_dd9d3bb69c0c6d84_c1] }
+private def inc_dup_dd9d3bb69c0c6d84_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 148, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_dd9d3bb69c0c6d84_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_dd9d3bb69c0c6d84_c0 = some (inc_dup_dd9d3bb69c0c6d84_s0, [(.cabecalho .inciso 600 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_dd9d3bb69c0c6d84_f1 : List Char := [Char.ofNat 101, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 103, Char.ofNat 111, Char.ofNat 114, Char.ofNat 100, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 100, Char.ofNat 97, Char.ofNat 110, Char.ofNat 105, Char.ofNat 109, Char.ofNat 105, Char.ofNat 114, Char.ofNat 99, Char.ofNat 115, Char.ofNat 105, Char.ofNat 100, Char.ofNat 110, Char.ofNat 105, Char.ofNat 32, Char.ofNat 111, Char.ofNat 115, Char.ofNat 117, Char.ofNat 32, Char.ofNat 111, Char.ofNat 97, Char.ofNat 32, Char.ofNat 101, Char.ofNat 116, Char.ofNat 97, Char.ofNat 98, Char.ofNat 109, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 111, Char.ofNat 97, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 97, Char.ofNat 116, Char.ofNat 108, Char.ofNat 111, Char.ofNat 118, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 231, Char.ofNat 97, Char.ofNat 32, Char.ofNat 114, Char.ofNat 97, Char.ofNat 105, Char.ofNat 111, Char.ofNat 112, Char.ofNat 65, Char.ofNat 32, Char.ofNat 45, Char.ofNat 73, Char.ofNat 86]
+private def inc_dup_dd9d3bb69c0c6d84_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := inc_dup_dd9d3bb69c0c6d84_f1 :: inc_dup_dd9d3bb69c0c6d84_s0.curFragsRev, charCount := 218, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_dd9d3bb69c0c6d84_p1 : BrLaw.Evidencia.escanearParte inc_dup_dd9d3bb69c0c6d84_s0 inc_dup_dd9d3bb69c0c6d84_c1 = some (inc_dup_dd9d3bb69c0c6d84_s1, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := inc_dup_dd9d3bb69c0c6d84_s0) (p := inc_dup_dd9d3bb69c0c6d84_c1) (frag := inc_dup_dd9d3bb69c0c6d84_f1) (n := 70) (by decide +kernel) rfl (by decide)
+private theorem inc_dup_dd9d3bb69c0c6d84_fim : BrLaw.Evidencia.finalizarScan inc_dup_dd9d3bb69c0c6d84_s1 = some (.cabecalho .inciso 600 false, false) := by decide +kernel
+theorem inc_dup_dd9d3bb69c0c6d84 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_dd9d3bb69c0c6d84_evidencia .inciso [600] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_dd9d3bb69c0c6d84_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_dd9d3bb69c0c6d84_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_dd9d3bb69c0c6d84_s1)))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 inc_dup_dd9d3bb69c0c6d84_fim (by decide +kernel)
 
 end BrLaw.Achados.Mcr

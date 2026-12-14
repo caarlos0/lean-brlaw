@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 3266/2000 | verificada_no_kernel | Inciso duplicado em Art. 2: II
-def inc_dup_15dc1fea8928caf6_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2000-06-30;3266", sourceId := 15057, snapshot := "txt/15057.txt", sha256 := "ef298fded36077beb782d314ea72edfc9efcca74534d88b46ed08a0165a58a0a", trechoExato := "II - orçamento dos Poderes Executivo e Legislativo;\nII - orçamento das Autarquias, Fundações e Sociedade de Economia", inicio := 856, fim := 972, linhaInicio := 19, linhaFim := 20, ponteiroJson := "" }
-theorem inc_dup_15dc1fea8928caf6 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_15dc1fea8928caf6_evidencia .inciso [200] := by decide +kernel
-
 -- LO 5643/2025 | verificada_no_kernel | Inciso duplicado em Art. 52: V
 def inc_dup_1a18a18103436778_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2025-11-27;5643", sourceId := 11574, snapshot := "txt/11574.txt", sha256 := "a56c5f7d265ef027a4780d18b3eb4d84f4b3bded699870929a666e2ccb45efef", trechoExato := "V - data da autuação do precatório;\nV - nome do beneficiário, e número de sua inscrição no Cadastro de Pessoas", inicio := 40352, fim := 40462, linhaInicio := 642, linhaFim := 643, ponteiroJson := "" }
 theorem inc_dup_1a18a18103436778 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_1a18a18103436778_evidencia .inciso [500] := by decide +kernel

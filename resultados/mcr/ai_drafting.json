@@ -6,7 +6,7 @@
   "model": "jev-1.14.0",
   "prompt_version": "v3",
   "max_chars": 24000,
-  "generated_at": "2026-12-13T04:25:48Z",
+  "generated_at": "2026-12-14T20:00:06Z",
   "years": [
     2022,
     2023,
@@ -19,19 +19,19 @@
   "summary": {
     "total": 452,
     "scored": 400,
-    "cached": 318,
+    "cached": 377,
     "skipped": 52,
     "skipped_by_reason": {
       "missing_text": 5,
       "oversized": 47
     },
     "errors": 0,
-    "flagged": 65,
-    "total_state_chars": 1567982,
-    "total_input_tokens": 857862,
+    "flagged": 68,
+    "total_state_chars": 1562983,
+    "total_input_tokens": 857427,
     "total_output_tokens": 40400,
-    "uncached_input_tokens": 183814,
-    "estimated_cost_usd": 0.00772
+    "uncached_input_tokens": 48179,
+    "estimated_cost_usd": 0.002024
   },
   "items": [
     {
@@ -69,7 +69,7 @@
       "cache_key": "01c2c311fda8fe6be786f6118d06de461a22c134f1bd8d7baa0e1e2ac00b04f3",
       "estimated_input_tokens": 746,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.46,
@@ -100,7 +100,7 @@
       "cache_key": "d83f9e9170606dbb09d342b3c5a49995568f86af526d6fe4c35b28d3b7633675",
       "estimated_input_tokens": 785,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.45,
@@ -126,22 +126,22 @@
       "ementa": "dispõe sobre a obrigatoriedade de estabelecimentos com acesso ao público em afixar em local de fácil visualização o número de emergência para contato com a Central de Atendimento à Mulher em situação de violência.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10528",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10528/5319.2022.pdf",
-      "text_chars": 2668,
-      "text_sha256": "9bee9cb557b1063ef2031036a9b3365d18d673dcb44f709573da8e51fa0918e0",
-      "cache_key": "ec8ad84a42f8440c444143c5db18ffbe2a353ab67453a0504b3aee7e425aeff1",
-      "estimated_input_tokens": 1087,
+      "text_chars": 1892,
+      "text_sha256": "cab803d5fa82665c7de5d0a7f916f31f7d66bf9faacf3f154bc8433ea0d52676",
+      "cache_key": "522390da060908dcc1714e16a515819332859825a40ad9a3428c13f627621683",
+      "estimated_input_tokens": 893,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.44,
-        "ai_likelihood": 0.66,
-        "llm_prose_style": 0.14,
-        "federal_or_model_template": 0.74,
-        "ocr_artifacts": 0.94
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.8,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.68,
+        "ocr_artifacts": 0.76
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1438,
+        "input_tokens": 1414,
         "output_tokens": 101
       }
     },
@@ -162,7 +162,7 @@
       "cache_key": "8f7cad299333b3785bf04cfceb8a0b2acc12c87d5938251982131b1febdac999",
       "estimated_input_tokens": 2038,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 1.04,
@@ -193,7 +193,7 @@
       "cache_key": "cfb31a9ea5bd4d987781be37f0d5111ab4a1cb0b4227c952e9678bc9cda0f8f6",
       "estimated_input_tokens": 972,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.66,
@@ -224,7 +224,7 @@
       "cache_key": "7b6b420c9049f009dbcdeb8281272e1827cca77948264ebd6fc83bdb50b92c14",
       "estimated_input_tokens": 2871,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 1.06,
@@ -255,7 +255,7 @@
       "cache_key": "702990e8834f01157b7706cb7ff5033454fd704ee4b9edd01e615430d0f7700b",
       "estimated_input_tokens": 786,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.52,
@@ -286,7 +286,7 @@
       "cache_key": "af8d035e485a109ed33e505a20fcc154e391463778131c4c82c795f8b56e59ad",
       "estimated_input_tokens": 943,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.59,
@@ -317,7 +317,7 @@
       "cache_key": "7862cfdf57cb6493d82c73839a75f8fcaca068e1eb53ae29b545bc13c1de8e31",
       "estimated_input_tokens": 2986,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.52,
@@ -361,22 +361,22 @@
       "ementa": "DISPÕE SOBRE O REGIME DE DEDICAÇÃO EXCLUSIVA DOS OCUPANTES DO CARGO EFETIVO DE PROCURADOR JURÍDICO DO MUNICÍPIO DE MARECHAL CÂNDIDO RONDON E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10536",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10536/5315.2022.pdf",
-      "text_chars": 2959,
-      "text_sha256": "827124338bfb4eb883bec50428f11db84c3bf55716c4889941c28cd4164b4561",
-      "cache_key": "c0a08ad02572504ebb511eccf633b02266fb3de9c441abe8d38ba4c4061d2156",
-      "estimated_input_tokens": 1160,
+      "text_chars": 2919,
+      "text_sha256": "cf9c3aedfc95f3042f733da7e97c001238c30ea40cdab66ebb396c877c10ffc3",
+      "cache_key": "89b6f43a01263b1c64e8bb6f0f54a164b37f043730ef359dc648b5185492a24f",
+      "estimated_input_tokens": 1150,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.24,
-        "ai_likelihood": 0.63,
-        "llm_prose_style": 0.1,
-        "federal_or_model_template": 0.75,
-        "ocr_artifacts": 0.95
+        "ai_drafted": 0.28,
+        "ai_likelihood": 0.74,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.89
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1743,
+        "input_tokens": 1720,
         "output_tokens": 101
       }
     },
@@ -397,7 +397,7 @@
       "cache_key": "70c83bc320e7d7e1bd28e8083332fa648d31fb05c7f0c93c4be6721738b6685d",
       "estimated_input_tokens": 832,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.48,
@@ -428,7 +428,7 @@
       "cache_key": "cd4111c073517e475c58d8e121fb1667c39e7a6e5f8ed67c7a71c7c4a8e64d97",
       "estimated_input_tokens": 709,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.5,
@@ -459,7 +459,7 @@
       "cache_key": "399a33f7326f161b24110fb194f82af67fc12c696a26d58bbb274de3a97243c2",
       "estimated_input_tokens": 734,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.52,
@@ -490,7 +490,7 @@
       "cache_key": "67280a68423fadd63f5b9495dab6fec4e964d47b660afd65bbf6702b04f6ce55",
       "estimated_input_tokens": 1216,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.38,
@@ -521,7 +521,7 @@
       "cache_key": "136eb280fa5e1ea870fa098fdbcfbd6b56a6103a77e842706b5b621123c12fbf",
       "estimated_input_tokens": 949,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.5,
@@ -552,7 +552,7 @@
       "cache_key": "3430fd06fa11784b7f1e6f16267f9b84e8c0d669e9972390d6a89f9b4de550d6",
       "estimated_input_tokens": 757,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.53,
@@ -583,7 +583,7 @@
       "cache_key": "c62b56938699dd6b7158ea7b16af381c4660ec1fcb24f9632f57e32fdae8a078",
       "estimated_input_tokens": 723,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.53,
@@ -614,7 +614,7 @@
       "cache_key": "a00ee6c381a1e97cdbef1cdb1a7bf3018bc72fa36a8a4e427c2ec5655571806f",
       "estimated_input_tokens": 765,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.46,
@@ -663,7 +663,7 @@
       "cache_key": "ea89f93521f77049ad4c111d8b395704eb80c09cb77a223b9bf0d75114eb248a",
       "estimated_input_tokens": 1730,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.07,
@@ -694,7 +694,7 @@
       "cache_key": "488cb8ab264782e8c927cc9c1d4431f30002bef5874780da61a81be89cbafbdc",
       "estimated_input_tokens": 2360,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.76,
@@ -725,7 +725,7 @@
       "cache_key": "af3d59d14987d291dba9d03e152b3472dbd705b290e0eefed275c4f83517b6ca",
       "estimated_input_tokens": 1774,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.64,
@@ -756,7 +756,7 @@
       "cache_key": "a4511c5bbca822d31fa9e9390752678cac7bd6f7c329e50fd153b175cc2236d2",
       "estimated_input_tokens": 5529,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 0.89,
@@ -787,7 +787,7 @@
       "cache_key": "5a836def00c1efd755f32d988a83d73ef3b575fa2e2e166b49bac0cef327036f",
       "estimated_input_tokens": 5614,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.02,
@@ -813,22 +813,22 @@
       "ementa": "ALTERA DISPOSITIVOS DA LEI MUNICIPAL Nº 5.133, DE 16 DE AGOSTO DE 2019, CRIANDO O CONSELHO MUNICIPAL DE ESPORTE E LAZER DO MUNICÍPIO DE MARECHAL CÂNDIDO RONDON",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10613",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10613/5328.2022.pdf",
-      "text_chars": 10087,
-      "text_sha256": "a7fad37f2de98897b9bb5d627107d14e0488fa97ba44f0221a4f56f5793fb683",
-      "cache_key": "cd6639af17c7095bc4aae0cc1067a6e9ee6dc68b37669554f5bc921b775ef2c3",
-      "estimated_input_tokens": 2942,
+      "text_chars": 7285,
+      "text_sha256": "86c3dde37fe755d07bc73e09d14ece51304d365a2f84d7ee2512f22c17d8ead4",
+      "cache_key": "a721fa8e8a85537c1a8177a4261d5665baf8c7b88295493d6ff5215a71e140d5",
+      "estimated_input_tokens": 2242,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.36,
-        "ai_likelihood": 1.21,
+        "ai_drafted": 0.4,
+        "ai_likelihood": 1.25,
         "llm_prose_style": 0.37,
-        "federal_or_model_template": 0.77,
-        "ocr_artifacts": 0.95
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.94
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 3068,
+        "input_tokens": 2980,
         "output_tokens": 101
       }
     },
@@ -849,7 +849,7 @@
       "cache_key": "67c8a442193d299dacd85a4a2243b019446ec302e91de08b08aea8df5fc3fbb6",
       "estimated_input_tokens": 1870,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.96,
@@ -880,7 +880,7 @@
       "cache_key": "03c236799d0b39e44908a71fb0109f7041f6c81c6284bb0380237c06ec6a0051",
       "estimated_input_tokens": 2217,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.96,
@@ -911,7 +911,7 @@
       "cache_key": "e53ab5ab2e7da533419fd7978050efa4dd7c5130743b38cd1e2c641024f57bb6",
       "estimated_input_tokens": 869,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.48,
@@ -942,7 +942,7 @@
       "cache_key": "87647635b309d4a00d3ff8f49f8b14da61abb2dff7dac77b0edbaad48b41e2f1",
       "estimated_input_tokens": 1088,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.47,
@@ -973,7 +973,7 @@
       "cache_key": "d5d3f6de242557a13f3d55029ebf0a2d95083fa2a3b43759327983a99adab655",
       "estimated_input_tokens": 1140,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.87,
@@ -1004,7 +1004,7 @@
       "cache_key": "13038e4cba3795df3b540f6647492ec9ee4c65de0bd1311129b0c878a16c02a0",
       "estimated_input_tokens": 1105,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.84,
@@ -1035,7 +1035,7 @@
       "cache_key": "763a665d0dc009d457322d9cc96e9601fe39348a42fe3cc6e26e7eaf69f138a8",
       "estimated_input_tokens": 690,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.39,
@@ -1066,7 +1066,7 @@
       "cache_key": "7b876b01dfd1ef8512adfb42ac82b28ba1a27027d4dcc904f09e9b436a0aa332",
       "estimated_input_tokens": 722,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.63,
@@ -1097,7 +1097,7 @@
       "cache_key": "26bf182debbb8da6a17c17aff2ef0ff6cea16d48a43af3bafba5a0f83e75d49b",
       "estimated_input_tokens": 707,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.58,
@@ -1128,7 +1128,7 @@
       "cache_key": "4cd2ed739111eeef3a9d74420532fae5afee68022448c603e8f3a5f6c2b8511e",
       "estimated_input_tokens": 1060,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.47,
@@ -1159,7 +1159,7 @@
       "cache_key": "5ec62ab95c56c563f09b69180bf7fbe4527c2ce5d39e4d2bccd1a980baeda556",
       "estimated_input_tokens": 3187,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.26,
@@ -1190,7 +1190,7 @@
       "cache_key": "072d20e34ebc3698364f2ad880c1ba7689c7f550c08c190778074c313463e97b",
       "estimated_input_tokens": 1636,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.34,
@@ -1221,7 +1221,7 @@
       "cache_key": "5731b376685c8c157c3f703b0deca24e6a242701b78db62ea94bad5218bd0f30",
       "estimated_input_tokens": 688,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.49,
@@ -1247,22 +1247,22 @@
       "ementa": "cria o Dia Municipal dos Colecionadores, Atiradores e Caçadores – CAC´s no Município de Marechal Cândido Rondon (PR).",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10629",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10629/5344.2022.pdf",
-      "text_chars": 829,
-      "text_sha256": "c44312ed1991c57c44d7b12d5b87a2299a0a2d7d5da2acf8a67e59645d0802fb",
-      "cache_key": "48d8e3850bc8bfab105557ef521c86ace6b0893887047663e8b49deb2d2383f4",
-      "estimated_input_tokens": 628,
+      "text_chars": 819,
+      "text_sha256": "d3a8d3f904216ce10581ecc33df7fd652837ebe0e83b6845787546fcc60b1c30",
+      "cache_key": "e25ab928e7d2c9c101cf09c246eaf187e8a9db3f33612659d490fa9674cad4d5",
+      "estimated_input_tokens": 625,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.21,
-        "ai_likelihood": 0.49,
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.47,
         "llm_prose_style": 0.05,
-        "federal_or_model_template": 0.57,
-        "ocr_artifacts": 0.88
+        "federal_or_model_template": 0.6,
+        "ocr_artifacts": 0.89
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1080,
+        "input_tokens": 1072,
         "output_tokens": 101
       }
     },
@@ -1283,7 +1283,7 @@
       "cache_key": "29e1b962792d3edd320eff576a364268095073bf880877b910384c5043e4eea3",
       "estimated_input_tokens": 697,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.42,
@@ -1314,7 +1314,7 @@
       "cache_key": "2e910f069b65414650029c700057fa1f792a2925e444771432e08235222d7dd4",
       "estimated_input_tokens": 3920,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.76,
@@ -1345,7 +1345,7 @@
       "cache_key": "4a4534937bfb59c17df1a90782a9cea966aa05127a3fe0df972e18f5d2019a84",
       "estimated_input_tokens": 707,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.66,
@@ -1371,22 +1371,22 @@
       "ementa": "ALTERA DISPOSITIVOS DA LEI COMPLEMENTAR MUNICIPAL Nº 026/2002, QUE INSTITUI O CÓDIGO TRIBUTÁRIO DO MUNICÍPIO E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10663",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10663/lc_143.2022.pdf",
-      "text_chars": 2156,
-      "text_sha256": "20e245b064cc166da598dcbc2b1b07230f287f3c65faaf2651c771663bec09a5",
-      "cache_key": "1c380d324fb379acf0a64d432652b6ff1ccd2aeb4b9a9672d68cda8c7a82e37a",
-      "estimated_input_tokens": 959,
+      "text_chars": 2263,
+      "text_sha256": "49b9605c60655ada75b68f9843e3edc79fe999d4c0646c2099da8038a846331b",
+      "cache_key": "d48242ddad743cd81972302ff3d5fccf9e2cbfc4a53925508ca8e5bd8ae28e6e",
+      "estimated_input_tokens": 986,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.25,
-        "ai_likelihood": 0.53,
-        "llm_prose_style": 0.07,
-        "federal_or_model_template": 0.46,
-        "ocr_artifacts": 0.89
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.6,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.5,
+        "ocr_artifacts": 0.94
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1550,
+        "input_tokens": 1575,
         "output_tokens": 101
       }
     },
@@ -1425,7 +1425,7 @@
       "cache_key": "a43bf75156402d4d9d330b94b1b004b53a5412a7982b8f4c60baa691015dc8df",
       "estimated_input_tokens": 1294,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.43,
@@ -1456,7 +1456,7 @@
       "cache_key": "927890ed7b37bdaebb943a40688e08bf97e5faa038e9de09a59596d547699a58",
       "estimated_input_tokens": 1071,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.4,
@@ -1487,7 +1487,7 @@
       "cache_key": "4fcf956c3e6439aebf2413e242196f77353329b96cc37ec3469daae34bde70d0",
       "estimated_input_tokens": 1111,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.65,
         "ai_likelihood": 2.19,
@@ -1518,7 +1518,7 @@
       "cache_key": "48b290b5b2eaa103e1e512a5d15634ca4fccec7cf1f2b14abd0c1cef4415c192",
       "estimated_input_tokens": 1136,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.44,
@@ -1567,7 +1567,7 @@
       "cache_key": "02b0d94bdd7e1af6594c4c1aacd44d508a37d00efb3dffb748d7fccbd4519ac6",
       "estimated_input_tokens": 987,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.45,
@@ -1593,22 +1593,22 @@
       "ementa": "AUTORIZA A AUTARQUIA MUNICIPAL  A CONCEDER SUBVENÇÃO SOCIAL, NA FORMA DE AUXÍLIO FINANCEIRO AO CENTRO DE INTEGRAÇÃO COMUNITÁRIO 12 DE OUTUBRO – GUARDA MIRIM DE MARECHAL CÂNDIDO RONDON – PR.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10679",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10679/5355.2022.pdf",
-      "text_chars": 3070,
-      "text_sha256": "50cd1e39129ab15dfe6151733a471e83e187db982cbc6bd2a73c7ee8d39db751",
-      "cache_key": "a2abb7a9abc3f2cf274d18a132af21e33e9afba6457d8b5e82ded6b7b9f7b720",
-      "estimated_input_tokens": 1188,
+      "text_chars": 2390,
+      "text_sha256": "a5d4f9847b754e672582b5f0ad1f411d2802e511e001b93e04710135d43133df",
+      "cache_key": "6da44f60ede9ff84a72f1a5dc5fc396b7a1a4c27cfeb288ca4a79ac318af5eba",
+      "estimated_input_tokens": 1018,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.28,
-        "ai_likelihood": 0.66,
-        "llm_prose_style": 0.28,
-        "federal_or_model_template": 0.64,
-        "ocr_artifacts": 0.94
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.78,
+        "llm_prose_style": 0.25,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.95
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1647,
+        "input_tokens": 1657,
         "output_tokens": 101
       }
     },
@@ -1629,7 +1629,7 @@
       "cache_key": "e283a6e971a5ed293ad958fac09ffcadee41753b98f9a94b4c1c55e2e6b77610",
       "estimated_input_tokens": 1290,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.39,
@@ -1660,7 +1660,7 @@
       "cache_key": "e170294eb81a6b88c5e5bf8655dde16634b1fce73390ba8382ba14c9da580c1b",
       "estimated_input_tokens": 1572,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.81,
@@ -1691,7 +1691,7 @@
       "cache_key": "49e2781ca7b2dfaf2d4f4320bdd5abe31dbee295f89afc81110652f310a8aeac",
       "estimated_input_tokens": 1902,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.41,
@@ -1722,7 +1722,7 @@
       "cache_key": "2b6a6f139855075646d16866b652d5b53a86d9fb5fbbb0694d5b1e1063fa273f",
       "estimated_input_tokens": 1060,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.48,
@@ -1753,7 +1753,7 @@
       "cache_key": "77288f9cef39e001e88c0e6679735e09d068262cf768067f3e394ca441bf981e",
       "estimated_input_tokens": 709,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.49,
@@ -1784,7 +1784,7 @@
       "cache_key": "8ec01e079ce9712856331c87322e1994f41916491cd987cb5a0296e4535d6d96",
       "estimated_input_tokens": 697,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.51,
@@ -1815,7 +1815,7 @@
       "cache_key": "0e04ff0cb5e2de5727a37f5e1f5e0676132ec583ccddc1e04259bf9abca0f182",
       "estimated_input_tokens": 676,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.43,
@@ -1846,7 +1846,7 @@
       "cache_key": "e62aa488e350b30fdb756a687bafd7f3dcaed27bef383f7eb514cf3c4d527778",
       "estimated_input_tokens": 4347,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.41,
@@ -1877,7 +1877,7 @@
       "cache_key": "b676009a4936fb9ed0c30a3f5228db2df7d92346ebd397652c0f49d31a5d32e9",
       "estimated_input_tokens": 1100,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.62,
@@ -1908,7 +1908,7 @@
       "cache_key": "c0125b485e140145183f3e3bd575b59fa7ee08a70e0c6ddf18fa7010f5b475ce",
       "estimated_input_tokens": 843,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.49,
@@ -1939,7 +1939,7 @@
       "cache_key": "0c738a96bcf9028f23f17dfc262768442cae1e40b2f027536f8eff40a0a514d5",
       "estimated_input_tokens": 829,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.6,
@@ -1970,7 +1970,7 @@
       "cache_key": "3ae8498dbb63cca7e4595d885f6680fdd8279a93178a5ca4586b93cf3f977be0",
       "estimated_input_tokens": 1011,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.42,
@@ -2001,7 +2001,7 @@
       "cache_key": "b826fa77dfb5a2ea3035e1e4b078ed004786e7e1df17bf85e9db0054f2a815a5",
       "estimated_input_tokens": 821,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.49,
@@ -2032,7 +2032,7 @@
       "cache_key": "84b903691158e5c71fecdf594a8fbc64ccfd4fb9d8fabb44007814e08b38bcad",
       "estimated_input_tokens": 707,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.48,
@@ -2063,7 +2063,7 @@
       "cache_key": "17d081bb4d57ebb2cae0bf7b94b556e9b78c5e483371c1c2e571771de4245659",
       "estimated_input_tokens": 668,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.49,
@@ -2094,7 +2094,7 @@
       "cache_key": "ee62436f1a57095fbe8a2e4cd36a18602826492a0003a8408d59b6fc1ef8fd20",
       "estimated_input_tokens": 1028,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.5,
@@ -2125,7 +2125,7 @@
       "cache_key": "1bc619df81ebf3f86bba8b170bf96d33ef352457743e97bf7af05ec1a6b396db",
       "estimated_input_tokens": 714,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.45,
@@ -2156,7 +2156,7 @@
       "cache_key": "dbff9ee092a2dda80e57102956eb90d8a10f5496db9ff1acff2be09089220f23",
       "estimated_input_tokens": 3628,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.42,
@@ -2187,7 +2187,7 @@
       "cache_key": "c3736d23a1837f3db610ca3a740f06f47d368a0a1e174c0d62aae57a2c434618",
       "estimated_input_tokens": 675,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.4,
@@ -2218,7 +2218,7 @@
       "cache_key": "652a658be59537d20947024bbdede73c3f8da9a9192bd17730f950b65cf29771",
       "estimated_input_tokens": 1046,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.92,
@@ -2267,7 +2267,7 @@
       "cache_key": "52b51fc7cc70499dea202b58cd90d88472b1ede62f9744b98edbba29c06efb8e",
       "estimated_input_tokens": 1009,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.4,
@@ -2316,7 +2316,7 @@
       "cache_key": "4525b318c2604ed78c52bf5a36a88a24a41aca0b3f517cb8c89dbc569c05faa5",
       "estimated_input_tokens": 890,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.41,
@@ -2347,7 +2347,7 @@
       "cache_key": "8cd12371258014b09864f219c83482ef6344acec34c6e8744eafc6ce932a99d2",
       "estimated_input_tokens": 1607,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.79,
@@ -2378,7 +2378,7 @@
       "cache_key": "144a44c72ee119f1c5696d5f82170b12ead80bd4ba9ea5294d3353f9525ca43b",
       "estimated_input_tokens": 1245,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.7,
@@ -2409,7 +2409,7 @@
       "cache_key": "e8e5d5d9819f112777e956db2ef1d15402a90c1982a5e1c1da0fb17e3a48632a",
       "estimated_input_tokens": 1186,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.99,
@@ -2440,7 +2440,7 @@
       "cache_key": "995c561c36c5cc91a36e52a940df963d3b8d8f067165aa04142c41c61c14a630",
       "estimated_input_tokens": 3963,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.82,
@@ -2471,7 +2471,7 @@
       "cache_key": "39d2a6a692e46ca3a72f7f28d6a80709b621ac569f4230142f9dad88eb51ad4f",
       "estimated_input_tokens": 2456,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.9,
@@ -2502,7 +2502,7 @@
       "cache_key": "6037a6d0b670dc76def8be05b2563afdfed926c7b898a4588812803bbc19b9ca",
       "estimated_input_tokens": 1147,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.43,
@@ -2602,7 +2602,7 @@
       "cache_key": "a8ad4711edf6974511c8350c8f7b9e5418b5d485934e3c4d061a6f73a4c19992",
       "estimated_input_tokens": 1068,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 1.15,
@@ -2633,7 +2633,7 @@
       "cache_key": "7d1d5f6c830aa86fe53789dd2106ca83c2ebdc6df5c8a5326b32a028f0e294b9",
       "estimated_input_tokens": 1971,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.89,
@@ -2659,8 +2659,8 @@
       "ementa": "DISPÕE SOBRE A PRESTAÇÃO DE SERVIÇO DE TÁXI NO ÂMBITO DO MUNICÍPIO DE MARECHAL CÂNDIDO RONDON E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10791",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10791/5387.2022.pdf",
-      "text_chars": 26583,
-      "text_sha256": "5d7e7d626c58e00d5752d631670f2c92714daf75c35cdee7260877fc27d7d8be",
+      "text_chars": 26222,
+      "text_sha256": "74a0c9eca39350e08945c285f3fcd78bdc9f482725b3f1ae29bfbd87cf394268",
       "max_chars": 24000,
       "status": "skipped",
       "error": "oversized"
@@ -2677,22 +2677,22 @@
       "ementa": "AUTORIZA A CONCESSÃO DE AJUDA DE CUSTO AOS MÉDICOS BOLSISTAS VINCULADOS AO PROGRAMA FEDERAL “MÉDICOS PELO BRASIL”.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10792",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2022/10792/5388.2022.pdf",
-      "text_chars": 1878,
-      "text_sha256": "87d2e02337b6cc183ad891f6ffabb02dc60fc49a68938ea1059e8206b4476ab0",
-      "cache_key": "c0e4673dc5ce04f7a85dc79c248803f5947c631599244694ce0c7e106af52add",
-      "estimated_input_tokens": 890,
+      "text_chars": 1850,
+      "text_sha256": "f1fde45d87d7a6cba98913b7665f0ef07d3c33a1409abff75539dc9df3a6a6a4",
+      "cache_key": "77896e1b0fa7d35eb9c271fe1b2184f4f534cd9b27467716a4714717b9301ad9",
+      "estimated_input_tokens": 883,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.35,
+        "ai_drafted": 0.41,
         "ai_likelihood": 0.58,
-        "llm_prose_style": 0.12,
-        "federal_or_model_template": 0.8,
-        "ocr_artifacts": 0.96
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.81,
+        "ocr_artifacts": 0.95
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1384,
+        "input_tokens": 1368,
         "output_tokens": 101
       }
     },
@@ -2713,7 +2713,7 @@
       "cache_key": "4ff9fb8aa638070aa4ae7a947ccc06b84672d98916df2512dd4998fc6151c11b",
       "estimated_input_tokens": 3256,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.43,
@@ -2744,7 +2744,7 @@
       "cache_key": "e8e1db55007a8920f72a5eb6d15153735413d830e49fda7327564c0601c7f394",
       "estimated_input_tokens": 4269,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.39,
@@ -2775,7 +2775,7 @@
       "cache_key": "8ae9279bed3dcf99b89c222881647a08b7d37b7db90cd32892e7a466cdfa05c5",
       "estimated_input_tokens": 778,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.53,
@@ -2832,22 +2832,22 @@
       "ementa": "ALTERA O § 1º, DO ARTIGO 2º, DA LEI MUNICIPAL\r\nNº 4.422, DE 28 DE MARÇO DE 2012, DISPÕE SOBRE\r\nO AUXÍLIO-ALIMENTAÇÃO A SER PAGO, AOS\r\nSERVIDORES DO PODER EXECUTIVO, DO SAAE -\r\nSERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO DE\r\nMARECHAL CÂNDIDO RONDON E DA FUNDAÇÃO,\r\nEM EFETIVO EXERCÍCIO NAS ATIVIDADES DO\r\nCARGO, POR MEIO DE CARTÃO ALIMENTAÇÃO.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10822",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2023/10822/5.392.2023.pdf",
-      "text_chars": 1504,
-      "text_sha256": "24975566af11827106ec0bc3d6e491cae569ecddc64cb19af3fb2051f34978ce",
-      "cache_key": "210ffd2adb5618b3a6a516ecb4469636027b46dda7c26c7078691e90ccc83df9",
-      "estimated_input_tokens": 796,
+      "text_chars": 1488,
+      "text_sha256": "f8f2b19aaeebea51025059a7b71619941d63063f0a58f14f21cc429cc1b34a02",
+      "cache_key": "d34a622b7d7ccaf86f6b5bfa688b4908f03d7032801d849a1551e583a7a99299",
+      "estimated_input_tokens": 792,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.21,
-        "ai_likelihood": 0.56,
-        "llm_prose_style": 0.1,
-        "federal_or_model_template": 0.57,
-        "ocr_artifacts": 0.95
+        "ai_drafted": 0.55,
+        "ai_likelihood": 0.63,
+        "llm_prose_style": 0.23,
+        "federal_or_model_template": 0.68,
+        "ocr_artifacts": 0.93
       },
-      "flagged": false,
+      "flagged": true,
       "usage": {
-        "input_tokens": 1320,
+        "input_tokens": 1311,
         "output_tokens": 101
       }
     },
@@ -3049,22 +3049,22 @@
       "ementa": "declara de Utilidade Pública Municipal a Associação Liberdade de Karatê Shotokan – ALKS, e dá outras providências.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10839",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2023/10839/5.398.2023.pdf",
-      "text_chars": 1077,
-      "text_sha256": "9f023ebfd82994c3de2c0c5c885c50865e8ab82681d62dd68e1a58996f8d7ef2",
-      "cache_key": "0dd4dc44926cb658b34c9fd578b6169d6cb9bd7322f4f6d5fa88d05a3f4560e9",
-      "estimated_input_tokens": 690,
+      "text_chars": 1070,
+      "text_sha256": "82313e3e14bab1ecbe22a7ddee2a0270fbd82887a30e83cfa3b2671ece438e43",
+      "cache_key": "08b694cd52fde767be5fa572040655bd0ba9d9ee64d8e224e1f039f12a0a70db",
+      "estimated_input_tokens": 688,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.22,
-        "ai_likelihood": 0.49,
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.47,
         "llm_prose_style": 0.05,
-        "federal_or_model_template": 0.83,
-        "ocr_artifacts": 0.96
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.93
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1194,
+        "input_tokens": 1184,
         "output_tokens": 101
       }
     },
@@ -3209,22 +3209,22 @@
       "ementa": "ALTERA DISPOSITIVOS DA LEI nº 4.981, DE 24 DE OUTUBRO DE 2017, QUE AUTORIZA A CELEBRAÇÃO DE TERMO DE PARCERIA ENTRE A FUNDAÇÃO PROMOTORA DE EVENTOS DE MARECHAL CÂNDIDO RONDON – PROEM E ORGANIZAÇÕES DA SOCIEDADE CIVIL SEM FINS LUCRATIVOS, PARA A REALIZAÇÃO DE ATIVIDADES EM BENS PÚBLICOS, DURANTE A REALIZAÇÃO DE EVENTOS EM GERAL DO CALENDÁRIO OFICIAL DO MUNICÍPIO.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10863",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2023/10863/5.406.2023.pdf",
-      "text_chars": 3946,
-      "text_sha256": "4c7ddf4c196c4ad3dea2cd830e2a9f77e9841e5005ce64fbb3a4d538c0b67f99",
-      "cache_key": "fa91ed208a7c4fe609f27fe4826b0ef1c579f9ca98b1b51c2c8f55038342d056",
-      "estimated_input_tokens": 1407,
+      "text_chars": 3867,
+      "text_sha256": "fd1eecef4a1c70749604ed96dda9c0a17f63a6e9330a7f560386f15dd778de7d",
+      "cache_key": "f9b7e5875ff62fb967def0278ec6f3c36af37ab2cf5277cf7337898a233d2cb2",
+      "estimated_input_tokens": 1387,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.34,
-        "ai_likelihood": 0.59,
-        "llm_prose_style": 0.18,
-        "federal_or_model_template": 0.42,
-        "ocr_artifacts": 0.96
+        "ai_drafted": 0.54,
+        "ai_likelihood": 0.61,
+        "llm_prose_style": 0.22,
+        "federal_or_model_template": 0.51,
+        "ocr_artifacts": 0.95
       },
-      "flagged": false,
+      "flagged": true,
       "usage": {
-        "input_tokens": 2255,
+        "input_tokens": 2218,
         "output_tokens": 101
       }
     },
@@ -3488,22 +3488,22 @@
       "ementa": "dispõe sobre a Política Municipal de Práticas Integrativas e Complementares em Saúde, no âmbito do Município de Marechal Cândido Rondon, e dá outras providências.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10889",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2023/10889/5.417.2023.pdf",
-      "text_chars": 2819,
-      "text_sha256": "e1a8a9cbd196f2f221fa10f92a10b6bce87991a91126ba4979bbd3932af34a77",
-      "cache_key": "5472af947de67f767ef0fd1030bc2ec470412e261a6f1c789ccd21bb8a67d338",
-      "estimated_input_tokens": 1125,
+      "text_chars": 2822,
+      "text_sha256": "0b137ad04a443ec103beb7872b936f40c59c7c59f038bfe21eadbf1af45b14e5",
+      "cache_key": "0f081d197e46a0deeda07cc072096998f54e0ee5934aae8afa4c85a9db2bf54e",
+      "estimated_input_tokens": 1126,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.42,
-        "ai_likelihood": 1.64,
-        "llm_prose_style": 0.59,
+        "ai_drafted": 0.46,
+        "ai_likelihood": 1.67,
+        "llm_prose_style": 0.65,
         "federal_or_model_template": 0.79,
-        "ocr_artifacts": 0.91
+        "ocr_artifacts": 0.93
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1641,
+        "input_tokens": 1658,
         "output_tokens": 101
       }
     },
@@ -4459,22 +4459,22 @@
       "ementa": "AUTORIZA O PODER EXECUTIVO A REPASSAR RECURSOS RECEBIDOS DA UNIÃO, INCLUSIVE NAS HIPÓTESES EM QUE O REPASSE OCORRER POR INTERMÉDIO DO ESTADO DO PARANÁ (GESTÃO DUPLA), PARA CUMPRIMENTO DA ASSISTÊNCIA FINANCEIRA COMPLEMENTAR DE QUE TRATA A EMENDA CONSTITUCIONAL N° 127/2022.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/10982",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2023/10982/5.446.2023.pdf",
-      "text_chars": 5997,
-      "text_sha256": "baf4db62e8d5b00e609f6609751c240c72aa0966c3d44772b42922b152c858f3",
-      "cache_key": "b896dca7c44619ee10fda632266692ac02489ccadc8f9dad76772493a31f06c6",
-      "estimated_input_tokens": 1920,
+      "text_chars": 5918,
+      "text_sha256": "a8f385cf5a4d72a12143c1216bcf655c6c33e1fd198a15cfa9b9573c513cfe6d",
+      "cache_key": "44c4c2266fd3b35970c013af2d40d94493b6509d2b266b01df0cc6ab280d5170",
+      "estimated_input_tokens": 1900,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.48,
-        "ai_likelihood": 1.09,
-        "llm_prose_style": 0.21,
+        "ai_drafted": 0.52,
+        "ai_likelihood": 1.34,
+        "llm_prose_style": 0.24,
         "federal_or_model_template": 0.81,
         "ocr_artifacts": 0.96
       },
-      "flagged": false,
+      "flagged": true,
       "usage": {
-        "input_tokens": 2593,
+        "input_tokens": 2550,
         "output_tokens": 101
       }
     },
@@ -5492,22 +5492,22 @@
       "ementa": "AUTORIZA A AQUISIÇÃO AMIGÁVEL/JUDICIAL DOS LOTES URBANOS N° 01, 01/A E 11 DA QUADRA N° 158, PARA AMPLIAÇÃO DO HOSPITAL MUNICIPAL DR. CRUZATTI, E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11061",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2023/11061/5.472.2023.pdf",
-      "text_chars": 4189,
-      "text_sha256": "360c3b0559d7e0ca8a1ffe48deab0e5a4c8045b3aa29174e9afc3b88fb89ccdc",
-      "cache_key": "8dd7ff8cbb11a2b708ffe8cf4c0aeb15eed71cc1cd9c926441fab9dc4564996e",
-      "estimated_input_tokens": 1468,
+      "text_chars": 4140,
+      "text_sha256": "ba03b90b5e0e68da9e73ced43cd529a77f2a4668ecb07377a2781d4da91eacdb",
+      "cache_key": "461c7417f3f1dd8fdb37f51dbbe50b34752409983907c5b7084c954149c4a399",
+      "estimated_input_tokens": 1455,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.37,
-        "ai_likelihood": 0.54,
+        "ai_drafted": 0.36,
+        "ai_likelihood": 0.57,
         "llm_prose_style": 0.13,
-        "federal_or_model_template": 0.78,
-        "ocr_artifacts": 0.96
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.94
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 2420,
+        "input_tokens": 2393,
         "output_tokens": 101
       }
     },
@@ -6866,22 +6866,22 @@
       "ementa": "dispõe sobre a fixação dos subsídios do Prefeito e do Vice-Prefeito do Município de Marechal Cândido Rondon para o quadriênio 2025 a 2028, e dá outras providências.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11192",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2024/11192/5519.2024.pdf",
-      "text_chars": 2618,
-      "text_sha256": "3d9c39bb4f49bae20e5197e2e1738fa78cbbfa069a604e0cce7e1b632bb38de7",
-      "cache_key": "95565baf6bffde5a909e66df9eedd672bae26f5a338f6d9b31f6caa4f9e2ca44",
-      "estimated_input_tokens": 1075,
+      "text_chars": 2450,
+      "text_sha256": "80adf4f66711af8a836abd141c8aacad709474a0211fe7509fc8ded68ef9842e",
+      "cache_key": "0fdb1027f042ec53a531b1caad9d4b6735d166a6eb58de3b84b3454b1bf887e4",
+      "estimated_input_tokens": 1033,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.24,
-        "ai_likelihood": 0.55,
-        "llm_prose_style": 0.08,
-        "federal_or_model_template": 0.81,
-        "ocr_artifacts": 0.96
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.91
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1671,
+        "input_tokens": 1607,
         "output_tokens": 101
       }
     },
@@ -7903,22 +7903,22 @@
       "ementa": "DISPÕE SOBRE A DENOMINAÇÃO DA UNIDADE DE ACOLHIMENTO INSTITUCIONAL PARA CRIANÇAS E ADOLESCENTES DO MUNICÍPIO DE MARECHAL CÂNDIDO RONDON.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11297",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2024/11297/5552.2024.pdf",
-      "text_chars": 1393,
-      "text_sha256": "9279ba0c45b9c4bf6fdbdca0da9429f52403c7fac3c777146b443299b0029839",
-      "cache_key": "4e3638ee9ee4e40b9c0aea2f86dd5a61318c1168129353f3e2612574e678ed64",
-      "estimated_input_tokens": 769,
+      "text_chars": 1301,
+      "text_sha256": "afd7bbbe45763fd932854c29615289eef11f6b1450e152c40c21654a44d1d44f",
+      "cache_key": "9bbcff98481933719d147e8f91cabd31b8b86844ee10fb2845d8d9cbafde29b4",
+      "estimated_input_tokens": 746,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.43,
-        "ai_likelihood": 0.92,
-        "llm_prose_style": 0.17,
-        "federal_or_model_template": 0.82,
-        "ocr_artifacts": 0.96
+        "ai_drafted": 0.46,
+        "ai_likelihood": 0.84,
+        "llm_prose_style": 0.18,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.94
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1243,
+        "input_tokens": 1194,
         "output_tokens": 101
       }
     },
@@ -8716,22 +8716,22 @@
       "ementa": "DISPÕE SOBRE A ALTERAÇÃO DE DISPOSITIVOS DA LEI ORDINÁRIA Nº 5.222, DE 02 DE FEVEREIRO DE 2021 E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11398",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2025/11398/5578.2025.pdf",
-      "text_chars": 8288,
-      "text_sha256": "21a4a466dba8b7712d65eda500000505494b031c959765f87f9178a643d8d8ea",
-      "cache_key": "42f9202d3a9d716dca356ade656a08959dd96bb5e1a13d0d8104f31fd2b88e4a",
-      "estimated_input_tokens": 2492,
+      "text_chars": 8750,
+      "text_sha256": "81e1fc7a60732c0f818e0738f0fd7773c69a7e8a25b119cb4ee958a7c2ed4727",
+      "cache_key": "1bf1260ab61a8caa234cde737453818a9a4803ea46175b5fc89904ee699a167b",
+      "estimated_input_tokens": 2608,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.57,
-        "ai_likelihood": 1.86,
-        "llm_prose_style": 0.44,
+        "ai_drafted": 0.56,
+        "ai_likelihood": 1.62,
+        "llm_prose_style": 0.46,
         "federal_or_model_template": 0.71,
-        "ocr_artifacts": 0.96
+        "ocr_artifacts": 0.95
       },
       "flagged": true,
       "usage": {
-        "input_tokens": 3385,
+        "input_tokens": 3633,
         "output_tokens": 101
       }
     },
@@ -8747,22 +8747,22 @@
       "ementa": "AUMENTA O NÚMERO DE VAGAS DE CARGOS EFETIVOS EXISTENTES, ALTERANDO O ANEXO I, DA LEI MUNICIPAL Nº 4.351, DE 12 DE AGOSTO DE 2011, QUE TRATA DO PLANO DE CARGOS, CARREIRA E REMUNERAÇÃO DOS SERVIDORES PÚBLICOS MUNICIPAIS, E DA OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11399",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2025/11399/5579.2025.pdf",
-      "text_chars": 10237,
-      "text_sha256": "5dd92677e247e8b35d3c55a0dcb560389edd8cde3645db1fe984075dce20b807",
-      "cache_key": "ab4b58e5c7aa0a83060f2cd8396c639c73765402a15dadefa4095228812d608b",
-      "estimated_input_tokens": 2980,
+      "text_chars": 10225,
+      "text_sha256": "213e7f76a49e0f2fdeaaad9f31fd81c0c2decc05c56f8469ff05ef46fc4f6080",
+      "cache_key": "9c9f60dd02f01b459c7e93e1931e384dcfa7b843581812cce3d9dd0f77c5426a",
+      "estimated_input_tokens": 2977,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
         "ai_drafted": 0.57,
-        "ai_likelihood": 0.69,
+        "ai_likelihood": 0.64,
         "llm_prose_style": 0.16,
-        "federal_or_model_template": 0.59,
+        "federal_or_model_template": 0.62,
         "ocr_artifacts": 0.97
       },
       "flagged": true,
       "usage": {
-        "input_tokens": 4447,
+        "input_tokens": 4434,
         "output_tokens": 101
       }
     },
@@ -9974,22 +9974,22 @@
       "ementa": "ACRESCENTA ARTIGOS E PARÁGRAFOS À LEI COMPLEMENTAR nº 026, DE 23 DE DEZEMBRO DE 2002, E ALTERA DISPOSITIVOS DA MESMA LEI.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11504",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2025/11504/lc_162.2025.pdf",
-      "text_chars": 13986,
-      "text_sha256": "8c5c57a9830c13be48f7554bf14e7de51304b5e5e919d4dfc5692f66a878e07b",
-      "cache_key": "07b8f0108baf63d693c9b5d3536308cf7f2a7b1ef1ca4f8fa8010d91ba198da4",
-      "estimated_input_tokens": 3917,
+      "text_chars": 13821,
+      "text_sha256": "3eca43da727aeb2a877a2770a336426540234d531064a78b04a49d3877534e25",
+      "cache_key": "c3564a0a5e6a4cb826240d45386bf20bf91c3ae862eb72d64fbd212bff86167c",
+      "estimated_input_tokens": 3876,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.66,
-        "ai_likelihood": 1.2,
-        "llm_prose_style": 0.23,
-        "federal_or_model_template": 0.64,
+        "ai_drafted": 0.7,
+        "ai_likelihood": 1.29,
+        "llm_prose_style": 0.25,
+        "federal_or_model_template": 0.66,
         "ocr_artifacts": 0.96
       },
       "flagged": true,
       "usage": {
-        "input_tokens": 5984,
+        "input_tokens": 5897,
         "output_tokens": 101
       }
     },
@@ -10506,22 +10506,22 @@
       "ementa": "DISPÕE SOBRE AUTORIZAÇÃO PARA ABERTURA DE CRÉDITO ADICIONAL ESPECIAL, E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/11546",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2025/11546/5635.2025.pdf",
-      "text_chars": 1953,
-      "text_sha256": "912deaac96381f81ac405a70e157120bcd38ea532eccce93ff60319ddfa6d638",
-      "cache_key": "beaab19eacc8104d540aa3c3395fac49dc1a7031ada2b7966dd2862c6b6ebdb0",
-      "estimated_input_tokens": 909,
+      "text_chars": 1788,
+      "text_sha256": "81ed92b23dbe70e62daeb9baa484d3d685c73f51c7696c72aaaa3154b931598d",
+      "cache_key": "c464a6f4994c847264a51e1a2244614108c9006d9a53d07837f0d84d364cb902",
+      "estimated_input_tokens": 867,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.52,
-        "ai_likelihood": 0.56,
-        "llm_prose_style": 0.1,
+        "ai_drafted": 0.46,
+        "ai_likelihood": 0.65,
+        "llm_prose_style": 0.09,
         "federal_or_model_template": 0.9,
-        "ocr_artifacts": 0.97
+        "ocr_artifacts": 0.86
       },
-      "flagged": true,
+      "flagged": false,
       "usage": {
-        "input_tokens": 1505,
+        "input_tokens": 1453,
         "output_tokens": 101
       }
     },
@@ -12332,22 +12332,22 @@
       "ementa": "Inclui no Calendário Oficial de Eventos do Município de Marechal Cândido Rondon a Corrida do Balneário de Porto Mendes, realizada anualmente no mês de setembro, no Distrito de Porto Mendes.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12226",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2026/12226/5693.2026.pdf",
-      "text_chars": 1975,
-      "text_sha256": "55cc0a18d9226496d24c7454a4a3482e4471eb15cdf7bdd2feeda74857b39ed6",
-      "cache_key": "ec9f11d3f0341552ed3a3fff4512606e68e4315ff1cc72294213984c8aa54518",
-      "estimated_input_tokens": 914,
+      "text_chars": 1919,
+      "text_sha256": "76f98b50b9960a730eba58f6b4ad21da17b9ada5f8cf0df543f4befcfea9f908",
+      "cache_key": "6f930960f5794a1c8f222cdbd4eabc947343621cb5e6cd43429577feb017de8c",
+      "estimated_input_tokens": 900,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.51,
-        "ai_likelihood": 2.0,
-        "llm_prose_style": 0.49,
-        "federal_or_model_template": 0.75,
-        "ocr_artifacts": 0.93
+        "ai_drafted": 0.54,
+        "ai_likelihood": 2.19,
+        "llm_prose_style": 0.59,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.84
       },
       "flagged": true,
       "usage": {
-        "input_tokens": 1379,
+        "input_tokens": 1347,
         "output_tokens": 101
       }
     },
@@ -12409,22 +12409,22 @@
       "ementa": "DISPÕE SOBRE AUTORIZAÇÃO PARA INTERFERÊNCIA FINANCEIRA, ABRE O CRÉDITO ADICIONAL SUPLEMENTAR, E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12458",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2026/12458/5694.2026.pdf",
-      "text_chars": 2651,
-      "text_sha256": "5e83fd54086aed13c750332a7a711d9c861c519c83d7646e3e03fa8db0a57be6",
-      "cache_key": "5ec6f071a3c8e5ea6084abfcdc3aaf491f3e0edc76dde89c3367778dcf8d2342",
-      "estimated_input_tokens": 1083,
+      "text_chars": 2510,
+      "text_sha256": "bf6ff337346838e8f00c937800844300d450e124fa4bee9c7e6c4d9d9f5518d4",
+      "cache_key": "d495cc43f93748db289596262c6fbf3adab66489b22495b9b657b0f18f49d838",
+      "estimated_input_tokens": 1048,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.45,
-        "ai_likelihood": 0.59,
+        "ai_drafted": 0.49,
+        "ai_likelihood": 0.62,
         "llm_prose_style": 0.09,
-        "federal_or_model_template": 0.85,
+        "federal_or_model_template": 0.86,
         "ocr_artifacts": 0.96
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 1791,
+        "input_tokens": 1731,
         "output_tokens": 101
       }
     },
@@ -12582,22 +12582,22 @@
       "ementa": "institui a Política Municipal de Atenção às Pessoas com Transtorno do Déficit de Atenção com Hiperatividade (TDAH) no âmbito do município de Marechal Cândido Rondon, e dá outras providências.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/12585",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2026/12585/5707.2026.pdf",
-      "text_chars": 2731,
-      "text_sha256": "17141717e29bbc784a401259468cba927e21aba1dfff7f33114191f3d72092ba",
-      "cache_key": "7fa4a581e614d5d9d86763e9eaad7881312d0734aa9d44f5204a5dd2435bd310",
-      "estimated_input_tokens": 1103,
+      "text_chars": 2662,
+      "text_sha256": "e6132fdd49d3929d5ca5e89b765b8e9ff43a3cfecfe84e6ae36e2e14c48d1449",
+      "cache_key": "f3ac1431556cf8e4619c5d58808b6c508cc87599f827e7efed9ae5b64ded723e",
+      "estimated_input_tokens": 1086,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.49,
-        "ai_likelihood": 1.72,
-        "llm_prose_style": 0.45,
-        "federal_or_model_template": 0.75,
-        "ocr_artifacts": 0.96
+        "ai_drafted": 0.59,
+        "ai_likelihood": 1.95,
+        "llm_prose_style": 0.59,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.94
       },
-      "flagged": false,
+      "flagged": true,
       "usage": {
-        "input_tokens": 1626,
+        "input_tokens": 1592,
         "output_tokens": 101
       }
     },
@@ -13194,22 +13194,22 @@
       "ementa": "DISPÕE SOBRE AUTORIZAÇÃO PARA ABERTURA DE CRÉDITO ADICIONAL ESPECIAL, E DÁ OUTRAS PROVIDÊNCIAS.",
       "url_norma": "https://sapl.marechalcandidorondon.pr.leg.br/norma/15108",
       "url_pdf": "https://sapl.marechalcandidorondon.pr.leg.br/media/sapl/public/normajuridica/2026/15108/5721.2026.pdf",
-      "text_chars": 3815,
-      "text_sha256": "37c2644bb0dc1d75d70ce7b861d80b3b96c9f7eb61602e554468537e73108524",
-      "cache_key": "59148843e6d1a3e84c8ad65762a0d32726cd53d361cb053c1d40e8b7cab44430",
-      "estimated_input_tokens": 1374,
+      "text_chars": 3678,
+      "text_sha256": "41c13f52eef5e89f01caa119ff9024abb6536a4f2ee0918dd14942750d743cf7",
+      "cache_key": "4ce657f51b39504268f7939bbd77cf16e771ecf53e9f112507717a18f7efa300",
+      "estimated_input_tokens": 1340,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.38,
-        "ai_likelihood": 0.53,
+        "ai_drafted": 0.48,
+        "ai_likelihood": 0.55,
         "llm_prose_style": 0.08,
-        "federal_or_model_template": 0.86,
+        "federal_or_model_template": 0.9,
         "ocr_artifacts": 0.95
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 2250,
+        "input_tokens": 2191,
         "output_tokens": 101
       }
     },

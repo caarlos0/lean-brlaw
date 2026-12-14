@@ -33,7 +33,7 @@ MCR_RESUMO_PATH = REPO_ROOT / "resultados" / "mcr" / "resumo.json"
 MCR_ACHADOS_DIR = REPO_ROOT / "BrLaw" / "Achados"
 MCR_LEDGER_PATH = REPO_ROOT / "tests" / "fixtures" / "mcr_nao_verificada_ledger.json"
 FROZEN_MCR_IMMUTABLE_DIGEST = (
-    "40f9f6238db857b8b57954ee06ec7dd02b612c96046bdc1bf5d2d6640ec11ba3"
+    "b59225148f1d0092d1acabb8a9a99c9039db98dd032d2310d93b9538034d7c99"
 )
 
 
@@ -111,12 +111,12 @@ class TestMcrDispositionLedgerLive(unittest.TestCase):
         self.assertEqual(
             ledger_immutable_digest(self.ledger), FROZEN_MCR_IMMUTABLE_DIGEST
         )
-        self.assertEqual(self.ledger["snapshot_totals"]["verificada_no_kernel"], 1618)
+        self.assertEqual(self.ledger["snapshot_totals"]["verificada_no_kernel"], 1585)
         self.assertEqual(self.ledger["snapshot_totals"]["nao_verificada"], 263)
-        self.assertEqual(self.ledger["snapshot_totals"]["total"], 1881)
+        self.assertEqual(self.ledger["snapshot_totals"]["total"], 1848)
         self.assertEqual(
             sum(len(ids) for ids in self.ledger["baseline_verificada_ids"].values()),
-            1618,
+            1585,
         )
         self.assertEqual(len(self.ledger["nao_verificada_entries"]), 263)
 

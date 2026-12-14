@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5121/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: I seguido de III
-def salto_inc_04349a7374a737e1_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-05-15;5121", sourceId := 9773, snapshot := "txt/9773.txt", sha256 := "25e7626bb613d294d71714d0ab55a408280b932d94046e6e9c77b94f8a38afdc", trechoExato := "I - cadastrar informações falsasde que saiba a não veracidade;\n           III - deixar de atualizar e alimentar o sistema             na mesma data da", inicio := 4696, fim := 4846, linhaInicio := 97, linhaFim := 98, ponteiroJson := "" }
-theorem salto_inc_04349a7374a737e1 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_04349a7374a737e1_evidencia .inciso 100 300 := by decide +kernel
-
 -- LC 138/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 53: II seguido de IV
 private def salto_inc_07e3ad302b47a751_c0 : String := "II - Cumprimento fiel do Projeto aprovado pelo Município; \n111- Execução das instalações prediais aprovadas pelas repartições estaduais \n"
 private def salto_inc_07e3ad302b47a751_c1 : String := "ou municipais, ou pelos concessionários de serviços públicos, quando for o caso; \nIV - Execução da ligação do esgotamento particular à rede pública de "
@@ -88,26 +84,6 @@ theorem salto_inc_7db3e0ab66625152 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_7db3e0ab66625152_fim (by decide +kernel)
-
--- LO 5143/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: II seguido de IV
-private def salto_inc_99bce608992faf16_c0 : String := "II - a participação da comunidade na formulação de políticas públicas\nvoltadas para as pessoas com Transtorno do Espectro Autista e o controle social da sua\n"
-private def salto_inc_99bce608992faf16_c1 : String := "implantação, acompanhamento e avaliação;\n               1 1 - a atenção   integral às necessidades de saúde da pessoa com transtorno do\nespectro autista;\n"
-private def salto_inc_99bce608992faf16_c2 : String := "              IV - a garantia de inclusão dos estudantes com Transtorno do Espectro Autista"
-def salto_inc_99bce608992faf16_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-11-28;5143", sourceId := 9918, snapshot := "txt/9918.txt", sha256 := "96869aa3c5fc805b2648fe0104db2e69e398eec53f3bd3fba48cceecca83f81f", trechoExato := "", inicio := 2331, fim := 2733, linhaInicio := 45, linhaFim := 50, ponteiroJson := "", trechoPartes := [salto_inc_99bce608992faf16_c0, salto_inc_99bce608992faf16_c1, salto_inc_99bce608992faf16_c2] }
-private def salto_inc_99bce608992faf16_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 157, lineCount := 2, prevRefArt := false, prevRefSub := false }
-private theorem salto_inc_99bce608992faf16_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_99bce608992faf16_c0 = some (salto_inc_99bce608992faf16_s0, [(.cabecalho .inciso 200 false, false), (.texto, false)]) := by decide +kernel
-private def salto_inc_99bce608992faf16_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 311, lineCount := 5, prevRefArt := false, prevRefSub := false }
-private theorem salto_inc_99bce608992faf16_p1 : BrLaw.Evidencia.escanearParte salto_inc_99bce608992faf16_s0 salto_inc_99bce608992faf16_c1 = some (salto_inc_99bce608992faf16_s1, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
-private def salto_inc_99bce608992faf16_f2 : List Char := [Char.ofNat 97, Char.ofNat 116, Char.ofNat 115, Char.ofNat 105, Char.ofNat 116, Char.ofNat 117, Char.ofNat 65, Char.ofNat 32, Char.ofNat 111, Char.ofNat 114, Char.ofNat 116, Char.ofNat 99, Char.ofNat 101, Char.ofNat 112, Char.ofNat 115, Char.ofNat 69, Char.ofNat 32, Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 110, Char.ofNat 114, Char.ofNat 111, Char.ofNat 116, Char.ofNat 115, Char.ofNat 110, Char.ofNat 97, Char.ofNat 114, Char.ofNat 84, Char.ofNat 32, Char.ofNat 109, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 116, Char.ofNat 110, Char.ofNat 97, Char.ofNat 100, Char.ofNat 117, Char.ofNat 116, Char.ofNat 115, Char.ofNat 101, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 115, Char.ofNat 117, Char.ofNat 108, Char.ofNat 99, Char.ofNat 110, Char.ofNat 105, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 97, Char.ofNat 105, Char.ofNat 116, Char.ofNat 110, Char.ofNat 97, Char.ofNat 114, Char.ofNat 97, Char.ofNat 103, Char.ofNat 32, Char.ofNat 97, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 86, Char.ofNat 73, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]
-private def salto_inc_99bce608992faf16_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := salto_inc_99bce608992faf16_f2 :: salto_inc_99bce608992faf16_s1.curFragsRev, charCount := 402, lineCount := 5, prevRefArt := false, prevRefSub := false }
-private theorem salto_inc_99bce608992faf16_p2 : BrLaw.Evidencia.escanearParte salto_inc_99bce608992faf16_s1 salto_inc_99bce608992faf16_c2 = some (salto_inc_99bce608992faf16_s2, []) :=
-  BrLaw.Evidencia.escanearParte_sem_quebra (st := salto_inc_99bce608992faf16_s1) (p := salto_inc_99bce608992faf16_c2) (frag := salto_inc_99bce608992faf16_f2) (n := 91) (by decide +kernel) rfl (by decide)
-private theorem salto_inc_99bce608992faf16_fim : BrLaw.Evidencia.finalizarScan salto_inc_99bce608992faf16_s2 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
-theorem salto_inc_99bce608992faf16 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_99bce608992faf16_evidencia .inciso 200 400 := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_99bce608992faf16_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_99bce608992faf16_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_99bce608992faf16_p2 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_99bce608992faf16_s2))))
-  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 salto_inc_99bce608992faf16_fim (by decide +kernel)
 
 -- LC 138/2021 | verificada_no_kernel | Salto na numeração de incisos em Art. 129, § 5º: I seguido de III
 private def salto_inc_ee366a4356e9ef2f_c0 : String := "I - Existir um trecho horizontal mínimo de 5,00m (cinco metros) entre dois \nlances de rampa e no final da rampa; \n11- Largura mínima de 4,00m (quatro metros) sendo, quando em curva, com \n"

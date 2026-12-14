@@ -11,21 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 5121/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: I seguido de IV
-private def salto_inc_0d58754e26c10888_c0 : String := "I - nome completo da criança;\n             11 - documento de identificação da criança (número do RG, do CPF e/ou\nda Certidão de Nascimento);\n"
-private def salto_inc_0d58754e26c10888_c1 : String := "             111 -   data de nascimento e idade da criança;\n             IV - nome do responsável solicitante;"
-def salto_inc_0d58754e26c10888_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-05-15;5121", sourceId := 9773, snapshot := "txt/9773.txt", sha256 := "25e7626bb613d294d71714d0ab55a408280b932d94046e6e9c77b94f8a38afdc", trechoExato := "", inicio := 1311, fim := 1562, linhaInicio := 31, linhaFim := 35, ponteiroJson := "", trechoPartes := [salto_inc_0d58754e26c10888_c0, salto_inc_0d58754e26c10888_c1] }
-private def salto_inc_0d58754e26c10888_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 141, lineCount := 3, prevRefArt := false, prevRefSub := false }
-private theorem salto_inc_0d58754e26c10888_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_0d58754e26c10888_c0 = some (salto_inc_0d58754e26c10888_s0, [(.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
-private def salto_inc_0d58754e26c10888_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 59, Char.ofNat 101, Char.ofNat 116, Char.ofNat 110, Char.ofNat 97, Char.ofNat 116, Char.ofNat 105, Char.ofNat 99, Char.ofNat 105, Char.ofNat 108, Char.ofNat 111, Char.ofNat 115, Char.ofNat 32, Char.ofNat 108, Char.ofNat 101, Char.ofNat 118, Char.ofNat 225, Char.ofNat 115, Char.ofNat 110, Char.ofNat 111, Char.ofNat 112, Char.ofNat 115, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 101, Char.ofNat 109, Char.ofNat 111, Char.ofNat 110, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 86, Char.ofNat 73, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]], charCount := 251, lineCount := 4, prevRefArt := false, prevRefSub := false }
-private theorem salto_inc_0d58754e26c10888_p1 : BrLaw.Evidencia.escanearParte salto_inc_0d58754e26c10888_s0 salto_inc_0d58754e26c10888_c1 = some (salto_inc_0d58754e26c10888_s1, [(.texto, false)]) := by decide +kernel
-private theorem salto_inc_0d58754e26c10888_fim : BrLaw.Evidencia.finalizarScan salto_inc_0d58754e26c10888_s1 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
-theorem salto_inc_0d58754e26c10888 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_0d58754e26c10888_evidencia .inciso 100 400 := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0d58754e26c10888_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_0d58754e26c10888_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_0d58754e26c10888_s1)))
-  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 salto_inc_0d58754e26c10888_fim (by decide +kernel)
-
 -- LO 4351/2011 | verificada_no_kernel | Salto na numeração de incisos em Art. 22, § 4º: I seguido de III
 private def salto_inc_220e8b664c55738d_c0 : String := "I - 01 representante do Chefe do Poder Executivo, a quem caberá a presidência;\n\x0c                II - 01 representante da Procuradoria Geral;\n"
 private def salto_inc_220e8b664c55738d_c1 : String := "                III - 01 representante da unidade administrativa responsável pelos Recursos"

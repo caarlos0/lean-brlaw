@@ -11,23 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Mcr
 
--- LO 4761/2015 | verificada_no_kernel | Inciso duplicado em Art. 6: VI
-private def inc_dup_07723c6ab4deb624_c0 : String := "VI - Regulamentar sistema de estacionamento público nas principais vias do\ncentro da cidade, com possibilidade de lançar cobrança pela utilização.\n\n"
-private def inc_dup_07723c6ab4deb624_c1 : String := "VI- Apoiar ações voltadas ao combate ao uso indiscriminado de drogas e"
-def inc_dup_07723c6ab4deb624_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2015-06-08;4761", sourceId := 1836, snapshot := "txt/1836.txt", sha256 := "ca94f0cd63358fb3ae7c4369d00f7d73557c31e64666d1b64886b684058aee71", trechoExato := "", inicio := 8577, fim := 8795, linhaInicio := 208, linhaFim := 211, ponteiroJson := "", trechoPartes := [inc_dup_07723c6ab4deb624_c0, inc_dup_07723c6ab4deb624_c1] }
-private def inc_dup_07723c6ab4deb624_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 148, lineCount := 3, prevRefArt := false, prevRefSub := false }
-private theorem inc_dup_07723c6ab4deb624_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_07723c6ab4deb624_c0 = some (inc_dup_07723c6ab4deb624_s0, [(.cabecalho .inciso 600 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
-private def inc_dup_07723c6ab4deb624_f1 : List Char := [Char.ofNat 101, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 103, Char.ofNat 111, Char.ofNat 114, Char.ofNat 100, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 100, Char.ofNat 97, Char.ofNat 110, Char.ofNat 105, Char.ofNat 109, Char.ofNat 105, Char.ofNat 114, Char.ofNat 99, Char.ofNat 115, Char.ofNat 105, Char.ofNat 100, Char.ofNat 110, Char.ofNat 105, Char.ofNat 32, Char.ofNat 111, Char.ofNat 115, Char.ofNat 117, Char.ofNat 32, Char.ofNat 111, Char.ofNat 97, Char.ofNat 32, Char.ofNat 101, Char.ofNat 116, Char.ofNat 97, Char.ofNat 98, Char.ofNat 109, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 111, Char.ofNat 97, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 97, Char.ofNat 116, Char.ofNat 108, Char.ofNat 111, Char.ofNat 118, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 231, Char.ofNat 97, Char.ofNat 32, Char.ofNat 114, Char.ofNat 97, Char.ofNat 105, Char.ofNat 111, Char.ofNat 112, Char.ofNat 65, Char.ofNat 32, Char.ofNat 45, Char.ofNat 73, Char.ofNat 86]
-private def inc_dup_07723c6ab4deb624_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := inc_dup_07723c6ab4deb624_f1 :: inc_dup_07723c6ab4deb624_s0.curFragsRev, charCount := 218, lineCount := 3, prevRefArt := false, prevRefSub := false }
-private theorem inc_dup_07723c6ab4deb624_p1 : BrLaw.Evidencia.escanearParte inc_dup_07723c6ab4deb624_s0 inc_dup_07723c6ab4deb624_c1 = some (inc_dup_07723c6ab4deb624_s1, []) :=
-  BrLaw.Evidencia.escanearParte_sem_quebra (st := inc_dup_07723c6ab4deb624_s0) (p := inc_dup_07723c6ab4deb624_c1) (frag := inc_dup_07723c6ab4deb624_f1) (n := 70) (by decide +kernel) rfl (by decide)
-private theorem inc_dup_07723c6ab4deb624_fim : BrLaw.Evidencia.finalizarScan inc_dup_07723c6ab4deb624_s1 = some (.cabecalho .inciso 600 false, false) := by decide +kernel
-theorem inc_dup_07723c6ab4deb624 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_07723c6ab4deb624_evidencia .inciso [600] := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_07723c6ab4deb624_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_07723c6ab4deb624_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_07723c6ab4deb624_s1)))
-  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 inc_dup_07723c6ab4deb624_fim (by decide +kernel)
-
 -- LC 136/2021 | verificada_no_kernel | Inciso duplicado em Art. 54, § 4º: V, X
 private def inc_dup_1546875a6519ab20_c0 : String := "V - Certidão vintenária do imóvel a ser loteado;\nV - Certidão de ônus reais e ações reais relativos ao imóvel pelo período de\n10 (dez) anos;\n"
 private def inc_dup_1546875a6519ab20_c1 : String := "VI - Certidão negativa de protesto em nome do (s) loteador (es) pelo\nperiodo de 10 (dez) anos;\nVII - Certidão negativa de débitos relativos aos tributos federais e à dívida\n"

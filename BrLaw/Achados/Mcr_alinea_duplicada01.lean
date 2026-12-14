@@ -108,19 +108,4 @@ theorem ali_dup_e5f19e56361aa491 : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 ali_dup_e5f19e56361aa491_fim (by decide +kernel)
 
--- LO 5143/2019 | verificada_no_kernel | Alínea duplicada em Art. 3, inciso I: a)
-private def ali_dup_ec169115556961aa_c0 : String := "a)   a criação de programas de inserção para pessoas autistas no mercado de\ntrabalho\n               1 - o acesso a ações e serviço de saúde, com vistas à atenção integral de\n"
-private def ali_dup_ec169115556961aa_c1 : String := "suas necessidades de saúde, incluindo:\n                a) o diagnóstico precoce, ainda que não definitivo;"
-def ali_dup_ec169115556961aa_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;marechal.candido.rondon:municipal:lei:2019-11-28;5143", sourceId := 9918, snapshot := "txt/9918.txt", sha256 := "96869aa3c5fc805b2648fe0104db2e69e398eec53f3bd3fba48cceecca83f81f", trechoExato := "", inicio := 4590, fim := 4870, linhaInicio := 83, linhaFim := 87, ponteiroJson := "", trechoPartes := [ali_dup_ec169115556961aa_c0, ali_dup_ec169115556961aa_c1] }
-private def ali_dup_ec169115556961aa_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 174, lineCount := 3, prevRefArt := false, prevRefSub := false }
-private theorem ali_dup_ec169115556961aa_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial ali_dup_ec169115556961aa_c0 = some (ali_dup_ec169115556961aa_s0, [(.cabecalho .alinea 100 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
-private def ali_dup_ec169115556961aa_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 59, Char.ofNat 111, Char.ofNat 118, Char.ofNat 105, Char.ofNat 116, Char.ofNat 105, Char.ofNat 110, Char.ofNat 105, Char.ofNat 102, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 110, Char.ofNat 32, Char.ofNat 101, Char.ofNat 117, Char.ofNat 113, Char.ofNat 32, Char.ofNat 97, Char.ofNat 100, Char.ofNat 110, Char.ofNat 105, Char.ofNat 97, Char.ofNat 32, Char.ofNat 44, Char.ofNat 101, Char.ofNat 99, Char.ofNat 111, Char.ofNat 99, Char.ofNat 101, Char.ofNat 114, Char.ofNat 112, Char.ofNat 32, Char.ofNat 111, Char.ofNat 99, Char.ofNat 105, Char.ofNat 116, Char.ofNat 115, Char.ofNat 243, Char.ofNat 110, Char.ofNat 103, Char.ofNat 97, Char.ofNat 105, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 32, Char.ofNat 41, Char.ofNat 97, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32, Char.ofNat 32]], charCount := 280, lineCount := 4, prevRefArt := false, prevRefSub := false }
-private theorem ali_dup_ec169115556961aa_p1 : BrLaw.Evidencia.escanearParte ali_dup_ec169115556961aa_s0 ali_dup_ec169115556961aa_c1 = some (ali_dup_ec169115556961aa_s1, [(.texto, false)]) := by decide +kernel
-private theorem ali_dup_ec169115556961aa_fim : BrLaw.Evidencia.finalizarScan ali_dup_ec169115556961aa_s1 = some (.cabecalho .alinea 100 false, false) := by decide +kernel
-theorem ali_dup_ec169115556961aa : BrLaw.Evidencia.DuplicadoExtraidoConfere ali_dup_ec169115556961aa_evidencia .alinea [100] := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty ali_dup_ec169115556961aa_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty ali_dup_ec169115556961aa_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty ali_dup_ec169115556961aa_s1)))
-  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 ali_dup_ec169115556961aa_fim (by decide +kernel)
-
 end BrLaw.Achados.Mcr
