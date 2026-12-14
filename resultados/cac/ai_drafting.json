@@ -6,7 +6,7 @@
   "model": "jev-1.14.0",
   "prompt_version": "v3",
   "max_chars": 24000,
-  "generated_at": "2026-12-13T04:23:52Z",
+  "generated_at": "2026-12-14T17:03:26Z",
   "years": [
     2022,
     2023,
@@ -18,20 +18,20 @@
   "calibration": null,
   "summary": {
     "total": 361,
-    "scored": 231,
-    "cached": 0,
-    "skipped": 130,
+    "scored": 321,
+    "cached": 231,
+    "skipped": 40,
     "skipped_by_reason": {
-      "missing_text": 120,
-      "oversized": 10
+      "missing_text": 29,
+      "oversized": 11
     },
     "errors": 0,
-    "flagged": 23,
-    "total_state_chars": 1020547,
-    "total_input_tokens": 382903,
-    "total_output_tokens": 23331,
-    "uncached_input_tokens": 382903,
-    "estimated_cost_usd": 0.016082
+    "flagged": 55,
+    "total_state_chars": 1271957,
+    "total_input_tokens": 532923,
+    "total_output_tokens": 32421,
+    "uncached_input_tokens": 150020,
+    "estimated_cost_usd": 0.006301
   },
   "items": [
     {
@@ -51,7 +51,7 @@
       "cache_key": "9003599225839309cb0095d6472b9a767810daf132affb771765295fb888e828",
       "estimated_input_tokens": 953,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.4,
@@ -82,7 +82,7 @@
       "cache_key": "2e2a0824e6bccb25ed68983598b9ac13f682bda6640535b3b9567e7e3d2e2192",
       "estimated_input_tokens": 1704,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.34,
@@ -113,7 +113,7 @@
       "cache_key": "cde2f0e3f738a3ba9c8ab4cd584fe3bd84b5ae5a25b852a191c41fc5074dac6b",
       "estimated_input_tokens": 1863,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.75,
@@ -144,7 +144,7 @@
       "cache_key": "e139644bb2d7d96c9020eb89044453d23232578745c59dc60aaaa4287304b6f0",
       "estimated_input_tokens": 835,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 0.51,
@@ -175,7 +175,7 @@
       "cache_key": "4e82ddaaaf98b7e81bb9997d9996efc89406dfe1e6e2de30accf021c009d8807",
       "estimated_input_tokens": 866,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.39,
@@ -206,7 +206,7 @@
       "cache_key": "3e313ceb8282ca56957996330b60388f67ba9031bd075c321503b118f736a9fa",
       "estimated_input_tokens": 848,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.69,
@@ -237,7 +237,7 @@
       "cache_key": "3647bdb67a8b540f790c81dd35ccfa1b8cd3d3f89197f51d260fb4f6b0e61d93",
       "estimated_input_tokens": 859,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.48,
@@ -268,7 +268,7 @@
       "cache_key": "ffa3dca21ee460d122bc883fc106c6b6357ba58446f7b913290cd7642c4c1c3a",
       "estimated_input_tokens": 868,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.67,
@@ -299,7 +299,7 @@
       "cache_key": "52fe64c69287fb5861ed32d5b66e958359e8a17dde18a531abd75fb25cdc5582",
       "estimated_input_tokens": 794,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.41,
@@ -330,7 +330,7 @@
       "cache_key": "a53d29881a67daeb17401c19e117077354b21da16ccdaca1480d51e0d1fef336",
       "estimated_input_tokens": 870,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.34,
@@ -361,7 +361,7 @@
       "cache_key": "117076fdccd98e7a0ceeaf482ff487e27341d5ebeec06c34a5bcda6e5cc843cc",
       "estimated_input_tokens": 954,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.63,
@@ -392,7 +392,7 @@
       "cache_key": "df845f45ab768013b38ec540052358a43cdd7499381bcaed332fcd3f64a29bd9",
       "estimated_input_tokens": 1737,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.91,
@@ -423,7 +423,7 @@
       "cache_key": "90ebf5e1506e66a4c79500ef19f6d50c7e5d432d6c9a724ab8838668f3d18ce3",
       "estimated_input_tokens": 872,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.5,
@@ -454,7 +454,7 @@
       "cache_key": "a73ba71dbd4508b31b5e3b40fda2aa97e858adab80565a0debe12e1642a7655e",
       "estimated_input_tokens": 841,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.44,
@@ -485,7 +485,7 @@
       "cache_key": "de40f07e4a0cbd561e07cb053f2607f095cb9f427a8b16968ddc90e57d8cdc53",
       "estimated_input_tokens": 959,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.42,
@@ -516,7 +516,7 @@
       "cache_key": "998d888d9518d37e86449a137a94c54ba0d2fc05c3a622c0a404cd4acf1c34f6",
       "estimated_input_tokens": 994,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.39,
@@ -547,7 +547,7 @@
       "cache_key": "1a91b226ac62cbefb34718542a0916282b42733f7cf937bdfd8dc05f51393914",
       "estimated_input_tokens": 816,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.46,
@@ -578,7 +578,7 @@
       "cache_key": "a87e643c8c06569b1699187ad4c5555a2f3ce05cea365114b06971e2fc9c14d3",
       "estimated_input_tokens": 1171,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.55,
@@ -609,7 +609,7 @@
       "cache_key": "92778d047e094e98e22af13d2761c186c1b6237a037fb70257c728c0adfb897d",
       "estimated_input_tokens": 930,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.52,
@@ -640,7 +640,7 @@
       "cache_key": "b78e5bedb46868af1d8e3fef600688487695bc49fc7aa328889ae0bbb5f4130f",
       "estimated_input_tokens": 5302,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.57,
@@ -671,7 +671,7 @@
       "cache_key": "89ac9aeb89166ed4829cd91b707287907b0ce0e81402c5a5a6e6aeea2c906545",
       "estimated_input_tokens": 2230,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.95,
@@ -702,7 +702,7 @@
       "cache_key": "806aa1708fa7b095397b6a9a09995314a332e9ab150c8985701d9c404a0619fe",
       "estimated_input_tokens": 824,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.5,
@@ -733,7 +733,7 @@
       "cache_key": "986a10106b6422c11c06a884f37837b6de3c3ff69db67c5e19bf6be2dd91f9e4",
       "estimated_input_tokens": 905,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.37,
@@ -764,7 +764,7 @@
       "cache_key": "7ec1bbd91ffdfab004fdbfa478df592d4527c85008b14c54f77dbb6b06664e4d",
       "estimated_input_tokens": 886,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.38,
@@ -795,7 +795,7 @@
       "cache_key": "be0be3d6e14569762e18e929055dc959d55510662b9e1a02beaf0e66463a90b8",
       "estimated_input_tokens": 2456,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.89,
@@ -826,7 +826,7 @@
       "cache_key": "d925f400b97cf149da568db7208faa6784bbee113073da22df2634804b542635",
       "estimated_input_tokens": 949,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.42,
@@ -857,7 +857,7 @@
       "cache_key": "7dd307eb2cbbce8eaeead55e9b607d05884d8ccb002f381d088e34a487f39547",
       "estimated_input_tokens": 2886,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.36,
@@ -888,7 +888,7 @@
       "cache_key": "a515b46868a1ce7709c158d2e5a8561c3453ce20d576e4759bf17affcc566c1a",
       "estimated_input_tokens": 876,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.42,
@@ -919,7 +919,7 @@
       "cache_key": "da37fde7dba6f5285a480bde36e9ce0711643c3450504a36b91bd9d200406b6c",
       "estimated_input_tokens": 823,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.38,
@@ -950,7 +950,7 @@
       "cache_key": "21879352c84d233ccd1b4b5eadba0d6d60935b380732df4739a6556646ccef43",
       "estimated_input_tokens": 1672,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.35,
@@ -981,7 +981,7 @@
       "cache_key": "9184dbf85ad8c5927cad13a82c49aa981ab3d4290955e3298035db7c00a74968",
       "estimated_input_tokens": 943,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.54,
@@ -1012,7 +1012,7 @@
       "cache_key": "702f5adb0c5abdfcef67017c975862d13bd1facf4d080995c85e8b15e6fbe70f",
       "estimated_input_tokens": 1226,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.39,
@@ -1043,7 +1043,7 @@
       "cache_key": "fa064a32550902f29f8b0b2adf102dc34558e972d8352713b8094a42fbb45e6b",
       "estimated_input_tokens": 956,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.58,
@@ -1074,7 +1074,7 @@
       "cache_key": "745225d05c910d8a4c3c57a0c18fbbcea856ed096f45e9c5f013aec09fcaa7f0",
       "estimated_input_tokens": 850,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.7,
@@ -1100,8 +1100,24 @@
       "ementa": "Outorga o Título de \"Honra ao Mérito\" ao Sr.  Geraldo Negrizolli,  Subtenente da Polícia  Militar.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/364",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2023/364/dl_78.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1086,
+      "text_sha256": "fe931f18f839dd1589da53b5cfdff73db3d8baa45f39b346ab62c22ab3f4b061",
+      "cache_key": "803a7152446ddb043b74a7059f2fc1776fb2977461013ef76de2af2ab648c1e6",
+      "estimated_input_tokens": 692,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.18,
+        "ai_likelihood": 0.51,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.86,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1149,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1120,7 +1136,7 @@
       "cache_key": "4d706ba96830729bb72ca9d4f2f26e70d85e31bbccdf2e9e04fe28b80bd5924b",
       "estimated_input_tokens": 858,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.38,
@@ -1151,7 +1167,7 @@
       "cache_key": "5ad329f6280a4927a2be0f5e3543022f8248946a17bc381551a13b4904e244be",
       "estimated_input_tokens": 1051,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.44,
@@ -1182,7 +1198,7 @@
       "cache_key": "e1e9f233e81e83bff9aa55abcd0973a28f4c053b3bf5a0461ff2f652ffad82ca",
       "estimated_input_tokens": 3603,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.15,
@@ -1213,7 +1229,7 @@
       "cache_key": "51a4ff9099ae368ab5459b4a11d883ac6f7f9c291be2c7a607e0d7970f11d0c7",
       "estimated_input_tokens": 846,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.44,
@@ -1244,7 +1260,7 @@
       "cache_key": "1882f3134b14ec7c10f27e4449836842568bd7d1466506d82d515233e27c193a",
       "estimated_input_tokens": 837,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.66,
@@ -1275,7 +1291,7 @@
       "cache_key": "05397569e10e22d32c95cd96ad72ae13578d6028f322704e2db7b1bd6b77df96",
       "estimated_input_tokens": 888,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.69,
@@ -1321,7 +1337,7 @@
       "cache_key": "27094fb286ab96af306bf7038b4bf6d6039b777471f1268b6f8b2b0872afded9",
       "estimated_input_tokens": 889,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.59,
@@ -1352,7 +1368,7 @@
       "cache_key": "2566b4a58b72193f08a5b67c836b4ee1d972352e012c06f9bd5207aa45b162e3",
       "estimated_input_tokens": 765,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.37,
@@ -1383,7 +1399,7 @@
       "cache_key": "7986c07bb51354dac76bbcb95891c106650aeca99b9434c544312d5d7fffae5d",
       "estimated_input_tokens": 809,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.37,
@@ -1414,7 +1430,7 @@
       "cache_key": "8bb1797faabd7a96f49fa59f27720dbd1e1c6457ed11f8c1f7fc95d3cea5cf38",
       "estimated_input_tokens": 1245,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.79,
@@ -1445,7 +1461,7 @@
       "cache_key": "95bb9119cd3a4742fb0b5d66eba4d5f3b92c3d34373c14b55a4f416ccfa58cf3",
       "estimated_input_tokens": 889,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.59,
@@ -1476,7 +1492,7 @@
       "cache_key": "7c97def933261ab0dc0dc311bd1e751902fec2a69b3f49c206affb1881a73f79",
       "estimated_input_tokens": 1017,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.43,
@@ -1507,7 +1523,7 @@
       "cache_key": "06bfc2fe4c8b496fcc798f6c9c4181797a19b18e163e32dc76cc60d912cd2a95",
       "estimated_input_tokens": 1346,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.79,
@@ -1538,7 +1554,7 @@
       "cache_key": "d72a882a9f1d5f8a85d0cbd0e3948905a96868e333a0d85b56612cab626323a1",
       "estimated_input_tokens": 780,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.36,
@@ -1569,7 +1585,7 @@
       "cache_key": "4cd6cf6787afd99e46946cdae382f64acc9fb65849655a91145477596f72659a",
       "estimated_input_tokens": 793,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.4,
@@ -1600,7 +1616,7 @@
       "cache_key": "181305d331193f918a26e872d9e3d3b71b0bd442c51be8e22545c22af5d5cf0a",
       "estimated_input_tokens": 1679,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.8,
@@ -1631,7 +1647,7 @@
       "cache_key": "e0f43fe2d245638650095b25a63973e2cceaf998b6a8e6ae669385f5fcb22694",
       "estimated_input_tokens": 826,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.36,
@@ -1662,7 +1678,7 @@
       "cache_key": "de610e4cf22af563600489d0ae7394a747733790793f844ca94ce9a8a2d7057d",
       "estimated_input_tokens": 1385,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.71,
@@ -1693,7 +1709,7 @@
       "cache_key": "fa0179e67c7db0c0331ec27520725f1157779f3096833ae5bb2e45af1bfb5b82",
       "estimated_input_tokens": 908,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.7,
@@ -1724,7 +1740,7 @@
       "cache_key": "fc8da72b27ccb3f72565a2854102287aeabfb2840579e6c675b2668cef93c6be",
       "estimated_input_tokens": 1701,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.31,
@@ -1755,7 +1771,7 @@
       "cache_key": "1fdcc5eda21bbeb6d4349a53ef2dca8ce13b00cb6445ed19cf289d473adc8b97",
       "estimated_input_tokens": 736,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.33,
@@ -1786,7 +1802,7 @@
       "cache_key": "a609d589ee67274bb15a92ce039a5a4fe73a3e884dde8b38053de4b6de006264",
       "estimated_input_tokens": 767,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.38,
@@ -1832,7 +1848,7 @@
       "cache_key": "a1a4b2705cbcbebc659dd048abd52e2c260255c285489b48caa0c2dc254333ac",
       "estimated_input_tokens": 2349,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.06,
@@ -1863,7 +1879,7 @@
       "cache_key": "d3453fe1d1ff725e51eb44d1c08dc115d6704ea45340e5129319708dcbfe5bb4",
       "estimated_input_tokens": 759,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.31,
@@ -1894,7 +1910,7 @@
       "cache_key": "b8234984c94d6e269a4e0fae69eb2fa506f29f691d0cb9703c088b7ffb87753e",
       "estimated_input_tokens": 854,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.39,
@@ -1925,7 +1941,7 @@
       "cache_key": "4cb54b4e6fb69a687f82f809cc325dc7d14fccb218edb6c8204543cb0782ab7a",
       "estimated_input_tokens": 773,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.42,
@@ -1956,7 +1972,7 @@
       "cache_key": "1f237893b710e81377b72fe1b7d6a59f4542350fa6c17e6b3b9436523de0be9d",
       "estimated_input_tokens": 896,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.4,
@@ -1987,7 +2003,7 @@
       "cache_key": "d42a05ac207e5f31dc4ac797ceb397338d2b654cb7539d6276ba82a5f2b0b59d",
       "estimated_input_tokens": 848,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.32,
@@ -2018,7 +2034,7 @@
       "cache_key": "638e2805cbeb03116cf23262afc9c3fe8315fa916a04b9c08d05f6e8bebc592c",
       "estimated_input_tokens": 783,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.71,
@@ -2049,7 +2065,7 @@
       "cache_key": "d84dcdade09301e0c6055fef851737ad0fa3f36cd2db1bf65ac15ef6da195224",
       "estimated_input_tokens": 779,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.52,
@@ -2080,7 +2096,7 @@
       "cache_key": "17509a535b6d788b625125242fa2d793e0b3e59b0023418ae5af0ad9ce3fcc69",
       "estimated_input_tokens": 759,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.36,
@@ -2111,7 +2127,7 @@
       "cache_key": "43dc0e88caa24ee7ed92946fbc915004ae306b3c321e74444eabcf2062cbc9d3",
       "estimated_input_tokens": 781,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.41,
@@ -2142,7 +2158,7 @@
       "cache_key": "405cb716f58259382d4086b56d1a809251d011c499ba30c9b123c58d1e56f32a",
       "estimated_input_tokens": 802,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.36,
@@ -2173,7 +2189,7 @@
       "cache_key": "07ca33fda0f3cdfaffce09cfa54e1dd507b68d87b4f36e5f48cd752a741f9f0e",
       "estimated_input_tokens": 5572,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.86,
@@ -2204,7 +2220,7 @@
       "cache_key": "47b9e026b1ddd39c10d4c843bd941a6c679bbd97644292344187a81784d1ae2f",
       "estimated_input_tokens": 771,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.37,
@@ -2235,7 +2251,7 @@
       "cache_key": "b08ce8f81762e00b08b39731ad3a459325ef24443061a7d556de6fe40d463e9f",
       "estimated_input_tokens": 801,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.41,
@@ -2266,7 +2282,7 @@
       "cache_key": "8f78879560552164dde87fb1a37e7e5856a92785ce35706d626b52868541f6dc",
       "estimated_input_tokens": 803,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.45,
@@ -2297,7 +2313,7 @@
       "cache_key": "eaddec993594d471490dc1026091d84d1bd4df44a5e0d149e5ff202861bb42b3",
       "estimated_input_tokens": 1176,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.61,
@@ -2328,7 +2344,7 @@
       "cache_key": "9cd3543d717d5ff9d80782c6be649a61ee27e63da21dd65f16a34a16781b06ba",
       "estimated_input_tokens": 838,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.39,
@@ -2359,7 +2375,7 @@
       "cache_key": "bdab03f9b6d25588ceade16f63a9801eb19d7ad78d11e4f0ec4ee29e0030c385",
       "estimated_input_tokens": 755,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.36,
@@ -2390,7 +2406,7 @@
       "cache_key": "a6d009a6b00036273ef211e0385d1ce28126728079f7b8894550948cff77e403",
       "estimated_input_tokens": 778,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.39,
@@ -2421,7 +2437,7 @@
       "cache_key": "b5890c463ba71bd68b8921db3f31bede05c4e6dced2f7a519c8d040103ce48b3",
       "estimated_input_tokens": 1015,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.62,
@@ -2452,7 +2468,7 @@
       "cache_key": "1e6dba98a0ef8be35a7919e9522bb5db77f397f7a504475ae59b28b600477b09",
       "estimated_input_tokens": 1158,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.48,
@@ -2483,7 +2499,7 @@
       "cache_key": "444295513f0df5cb2018dca3185f5b87197e9fe6f8eefeca46d2d6d728fe66dc",
       "estimated_input_tokens": 796,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.42,
@@ -2514,7 +2530,7 @@
       "cache_key": "47db1d83e3cc676e4b77d8720f01948e54c6ff86130f70dafb354e4eb448c17d",
       "estimated_input_tokens": 824,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.39,
@@ -2545,7 +2561,7 @@
       "cache_key": "8c3eaa7f1963a23da7fb5ca7402d0b86ab5cc2264b235ee60dc5a7a0d1a17c6d",
       "estimated_input_tokens": 1174,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.45,
@@ -2576,7 +2592,7 @@
       "cache_key": "7f51c9cec575543c68f71e7e546a4e0864227457287c0306d8e334d542d41b23",
       "estimated_input_tokens": 1433,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.54,
@@ -2607,7 +2623,7 @@
       "cache_key": "6bbbe12bd8ebfd402aa82d91da85f14c953f6fedf79f412fd8851ce22b4e79ed",
       "estimated_input_tokens": 834,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.66,
@@ -2638,7 +2654,7 @@
       "cache_key": "ab9b798d50c8bdc9d17f97347657dafab178d9b3c688a3ed3499caa58b22a5aa",
       "estimated_input_tokens": 804,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.55,
@@ -2669,7 +2685,7 @@
       "cache_key": "cde4e0df44d1f4cfbb947c53817c9e5a574eed1271708a06da6140c9306d1aad",
       "estimated_input_tokens": 780,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.45,
@@ -2700,7 +2716,7 @@
       "cache_key": "9f1a3a20a13da8e069457cfb8d709a38737d08deb3196e6feb3b51fd6a86fde0",
       "estimated_input_tokens": 815,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.43,
@@ -2731,7 +2747,7 @@
       "cache_key": "277501a3d92eff2a4a49dfc4deb0897ff73e40914e7ed30037484f1d71661dd4",
       "estimated_input_tokens": 722,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.39,
@@ -2762,7 +2778,7 @@
       "cache_key": "22c39e73d47563f80abf97d7941a82d9d157d04070756b782931f57fc323043f",
       "estimated_input_tokens": 757,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.33,
@@ -2793,7 +2809,7 @@
       "cache_key": "c426808e6ef07d71b7767f6cee8e1f82b687da59eb727392f4837b1199dd8716",
       "estimated_input_tokens": 751,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.38,
@@ -2819,8 +2835,24 @@
       "ementa": "Altera dispositivos da Resolução nº 34, de 10 de abril de 2023 - Dispõe sobre a criação, no âmbito da Câmara Municipal de Cascavel, do Programa Câmara Mirim, destinado aos alunos do Ensino Fundamental.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/423",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/423/res_42.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1935,
+      "text_sha256": "a992420f5ab85cf15496c8d55c6313eb466256f527824c1997d7f11629d959ca",
+      "cache_key": "c8376f6385957cb6d86d3bc46c0bda3c45caf54d9468a908fa576b30b6c93778",
+      "estimated_input_tokens": 904,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.42,
+        "ai_likelihood": 0.6,
+        "llm_prose_style": 0.14,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1487,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2834,8 +2866,24 @@
       "ementa": "Rejeita o Acórdão de Parecer Prévio nº 182, de 2020 relativo à prestação de comas do exercício financeiro de 2016, do Prefeito de Cascavel, Senhor Edgar Bueno.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/424",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/424/dl_122.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 14438,
+      "text_sha256": "f1bcbfd66f2fc899dc19d8f58eb41ce6fb69a7cb547b5b21ea8ae9fffb2bdc9d",
+      "cache_key": "6e142be81f7b7095748bf05e97aded5c7e28ffbca9ab797b23d7bbd37e139e58",
+      "estimated_input_tokens": 4030,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.62,
+        "ai_likelihood": 1.42,
+        "llm_prose_style": 0.64,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 5280,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2854,7 +2902,7 @@
       "cache_key": "a69fe4aaba5992f357eb113c44e9e3b0364a62e4fad8ada0da8ccf47c9e8984e",
       "estimated_input_tokens": 932,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.78,
@@ -2885,7 +2933,7 @@
       "cache_key": "734647e3904846a837edd0e5ba8d72f1f0e8b3fd599a7d39bd5f9c5e00bd5243",
       "estimated_input_tokens": 783,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.36,
@@ -2916,7 +2964,7 @@
       "cache_key": "f834dadf122565f9f4619e92634ea32249dcfb2e255c00dbe7fd539ef5fb66c1",
       "estimated_input_tokens": 739,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.36,
@@ -2947,7 +2995,7 @@
       "cache_key": "210cc13b6898b2f13e93ade58c970e563402fa56764707c43899e15c38f0583e",
       "estimated_input_tokens": 791,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.36,
@@ -2978,7 +3026,7 @@
       "cache_key": "36e724f1e6383438bb5c32c20977bd836272c95994dcd13ba20983ca34e0a051",
       "estimated_input_tokens": 855,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.38,
@@ -3009,7 +3057,7 @@
       "cache_key": "955c01df22d0a4201c3e7428c56a6e6386f48b15493d49668bcc6317b4affddd",
       "estimated_input_tokens": 3962,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 1.81,
@@ -3040,7 +3088,7 @@
       "cache_key": "2ea6bc590361954a18acd6f176de3e6ddc56e75a83b8e52dada6cf4ca8bec9cf",
       "estimated_input_tokens": 5750,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.36,
@@ -3071,7 +3119,7 @@
       "cache_key": "92d5dd93d9d561e661c8981374592f759c6d1b4486d7672eab76aa750483caf7",
       "estimated_input_tokens": 807,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.39,
@@ -3102,7 +3150,7 @@
       "cache_key": "ce5f6f970cd65ec27c5fbe760ff4129a3a7d8518ef12bd66e127880d1b996abe",
       "estimated_input_tokens": 800,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.41,
@@ -3128,8 +3176,24 @@
       "ementa": "Outorga Título de Cidadão Honorário de Cascavel ao Senhor Alexandre Mantovani Neto.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/434",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/434/dl_132.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 972,
+      "text_sha256": "e6d8f6afd06a3cc162706c1239ad73eae17335521555de028d62798ed282ad14",
+      "cache_key": "19fc831c70e81a47001587c20b78f430d908200833831db4c4ffcb9d41e39cc9",
+      "estimated_input_tokens": 663,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.41,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1106,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3143,8 +3207,24 @@
       "ementa": "Outorga o Título de Cidadão Honorário de Cascavel ao Sr. Eugenio Rozetti Filho.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/435",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/435/dl_131.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 936,
+      "text_sha256": "0f59b3d69d4b29aadec709937b6d436fc9eea27981e1be7a2b6959a14246c6ba",
+      "cache_key": "9ae26c42f73757287a9669817bf4cc69ad4067f2a5702fc3776b31ca1261841c",
+      "estimated_input_tokens": 654,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.36,
+        "ai_likelihood": 0.42,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1108,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3173,8 +3253,24 @@
       "ementa": "Outorga a medalha \"Osmar Xiquinho Zimmermann\" ao atleta Guilherme Lubke Lorenzini.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/437",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/437/dl_133.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1028,
+      "text_sha256": "acd7d101f10527fb435b2c8cf3cdb274c560f8d67984059f5dda214e81ce2631",
+      "cache_key": "91fc4f7d8b5243b641b812ea53dd5d1f10fade90ac7f35885b61abd0aefba938",
+      "estimated_input_tokens": 677,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 0.6,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1128,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3188,8 +3284,24 @@
       "ementa": "Outorga do Título de Cidadão Honorário do Município de Cascavel ao Senhor Atair Gomes da Silva.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/438",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/438/dl_134.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 947,
+      "text_sha256": "1ed8cf46683750b16a25e40775740dce2c3aa61b470d7642e6138458ad06af9b",
+      "cache_key": "f059d27aebe52ee43236a1326e5a7db0d05afa9bb331d4f89bfa791b37f2307d",
+      "estimated_input_tokens": 657,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1098,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3203,8 +3315,24 @@
       "ementa": "Outorga a medalha \"Osmar Xiquinho Zimmermann\" à atleta Jhennifer Paschoal França.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/439",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/439/dl_135.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1017,
+      "text_sha256": "240b441c5ed8bb89590ee7afbcfbd3599328579ec4957efcc4497e297c085399",
+      "cache_key": "3bac8bb4b1def0ab763b069c0a812d18d8f8b6310715575af4be42dca6e0b37c",
+      "estimated_input_tokens": 675,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.53,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1131,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3223,7 +3351,7 @@
       "cache_key": "bf29eb3c21c750108546b8e2f42fe78931f0dc6384b50fe7f3d6002be748b711",
       "estimated_input_tokens": 814,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.41,
@@ -3254,7 +3382,7 @@
       "cache_key": "4f878c9ea72644de0dfc896ee7cc3c484332661c242a43d7c4acc91dcf293a4e",
       "estimated_input_tokens": 794,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.41,
@@ -3285,7 +3413,7 @@
       "cache_key": "9c96504a8147a6ae30a955c466c4b6d2ba864719134e46422387f3c854ed690c",
       "estimated_input_tokens": 883,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.39,
@@ -3316,7 +3444,7 @@
       "cache_key": "5e3a2e6cb93fe88c6918752ab93adb18fc01fdb6f105cfc56eac2048c67887ac",
       "estimated_input_tokens": 809,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.36,
@@ -3347,7 +3475,7 @@
       "cache_key": "591a9dd0ae700ba010a24756b377e32b49b3695a22f088b784e12071593c647b",
       "estimated_input_tokens": 852,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.57,
@@ -3373,8 +3501,24 @@
       "ementa": "Outorga o Título de Cidadão Honorário de Cascavel ao Senhor Luiz Antônio Lopes.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/445",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/445/dl_141.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 954,
+      "text_sha256": "e37afb0fde4cbdd476f91d4bf8a549a9f5a6d8ac0fb343b0f0892993ddab343e",
+      "cache_key": "b11b72b0e8f1e007d2f03a6c37361198a5dea585978ed1197b600deb377c4c4b",
+      "estimated_input_tokens": 659,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1117,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3388,8 +3532,24 @@
       "ementa": "Outorga a Medalha de Honra ao Mérito na Segurança Pública \"Melissa de Almeida Araújo\" ao Senhor Jorge Aparecido Fritola.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/446",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/446/dl_142.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1094,
+      "text_sha256": "8f81164676a9d1453f224bc90032102e38d4f0d6d2fe6719eead0efd9390dba8",
+      "cache_key": "4e34db453d60ca378fcc93650bff26ae6af647b7fa67bf7468ca8c9658855fed",
+      "estimated_input_tokens": 694,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.43,
+        "ai_likelihood": 0.78,
+        "llm_prose_style": 0.32,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1143,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3418,8 +3578,24 @@
       "ementa": "Outorga o Título de Cidadão Honorário de Cascavel ao senhor Walter Zimermann.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/448",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/448/dl_143_2024_novo.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1033,
+      "text_sha256": "2f5d2a962dc4abffb1f408245d7d64a24d56f3395306ac744b629fed0a199f02",
+      "cache_key": "953869df06eab386a562401274e52836b22585c025a48b670beab9e96e818fa3",
+      "estimated_input_tokens": 679,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.4,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1135,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3433,8 +3609,24 @@
       "ementa": "Outorga o Título de Cidadão Honorário de Cascavel ao Sr. Genésio Pegoraro.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/449",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2024/449/dl_144.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 917,
+      "text_sha256": "0b96da56928da339608fab010995446acb3545caf8c779a3f9d1355064f79f7e",
+      "cache_key": "128c9fc1471500d663ea86bfd0a06149b53eacec093163764605d3e1b104c204",
+      "estimated_input_tokens": 650,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.36,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1102,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3453,7 +3645,7 @@
       "cache_key": "cb4156b9a8a808e6db0d55cccfc33ce66049d69606f3563486a76dd855402588",
       "estimated_input_tokens": 833,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.42,
@@ -3484,7 +3676,7 @@
       "cache_key": "a3001a35d8cc2ac049c37044be43f631e0b79064d77e3982a288b2cdcd7034f2",
       "estimated_input_tokens": 777,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.39,
@@ -3515,7 +3707,7 @@
       "cache_key": "54bc35ebff4273900c06860c2422034d8b87c61acd146421066115e7ba952539",
       "estimated_input_tokens": 727,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.44,
@@ -3546,7 +3738,7 @@
       "cache_key": "56d4577a6a2061e499a80fa1e6bbe6bc5f34db778e5ff0948728e36c89184bf6",
       "estimated_input_tokens": 762,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.39,
@@ -3577,7 +3769,7 @@
       "cache_key": "62f3da7f7b94a1b50c6938b34e26ed3c376e525c38f35da7e225ef9830344d87",
       "estimated_input_tokens": 735,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.38,
@@ -3608,7 +3800,7 @@
       "cache_key": "7402592a8c104cab4dc875b118b4c9c68f0ce2f525767cb8f6950e7fd9affc2c",
       "estimated_input_tokens": 937,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.82,
@@ -3639,7 +3831,7 @@
       "cache_key": "8bd63ee25334d67dc1d3a813bf6aef9d5c3c881f95dcb3afa730da5b23ba9edb",
       "estimated_input_tokens": 842,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.37,
@@ -3670,7 +3862,7 @@
       "cache_key": "82d19d3144efba629700c515978f07c867015909318b6a9bc09ae908c803606b",
       "estimated_input_tokens": 740,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.4,
@@ -3701,7 +3893,7 @@
       "cache_key": "f8e5c0f44dd09a10b939b1d24db5d239e567921aa4f712f63df7f5ed133a502e",
       "estimated_input_tokens": 825,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.76,
@@ -3732,7 +3924,7 @@
       "cache_key": "1c42ad472aafed71a011e6a398629597c61a84dc25bbe6a44587baa29b11e811",
       "estimated_input_tokens": 799,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.48,
@@ -3763,7 +3955,7 @@
       "cache_key": "0f60046e8f0045948822e3b9d57e0ecc797cb3e9b6e006cb6d5abe55e59950a4",
       "estimated_input_tokens": 965,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.51,
@@ -3794,7 +3986,7 @@
       "cache_key": "29c3199f21732a24abcee6812eae589e4ea1be83a83d53b8f4507e706e26bcf7",
       "estimated_input_tokens": 802,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.62,
@@ -3825,7 +4017,7 @@
       "cache_key": "6dd66b846d8bc7a1ccd2cd134ea836fb3b01647420de9080e5c6c60319e94cd0",
       "estimated_input_tokens": 2661,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.44,
@@ -3874,7 +4066,7 @@
       "cache_key": "1a3650f488b7cb4a0a9b29209c98e63665859fb7ab8b4fac3fead3e76feffa26",
       "estimated_input_tokens": 746,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.42,
@@ -3905,7 +4097,7 @@
       "cache_key": "326e64f969d54bbe672ce1806c8d52ac68e7523a37c7a21e0141a44724e58b21",
       "estimated_input_tokens": 816,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.4,
@@ -3936,7 +4128,7 @@
       "cache_key": "d87f1c21e2156ae282498f4631a5b037362d7487f75bacba86efe4681f3ca863",
       "estimated_input_tokens": 839,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.42,
@@ -3967,7 +4159,7 @@
       "cache_key": "6f3ac9115802a1321e74dce3e3ca1e0afdf56c4352b0f9168852e89b542a5ff7",
       "estimated_input_tokens": 1089,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.5,
@@ -4046,7 +4238,7 @@
       "cache_key": "9a283ef79e560d5ee98988e7e886608fa194696060146e792620c87deffbf3a2",
       "estimated_input_tokens": 842,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.37,
@@ -4077,7 +4269,7 @@
       "cache_key": "8b8a062fc53c452899088e98a0aa15a891ff4091988b200cb116e047b07df672",
       "estimated_input_tokens": 875,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.47,
@@ -4108,7 +4300,7 @@
       "cache_key": "a220337e86cb89797651c50afeb7545e19f1b2ba2cba8b292125f2578a1a4fa6",
       "estimated_input_tokens": 1131,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.94,
@@ -4139,7 +4331,7 @@
       "cache_key": "712ffba9d4be695b1dc85d45c59fa25e79f158e44508e49ea6dfa2fc05ef498c",
       "estimated_input_tokens": 875,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.42,
@@ -4170,7 +4362,7 @@
       "cache_key": "fcb2f24e91825a91c8d76662a219e3471ab85301cce6c66e4c79ce539ee785fc",
       "estimated_input_tokens": 810,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.41,
@@ -4201,7 +4393,7 @@
       "cache_key": "31331961affabb43d1a99338678a02f7c005607ab70c6537252c28fb01cec817",
       "estimated_input_tokens": 886,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.63,
@@ -4265,7 +4457,7 @@
       "cache_key": "fb9e9769a2c568a44981550dc4c031d0a3665b491e3e099f9557aa32f127343f",
       "estimated_input_tokens": 1408,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 1.47,
@@ -4296,7 +4488,7 @@
       "cache_key": "94d40e44d63736af38544b5127e53247b68085b107c8a3c2292f71b22c6258ac",
       "estimated_input_tokens": 849,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.43,
@@ -4327,7 +4519,7 @@
       "cache_key": "342fee8f79977fc3b07d6f722f5ef2ab67a2be8259b5393c9c522faf12cdb622",
       "estimated_input_tokens": 3981,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.41,
@@ -4358,7 +4550,7 @@
       "cache_key": "b247ced8eb62299f1bd30ff3b6c30a1854b973c9487704864400ae59c7791f9e",
       "estimated_input_tokens": 3276,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.45,
@@ -4389,7 +4581,7 @@
       "cache_key": "48fd5e0eb02c682d395fb7abb1e241421d8075c7ab31a857d2cd8433b8290458",
       "estimated_input_tokens": 3069,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.43,
@@ -4420,7 +4612,7 @@
       "cache_key": "7a75e21cfcb4f5502bc93e27260705381eb33e8f48cd72e094812358be6c5b8c",
       "estimated_input_tokens": 2892,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.57,
@@ -4451,7 +4643,7 @@
       "cache_key": "0e37d0cd6f375a146db0c0b92ad3d0c20ceaac153411c2dd8479df95048a4c32",
       "estimated_input_tokens": 724,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.44,
@@ -4482,7 +4674,7 @@
       "cache_key": "e78209e18548a069799dcbf6518d9e75e19d71d3ec32bedff1d69ce1b5fd856c",
       "estimated_input_tokens": 759,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.43,
@@ -4513,7 +4705,7 @@
       "cache_key": "8436e6d55e1f055b27b6472c02fce6f0df7f7d0bf528f89aef9dba623c4750d6",
       "estimated_input_tokens": 767,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.46,
@@ -4544,7 +4736,7 @@
       "cache_key": "72de1d9c483ec43814303e16405cfb2518073d316beffde8b4763c2ec563d7d2",
       "estimated_input_tokens": 733,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.44,
@@ -4575,7 +4767,7 @@
       "cache_key": "e63ace9e0d086dcbcccc66081e559c0c39c25eeb293241b109638217421a7302",
       "estimated_input_tokens": 794,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.51,
@@ -4606,7 +4798,7 @@
       "cache_key": "17c8dc780fb89aed008826515f73aa6ae98df4a40ce8160bca901323a509eac1",
       "estimated_input_tokens": 1098,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.17,
@@ -4637,7 +4829,7 @@
       "cache_key": "b39c2c963693ea39e5ff8c90378adbf5b48d89b401b565f6f6220df3517bbd63",
       "estimated_input_tokens": 737,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.43,
@@ -4668,7 +4860,7 @@
       "cache_key": "bf9da4cab9f0720d8b00944b4987ba2b636768e5eae645b73171183ff9b13854",
       "estimated_input_tokens": 787,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 0.59,
@@ -4699,7 +4891,7 @@
       "cache_key": "17e1fb4d97abbef95a4cccd0eaf01261dd09087321306b56adb92b87902b5588",
       "estimated_input_tokens": 781,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 0.54,
@@ -4730,7 +4922,7 @@
       "cache_key": "e56d7b29965de5a002658c1893a2236e6f52476494d77b7d1d243172a3b74841",
       "estimated_input_tokens": 882,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.51,
@@ -4761,7 +4953,7 @@
       "cache_key": "5f5017ef3be1f60fb868fa2b859ea866bb6b5f241f967b311ed25fe88bee0a7f",
       "estimated_input_tokens": 1215,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.25,
@@ -4810,7 +5002,7 @@
       "cache_key": "f8079815df5bf32ad09cb4991f5d1a15b227d9f7acff57e29e4470958c77f44e",
       "estimated_input_tokens": 4920,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.67,
         "ai_likelihood": 1.33,
@@ -4841,7 +5033,7 @@
       "cache_key": "a9981bd22f51f80e382d0c5f557fefdef82b325758f037f8848d79271a1cc4b3",
       "estimated_input_tokens": 741,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.42,
@@ -4872,7 +5064,7 @@
       "cache_key": "2ede1fdff0f27c1d72acc5401c9b4242972cd8ebd1e046aae3e30d1c29be1c45",
       "estimated_input_tokens": 768,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.44,
@@ -4903,7 +5095,7 @@
       "cache_key": "49b3a73560b9b524b5ccd2c2fde03baf324aedb38e996203409a21c04198f114",
       "estimated_input_tokens": 699,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.42,
@@ -4934,7 +5126,7 @@
       "cache_key": "3358090660354ef2ecae26a3d0bb75ce08c1ae80b6beecbd5a8106b6320e1e09",
       "estimated_input_tokens": 782,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.42,
@@ -4965,7 +5157,7 @@
       "cache_key": "56ef50bd13b93f0cea954360475a4e274108ae74bba050caf168adcc45642f2d",
       "estimated_input_tokens": 816,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 0.61,
@@ -4996,7 +5188,7 @@
       "cache_key": "783c6f6c22ba1a15951253e8e9ca3385f092414029638b69d359f6f1ebee4791",
       "estimated_input_tokens": 1101,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 0.62,
@@ -5027,7 +5219,7 @@
       "cache_key": "db68994af11f8edda9eb98d8eb0406683e044cd8097b69cf6252a6f499ceeb8a",
       "estimated_input_tokens": 800,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 0.5,
@@ -5058,7 +5250,7 @@
       "cache_key": "a414f2e9b25bb6731ddf62b6f3b77ef63c7967a3bb8670c0d322e25143e579c3",
       "estimated_input_tokens": 736,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.48,
@@ -5089,7 +5281,7 @@
       "cache_key": "feb7f3eb0acfacc404f6d814997668c0572833a99a6b230a4ffc999afc8b091b",
       "estimated_input_tokens": 760,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.52,
@@ -5120,7 +5312,7 @@
       "cache_key": "4ebb0c932f2fa6162e971a2978fc6ba51c2605d1a2525df61501e1ce5501af43",
       "estimated_input_tokens": 718,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.44,
@@ -5151,7 +5343,7 @@
       "cache_key": "0363cb81669acc32240a26f6849e76c352b6a29353632464ab130d915e8d7120",
       "estimated_input_tokens": 762,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 0.49,
@@ -5182,7 +5374,7 @@
       "cache_key": "e37600e96977db5d9c364aac4b9d2479469a86209491803faa139fb3ba4ab763",
       "estimated_input_tokens": 753,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.46,
@@ -5213,7 +5405,7 @@
       "cache_key": "eacf7511e0c3e48b0953978ab305b3ef992ea5bd5b0bb833e52522b79701b859",
       "estimated_input_tokens": 777,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.6,
         "ai_likelihood": 0.5,
@@ -5244,7 +5436,7 @@
       "cache_key": "85b850ce37882670d851204c9cef9ffbcba9c0b4991a3ec80e2734c7476e9f22",
       "estimated_input_tokens": 789,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.4,
@@ -5270,8 +5462,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a  desafetar  bens  imóveis  de  sua propriedade e a realizar permuta com imóveis de propriedade da empresa E. M.  Krum  Construtora  Ltda.,  e  dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/518",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/518/plo_7914_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3409,
+      "text_sha256": "9501c0dca85ac911821041adc69b51bd30ac4fbb0b0c295a4f451ec4293ccb6d",
+      "cache_key": "0ce81fc17085241e450c76506749c33e267d3274516b664e04a4f48707cee43a",
+      "estimated_input_tokens": 1273,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.47,
+        "ai_likelihood": 1.25,
+        "llm_prose_style": 0.38,
+        "federal_or_model_template": 0.68,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1941,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5285,8 +5493,24 @@
       "ementa": "Altera a Lei Municipal nº 5.598, de 15 de setembro de 2010, que dispõe sobre a regulamentação dos concursos públicos para provimento de cargos públicos, empregos públicos e funções públicas temporárias no âmbito da administração direta do Município de Cascavel/PR, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/519",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/519/lo_7906_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2327,
+      "text_sha256": "ec1cd321fa3d15aaadf382e0d33610a02bd661928d6d7da0dde7af742f87e73b",
+      "cache_key": "fe7a747cfed93910f4b84e5ff79aae48a725be2418ee049892c040f5a0859b2b",
+      "estimated_input_tokens": 1002,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.65,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.47,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1523,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5300,8 +5524,24 @@
       "ementa": "Altera dispositivos na Lei Municipal nº 7.859, de 18 de dezembro de 2025, que cria o Programa Municipal de Habitação \"PRAMORAR\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/520",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/520/lo_7887_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1010,
+      "text_sha256": "a5264266b4954b14c56e411adc9c80b3ee7187432769e5caab2b6f711d6b6a0f",
+      "cache_key": "8e89d849529b9db82c5108c8ea0b4b4f9eb177bdc29e1fec57abf7c68245794f",
+      "estimated_input_tokens": 673,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.6,
+        "ai_likelihood": 1.11,
+        "llm_prose_style": 0.14,
+        "federal_or_model_template": 0.69,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1162,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5315,8 +5555,24 @@
       "ementa": "Autoriza  o  Poder  Executivo  a contratar  operação  de  crédito com a Caixa Econômica Federal, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/521",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/521/lo_7888_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3342,
+      "text_sha256": "07c7559868f21fcb2cdb2ae318dafc34457aa1c2f8e8549d4b6276313aeedcbe",
+      "cache_key": "be27105cbb18daf1a46065918260a59b43058f120741d14ac395c987ae866e30",
+      "estimated_input_tokens": 1256,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.37,
+        "ai_likelihood": 0.66,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.9,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1827,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5330,8 +5586,24 @@
       "ementa": "Institui a Política Municipal de Prevenção e Resposta a Situações de Violência no Ambiente Escolar, no âmbito do Município de Cascavel, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/522",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/522/lo_7901_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3054,
+      "text_sha256": "8c2970d4a72eacefb3ac449f382fbd9ba684cbfc2d202a075c4561a1da7f550b",
+      "cache_key": "06b0b9c72a5602c918383494154e7dfa9dfd14eb3a5446fa26545fd94c105b96",
+      "estimated_input_tokens": 1184,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.51,
+        "ai_likelihood": 1.83,
+        "llm_prose_style": 0.48,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.91
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1661,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5345,8 +5617,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia Municipal de Mobilização e Combate ao Assédio Moral e Sexual no Serviço Público\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/523",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/523/lo_7917_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2966,
+      "text_sha256": "8185813a05bd2f90b181c9179836704b31761fab60e824a4d31a2cb978c140bf",
+      "cache_key": "cacc375091e643a59cb20527a4fe8f7bb609ea0cd069fb159adc9cf1125a42fb",
+      "estimated_input_tokens": 1162,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.47,
+        "ai_likelihood": 1.68,
+        "llm_prose_style": 0.4,
+        "federal_or_model_template": 0.63,
+        "ocr_artifacts": 0.9
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1644,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5360,8 +5648,24 @@
       "ementa": "SÚMULA: ALTERA AS LEIS MUNICIPAIS Nº. 7.820 DE 03 DE OUTUBRO DE 2025 - PLANO PLURIANUAL PARA O PERÍODO DE 2026 A 2029, 7.840 DE 24 DE NOVEMBRO DE 2025 - DIRETRIZES ORÇAMENTÁRIAS PARA 2026 E 7.865 DE 22 DE DEZEMBRO DE 2025- LEI ORÇAMENTÁRIA ANUAL PARA 2026.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/524",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/524/lo_7895_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3713,
+      "text_sha256": "7509490a57d29b5937a3fedb9c02bcc900f5e8b7f8f398bca6aaa974920c830c",
+      "cache_key": "d6409cbab7f1950e5f3fd5e24192d9f031a8a63ff64b8ad03d602d95b92e69d4",
+      "estimated_input_tokens": 1349,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.65,
+        "ai_likelihood": 0.94,
+        "llm_prose_style": 0.19,
+        "federal_or_model_template": 0.86,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2269,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5375,8 +5679,24 @@
       "ementa": "Dispõe  sobre  a  contratação  de  serviços terceirizados  de  limpeza,  asseio,  conservação \r\npredial e copa e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/525",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/525/lo_7918_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1806,
+      "text_sha256": "3ed97f3ceb3d42b851517348344bd28feebfb065ece6de51c750760d9d4a06b4",
+      "cache_key": "128c2c2e89861e61108701e3035a5439e0ffea2d1e4a0decb3fca0eaab01d44d",
+      "estimated_input_tokens": 872,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.5,
+        "ai_likelihood": 1.3,
+        "llm_prose_style": 0.28,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1348,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5390,8 +5710,24 @@
       "ementa": "Declara de Utilidade Pública o Automóvel Clube de Cascavel.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/526",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/526/lo_7912_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1360,
+      "text_sha256": "fb2296ffa41c12bdae6f9f9c335ba99893a787d3ee32c7903f2af317f09d3ae3",
+      "cache_key": "a1020cd3fa973415e9703629e98decff6138a5e985eeb93ae2db2e22f676a540",
+      "estimated_input_tokens": 760,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.36,
+        "ai_likelihood": 0.82,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.69,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1244,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5405,8 +5741,24 @@
       "ementa": "Altera dispositivo da Lei Municipal nº 6.445, de 29 de dezembro de 2014, que dispõe sobre a \r\nreestruturação e gestão do Plano de  Cargos,  Carreiras,  Remuneração  e Valorização   dos   \r\nProfissionais   do Magistério da Rede Pública Municipal de Ensino, no que se refere à ampliação do número de vagas do cargo de Professor.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/527",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/527/lo_7905_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1178,
+      "text_sha256": "f87888566abcee2e5922f589b43b8587684166b8ed97456649dbaaa256c3d736",
+      "cache_key": "1fbd72396666400b48c03541a41fed65c6e0466d354795151bae0123f69d3bb0",
+      "estimated_input_tokens": 715,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.5,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1209,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5420,8 +5772,24 @@
       "ementa": "Altera    dispositivos    da    Lei Complementar  n.º  1,  de  28  de dezembro  de 2001, que  \r\ninstituiu  o Sistema  Tributário  no Município  de Cascavel, relativos ao Imposto sobre a \r\nTransmissão de Bens Imóveis - ITBI.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/528",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/528/lc_139_2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4899,
+      "text_sha256": "f23a6bea79ab7d5e346cd9688ac578abf92ad79d5562535575f7a37c87407f8a",
+      "cache_key": "dca87e0dc75e477cb7b496157c85bd8d13e2cc5773c4665d1764c153364ac812",
+      "estimated_input_tokens": 1645,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.46,
+        "ai_likelihood": 1.32,
+        "llm_prose_style": 0.24,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2378,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5435,8 +5803,24 @@
       "ementa": "Dispõe sobre a instituição do Programa Craque Solidário no Município de Cascavel.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/529",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/529/lei_no_7894-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3868,
+      "text_sha256": "0c1791803581785332bec6ed7c3583f9442c77b625e1686fa32131910bb3bc0b",
+      "cache_key": "d5cbf7b73836133a48f407b56091e8c1c50604e78126ad0c4f6cdd59d7162f81",
+      "estimated_input_tokens": 1387,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.53,
+        "ai_likelihood": 1.75,
+        "llm_prose_style": 0.39,
+        "federal_or_model_template": 0.6,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1897,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5450,8 +5834,24 @@
       "ementa": "Institui o Programa \"Leitura  em Movimento\" no município de Cascavel, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/530",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/530/lei_no_7893-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5675,
+      "text_sha256": "2a541f9bfe6d32e0c709673230a38ecefcc56b45b0921da0d9a071f3f180d7c1",
+      "cache_key": "d4cfc5bc43ab7b65ea55afe443f2bc3a028f873730eef899e619767a4a1cd7d9",
+      "estimated_input_tokens": 1839,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.66,
+        "ai_likelihood": 2.75,
+        "llm_prose_style": 0.88,
+        "federal_or_model_template": 0.66,
+        "ocr_artifacts": 0.9
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2321,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5465,8 +5865,24 @@
       "ementa": "Denomina de \"Sebastião Rodrigues Fernandes\" um próprio público do Município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/531",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/531/lei_no_7891-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 669,
+      "text_sha256": "902d90f2b17d36f752686a4c59bff9f50aba637d5675717075cc4cc8866afeb8",
+      "cache_key": "7ca01112dd8813ce58aab865b8a8a62f5561a8fd7b612a2f003316c74f7d41bb",
+      "estimated_input_tokens": 588,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.23,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.03,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.77
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 997,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5480,8 +5896,24 @@
       "ementa": "Denomina com o nome \"Manoel João Severino\" um próprio público do município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/532",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/532/lei_no_7890-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 802,
+      "text_sha256": "d0089e480e9550aef31566d5a8b6005d3dd85fad176e2891c7b50296996e1b79",
+      "cache_key": "2df3bc1fea73ec947bc15e619fa8d9fa5af4a8312f45f745d65d1da98c0edf36",
+      "estimated_input_tokens": 621,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.53,
+        "ai_likelihood": 0.62,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.88,
+        "ocr_artifacts": 0.84
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1049,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5500,7 +5932,7 @@
       "cache_key": "f90860c6dfe6bc7c4793ef8c61f86ab93606697de4a8b6a04c2346b339dbc80d",
       "estimated_input_tokens": 925,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.09,
         "ai_likelihood": 1.39,
@@ -5526,8 +5958,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel  o  \"Mês da Indústria\" e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/534",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/534/lei_no_7889-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2596,
+      "text_sha256": "b68e86485442754993da8b2b303e34a0b626c09693c9359ab5a26c070cad3a48",
+      "cache_key": "70c1c5c155118ff1660ce8140cadf419ba063b523ddc0f7cd0da982fe4b1fb9b",
+      "estimated_input_tokens": 1069,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.52,
+        "ai_likelihood": 2.22,
+        "llm_prose_style": 0.7,
+        "federal_or_model_template": 0.56,
+        "ocr_artifacts": 0.86
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1560,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5541,8 +5989,24 @@
       "ementa": "Denomina  com o  nome \"Letícia  de  Mello Brondani\" um próprio público do município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/535",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/535/lei_no_7886-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 815,
+      "text_sha256": "c0119068d4256e4ae9d85512652ce9d1963aa8cf34a24b29b85e2259185b72b8",
+      "cache_key": "f1e260d747f163de1195243ce990df72d09821969d1b27e804064cfa776955d9",
+      "estimated_input_tokens": 624,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.41,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1076,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5556,8 +6020,24 @@
       "ementa": "Institui no Calendário Oficial do Município de Cascavel a Etapa de Cascavel do Campeonato \r\nParanaense de Poker.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/536",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/536/lei_no_7885-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1135,
+      "text_sha256": "971f61f40d45c105f6dc4eddc7a1d24eef91b85c76c49ebabf5c8c4d10cbbf4b",
+      "cache_key": "ba4821b95af16a71e3141cd12840b5f0f7a9a79349512b19d3406b28dec589c5",
+      "estimated_input_tokens": 704,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.37,
+        "ai_likelihood": 0.71,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.66,
+        "ocr_artifacts": 0.88
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1159,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5571,8 +6051,24 @@
       "ementa": "Dispõe sobre a criação do programa \"Professor Seguro\" no âmbito do Município de Cascavel na forma que especifica e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/537",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/537/lei_no_7884-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2961,
+      "text_sha256": "1d31bcc82f427fc73814b26ee037b389e25db4bf09d270d58c25752e6a08205d",
+      "cache_key": "5506e5c84384e9155d1cd2f94d227932ab357e4ce36629861e270817d16b4a5f",
+      "estimated_input_tokens": 1161,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.55,
+        "ai_likelihood": 2.02,
+        "llm_prose_style": 0.54,
+        "federal_or_model_template": 0.74,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1611,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5586,8 +6082,24 @@
       "ementa": "Concede o benefício da meia-entrada em eventos culturais, artísticos, esportivos, cinematográficos e de lazer aos doadores de órgãos, na forma que especifica e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/538",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/538/lei_no_7883-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2082,
+      "text_sha256": "912fee7ec2f7e0ea04f368d20697edd58b7b32ca07d3c500d16feb9502727e14",
+      "cache_key": "8a8805e103eb63f7eff9e599dbe45903df6e27a149b14b19295976bfcf8d19ed",
+      "estimated_input_tokens": 941,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.85,
+        "llm_prose_style": 0.2,
+        "federal_or_model_template": 0.56,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1450,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5601,8 +6113,24 @@
       "ementa": "Institui, no Calendário Oficial de Eventos do Município de Cascavel,  o  \"Dia  Municipal  de \r\nCombate  ao Alcoolismo\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/539",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/539/lei_no_7882-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2820,
+      "text_sha256": "731f9bc281295be5612c827ef1b7a14018542e1564a52dbf294441013586a7a5",
+      "cache_key": "eb03dca6a5909e641154cb89c391f70c34f7dd276e5549620c948c021f70505d",
+      "estimated_input_tokens": 1125,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.62,
+        "ai_likelihood": 2.54,
+        "llm_prose_style": 0.81,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1650,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5621,7 +6149,7 @@
       "cache_key": "4174970ce1cb749bf75ffadc3cdba00ae75f5dacf4a5cea73e60f08200a3beee",
       "estimated_input_tokens": 3518,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.11,
@@ -5652,7 +6180,7 @@
       "cache_key": "053f5da9f7d014368f0a967b040f3240e4e3eea9e003fc5b4ac528c8ebf89433",
       "estimated_input_tokens": 3760,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.56,
@@ -5683,7 +6211,7 @@
       "cache_key": "465cb66066a4833eb8766c262bf02523336ad31538ba1d27e795ac0e88a2e695",
       "estimated_input_tokens": 744,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 0.41,
@@ -5714,7 +6242,7 @@
       "cache_key": "fcf85c0a4a13c227791e9274452a17e2f1839961431b46cf09f9c93683293887",
       "estimated_input_tokens": 770,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 0.51,
@@ -5745,7 +6273,7 @@
       "cache_key": "458be625af9fb1fd5908d6badec228f9d3f99b795833f92ad6f687de663c7f3e",
       "estimated_input_tokens": 851,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.59,
         "ai_likelihood": 0.71,
@@ -5771,8 +6299,24 @@
       "ementa": "Denomina de \"Marieta Salete Allegrini\" um  próprio  público  na  forma  que especifica.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/546",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/546/lei_no_7928-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 756,
+      "text_sha256": "b40a562087dd8f2f028b5d1f53af23dd898e0c6e026650757ec6c3ad3abd69f8",
+      "cache_key": "8cf448779742cfdce4972bde0270807273021d09b25ccfe6d37768e0427f9192",
+      "estimated_input_tokens": 609,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.44,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1056,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5786,8 +6330,24 @@
       "ementa": "Reconhece a Feira do Teatro de Cascavel como  Patrimônio  Cultural Imaterial  do\r\nMunicípio.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/547",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/547/lei_no_7927-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 795,
+      "text_sha256": "9015dc020e5e904054c2fa49034ac0f835dc5fb5dd60a4cab21a8e7589f16428",
+      "cache_key": "0a8f62c95d5e62f89693e63cf15f9d4345bc689a2b1a1b17d03c125ade9b2c7c",
+      "estimated_input_tokens": 619,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1056,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5801,8 +6361,24 @@
       "ementa": "Institui, no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia Municipal das Mães Atípicas\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/548",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/548/lei_no_7926-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2143,
+      "text_sha256": "d5293fbb87df22cef77311f7ad6145c1ff2aea220e7d0ab3bf9eb7dd34befafc",
+      "cache_key": "80aa4a5455d816d4a4cea447a42ff22f6d2d2c14b3dd936475ad1d74b0d4a150",
+      "estimated_input_tokens": 956,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.53,
+        "ai_likelihood": 1.85,
+        "llm_prose_style": 0.56,
+        "federal_or_model_template": 0.63,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1494,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5816,8 +6392,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia Municipal para\r\nAção Climática\"",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/549",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/549/lei_no_7925-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3505,
+      "text_sha256": "eb9b20d7f01453cfa5890726298c3947c868a1716ae95384d2c983452bca9981",
+      "cache_key": "274252186b76680513910872ff901b7776816f2720725ce1fbb6582a9a5264ea",
+      "estimated_input_tokens": 1297,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.58,
+        "ai_likelihood": 2.49,
+        "llm_prose_style": 0.64,
+        "federal_or_model_template": 0.49,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1815,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5831,8 +6423,11 @@
       "ementa": "SÚMULA: ALTERA AS LEIS MUNICIPAIS Nº. 7.820 DE 03 DE OUTUBRO DE 2025 - PLANO PLURIANUAL PARA O PERIODO DE 2026 A 2029, 7.840 DE 24 DE NOVEMBRO    DE    2025       DIRETRIZES ORÇAMENTÁRIAS PARA 2026 E 7.865 DE 22 DE DEZEMBRO DE 2025 LEI ORÇAMENTÁRIA ANUAL PARA 2026.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/550",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/550/lei_no_7924-2026.pdf",
+      "text_chars": 52449,
+      "text_sha256": "9750d0cf538fbeedf345708f9fc0c7471a069428553a831b5330eeeef0ad7999",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5846,8 +6441,24 @@
       "ementa": "Altera dispositivo da Lei Municipal nº 2.215, de 27 de junho de 1991, que dispõe  sobre  o  Regime  Jurídico Único  dos  Servidores  Públicos Municipais da Administração Direta e Indireta e Câmara  Municipal  de Cascavel, no que se refere ao efetivo exercício  para  fins  de  estágio probatório.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/551",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/551/lei_no_7923-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1000,
+      "text_sha256": "76b033fb769f01938a6b50d2bcafbd08bb70b930b761038b13b25d2e95348cd8",
+      "cache_key": "3e1f3b336e013f7b0091139289aee4bf06887c67228c9aae26045fd306b0370f",
+      "estimated_input_tokens": 670,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.62,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1137,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5861,8 +6472,24 @@
       "ementa": "Dispõe sobre a proibição de sinais sonoros estridentes em todas as instituições de ensino públicas e privadas localizadas no Município de Cascavel e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/552",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/552/lei_no_7922-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3519,
+      "text_sha256": "be6d3b5405a24035ff165e30a43d84f5f57b5206a0b509557033cbc80a6673d4",
+      "cache_key": "01ea301e0939149865fbc293f0f01352fb13ab48c2bf2914b49ebdf118fdb788",
+      "estimated_input_tokens": 1300,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.65,
+        "ai_likelihood": 2.41,
+        "llm_prose_style": 0.72,
+        "federal_or_model_template": 0.49,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1843,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5876,8 +6503,24 @@
       "ementa": "Declara de utilidade pública a Instituto Craque da Bola.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/553",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/553/lei_no_7921-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1125,
+      "text_sha256": "ae5c6e7a956922837f0a3128b79db79412bc3ee3dc39390af4c2d435d432c0a5",
+      "cache_key": "04dafe86b996347be03e30277d7cd96a83c185a2cd4b6d4c93dc37c17638a0d8",
+      "estimated_input_tokens": 702,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.72,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1161,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5891,8 +6534,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel a \"Semana Municipal de \r\nConscientização sobre a Carga Tributária\" e dá outras providencias.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/554",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/554/lei_no_7920-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3641,
+      "text_sha256": "8f50ced6b64e507775addaeca5fb1c679b1e1e4be715b20b8c21eb08309c0413",
+      "cache_key": "cd2e89b50a5f4b7cb07846d8c5ef13ea24ab05f4a3cccefe839d47a518ec8dd9",
+      "estimated_input_tokens": 1331,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.51,
+        "ai_likelihood": 1.98,
+        "llm_prose_style": 0.61,
+        "federal_or_model_template": 0.63,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1857,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5906,8 +6565,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município  de  Cascavel a \"Semana Municipal  do  Seguro\"  e  dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/555",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/555/lei_no_7916-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2534,
+      "text_sha256": "06ee25d810581844337978242e63ef239cc80037fd254aa1c11bdc36c195228f",
+      "cache_key": "b1e18097be1d84c2db59311b805c5e924ba959fcff59a6d6161e318896243242",
+      "estimated_input_tokens": 1054,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.42,
+        "ai_likelihood": 2.14,
+        "llm_prose_style": 0.72,
+        "federal_or_model_template": 0.55,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1509,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5921,8 +6596,24 @@
       "ementa": "Dispõe sobre a instituição do Programa Municipal de Letramento Digital nas escolas da rede pública de ensino.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/556",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/556/lei_no_7915-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2516,
+      "text_sha256": "2182075db79a5c6b01cbe3c1410609b5c2ececad0521c74327a3f9cd51c58a04",
+      "cache_key": "ffcb0b1d7dc3ded201bdd602dffa83df91cd6ce3e4757a5eac1167bbfdf80807",
+      "estimated_input_tokens": 1049,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.5,
+        "ai_likelihood": 2.04,
+        "llm_prose_style": 0.65,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1470,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5936,8 +6627,24 @@
       "ementa": "Dispõe sobre a Política Municipal de Atendimento às Vítimas de Acidentes de Trânsito e seus \r\nFamiliares e dá outras providencias.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/557",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/557/lei_no_7913-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3335,
+      "text_sha256": "8f5e21c1617a2500f303c876b9c99fb62b71964fdf12a57fa6f39d76a9bf3dac",
+      "cache_key": "9d435cced8ff6ab77e740bde23736ad6505eb234783b19c2d4024c7b636d6c3a",
+      "estimated_input_tokens": 1254,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.51,
+        "ai_likelihood": 2.1,
+        "llm_prose_style": 0.63,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1746,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5951,8 +6658,24 @@
       "ementa": "Altera dispositivo da Lei Municipal nº 3.091 de 08 de agosto de 2000 que dispõe sobre a institucionalização da Festa de São Joao no calendário oficial de eventos do Município  de Cascavel, e  dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/558",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/558/lei_no_7911-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1171,
+      "text_sha256": "fa195b2a0eccc9782b4ec398f9bb8d9e20478d241d57b4536e1cd0b34fc2a424",
+      "cache_key": "02caec45a59ff57cba54ffae2cf72eb2f1c673f6d64a36d2be81a1c1c1c90531",
+      "estimated_input_tokens": 713,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.44,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.62,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1183,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5966,8 +6689,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel o \"Maio Laranja\", mês dedicado à conscientização e combate ao abuso e à exploração sexual de crianças e adolescentes e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/559",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/559/lei_no_7910-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4158,
+      "text_sha256": "02b5efb7dda66623c9bad7b526bb184780098aee2fe7c34b1e367b36ac219704",
+      "cache_key": "8f6df0bc24af569e51eee9965b1f7d396d3976bc4b17af0a22872967b477af8e",
+      "estimated_input_tokens": 1460,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.63,
+        "ai_likelihood": 1.81,
+        "llm_prose_style": 0.59,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1988,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5981,8 +6720,24 @@
       "ementa": "Institui o \"Programa Adote um Abrigo de Ponto de Ônibus\", e dá outras providencias.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/560",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/560/lei_no_7909-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4709,
+      "text_sha256": "1a9994ba19b60121ad0caf4a02cac123c79eafc8af1291b3e65583c1506172d8",
+      "cache_key": "aeaf8dc9d4db645e98f55e73af3625b71d3d37c60b2b80900e3d0a7f251ff2ee",
+      "estimated_input_tokens": 1598,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.46,
+        "ai_likelihood": 1.04,
+        "llm_prose_style": 0.28,
+        "federal_or_model_template": 0.52,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2188,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5996,8 +6751,24 @@
       "ementa": "Institui  a  Política  Municipal  de  Proteção Integral às Pessoas com Doença Celíaca e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/561",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/561/lei_no_7908-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 12417,
+      "text_sha256": "8deec3edf07af8d1c5b05105e6e3449c29c2d33fba5b39236ed4c3d5f4798835",
+      "cache_key": "a55493d0008eb1375fcb782816014e90d265f9dff93a6d68b87b16dcc92b676a",
+      "estimated_input_tokens": 3525,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.57,
+        "ai_likelihood": 1.75,
+        "llm_prose_style": 0.47,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 4391,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6011,8 +6782,24 @@
       "ementa": "Institui, no Calendário Oficial de Eventos do  Município  de  Cascavel,  o  \"Dia Municipal de \r\nConscientização pela Defesa da Propriedade  Privada\", e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/562",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/562/lei_no_7907-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3003,
+      "text_sha256": "ee2b38cc4cd7a97e95f4ffd7bf2c137d26b3dafb75b0a52e3f6c195debc93680",
+      "cache_key": "789746702e742e0cc41419ff218dcc8a75d3a47ea2259fd62ae7069b745b6ed6",
+      "estimated_input_tokens": 1171,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.52,
+        "ai_likelihood": 1.85,
+        "llm_prose_style": 0.58,
+        "federal_or_model_template": 0.5,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1693,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6026,8 +6813,24 @@
       "ementa": "Denomina de \"Silvana Ferreira Messias\" um próprio público do Município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/563",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/563/lei_no_7904-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 585,
+      "text_sha256": "4e84553c4d98f894acc925947e49ff49ac5ae8804d763441b6f038d776e17d0b",
+      "cache_key": "6a9f34db190566b9d7388ed81eb7a7f564ff3eef6fcab05b726e4ed95c0e3034",
+      "estimated_input_tokens": 567,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.48,
+        "llm_prose_style": 0.03,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.88
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 994,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6041,8 +6844,24 @@
       "ementa": "Altera a Lei Municipal nº 7.401, de 23 de agosto de 2022, que institui o Programa de Separação de Resíduos nas Instituições de Ensino de Cascavel, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/564",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/564/lei_no_7903-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2445,
+      "text_sha256": "d2c8cc6d086a3b23c7a5ae34548dcd490288e911e9480c5b977999f8ce721e49",
+      "cache_key": "dff202969b7981f073f4143c3e5a8363d7d5def9c136fd83ee317f8b36d1ad4b",
+      "estimated_input_tokens": 1032,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.43,
+        "ai_likelihood": 1.28,
+        "llm_prose_style": 0.53,
+        "federal_or_model_template": 0.49,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1568,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6056,8 +6875,24 @@
       "ementa": "Institui, no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia das Comunidades \r\nTerapêuticas\" e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/565",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/565/lei_no_7902-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1609,
+      "text_sha256": "34ac5d6b2c0fa96578535e6c07f6b5856317b4823a55d2347134d2f6dace6da7",
+      "cache_key": "806eca5b9c3ed6c4e18d6b03eafc74cd93d240e2ded8b2ff43d44f51e5e11bf2",
+      "estimated_input_tokens": 823,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.54,
+        "ai_likelihood": 1.34,
+        "llm_prose_style": 0.4,
+        "federal_or_model_template": 0.63,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1297,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6071,8 +6906,24 @@
       "ementa": "Institui  no  Calendário  Oficial  de  Eventos  do Município  de  Cascavel,  o  dia  Municipal  de \r\nConscientização  sobre  a  Miastenia,  e  da  outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/566",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/566/lei_no_7900-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1298,
+      "text_sha256": "cc4f238924f3e28bf566bb18e327b055e2e034364fd3582e037ca3742d1024d8",
+      "cache_key": "8b90561007039b90d5cdc8e4ee1d9d2cfa8a29d0041fb3452596812c806d2d77",
+      "estimated_input_tokens": 745,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.47,
+        "ai_likelihood": 1.18,
+        "llm_prose_style": 0.27,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1190,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6086,8 +6937,24 @@
       "ementa": "Institui  o  Programa  Municipal  de Enfrentamento às Mudanças Climáticas e Resiliência Urbana no âmbito do Município de Cascavel, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/567",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/567/lei_no_7899-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3206,
+      "text_sha256": "937952158b1af8140fba2825128f0505cc12febbbe2e1d1fcaf077446fb3a8cb",
+      "cache_key": "edcc458e1fe2c30c5aa96cc181e62388bd388d26c02c8c0273fe872e83306394",
+      "estimated_input_tokens": 1222,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.44,
+        "ai_likelihood": 2.03,
+        "llm_prose_style": 0.61,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1744,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6101,8 +6968,24 @@
       "ementa": "Denomina de \"Walfrido Meister\" logradouro na  forma  que  especifica  e  dá  outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/568",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/568/lei_no_7898-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 614,
+      "text_sha256": "f546a6e37afd42ccde4e0008eb633a55a475b7f99a17f4b41c3a243f2f8d838a",
+      "cache_key": "68657d6c8c2cce6668afb4c2907495e5bf2a0fcbc79d8c857920bbc215e193d3",
+      "estimated_input_tokens": 574,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.51,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.88
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 986,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6116,8 +6999,24 @@
       "ementa": "Declara  de  utilidade  pública  a  Associação Beneficente Unidas para o Bem - ABUB.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/569",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/569/lei_no_7897-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1142,
+      "text_sha256": "e5aaed83853c94a787cb4271e85a2af19c3187fefe50b43da5f85cd324b7768a",
+      "cache_key": "eaf33286d5fd959c88d5f01e25e151deff622d415760310619af0eb66208976b",
+      "estimated_input_tokens": 706,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 1.08,
+        "llm_prose_style": 0.37,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1158,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6131,8 +7030,24 @@
       "ementa": "Denomina com o nome de ''Antônio Pedro Vanin\", um próprio público do município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/570",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/570/lei_no_7896-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 760,
+      "text_sha256": "254311e7cd523bccca1786cf16c06fb0dc72313232f3d3310424ade0f9725d79",
+      "cache_key": "edc7934af8bb5711d632a43fe9ae517b3c7d858f26aef0a651227862055be5b3",
+      "estimated_input_tokens": 610,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.88,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1060,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6151,7 +7066,7 @@
       "cache_key": "299921168bf6e25ffa8bf63a51dd4dd5b77eac09cab67fe27d4ad6e55161e3d6",
       "estimated_input_tokens": 699,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 0.5,
@@ -6182,7 +7097,7 @@
       "cache_key": "32a27c750ed6402ca21899953db23465a8a5ccb4f5d0a5b48097a3be1c7e6609",
       "estimated_input_tokens": 754,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 0.44,
@@ -6213,7 +7128,7 @@
       "cache_key": "20d1db6662950ceabf359dbb9a8d9160d0466737b2dd70ddb86a48bfdf2facd6",
       "estimated_input_tokens": 822,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.47,
@@ -6239,8 +7154,24 @@
       "ementa": "Dispõe  sobre  a  vedação  ao  acorrentamento, amarração e confinamento inadequado de cães e gatos, estabelece parâmetros mínimos de bem­ estar animal, sanções administrativas acarretadas e outras providencias, no âmbito do Município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/574",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/574/lei_no_7929-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3974,
+      "text_sha256": "7e91fd67e861913cf41804e63d2990b7063e9af6e6dbe6d4f9112fda90c0eb0e",
+      "cache_key": "6db0bd5831f9625970d3b2bfc78c0956ec06ce8f3cf4174aee1f37f80b33ddcd",
+      "estimated_input_tokens": 1414,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.63,
+        "ai_likelihood": 2.05,
+        "llm_prose_style": 0.6,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2036,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6254,8 +7185,24 @@
       "ementa": "Denomina  com  o  nome \"Yasmin  Aparecida Campos de Amorim\" um próprio público do município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/575",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/575/lei_no_7930-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 854,
+      "text_sha256": "aa2aaedb7a2a824aa97701c7c899b4fac8d3d8e194635cfbea7b8982e422754a",
+      "cache_key": "6251a2d96131532777350a15665e85df0834c9eff08a11d6b50790f3df4234a1",
+      "estimated_input_tokens": 634,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.5,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1084,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6269,8 +7216,24 @@
       "ementa": "Denomina com o nome \"Professora Genoveva Boiarski  da  Silva\"  um  próprio  público  do município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/576",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/576/lei_no_7931-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 867,
+      "text_sha256": "f12af2e28a61a66734d646d454380799c1db3fa5931e4cdea0c05b53c9770a08",
+      "cache_key": "e8f5b32177f2e3dfb3a9eb10523fd90f86d3793e8eead12764c3ed469db78466",
+      "estimated_input_tokens": 637,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.28,
+        "ai_likelihood": 0.51,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1103,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6284,8 +7247,24 @@
       "ementa": "Dispõe sobre a proibição de praticas abusivas e de usurpação de logradouros públicos do município de Cascavel por guardadores de veículos automotores e estabelece sanções administrativas.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/577",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/577/lei_no_7932-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4008,
+      "text_sha256": "89ff03274a3b0b071aad2f57963ed4df870789a1b3f9bc14bcab4e9c0210d6ca",
+      "cache_key": "62933acdc4e43cc70d2b251993a8f8d02a655ca59e46e4f203499d1d975f5db4",
+      "estimated_input_tokens": 1422,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.66,
+        "ai_likelihood": 1.66,
+        "llm_prose_style": 0.39,
+        "federal_or_model_template": 0.64,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1973,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6299,8 +7278,24 @@
       "ementa": "Institui  no  Calendário  Oficial  de Eventos  de  Cascavel  o  \"Beatz Festival\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/578",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/578/lei_no_7933-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 813,
+      "text_sha256": "fe54e695d661899789b6836dd9ea82d35113bcfa4841290fdb68df2762b7bdcd",
+      "cache_key": "a2d69ed5dcf611d4cb68419c50d9f980e906a3ebf7d515940762e06218156d5b",
+      "estimated_input_tokens": 624,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.52,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1063,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6314,8 +7309,24 @@
       "ementa": "Dispõe sobre a inclusão do § 8° ao art. 69 na Lei Municipal nº 6.445, de 29 de dezembro de 2014, que dispõe sobre a reestruturação e gestão do plano de cargos,  carreiras,  remuneração  e valorização dos  profissionais  do magistério da Rede Pública Municipal de Ensino do Município de Cascavel.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/579",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/579/lei_no_7934-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1529,
+      "text_sha256": "ddff63f27a3568dd02f3498a85a852f3fc857757f21a9a2e170bf8fd607ef8a9",
+      "cache_key": "cf18f25bb88835bfc1a6ca9149ae9a553f7b7a266fbad027aee02bd883aa5a43",
+      "estimated_input_tokens": 803,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.41,
+        "ai_likelihood": 1.09,
+        "llm_prose_style": 0.21,
+        "federal_or_model_template": 0.4,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1284,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6344,8 +7355,24 @@
       "ementa": "Altera dispositivos das Lei Municipais nº 7.801 de 12 de setembro de 2025- Institui no âmbito  da  Câmara  Municipal  de Cascavel o auxilio-alimentação.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/581",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/581/lei_no_7936-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1061,
+      "text_sha256": "077cc98af5ffbe143dd0f787f17e7c054aaf9dcc40c509d60e66778e35c7a0b4",
+      "cache_key": "b24be3b7f42672b8fb843d820715c33834c5402070580c620ebf9b2a35f70de1",
+      "estimated_input_tokens": 686,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.38,
+        "ai_likelihood": 0.53,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1158,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6359,8 +7386,24 @@
       "ementa": "Concede revisão geral anual nos vencimentos do quadro Pessoal da Câmara Municipal de Cascavel.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/582",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/582/lei_no_7937-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1492,
+      "text_sha256": "aececce02f1fe00f94a9afbf7906aaa137f1969567440a186000426d7ec648d1",
+      "cache_key": "9bc77b984cc3f73f0a44d37a022be76a9d3388f1824257d3e823ed156618f48f",
+      "estimated_input_tokens": 793,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.87,
+        "llm_prose_style": 0.24,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1259,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6374,8 +7417,24 @@
       "ementa": "Institui o Programa Municipal \"Cidade-Esponja\" no  Município  de  Cascavel  e  dá  outras \r\nprovidencias.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/583",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/583/lei_no_7938-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3195,
+      "text_sha256": "7545bf41164eacd3f51aeea29ff9f01015cab27d0b050add2879c20a659b362b",
+      "cache_key": "1b5eacd6564c7868b61a3b81f7a37bec674a47e6247256729a39d89bcafeb887",
+      "estimated_input_tokens": 1219,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.6,
+        "ai_likelihood": 2.53,
+        "llm_prose_style": 0.81,
+        "federal_or_model_template": 0.66,
+        "ocr_artifacts": 0.87
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1745,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6389,8 +7448,24 @@
       "ementa": "Institui no Calendário  Oficial de Eventos  do Município  de  Cascavel  o  dia  do  \"Campista \r\nCatólico\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/584",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/584/lei_no_7939-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1810,
+      "text_sha256": "40ec587ef565b6be6f90594648732f3c1d5e48a377044add659c768364a1d989",
+      "cache_key": "d31d39342f7f3cc23d4fb8fd3e72e7dbd1f564678d052dfafad03e7e62f8b6b2",
+      "estimated_input_tokens": 873,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.63,
+        "ai_likelihood": 2.22,
+        "llm_prose_style": 0.74,
+        "federal_or_model_template": 0.62,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1344,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6419,8 +7494,24 @@
       "ementa": "Institui a Política Municipal de Atenção à Saúde Mental.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/586",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/586/lei_no_7941-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4966,
+      "text_sha256": "a95822a9456e6aff2e02a1d427e0db74d57079df5d3663ccb347e964c7c7433d",
+      "cache_key": "4c8b3c77b046a6eef1b790db2676696793b23b1892892167372407b08315f7a7",
+      "estimated_input_tokens": 1662,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.44,
+        "ai_likelihood": 1.76,
+        "llm_prose_style": 0.48,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2196,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6434,8 +7525,24 @@
       "ementa": "Amplia  área  da  Unidade  de Conservação  Ambiental  Parque Natural  Municipal  Paulo  Gorski, instituída pelo Decreto Municipal nº 7.136, de 19 de julho de 2006, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/587",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/587/lei_no_7942-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 13560,
+      "text_sha256": "43d60ee070cf5279d09d1672c3589ce04e6be369cbdf9a04133b339a2ed159b2",
+      "cache_key": "bc5ea3c27b6efa1114aac0b267f1484d10a927ff5ecc778375b093c456568b99",
+      "estimated_input_tokens": 3810,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.32,
+        "ai_likelihood": 0.48,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.61,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 7184,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6449,8 +7556,24 @@
       "ementa": "Institui  no  Calendário  Oficial  de  Eventos  do Município  de  Cascavel  o  \"Dia  Municipal  de \r\nConscientização sobre o Câncer Infantil.\"",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/588",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/588/lei_no_7943-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2610,
+      "text_sha256": "708f492f6899af9c21577572fe002e8c2053ce942e3eb0ac9404ee85b05d0b34",
+      "cache_key": "3644414bd35d805ab5ad53d3bfeebf84a34485c4193759286d56d02a6800f203",
+      "estimated_input_tokens": 1073,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.63,
+        "ai_likelihood": 1.85,
+        "llm_prose_style": 0.52,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1561,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6469,7 +7592,7 @@
       "cache_key": "4eb3aee7089373c23386fcf31564de5b33d39c65080d65c464d2e0376c88c499",
       "estimated_input_tokens": 819,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.09,
         "ai_likelihood": 1.13,
@@ -6495,8 +7618,24 @@
       "ementa": "Institui o Mês do Futuro no Calendário Oficial de Eventos do Município de Cascavel e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/590",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/590/lei_no_7945-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1679,
+      "text_sha256": "c0670f7dd9ce577ce90304b3de09193507b0d3c2eef0be79ffba3594c2a85009",
+      "cache_key": "de391fba6f890f6ef58937dd6791b7adfbcbe3784f6e44958bdf02e93cf1e203",
+      "estimated_input_tokens": 840,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.45,
+        "ai_likelihood": 1.98,
+        "llm_prose_style": 0.65,
+        "federal_or_model_template": 0.56,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1285,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6510,8 +7649,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia Municipal de Luto e \r\nMemória às Mulheres  Vítimas  de Feminicídio\"  no âmbito  do Município de Cascavel, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/591",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/591/lei_no_7946-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2798,
+      "text_sha256": "2264bbe7aa407593507b8e2a44fb4e73ece0ed8fbbfd1009f2f832f44440bdd4",
+      "cache_key": "a16cc5c20875601d70965d963959eabd1e6e8e2955a89e5344d77e38855c9ec0",
+      "estimated_input_tokens": 1120,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.45,
+        "ai_likelihood": 2.0,
+        "llm_prose_style": 0.63,
+        "federal_or_model_template": 0.61,
+        "ocr_artifacts": 0.76
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1610,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6525,8 +7680,24 @@
       "ementa": "Declara de utilidade pública o Centro de Atendimento ao Trabalhador - CAT.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/592",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/592/lei_no_7947-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1215,
+      "text_sha256": "12b5cec1c505f87af513724eab93c2884fafd213027ec7167bf68eb88e6bc136",
+      "cache_key": "737347f68638c1f25e1773b758518c0d602af117c09d65bb8317f3573fbe54b6",
+      "estimated_input_tokens": 724,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.32,
+        "ai_likelihood": 0.76,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1170,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6545,7 +7716,7 @@
       "cache_key": "d44c148815fcac474fd1768d56eac585ed075b84532a6592821ed71470607fdf",
       "estimated_input_tokens": 2026,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.4,
@@ -6576,7 +7747,7 @@
       "cache_key": "c37e51e997289471ae179fdd87d8e4fe36d4c05955ba99b49d2c15b4b435531b",
       "estimated_input_tokens": 2883,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.83,
@@ -6607,7 +7778,7 @@
       "cache_key": "6238e419ede9e45e57b718b54dc70f9d51a893b29c4a122f446ab98c783fdf3c",
       "estimated_input_tokens": 2562,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.46,
@@ -6638,7 +7809,7 @@
       "cache_key": "3ce75d4197ae36bacd477dc862af8b5e387b3745a8398460a357a4fda24d397e",
       "estimated_input_tokens": 2343,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.55,
@@ -6669,7 +7840,7 @@
       "cache_key": "fff100b35c2a7f4dc27e327de4e56438c4356bbfafed903579270f062c5ad5ab",
       "estimated_input_tokens": 759,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.41,
@@ -6700,7 +7871,7 @@
       "cache_key": "3d43bc1a77932ba738e5289d244f75dcfe772bd4ffdac319e562adfca1748422",
       "estimated_input_tokens": 827,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 0.58,
@@ -6731,7 +7902,7 @@
       "cache_key": "e282fb779ed5045f6507e14ba7b4790b266014943b7538c81a1018afa4022084",
       "estimated_input_tokens": 879,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 0.48,
@@ -6762,7 +7933,7 @@
       "cache_key": "89d5ab7cc2b8b6a045bb57b71593d55242330f4939ad401e20f9d8a3a20269af",
       "estimated_input_tokens": 764,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.46,
@@ -6788,8 +7959,24 @@
       "ementa": "Dispõe sobre a autorização ao Poder Executivo  Municipal  a  doar  lote urbano para a Companhia Municipal de Habitação de Cascavel - COHAVEL, para fins de regularização fundiária.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/601",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/601/lei_no_7963-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1987,
+      "text_sha256": "7a8f154d5ef3164752a16a288b9e60e1ca85f942261b29c984d4add3213e5d7b",
+      "cache_key": "7b651fb8220f543da56aa67f3aece9cb10fd06ed18dd2ec48e8cec0502a1177c",
+      "estimated_input_tokens": 917,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.61,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.63,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1416,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6803,8 +7990,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel, o dia de Tereza de Benguela e da Mulher Negra.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/602",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/602/lei_no_7962-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1150,
+      "text_sha256": "94891bfee8ca881e3539c3035c5c85599fe26fbb845cb860a6dc3bf7fb3a6be4",
+      "cache_key": "00c2816ae2dc8f74737c9a7de63691946d34e03617e1d4d23ce384538b03670c",
+      "estimated_input_tokens": 708,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.31,
+        "ai_likelihood": 0.94,
+        "llm_prose_style": 0.24,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1154,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6818,8 +8021,24 @@
       "ementa": "Assegura  às  mulheres  vítimas  de violência doméstica e familiar prioridade e preferência no acesso aos cursos de capacitação e qualificação profissional gratuitos no âmbito do Município de Cascavel e dá outras providências",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/603",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/603/lei_no_7960-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2996,
+      "text_sha256": "04f3de653479bf79b0b317c09082b6c3ab96463b493ca4ada2a2699bba4dbf65",
+      "cache_key": "aae73e3da3847c09d691722c95c7d10165e5476881c97339d4914fc095f65cb7",
+      "estimated_input_tokens": 1169,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.9,
+        "llm_prose_style": 0.19,
+        "federal_or_model_template": 0.65,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1634,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6833,8 +8052,24 @@
       "ementa": "Institui  no  Calendário  Oficial  de Eventos    de    Cascavel    o \"Acampamento   Farroupilha   \r\nda AMOP\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/604",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/604/lei_no_7961-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 972,
+      "text_sha256": "5884e7e08e5fb3b72ab9fd5d264ca1cdf15df1ed06b65c1a138b57b77155d0a9",
+      "cache_key": "0e48897cf3223b983eed1d7d7422805d612477f721a3938b541b86a8fce31d5b",
+      "estimated_input_tokens": 663,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.45,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1119,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6853,7 +8088,7 @@
       "cache_key": "66f7287608816dccaf08572a541196d318c063161d7678ddb59e4411c5e04e81",
       "estimated_input_tokens": 937,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.59,
         "ai_likelihood": 0.59,
@@ -6884,7 +8119,7 @@
       "cache_key": "8b8b73c3aa09772c1dad86b92b1f1cf9844ef8553fe3c87de0136f7804dd1653",
       "estimated_input_tokens": 844,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 0.77,
@@ -6915,7 +8150,7 @@
       "cache_key": "715482c8b2652b13dc3eb17abcb8b4af4400f57f65f434db0974b049d90eeaf8",
       "estimated_input_tokens": 774,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.43,
@@ -6946,7 +8181,7 @@
       "cache_key": "1109ae2e21fd8de93737c12e98eef7d6dc44368d5a535616bb4ea96e55ab4650",
       "estimated_input_tokens": 768,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 0.49,
@@ -6972,8 +8207,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia Municipal da \r\nConscientização da Doença de Alzheimer\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/609",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/609/lei_no_7970-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2249,
+      "text_sha256": "ca484b15bc75770e175d5dad37e001d98a332e45760753e134ef2498cb032b37",
+      "cache_key": "b51cd5d9cb36670adc53af71da524740f0e00774ed2ef62c6406e085ecb6f28d",
+      "estimated_input_tokens": 983,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.46,
+        "ai_likelihood": 1.41,
+        "llm_prose_style": 0.35,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1456,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6987,8 +8238,24 @@
       "ementa": "Denomina  com o nome de \"Sebastião Amaro de Quadros\" um próprio público do município.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/610",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/610/lei_no_7971-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 817,
+      "text_sha256": "f5705fa8c989e6ceae79fc940354d10fab0018715eaa52a1cedb7753c8ab09d9",
+      "cache_key": "b91c4e132fb57c319e294aef04d98a8c3e0b8b1cecf2db497988197eb83fe011",
+      "estimated_input_tokens": 625,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.23,
+        "ai_likelihood": 0.45,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1041,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7002,8 +8269,24 @@
       "ementa": "Institui medida compensatória ao consumidor que adquirir produto com prazo de validade vencido no município de Cascavel.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/611",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/611/lei_no_7974-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3894,
+      "text_sha256": "de765c3edde5525fe7eb85a5cb9b4ab824ce99dbe596b136798cacb1d2c839ff",
+      "cache_key": "dc6e9c08c6fa532954e6bbf36bb64ef0366e26be17a5914379144521ae94f4c7",
+      "estimated_input_tokens": 1394,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.52,
+        "ai_likelihood": 1.26,
+        "llm_prose_style": 0.22,
+        "federal_or_model_template": 0.6,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1885,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7017,8 +8300,24 @@
       "ementa": "Institui no Calendário Oficial de Eventos do Município de Cascavel, o \"Dia Municipal do Motoboy\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/612",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/612/lei_no_7976-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2527,
+      "text_sha256": "3fd62d66620378e3f47c00b1923ed3db788784fb21321244c2342ceb8bbc03f4",
+      "cache_key": "c9cfe28da4cff49ee08dd60dd15145f9741313739b9abc021e3d29b790465304",
+      "estimated_input_tokens": 1052,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.45,
+        "ai_likelihood": 1.9,
+        "llm_prose_style": 0.55,
+        "federal_or_model_template": 0.53,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1474,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7032,8 +8331,24 @@
       "ementa": "Institui  no  Calendário  Oficial  de Eventos de Cascavel o \"Italian Fest - Festival Popular da \r\nCultura Italiana\".",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/613",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/613/lei_no_7977-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1040,
+      "text_sha256": "810ce892c9f072bb3cef066af232a531b1c545c9935ef746be32089fdd1db8f8",
+      "cache_key": "a67b728a293955bb17d14c136e22dbf43914d78ceba98e5629bfa0dacf2720e9",
+      "estimated_input_tokens": 680,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1097,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7047,8 +8362,24 @@
       "ementa": "Dispõe sobre a compensação de débitos tributários inscritos em dívida ativa com créditos  de  \r\nprecatórios  próprios,  nos termos do §11 do art. 100 da Constituição Federal.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/614",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/614/lei_complementar_no_140-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7565,
+      "text_sha256": "7ebe26d5ff940c015eb149befc7b8d4c5d90c2a542ab57400592278acd80da05",
+      "cache_key": "75903782825c450cf355c52f8176cfe70e988528a5b498cde2f0130dc5a1c482",
+      "estimated_input_tokens": 2312,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.52,
+        "ai_likelihood": 1.01,
+        "llm_prose_style": 0.21,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 3049,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7062,8 +8393,24 @@
       "ementa": "Revoga a Lei Municipal nº 5.335, de 8 de outubro de 2009.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/615",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/615/lei_no_7973-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 985,
+      "text_sha256": "f5b18231f4e5dcf6ece660e70ac0ef6e5ad2af71810fd1bd700bef2ac849f833",
+      "cache_key": "6f0fa2aaf3d8b598cc4c7365017c438d123d6a6557394c8e54918db1cb97203d",
+      "estimated_input_tokens": 667,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.39,
+        "ai_likelihood": 0.82,
+        "llm_prose_style": 0.2,
+        "federal_or_model_template": 0.75,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1102,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7077,8 +8424,24 @@
       "ementa": "Altera dispositivo da Lei Municipal nº 6.973, de 11 de abril de 2019, que estabelece  os  \r\ncomponentes  do Município  de  Cascavel-PR,  do Sistema  Nacional  de  Segurança\r\nAlimentar e Nutricional.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/616",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/616/lei_no_7972-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1179,
+      "text_sha256": "af8c2795a9bfd1fa6c24010fb14cc3fae2e4b3d331732c43bc4c05e6d16a7f22",
+      "cache_key": "1ce551c2aea8c00f296349d7cad2835dda9d64862df7b691c7a623969b49dd4b",
+      "estimated_input_tokens": 715,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.21,
+        "ai_likelihood": 0.56,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.62,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1140,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7092,8 +8455,24 @@
       "ementa": "Institui o Programa \"Educa Cascavel\", disponibilizando recursos via cartão para material escolar no âmbito da Rede Municipal de Ensino de Cascavel.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/617",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/617/lei_no_7975-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 21692,
+      "text_sha256": "f850aee7a2a98d1a9babb29df47073b996df4f1055a8897c4b80204dd43a13b4",
+      "cache_key": "0d326f9965bf4a26d5f5cd1ed5cef2dd0c623533186e66a64db6259b21d4d510",
+      "estimated_input_tokens": 5843,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.58,
+        "ai_likelihood": 1.45,
+        "llm_prose_style": 0.36,
+        "federal_or_model_template": 0.65,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 7321,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7107,8 +8486,24 @@
       "ementa": "Institui   a   Política   Municipal   de Alfabetização - Alfabetiza Cascavel, para o  \r\ndesenvolvimento  das  ações  de alfabetização na Rede Pública Municipal de Ensino de Cascavel, em consonância com  o  Programa  Educa  Juntos Estratégia  Alfabetiza  Juntos,  e com  o Compromisso Nacional   Criança Alfabetizada.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/618",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/618/lei_no_7981-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 6912,
+      "text_sha256": "3329b28fcde192e9ae54a19499d96d54a98158c732c1644bc201515a7cfe3965",
+      "cache_key": "806c990ac26c099944e669b7c7c635df36d2dc019edc90081303f11ce3b7e538",
+      "estimated_input_tokens": 2148,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.65,
+        "ai_likelihood": 2.24,
+        "llm_prose_style": 0.78,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2781,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7122,8 +8517,24 @@
       "ementa": "Altera dispositivos das Leis Municipais nº 2.215, de 27 de junho de 1991, e nº 7.410, de 9 de \r\nsetembro de 2022, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/619",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/619/lei_no_7980-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2106,
+      "text_sha256": "72375cec5e904990dae6a2df027a5832d5211bfbd8968429d918cf3c8103165a",
+      "cache_key": "518c69b605f2c67c8be18af1b927da18209fca1cb46d1285d8967ea1aab8cac0",
+      "estimated_input_tokens": 947,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.37,
+        "ai_likelihood": 1.0,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.56,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1424,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7137,8 +8548,24 @@
       "ementa": "Altera e acrescenta dispositivos à Lei  Municipal  nº 2.179  de 17  de dezembro de 1990, que \r\ninstitui o Fundo Municipal de Desenvolvimento Industrial - FMDI.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/620",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/620/lei_no_7979-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4928,
+      "text_sha256": "de8f505db268fa4ebd67af3e121b262889b2e9ed47d1496317c2aba5baeddbe7",
+      "cache_key": "f01d27fa42f16cb7521ea5353affdd870c25ed59de9ebd5314a02011895f685c",
+      "estimated_input_tokens": 1652,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.5,
+        "ai_likelihood": 1.52,
+        "llm_prose_style": 0.35,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2183,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7152,8 +8579,24 @@
       "ementa": "Altera dispositivo da Lei Municipal nº 6.745, de 23 de agosto de 2017, que  dispõe  sobre  a  \r\nPolítica Municipal dos Direitos da Criança e do Adolescente e da criação do Conselho Municipal dos Direitos da Criança e do Adolescente - CMDCA, conforme especifica, e dá outras providências.",
       "url_norma": "https://sapl.cascavel.pr.leg.br/norma/621",
       "url_pdf": "https://sapl.cascavel.pr.leg.br/media/sapl/public/normajuridica/2026/621/lei_no_7978-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1150,
+      "text_sha256": "8d43824c1eff8aa3b363181d1329043b94f29563aea4e075cc6d8f61063e4a36",
+      "cache_key": "bf5341030944d1622d198ff3e90ac6bc6f97239ed03053cc914621846a9f1232",
+      "estimated_input_tokens": 708,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.48,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.51,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1145,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7190,7 +8633,7 @@
       "cache_key": "eee8b44eec545d8840f8d1f23e143079daea31d48b74f4e3ac6433a97633640f",
       "estimated_input_tokens": 3203,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.49,
@@ -7221,7 +8664,7 @@
       "cache_key": "9be0d43dd95543127a481c95374edb46c265d09e7ad7fcf809f0a121ba083ec4",
       "estimated_input_tokens": 2452,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.32,
@@ -7252,7 +8695,7 @@
       "cache_key": "a5d940bb6150c4eccbfce24523d2185865a10d3044fcafacb0abfde90d569fed",
       "estimated_input_tokens": 2125,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.6,
         "ai_likelihood": 2.37,
@@ -7283,7 +8726,7 @@
       "cache_key": "0b5d18480cfa47e0a98d28e887fec79e22f22f322d86ae6705390174acf5fc10",
       "estimated_input_tokens": 2063,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.42,
@@ -7350,7 +8793,7 @@
       "cache_key": "6bb516e7a0fcf5e03e7efa0cbd6c39fb62a0f98f1b330c7c9e14511d3e640e68",
       "estimated_input_tokens": 2920,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.51,
@@ -7381,7 +8824,7 @@
       "cache_key": "133e498bded02ed525e0bc9a8e1d461da17fc6e7e22e3145bbcb6e917d62e266",
       "estimated_input_tokens": 2242,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.48,
@@ -7412,7 +8855,7 @@
       "cache_key": "46243af185558297fc2fcb0a1967ad598db55ae948a160f3d801746e859bc5a2",
       "estimated_input_tokens": 2639,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.39,
@@ -7443,7 +8886,7 @@
       "cache_key": "342ca3d4362edee89f2cb633c1f7686b53c276db3aeb9fe4e62a2aac50ce3085",
       "estimated_input_tokens": 2578,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.81,
@@ -7474,7 +8917,7 @@
       "cache_key": "90329a58b064094bb01eeccd05b497f4774d24ac1a4fce92246e33b819d586c8",
       "estimated_input_tokens": 2327,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.5,
@@ -7535,7 +8978,7 @@
       "cache_key": "2f616e2cf0d943e8df4ad580b0550d220f3ea3ac982bbf99fa32d422b92db7e4",
       "estimated_input_tokens": 2323,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.62,
@@ -7566,7 +9009,7 @@
       "cache_key": "fb6d2152bd361b512b3bd458d618088d15fb235906e699890f30ea7fc3ffbc65",
       "estimated_input_tokens": 2007,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.46,
@@ -7597,7 +9040,7 @@
       "cache_key": "c894d616369cc671fb9c21867348f3b74f5feba3d13629aa6ef91f51453eada4",
       "estimated_input_tokens": 2880,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 1.54,
@@ -7628,7 +9071,7 @@
       "cache_key": "0f305fa5093afda5dcf95870b9dfa0b89ea505853201a2362691481f665edb85",
       "estimated_input_tokens": 2239,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.58,
@@ -7689,7 +9132,7 @@
       "cache_key": "7fc0879995fef48ba379f8ffb45e7a3a86b1879a6256c2dd75185654dca1564e",
       "estimated_input_tokens": 2579,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 1.27,
@@ -7720,7 +9163,7 @@
       "cache_key": "dca2c86971c51393a8260e6f6129845d4248f03512af9516e7dc7c25aae2487c",
       "estimated_input_tokens": 2457,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.39,
@@ -7751,7 +9194,7 @@
       "cache_key": "8fae158721e9136402c8115318577dbe440bca132446926e11524d32161e8a9e",
       "estimated_input_tokens": 2453,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.45,
@@ -7782,7 +9225,7 @@
       "cache_key": "04b73795dcee8aa72602bb0e90c51e865246f8d9b5e71b800a2414f697449011",
       "estimated_input_tokens": 4854,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 1.22,
@@ -7813,7 +9256,7 @@
       "cache_key": "c886f7e8430161cac85c734bac395b54518e25f4f083f4706761d11a9dc4cd9e",
       "estimated_input_tokens": 1643,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.69,
@@ -7844,7 +9287,7 @@
       "cache_key": "544097b6f1f403d90ed2f0bdf9f2f80e106e6f84eb9abe63cc5d68d8173387da",
       "estimated_input_tokens": 1119,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.53,
@@ -7890,7 +9333,7 @@
       "cache_key": "14072faa41f1f67efb2ba3282897456621f2a72d6dbc4571b4945cf4ceee10c1",
       "estimated_input_tokens": 2603,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 1.03,
@@ -7921,7 +9364,7 @@
       "cache_key": "5bb1af9f778f67fd1990c87e17aa8264ffb81ea098a331473a414fbd8eb1c603",
       "estimated_input_tokens": 2366,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.5,
@@ -7952,7 +9395,7 @@
       "cache_key": "aa247cb5cb936b3b855cd561143631e1968b1ffa59601997f4a90401b02a257f",
       "estimated_input_tokens": 2727,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 1.11,
@@ -7983,7 +9426,7 @@
       "cache_key": "0a6edda9a79a36a0d8e7036cb3c7bee9f5edee35908b1eae56802800baa4417d",
       "estimated_input_tokens": 2178,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.67,
@@ -8014,7 +9457,7 @@
       "cache_key": "b52c2331fb48b06798a58b8a38d5e87088700769391baed0575261d84a9d647f",
       "estimated_input_tokens": 2231,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.39,
@@ -8045,7 +9488,7 @@
       "cache_key": "a8feab930713868297f96dae8327379c2e507c4a095e7e3d097b1ca7499bd36d",
       "estimated_input_tokens": 2550,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.71,
@@ -8076,7 +9519,7 @@
       "cache_key": "06af7f82a2b85c4bb720868f2b581e3c9c6aaec0bb99278b72fccac80fc3181c",
       "estimated_input_tokens": 2384,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 1.3,
@@ -8107,7 +9550,7 @@
       "cache_key": "9c25fcb90bd49bf2292fb870ac34099ca4342ef7397400305a5b149c9410bad8",
       "estimated_input_tokens": 2544,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.7,
@@ -8138,7 +9581,7 @@
       "cache_key": "b97908844926bec55d2a0eb4a30954b0fc0f1011c6f3ae06e3a29a205afeb46d",
       "estimated_input_tokens": 6420,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.6,
@@ -8199,7 +9642,7 @@
       "cache_key": "8d006bf359fc3634396009b155558a3fc435c9e311d23c7b7be0e61d45b83332",
       "estimated_input_tokens": 2689,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 1.15,
@@ -8245,7 +9688,7 @@
       "cache_key": "3255a13e950a022fb224f01ae900e01dbfc6555a76f95088ae82da2b6c59b02e",
       "estimated_input_tokens": 3062,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 1.81,
@@ -8291,7 +9734,7 @@
       "cache_key": "fcbb9f0a3cc1c13583d878e2c9cd96c541ae9e00d1dd259a2bc7093ca0c1dba7",
       "estimated_input_tokens": 3544,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.56,
         "ai_likelihood": 2.37,
@@ -8322,7 +9765,7 @@
       "cache_key": "918f8b50a4bd8db0bae43942ad09eaa674953fc2607caa8647c773263ea6b7ac",
       "estimated_input_tokens": 2704,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 1.25,
@@ -8368,7 +9811,7 @@
       "cache_key": "af1888ee1feebbb3a81fe9910fd0dd732402bec2a38e7bc46f955879d794dccf",
       "estimated_input_tokens": 2577,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.72,
@@ -8399,7 +9842,7 @@
       "cache_key": "897ed4a3e72bcf92e87f1be5683a7265917c60a8483417774e8a13c5ec29982b",
       "estimated_input_tokens": 4517,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 2.11,
@@ -8460,7 +9903,7 @@
       "cache_key": "7c3864533a4a82c4526a292911f2e7e561fd5a66ebe8a16101e41d5c62e43f8d",
       "estimated_input_tokens": 2449,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 0.88,
@@ -8491,7 +9934,7 @@
       "cache_key": "9b306f57313938615a4743a6e2bef1b159338d38815bbce3fba987f80620b5da",
       "estimated_input_tokens": 2486,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.56,
@@ -8600,7 +10043,7 @@
       "cache_key": "3e6b085b1aaaecb18457c9794d20d238cae37cdf3ba3ba2b0bff6dd0f3d321ec",
       "estimated_input_tokens": 2604,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.43,
@@ -8631,7 +10074,7 @@
       "cache_key": "2789882578d880bf0b01bdf4da9b6e46f527d171dc83183b92ed2376ca22fa12",
       "estimated_input_tokens": 3103,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.69,
@@ -8662,7 +10105,7 @@
       "cache_key": "f18cedf803d30568031bc0291fb30ffdb27efbe18f287dc9c83ea709532658d8",
       "estimated_input_tokens": 2664,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.62,
@@ -8693,7 +10136,7 @@
       "cache_key": "40a31f18a6d8b92057296cc69d6ad7b4671e99a15a83aa82e65dff7f113e5354",
       "estimated_input_tokens": 2579,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 1.36,
@@ -8724,7 +10167,7 @@
       "cache_key": "6da48ceef380624ee205e0a9d250b1e42178aed5227cf75967898338aee6b887",
       "estimated_input_tokens": 5424,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.33,
@@ -8785,7 +10228,7 @@
       "cache_key": "b4aa91868315ce5e1cdccaf4448b2889c681aea3d05626b871811557d693f9c3",
       "estimated_input_tokens": 2468,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 1.47,
@@ -8831,7 +10274,7 @@
       "cache_key": "c4bda307d262e6fb21ae19d47f736f0e60fc4f71a2b7049a6cf8af57516be4de",
       "estimated_input_tokens": 2905,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.45,
@@ -8862,7 +10305,7 @@
       "cache_key": "3a08405706fd25c1fd1048be5adf8b0ae5f4bdda132365e32515206d9244d018",
       "estimated_input_tokens": 2329,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.5,
@@ -8893,7 +10336,7 @@
       "cache_key": "8e1ae3787f2699ef686408806bd3a2f0ec6dbe82ea37d6bd7748fbcf5483dc5a",
       "estimated_input_tokens": 2366,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.45,
@@ -8924,7 +10367,7 @@
       "cache_key": "0a9d814896e2dd395e1ef6a74500cf0a962f77c1a9df032ec1612f6fff39e1ef",
       "estimated_input_tokens": 4366,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.26,
@@ -8973,7 +10416,7 @@
       "cache_key": "d7c7d1bbdfdb61f957a17ff309d017c3a0241a61b3d3eb2a565541e4d3c183cb",
       "estimated_input_tokens": 2635,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.67,
@@ -9022,7 +10465,7 @@
       "cache_key": "e750e42152c136085dee9972518c9274bf1eba8a565e84e6c58f5f3cb004853a",
       "estimated_input_tokens": 3461,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.08,
         "ai_likelihood": 1.41,
@@ -9053,7 +10496,7 @@
       "cache_key": "d57e01a91d194bbf11e059a36dd6db414635671c8a79e25443bb9c8ac64876d0",
       "estimated_input_tokens": 2828,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 1.66,
@@ -9084,7 +10527,7 @@
       "cache_key": "37af7c0147a1f653565307867d86a700ba6781187ac2905174d65cc03b1d328f",
       "estimated_input_tokens": 636,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.07,
         "ai_likelihood": 1.03,
@@ -9130,7 +10573,7 @@
       "cache_key": "d27dab8716ae26d2656ba1ee54a7d9b472d06abdb01d088092687c324dce7990",
       "estimated_input_tokens": 530,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.07,
         "ai_likelihood": 0.86,
@@ -9161,7 +10604,7 @@
       "cache_key": "e6a37eec0ecefa6cbb2f339b21b3e090ed4d0d68484e44e4b978d05a5d7f0c79",
       "estimated_input_tokens": 748,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.07,
         "ai_likelihood": 1.19,

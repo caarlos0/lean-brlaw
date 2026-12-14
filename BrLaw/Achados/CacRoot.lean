@@ -1,4 +1,5 @@
 import BrLaw.Achados.Cac_alinea_duplicada
+import BrLaw.Achados.Cac_anterioridade_e_irretroatividade_tributaria
 import BrLaw.Achados.Cac_clausula_revogacao_generica
 import BrLaw.Achados.Cac_credito_adicional_sem_fonte_ou_ilimitado
 import BrLaw.Achados.Cac_formatacao_artigo_lc95
@@ -22,7 +23,8 @@ import BrLaw.Achados.Cac_paragrafo_unico_numerado
 import BrLaw.Achados.Cac_publicacao_anterior_sancao
 import BrLaw.Achados.Cac_salto_numeracao_alinea
 import BrLaw.Achados.Cac_salto_numeracao_artigo
-import BrLaw.Achados.Cac_salto_numeracao_inciso0
+import BrLaw.Achados.Cac_salto_numeracao_inciso00
+import BrLaw.Achados.Cac_salto_numeracao_inciso01
 import BrLaw.Achados.Cac_salto_numeracao_inciso10
 import BrLaw.Achados.Cac_salto_numeracao_inciso11
 import BrLaw.Achados.Cac_salto_numeracao_paragrafo

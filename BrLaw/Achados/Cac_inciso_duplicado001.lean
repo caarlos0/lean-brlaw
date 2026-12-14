@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Cac
 
--- RES 52/2025 | nao_verificada | Inciso duplicado em Art. 19: I, II
-def inc_dup_3a5715e54115fd3d_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52", sourceId := 479, snapshot := "txt/479.txt", sha256 := "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524", trechoExato := "I - disponibilizaLenffe outras, as fontes dos dados pessoais, a finalidade especifica do seu", inicio := 20111, fim := 20203, linhaInicio := 324, linhaFim := 324, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52", sourceId := 479, snapshot := "txt/479.txt", sha256 := "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524", trechoExato := "I - gratuidade no acesso is Plataformas de Govemo Digital;", inicio := 21241, fim := 21299, linhaInicio := 338, linhaFim := 338, ponteiroJson := "" }]
-theorem inc_dup_3a5715e54115fd3d : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_3a5715e54115fd3d_evidencias (BrLaw.todosDuplicados [100, 200, 100, 200, 300, 500] [100, 200] = true) := by decide +kernel
-
 -- RES 13/2018 | verificada_no_kernel | Inciso duplicado em Art. 176, parágrafo único: I, II
 private def inc_dup_779f1829f7a8f03e_c0 : String := "I - dc dots tercos dos memtrros da Câmara, a autorizaçào para:\n         a) tejeiçào do parecer prér'io do Tribunal de Contas;\n"
 private def inc_dup_779f1829f7a8f03e_c1 : String := "         b) transferôncia da sede do município e distritos, alteração dc seu nome e dos distrttos,\n"

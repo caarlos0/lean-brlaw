@@ -31,10 +31,6 @@ theorem salto_inc_1731e029d7a954a1 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_1731e029d7a954a1_fim (by decide +kernel)
 
--- DL 128/2024 | nao_verificada | Salto na numeração de incisos em Art. 13: III seguido de V
-def salto_inc_7f6af8ae621b3a00_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;cascavel:municipal:decreto.legislativo:2024-03-28;128", sourceId := 431, snapshot := "txt/431.txt", sha256 := "39cb3f1dc33a233d1d62952a254851d4b9bf8b7fcf54b734ebce1ee8a7a85b1e", trechoExato := "III - Guarda Municipal;", inicio := 11386, fim := 11409, linhaInicio := 181, linhaFim := 181, ponteiroJson := "" }, { papel := "inciso_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;cascavel:municipal:decreto.legislativo:2024-03-28;128", sourceId := 431, snapshot := "txt/431.txt", sha256 := "39cb3f1dc33a233d1d62952a254851d4b9bf8b7fcf54b734ebce1ee8a7a85b1e", trechoExato := "V - Bombeiro;", inicio := 11475, fim := 11488, linhaInicio := 183, linhaFim := 183, ponteiroJson := "" }]
-theorem salto_inc_7f6af8ae621b3a00 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_inc_7f6af8ae621b3a00_evidencias ((BrLaw.saltos [100, 200, 300, 500, 600, 700, 800, 100, 200, 300]).contains (300, 500) = true) := by decide +kernel
-
 -- RES 60/2025 | verificada_no_kernel | Salto na numeração de incisos em Art. 9: IV seguido de VII
 private def salto_inc_916c441ca7b28c60_c0 : String := "IV - parecer juridico e pareceres t6cnicos, cluando czrbiveis;\n           \\r - demonstraEio da compatibilidade orgamentdria;\n\n\n\n"
 private def salto_inc_916c441ca7b28c60_c1 : String := "            Rua Pernambuco 1843 - Centro - CEP 85810-021 - Cascavel - ParanS Fone (45) 3321-8812\n"

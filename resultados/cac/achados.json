@@ -302,73 +302,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "7f6af8ae621b3a00",
-    "categoria": "salto_numeracao_inciso",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;cascavel:municipal:decreto.legislativo:2024-03-28;128",
-    "norma_origem": "DL 128/2024",
-    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/431",
-    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:decreto.legislativo:2024-03-28;128",
-    "norma_alvo": "DL 128/2024",
-    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/431",
-    "artigo": 1300,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de incisos em Art. 13: III seguido de V",
-    "trecho": "de Almeida Ararijo\" Art. 13. A Medalha de Honra ao M6rito na Seguranga Pirblica \"Melissa de Almeida Arariio\" seti concedida a pessoas",
-    "teorema": "salto_inc_7f6af8ae621b3a00",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        500,
-        600,
-        700,
-        800,
-        100,
-        200,
-        300
-      ],
-      "anterior": 300,
-      "posterior": 500
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:decreto.legislativo:2024-03-28;128",
-        "source_id": 431,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/431",
-        "snapshot": "txt/431.txt",
-        "sha256": "39cb3f1dc33a233d1d62952a254851d4b9bf8b7fcf54b734ebce1ee8a7a85b1e",
-        "trecho_exato": "III - Guarda Municipal;",
-        "inicio": 11386,
-        "fim": 11409,
-        "linha_inicio": 181,
-        "linha_fim": 181,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:decreto.legislativo:2024-03-28;128",
-        "source_id": 431,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/431",
-        "snapshot": "txt/431.txt",
-        "sha256": "39cb3f1dc33a233d1d62952a254851d4b9bf8b7fcf54b734ebce1ee8a7a85b1e",
-        "trecho_exato": "V - Bombeiro;",
-        "inicio": 11475,
-        "fim": 11488,
-        "linha_inicio": 183,
-        "linha_fim": 183,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "b8075da33f148960",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
@@ -1101,70 +1034,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "b2bca09cd8f0fd3d",
-    "categoria": "salto_numeracao_inciso",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-12-19;60",
-    "norma_origem": "RES 60/2025",
-    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/502",
-    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-12-19;60",
-    "norma_alvo": "RES 60/2025",
-    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/502",
-    "artigo": 600,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de incisos em Art. 6: VI seguido de IX",
-    "trecho": "utoridade superior. Art. 6o Compete ao zrgente de contrataqio tomar decis6es, impulsionar o procedimento de contrirtagiio e execut'ar tod",
-    "teorema": "salto_inc_b2bca09cd8f0fd3d",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        900
-      ],
-      "anterior": 600,
-      "posterior": 900
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-12-19;60",
-        "source_id": 502,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/502",
-        "snapshot": "txt/502.txt",
-        "sha256": "a9d4bbcf3b8d09827f366b5a9b3d4a52e2f5c38b8e99aee9cf2709a0d0d51d62",
-        "trecho_exato": "VI - indicar o contratado;",
-        "inicio": 9609,
-        "fim": 9635,
-        "linha_inicio": 155,
-        "linha_fim": 155,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-12-19;60",
-        "source_id": 502,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/502",
-        "snapshot": "txt/502.txt",
-        "sha256": "a9d4bbcf3b8d09827f366b5a9b3d4a52e2f5c38b8e99aee9cf2709a0d0d51d62",
-        "trecho_exato": "IX - prop<tr zi autoriclade cotnpetente a rer,osagio ou a irnrrlagiio do processo, quirndo tbr",
-        "inicio": 10119,
-        "fim": 10213,
-        "linha_inicio": 165,
-        "linha_fim": 165,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "916c441ca7b28c60",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
@@ -1738,7 +1607,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "7a679fa11fbca6e0_2",
+    "id": "4c913ae7f889395b",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52",
@@ -1751,7 +1620,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 16: III seguido de V",
     "trecho": "mento aos usu6rios. Art. 16. A fetament\" digt\"l de atendimento e de acompanhamento da enaegzdos servigos priblicos de que tr^t^ o inciso I do c@ut do ar",
-    "teorema": "salto_inc_7a679fa11fbca6e0_2",
+    "teorema": "salto_inc_4c913ae7f889395b",
     "payload": {
       "sequencia": [
         100,
@@ -1787,11 +1656,11 @@
         "url": "https://sapl.cascavel.pr.leg.br/norma/479",
         "snapshot": "txt/479.txt",
         "sha256": "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524",
-        "trecho_exato": "III - agendamento digt l, quando couber",
-        "inicio": 16077,
-        "fim": 16116,
-        "linha_inicio": 255,
-        "linha_fim": 255,
+        "trecho_exato": "III - integtar os sewigos pfblicos is ferramentas de notif,cagio aos usu6d.os, e de emissio",
+        "inicio": 18448,
+        "fim": 18539,
+        "linha_inicio": 295,
+        "linha_fim": 295,
         "ponteiro_json": ""
       },
       {
@@ -1802,11 +1671,11 @@
         "url": "https://sapl.cascavel.pr.leg.br/norma/479",
         "snapshot": "txt/479.txt",
         "sha256": "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524",
-        "trecho_exato": "V - identificagilo, quando necessida, e gestio do perfil pelo usu6rio;",
-        "inicio": 16546,
-        "fim": 16616,
-        "linha_inicio": 265,
-        "linha_fim": 265,
+        "trecho_exato": "V - eliminar a\" rephcaLglo de tegistros de dados, exceto pot ruz6es de desempenho ou de",
+        "inicio": 19087,
+        "fim": 19174,
+        "linha_inicio": 309,
+        "linha_fim": 309,
         "ponteiro_json": ""
       },
       {
@@ -1817,11 +1686,11 @@
         "url": "https://sapl.cascavel.pr.leg.br/norma/479",
         "snapshot": "txt/479.txt",
         "sha256": "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524",
-        "trecho_exato": "III - agendamento digt l, quando couber\n\n\n         Rua Pernambuco 1843 - Centro - CEP 85810-021\" - cascavel * ParanS Fone (45) 332!-g912\n       Fax (45) 3321-S8S1 - www.camaracascavel.pr.gov.br\n                                                           - E-mail: cecd@camaracascavel.pr.gov.br\n\f       &&mtrr& Nlurtripsl br &ascs$el\n                                    ESTADO DC) PARA}.fA,\n\n        fV - acompanhamento das solicitag6es por etapas quando couber;\n        V - identificagilo, quando necessida, e gestio do perfil pelo usu6rio;",
-        "inicio": 16077,
-        "fim": 16616,
-        "linha_inicio": 255,
-        "linha_fim": 265,
+        "trecho_exato": "III - integtar os sewigos pfblicos is ferramentas de notif,cagio aos usu6d.os, e de emissio\nde documentos para pigamento digital, quando aplic6veis;\n        tV - eliminat, inclusive pot meio da interoperabilidade de dados, as exigdncias\ndesnecessidas ao usu6do quarito i apresentagio de informag5es e de documentos comprobat5dos\nprescindiveis;\n\n\n\n\n         Rua Pernambuco 1843 - Centro - CEP 85810-021 - cascavel - Parand Fone (45) 3321-8812\n       Fax (45) 3321-8881 - www.camaracascavel.pr.gov.br - E-mail: cecd@camaracascavel.pr.gov.br\n\f      ([&m$r$ Nluntrtsx[ be &xxcs$e[\n                                ESTADL) Dc) PAR.AnTA\n\n        V - eliminar a\" rephcaLglo de tegistros de dados, exceto pot ruz6es de desempenho ou de",
+        "inicio": 18448,
+        "fim": 19174,
+        "linha_inicio": 295,
+        "linha_fim": 309,
         "ponteiro_json": ""
       }
     ],
@@ -1917,71 +1786,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "3a5715e54115fd3d",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52",
-    "norma_origem": "RES 52/2025",
-    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/479",
-    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52",
-    "norma_alvo": "RES 52/2025",
-    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/479",
-    "artigo": 1900,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 19: I, II",
-    "trecho": "s e personalizados. Art. 19. A Plataforma de Governo Digital deve dispor de feramentas de ftanspar6ncia e de controle do tratamento de dados pessoais que",
-    "teorema": "inc_dup_3a5715e54115fd3d",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        100,
-        200,
-        300,
-        500
-      ],
-      "duplicados": [
-        100,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52",
-        "source_id": 479,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/479",
-        "snapshot": "txt/479.txt",
-        "sha256": "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524",
-        "trecho_exato": "I - disponibilizaLenffe outras, as fontes dos dados pessoais, a finalidade especifica do seu",
-        "inicio": 20111,
-        "fim": 20203,
-        "linha_inicio": 324,
-        "linha_fim": 324,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2025-05-28;52",
-        "source_id": 479,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/479",
-        "snapshot": "txt/479.txt",
-        "sha256": "d893679b70c53c0a2b0ab2c7d2be812b7e562f75e85ebbbaeafd3608f2f10524",
-        "trecho_exato": "I - gratuidade no acesso is Plataformas de Govemo Digital;",
-        "inicio": 21241,
-        "fim": 21299,
-        "linha_inicio": 338,
-        "linha_fim": 338,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -2849,94 +2653,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "82f3607980f11adc",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-    "norma_origem": "RES 13/2018",
-    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/255",
-    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-    "norma_alvo": "RES 13/2018",
-    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/255",
-    "artigo": 17600,
-    "paragrafo": 1,
-    "detalhe": "Art. 176 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 176. Vourção é o ato complementar da discussào, por meio do qual o Plenátrcr | Parágrafo único. Nos tcrmos do cdPtai destc artigo, o Ptesidente aguatdatá por 5 (ciuco) | § 2\" Na votaçào nominal, o Vcrcador deverá manifestar seu voto iunto ao mrcrofirnc",
-    "teorema": "par_conf_82f3607980f11adc",
-    "payload": {
-      "paragrafos": [
-        1,
-        200,
-        300
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "Art. 176. Vourção é o ato complementar da discussào, por meio do qual o Plenátrcr",
-        "inicio": 190853,
-        "fim": 190934,
-        "linha_inicio": 3309,
-        "linha_fim": 3309,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "Parágrafo único. Nos tcrmos do cdPtai destc artigo, o Ptesidente aguatdatá por 5 (ciuco)",
-        "inicio": 192699,
-        "fim": 192787,
-        "linha_inicio": 3335,
-        "linha_fim": 3335,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "§ 2\" Na votaçào nominal, o Vcrcador deverá manifestar seu voto iunto ao mrcrofirnc",
-        "inicio": 196349,
-        "fim": 196431,
-        "linha_inicio": 3402,
-        "linha_fim": 3402,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "§ 3\",,\\ votaçào clctrônica será feita por meio de parnel clctônico aÊrxado no Plenário cla",
-        "inicio": 196471,
-        "fim": 196561,
-        "linha_inicio": 3406,
-        "linha_fim": 3406,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "b4fa9b8d4d017f26",
     "categoria": "paragrafo_unico_com_numerado",
     "grau": "certo",
@@ -3666,7 +3382,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "41451b3686ae2950",
+    "id": "a04645c9be413b08",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
@@ -3679,7 +3395,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 13: I, II, III, IV, V, VI",
     "trecho": "er a maior votaçào. Art. 13. Ilm caso de rcnúncia total da l\\'Íesa, ptocedcr-se-á nova eleiçào na Sessào imediata a que se deu a renúncia, sob a Pres",
-    "teorema": "inc_dup_41451b3686ae2950",
+    "teorema": "inc_dup_a04645c9be413b08",
     "payload": {
       "sequencia": [
         100,
@@ -3694,7 +3410,6 @@
         1100,
         1200,
         1300,
-        100,
         100,
         200,
         300,
@@ -3741,21 +3456,6 @@
         "fim": 18201,
         "linha_inicio": 316,
         "linha_fim": 316,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_3",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "I) anunciar a Ordem do Dir, c o q orum presentei,",
-        "inicio": 19526,
-        "fim": 19575,
-        "linha_inicio": 335,
-        "linha_fim": 335,
         "ponteiro_json": ""
       }
     ],
@@ -5741,67 +5441,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "9e73d8feeb84c720",
-    "categoria": "paragrafo_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-    "norma_origem": "RES 13/2018",
-    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/255",
-    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-    "norma_alvo": "RES 13/2018",
-    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/255",
-    "artigo": 20600,
-    "paragrafo": 200,
-    "detalhe": "Parágrafo duplicado em Art. 206: § 2º",
-    "trecho": "SPOSTÇÔE,S Cp,nA,tS Art. 206. À Lei de Diretrizes Orçamentária, a Lci do l)lano Plurianual e a Lei Otçamcntária Ánual, obedecetâo aos preceit",
-    "teorema": "par_dup_9e73d8feeb84c720",
-    "payload": {
-      "sequencia": [
-        200,
-        100,
-        200
-      ],
-      "duplicados": [
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "paragrafo_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "§ 2\" C)ferecido o pâÍecer, será o mesmo distribúdo por círpias aos Vereadores por meio",
-        "inicio": 209892,
-        "fim": 209978,
-        "linha_inicio": 3656,
-        "linha_fim": 3656,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2018-12-14;13",
-        "source_id": 255,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/255",
-        "snapshot": "txt/255.txt",
-        "sha256": "f6d93fd25a26b68fa8cdb0142d8345eeaa15e02255911e85fcf7d1ffd0217864",
-        "trecho_exato": "§ 2'À Câmara funcionará, se necessário, em Sessões Exttaordinárias, dc modo que a",
-        "inicio": 211818,
-        "fim": 211899,
-        "linha_inicio": 3691,
-        "linha_fim": 3691,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -8169,65 +7808,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "7f6ac7d673517ae5",
-    "categoria": "salto_numeracao_artigo",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-04-04;10",
-    "norma_origem": "RES 10/2008",
-    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/118",
-    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-04-04;10",
-    "norma_alvo": "RES 10/2008",
-    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/118",
-    "artigo": 300,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de artigos: Art. 1 seguido de Art. 3",
-    "trecho": "serão cumulativos. Art. 3º. Esta Resolução entra em vigor na data de sua publicação oficial. Palácio José Neves Formighieri",
-    "teorema": "salto_art_7f6ac7d673517ae5",
-    "payload": {
-      "sequencia": [
-        100,
-        300
-      ],
-      "anterior": 100,
-      "posterior": 300
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-04-04;10",
-        "source_id": 118,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/118",
-        "snapshot": "txt/118.txt",
-        "sha256": "6f8b3bf1ef0b06038dfa47e2d04112aa47a1261e3da3384d23318c04f40b6bff",
-        "trecho_exato": "Art. 1º. Fica concedido 3,5% (três vírgula cinco por cento) a",
-        "inicio": 606,
-        "fim": 667,
-        "linha_inicio": 15,
-        "linha_fim": 15,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-04-04;10",
-        "source_id": 118,
-        "url": "https://sapl.cascavel.pr.leg.br/norma/118",
-        "snapshot": "txt/118.txt",
-        "sha256": "6f8b3bf1ef0b06038dfa47e2d04112aa47a1261e3da3384d23318c04f40b6bff",
-        "trecho_exato": "Art. 3º. Esta Resolução entra em vigor na data de sua publicação",
-        "inicio": 1193,
-        "fim": 1257,
-        "linha_inicio": 27,
-        "linha_fim": 27,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
-    "extracao_motivo": ""
-  },
-  {
     "id": "a84da5373e7110ea",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
@@ -8444,7 +8024,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "03b1a69119391218",
+    "id": "f04373f5db94cc24",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-21;36",
@@ -8456,8 +8036,8 @@
     "artigo": 0,
     "paragrafo": 0,
     "detalhe": "Cláusula genérica de revogação vedada após LC 107/2001 (20071221)",
-    "trecho": "Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câ",
-    "teorema": "rev_gen_03b1a69119391218",
+    "trecho": "007 — fls. 02 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Municipal de Cascavel, Em 2",
+    "teorema": "rev_gen_f04373f5db94cc24",
     "payload": {
       "data_norma": 20071221
     },
@@ -8470,12 +8050,12 @@
         "source_id": 109,
         "url": "https://sapl.cascavel.pr.leg.br/norma/109",
         "snapshot": "txt/109.txt",
-        "sha256": "58faf887fbdce2c77cfa60acfb4ca12361d2a258498d989aa35cb1472e2cadf2",
+        "sha256": "81c8743e5946d11af744ea64067963feb36d327b63b8bc70020bca8254da8a6e",
         "trecho_exato": "revogadas as disposições em contrário",
-        "inicio": 2467,
-        "fim": 2504,
-        "linha_inicio": 43,
-        "linha_fim": 43,
+        "inicio": 1759,
+        "fim": 1796,
+        "linha_inicio": 49,
+        "linha_fim": 49,
         "ponteiro_json": ""
       },
       {
@@ -10794,6 +10374,485 @@
         "snapshot": "catalog.json?source_id=57",
         "sha256": "33653042ca0d93c72dba190b3fac91ae4ecc5b9d34c5c2ec4993b0cd17fff36b",
         "trecho_exato": "\"data\":\"2005-12-09\"",
+        "inicio": 12,
+        "fim": 31,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/data"
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "231f7e26311b829a",
+    "categoria": "salto_numeracao_artigo",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7975",
+    "norma_origem": "LO 7975/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/617",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7975",
+    "norma_alvo": "LO 7975/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/617",
+    "artigo": 700,
+    "paragrafo": 0,
+    "detalhe": "Salto na numeração de artigos: Art. 5 seguido de Art. 7",
+    "trecho": "ro do ano anterior. Art. 7º Ficam estabelecidos, para o primeiro ano de vigência desta Lei, os seguintes valores mínimos de referência para o crédito do o de b",
+    "teorema": "salto_art_231f7e26311b829a",
+    "payload": {
+      "sequencia": [
+        100,
+        2000,
+        300,
+        400,
+        500,
+        700,
+        800,
+        9200,
+        1000,
+        1100,
+        1200,
+        1300,
+        1400,
+        1500,
+        1600,
+        1700,
+        1800,
+        1900,
+        2000,
+        2100,
+        2200,
+        2300,
+        2400
+      ],
+      "anterior": 500,
+      "posterior": 700
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "artigo_anterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7975",
+        "source_id": 617,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/617",
+        "snapshot": "txt/617.txt",
+        "sha256": "f850aee7a2a98d1a9babb29df47073b996df4f1055a8897c4b80204dd43a13b4",
+        "trecho_exato": "Art. 5º O benefício será devido a todo aluno que efetivar matrícula ou rematrícula em instituição de ensino da Rede Municipal de",
+        "inicio": 4495,
+        "fim": 4623,
+        "linha_inicio": 63,
+        "linha_fim": 63,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "artigo_posterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7975",
+        "source_id": 617,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/617",
+        "snapshot": "txt/617.txt",
+        "sha256": "f850aee7a2a98d1a9babb29df47073b996df4f1055a8897c4b80204dd43a13b4",
+        "trecho_exato": "Art. 7º Ficam estabelecidos, para o primeiro ano de vigência desta Lei, os seguintes valores mínimos de referência para o crédito do",
+        "inicio": 6647,
+        "fim": 6779,
+        "linha_inicio": 96,
+        "linha_fim": 96,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "094e203e53fca0a3",
+    "categoria": "salto_numeracao_artigo",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7942",
+    "norma_origem": "LO 7942/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/587",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7942",
+    "norma_alvo": "LO 7942/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/587",
+    "artigo": 400,
+    "paragrafo": 0,
+    "detalhe": "Salto na numeração de artigos: Art. 1 seguido de Art. 4",
+    "trecho": "L Estado do Paraná Art. 4º Esta Lei entra em vigor na data de sua publicaç",
+    "teorema": "salto_art_094e203e53fca0a3",
+    "payload": {
+      "sequencia": [
+        100,
+        400
+      ],
+      "anterior": 100,
+      "posterior": 400
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "artigo_anterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7942",
+        "source_id": 587,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/587",
+        "snapshot": "txt/587.txt",
+        "sha256": "43d60ee070cf5279d09d1672c3589ce04e6be369cbdf9a04133b339a2ed159b2",
+        "trecho_exato": "Art. 1º Ficam alterados os limites da Unidade de Conservação Ambiental",
+        "inicio": 364,
+        "fim": 434,
+        "linha_inicio": 21,
+        "linha_fim": 21,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "artigo_posterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7942",
+        "source_id": 587,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/587",
+        "snapshot": "txt/587.txt",
+        "sha256": "43d60ee070cf5279d09d1672c3589ce04e6be369cbdf9a04133b339a2ed159b2",
+        "trecho_exato": "Art. 4º Esta Lei entra em vigor na data de sua publicaç",
+        "inicio": 13306,
+        "fim": 13361,
+        "linha_inicio": 242,
+        "linha_fim": 242,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "bc7750990fd555df",
+    "categoria": "salto_numeracao_artigo",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7941",
+    "norma_origem": "LO 7941/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/586",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7941",
+    "norma_alvo": "LO 7941/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/586",
+    "artigo": 600,
+    "paragrafo": 0,
+    "detalhe": "Salto na numeração de artigos: Art. 4 seguido de Art. 6",
+    "trecho": "ormas de violência. Art. 6º O Poder Executivo Municipal poderá regulamentar esta Lei naquilo que couber e for necessário para garantir a sua plena e efetivala",
+    "teorema": "salto_art_bc7750990fd555df",
+    "payload": {
+      "sequencia": [
+        100,
+        300,
+        400,
+        600,
+        700
+      ],
+      "anterior": 400,
+      "posterior": 600
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "artigo_anterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7941",
+        "source_id": 586,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/586",
+        "snapshot": "txt/586.txt",
+        "sha256": "a95822a9456e6aff2e02a1d427e0db74d57079df5d3663ccb347e964c7c7433d",
+        "trecho_exato": "Art. 4º As ações que compõem a Política Municipal de Atenção à Saúde Mental",
+        "inicio": 2818,
+        "fim": 2893,
+        "linha_inicio": 75,
+        "linha_fim": 75,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "artigo_posterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-05-26;7941",
+        "source_id": 586,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/586",
+        "snapshot": "txt/586.txt",
+        "sha256": "a95822a9456e6aff2e02a1d427e0db74d57079df5d3663ccb347e964c7c7433d",
+        "trecho_exato": "Art. 6º O Poder Executivo Municipal poderá regulamentar esta Lei naquilo que",
+        "inicio": 4547,
+        "fim": 4623,
+        "linha_inicio": 122,
+        "linha_fim": 122,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "5d1164ee58941790",
+    "categoria": "inciso_duplicado",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-22;7917",
+    "norma_origem": "LO 7917/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/523",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-22;7917",
+    "norma_alvo": "LO 7917/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/523",
+    "artigo": 200,
+    "paragrafo": 0,
+    "detalhe": "Inciso duplicado em Art. 2: IV",
+    "trecho": "e setembro de 2024. Art. 2º O objetivo da instituição do “Dia Municipal de Mobilização e Combate ao Assédio Moral e Sexual no Serviço Público” é: | — conscienti",
+    "teorema": "inc_dup_5d1164ee58941790",
+    "payload": {
+      "sequencia": [
+        400,
+        500,
+        400
+      ],
+      "duplicados": [
+        400
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "inciso_duplicado_1",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-22;7917",
+        "source_id": 523,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/523",
+        "snapshot": "txt/523.txt",
+        "sha256": "8185813a05bd2f90b181c9179836704b31761fab60e824a4d31a2cb978c140bf",
+        "trecho_exato": "IV — encorajar a denúncia de práticas abusivas no serviço público municipal;",
+        "inicio": 1213,
+        "fim": 1289,
+        "linha_inicio": 35,
+        "linha_fim": 35,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "inciso_duplicado_2",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-22;7917",
+        "source_id": 523,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/523",
+        "snapshot": "txt/523.txt",
+        "sha256": "8185813a05bd2f90b181c9179836704b31761fab60e824a4d31a2cb978c140bf",
+        "trecho_exato": "IV — incentivo à cultura institucional de respeito, dignidade e integridade nas",
+        "inicio": 2274,
+        "fim": 2353,
+        "linha_inicio": 62,
+        "linha_fim": 62,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "c96eda73b6d20e81",
+    "categoria": "salto_numeracao_artigo",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+    "norma_origem": "LC 140/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/614",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+    "norma_alvo": "LC 140/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/614",
+    "artigo": 1100,
+    "paragrafo": 0,
+    "detalhe": "Salto na numeração de artigos: Art. 9 seguido de Art. 11",
+    "trecho": "bitos de terceiros. Art. 11. O requerimento de compensação não suspende a exigibilidade do crédito tributário, e, em consequência, a fluência dos juros de mora",
+    "teorema": "salto_art_c96eda73b6d20e81",
+    "payload": {
+      "sequencia": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1100,
+        1200,
+        1300,
+        1400
+      ],
+      "anterior": 900,
+      "posterior": 1100
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "artigo_anterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+        "source_id": 614,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/614",
+        "snapshot": "txt/614.txt",
+        "sha256": "7ebe26d5ff940c015eb149befc7b8d4c5d90c2a542ab57400592278acd80da05",
+        "trecho_exato": "Art. 9º Quando o débito estiver sendo discutido judicialmente pelo requerente da compensação, ou houver execução fiscal do Ec",
+        "inicio": 4079,
+        "fim": 4204,
+        "linha_inicio": 69,
+        "linha_fim": 69,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "artigo_posterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+        "source_id": 614,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/614",
+        "snapshot": "txt/614.txt",
+        "sha256": "7ebe26d5ff940c015eb149befc7b8d4c5d90c2a542ab57400592278acd80da05",
+        "trecho_exato": "Art. 11. O requerimento de compensação não suspende a exigibilidade do crédito tributário, e, em consequência, a fluência dos",
+        "inicio": 6940,
+        "fim": 7065,
+        "linha_inicio": 117,
+        "linha_fim": 117,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "2442211c2eae0b01",
+    "categoria": "inciso_duplicado",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+    "norma_origem": "LC 140/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/614",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+    "norma_alvo": "LC 140/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/614",
+    "artigo": 900,
+    "paragrafo": 0,
+    "detalhe": "Inciso duplicado em Art. 9: V",
+    "trecho": "vos em questão. eDu Art. 9º Quando o débito estiver sendo discutido judicialmente pelo requerente da compensação, ou houver execução fiscal do Ec crédito munici",
+    "teorema": "inc_dup_2442211c2eae0b01",
+    "payload": {
+      "sequencia": [
+        500,
+        400,
+        500,
+        700,
+        600
+      ],
+      "duplicados": [
+        500
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "inciso_duplicado_1",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+        "source_id": 614,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/614",
+        "snapshot": "txt/614.txt",
+        "sha256": "7ebe26d5ff940c015eb149befc7b8d4c5d90c2a542ab57400592278acd80da05",
+        "trecho_exato": "V — pagamento integral dos honorários advocatícios da execução fiscal, mediante guia própria.",
+        "inicio": 4972,
+        "fim": 5065,
+        "linha_inicio": 80,
+        "linha_fim": 80,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "inciso_duplicado_2",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-07-23;140",
+        "source_id": 614,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/614",
+        "snapshot": "txt/614.txt",
+        "sha256": "7ebe26d5ff940c015eb149befc7b8d4c5d90c2a542ab57400592278acd80da05",
+        "trecho_exato": "V — a compensação cujo crédito não se refira a tributo administrado pela Fazenda Municipal ou a crédito não-tributário da",
+        "inicio": 5604,
+        "fim": 5725,
+        "linha_inicio": 92,
+        "linha_fim": 92,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "8019a8a3f0a3e3ff",
+    "categoria": "anterioridade_e_irretroatividade_tributaria",
+    "grau": "certo",
+    "urn_origem": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+    "norma_origem": "LC 139/2026",
+    "url_origem": "https://sapl.cascavel.pr.leg.br/norma/528",
+    "urn_alvo": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+    "norma_alvo": "LC 139/2026",
+    "url_alvo": "https://sapl.cascavel.pr.leg.br/norma/528",
+    "artigo": 0,
+    "paragrafo": 0,
+    "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=itbi): publicação 2026-02-25, efeitos 2026-02-25 (CF/88 art. 150, III)",
+    "trecho": "Art. 2º Alteram-se o caput e os 88 1º, 2º e 3º do art. 252 da Lei Complementar\nnº 1, de 28 de dezembro de 2001, que passam a vigorar com a seguinte redação:\n“Art. 252. A base de cálculo do ITBI é o valor do bem ou direito transmitido em | Esta Lei Complementar entra em vigor na data de sua publicação.",
+    "teorema": "ant_trib_8019a8a3f0a3e3ff",
+    "payload": {
+      "especie": "itbi",
+      "publicacao": [
+        2026,
+        2,
+        25
+      ],
+      "efeitos": [
+        2026,
+        2,
+        25
+      ],
+      "onera_contribuinte": true,
+      "violacoes": [
+        "anterioridade_anual",
+        "noventena"
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "clausula_tributaria",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+        "source_id": 528,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/528",
+        "snapshot": "txt/528.txt",
+        "sha256": "f23a6bea79ab7d5e346cd9688ac578abf92ad79d5562535575f7a37c87407f8a",
+        "trecho_exato": "Art. 2º Alteram-se o caput e os 88 1º, 2º e 3º do art. 252 da Lei Complementar\nnº 1, de 28 de dezembro de 2001, que passam a vigorar com a seguinte redação:\n“Art. 252. A base de cálculo do ITBI é o valor do bem ou direito transmitido em",
+        "inicio": 1379,
+        "fim": 1615,
+        "linha_inicio": 47,
+        "linha_fim": 49,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "clausula_vigencia",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+        "source_id": 528,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/528",
+        "snapshot": "txt/528.txt",
+        "sha256": "f23a6bea79ab7d5e346cd9688ac578abf92ad79d5562535575f7a37c87407f8a",
+        "trecho_exato": "Esta Lei Complementar entra em vigor na data de sua publicação.",
+        "inicio": 4594,
+        "fim": 4657,
+        "linha_inicio": 119,
+        "linha_fim": 119,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "data_publicacao",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+        "source_id": 528,
+        "url": "https://sapl.cascavel.pr.leg.br/norma/528",
+        "snapshot": "catalog.json?source_id=528",
+        "sha256": "37caf90f08fd5043517f29cf795f575c109500f1f68b72c1b57fe84e0ea58599",
+        "trecho_exato": "\"data\":\"2026-02-25\"",
         "inicio": 12,
         "fim": 31,
         "linha_inicio": 1,
