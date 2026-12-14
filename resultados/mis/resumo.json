@@ -2,9 +2,9 @@
   "normas_no_catalogo": 892,
   "normas_com_texto": 882,
   "normas_revogadas_detectadas": 0,
-  "total_achados": 250,
+  "total_achados": 248,
   "por_categoria": {
-    "salto_numeracao_inciso": 35,
+    "salto_numeracao_inciso": 33,
     "formatacao_artigo_lc95": 20,
     "salto_numeracao_artigo": 1,
     "numeracao_duplicada": 8,
@@ -13,7 +13,7 @@
     "numeral_extenso_divergente": 1
   },
   "por_extracao": {
-    "verificada_no_kernel": 249,
+    "verificada_no_kernel": 247,
     "nao_verificada": 1
   },
   "data_corte": 20261203,
@@ -52,20 +52,20 @@
         "em_andamento": true,
         "normas_catalogo": 177,
         "normas_com_texto": 176,
-        "normas_afetadas": 20,
-        "achados": 61,
-        "achados_por_100_normas": 34.5,
+        "normas_afetadas": 19,
+        "achados": 59,
+        "achados_por_100_normas": 33.3,
         "por_categoria": {
           "clausula_revogacao_generica": 8,
           "formatacao_artigo_lc95": 13,
           "inciso_duplicado": 10,
           "numeracao_duplicada": 1,
           "salto_numeracao_artigo": 1,
-          "salto_numeracao_inciso": 28
+          "salto_numeracao_inciso": 26
         },
         "por_grau": {
           "certo": 8,
-          "provavel": 53
+          "provavel": 51
         }
       },
       {
@@ -285,19 +285,19 @@
     "reconciliacao": {
       "normas_catalogo_total": 892,
       "normas_com_texto_total": 882,
-      "normas_afetadas_total": 207,
-      "achados_total": 250,
+      "normas_afetadas_total": 206,
+      "achados_total": 248,
       "achados_nao_vinculados": 0
     }
   },
   "extracao": {
-    "cached": 882,
+    "cached": 859,
     "pdftotext": 0,
     "pypdf": 0,
     "sapl_ta": 0,
     "ocr": 0,
-    "reocr": 0,
-    "reocr_rejected": 0,
+    "reocr": 11,
+    "reocr_rejected": 12,
     "ocr_error": 0,
     "dry_run_accept": 0,
     "dry_run_reject": 0,

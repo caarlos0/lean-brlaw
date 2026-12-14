@@ -10886,164 +10886,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "76f097ab43bfb9ad",
-    "categoria": "salto_numeracao_inciso",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-    "norma_origem": "RES 9/2026",
-    "url_origem": "https://sapl.missal.pr.leg.br/norma/882",
-    "urn_alvo": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-    "norma_alvo": "RES 9/2026",
-    "url_alvo": "https://sapl.missal.pr.leg.br/norma/882",
-    "artigo": 800,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de incisos em Art. 8: VI seguido de VIII",
-    "trecho": "IA DA MESA DIRETORA Art. 8° Compete à Mesa Diretora: I - coordenar institucionalmente o procedimento de avaliação; II - estabelecer, quand",
-    "teorema": "salto_inc_76f097ab43bfb9ad",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        800
-      ],
-      "anterior": 600,
-      "posterior": 800
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-        "source_id": 882,
-        "url": "https://sapl.missal.pr.leg.br/norma/882",
-        "snapshot": "txt/882.txt",
-        "sha256": "fb27399e5259a6ce2b784699cf228c83ce19c9dc5852f311b662ac97306b8ff2",
-        "trecho_exato": "VI       -   assegurar o registro formal das avaliações realizadas;",
-        "inicio": 6420,
-        "fim": 6487,
-        "linha_inicio": 169,
-        "linha_fim": 169,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-        "source_id": 882,
-        "url": "https://sapl.missal.pr.leg.br/norma/882",
-        "snapshot": "txt/882.txt",
-        "sha256": "fb27399e5259a6ce2b784699cf228c83ce19c9dc5852f311b662ac97306b8ff2",
-        "trecho_exato": "VIII      -   adotar     as   providências administrativas necessárias à execução desta",
-        "inicio": 6996,
-        "fim": 7083,
-        "linha_inicio": 189,
-        "linha_fim": 189,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-        "source_id": 882,
-        "url": "https://sapl.missal.pr.leg.br/norma/882",
-        "snapshot": "txt/882.txt",
-        "sha256": "fb27399e5259a6ce2b784699cf228c83ce19c9dc5852f311b662ac97306b8ff2",
-        "trecho_exato": "VI       -   assegurar o registro formal das avaliações realizadas;\n\n\n\n              Fone/whats: (45) 3244-1183 I e-mail: contato@camaramissal.pr.gov.br\n                               Rua Marechal Floriano Peixoto, nº 50\n                           Centro I Missal I Paraná | CEP 85.736-023\n\f                               Câmara Municipal de Missal\n                                                       www.missal.pr.leg.br\n                    012-63\n         MISSA\n\n\nVII   determinar a divulgação dos resultados no Portal Institucional da Câmara\n         -\n\n\n\n\nMunicipal; e\nVIII      -   adotar     as   providências administrativas necessárias à execução desta",
-        "inicio": 6420,
-        "fim": 7083,
-        "linha_inicio": 169,
-        "linha_fim": 189,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "0064543274faf262",
-    "categoria": "salto_numeracao_inciso",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-    "norma_origem": "RES 9/2026",
-    "url_origem": "https://sapl.missal.pr.leg.br/norma/882",
-    "urn_alvo": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-    "norma_alvo": "RES 9/2026",
-    "url_alvo": "https://sapl.missal.pr.leg.br/norma/882",
-    "artigo": 1200,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de incisos em Art. 12: V seguido de VIII",
-    "trecho": "recursos naturais. Art. 12. Compete à Comissão responsável: I- analisar a norma selecionada; II - aplicar os critérios de avaliação previstos nesta Reso",
-    "teorema": "salto_inc_0064543274faf262",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        800,
-        900
-      ],
-      "anterior": 500,
-      "posterior": 800
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-        "source_id": 882,
-        "url": "https://sapl.missal.pr.leg.br/norma/882",
-        "snapshot": "txt/882.txt",
-        "sha256": "fb27399e5259a6ce2b784699cf228c83ce19c9dc5852f311b662ac97306b8ff2",
-        "trecho_exato": "V- avaliar a efetividade e os resultados da norma, quando aplicável;",
-        "inicio": 10188,
-        "fim": 10256,
-        "linha_inicio": 288,
-        "linha_fim": 288,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-        "source_id": 882,
-        "url": "https://sapl.missal.pr.leg.br/norma/882",
-        "snapshot": "txt/882.txt",
-        "sha256": "fb27399e5259a6ce2b784699cf228c83ce19c9dc5852f311b662ac97306b8ff2",
-        "trecho_exato": "VIII      -   elaborar o respectivo relatório; e",
-        "inicio": 10507,
-        "fim": 10555,
-        "linha_inicio": 305,
-        "linha_fim": 305,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-09;9",
-        "source_id": 882,
-        "url": "https://sapl.missal.pr.leg.br/norma/882",
-        "snapshot": "txt/882.txt",
-        "sha256": "fb27399e5259a6ce2b784699cf228c83ce19c9dc5852f311b662ac97306b8ff2",
-        "trecho_exato": "V- avaliar a efetividade e os resultados da norma, quando aplicável;\n\nVI    solicitar informações aos órgãos e entidades responsáveis pela execução da\n      -\n\n\n\n\npolítica pública relacionada à norma;\nVII   registrar a metodologia, os critérios, o universo ou amostra analisada e os\n         -\n\n\n\n\nresultados obtidos;\n\nVIII      -   elaborar o respectivo relatório; e",
-        "inicio": 10188,
-        "fim": 10555,
-        "linha_inicio": 288,
-        "linha_fim": 305,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
     "id": "f0607aab850a56b4",
     "categoria": "numeracao_duplicada",
     "grau": "provavel",
@@ -13452,7 +13294,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "3b1ed07718cbbb69",
+    "id": "1af210ae0cdfa80f",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;missal:municipal:resolucao:2014-02-19;2",
@@ -13464,8 +13306,8 @@
     "artigo": 0,
     "paragrafo": 0,
     "detalhe": "Cláusula genérica de revogação vedada após LC 107/2001 (20140219)",
-    "trecho": "E Art. 2º - Esta resolução entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete da Presidência da Câmara MunicipaJ/de Missal, em 19 de fevereiro de 2",
-    "teorema": "rev_gen_3b1ed07718cbbb69",
+    "trecho": "Art. 2º - Esta resolução entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete da Presidência da Câmara MunicipaJ/de Missal, em 19 de fevereiro de",
+    "teorema": "rev_gen_1af210ae0cdfa80f",
     "payload": {
       "data_norma": 20140219
     },
@@ -13478,12 +13320,12 @@
         "source_id": 62,
         "url": "https://sapl.missal.pr.leg.br/norma/62",
         "snapshot": "txt/62.txt",
-        "sha256": "e1b9ed68b713f2b19c55b5e27d1e223c305c0574d8f0c50132a6b40ea4824081",
+        "sha256": "de4f6fcdf3ae1303d842b74c01b946a57d4d769262a77882a90e6c4528e12ac2",
         "trecho_exato": "revogadas as disposições em contrário",
-        "inicio": 634,
-        "fim": 671,
-        "linha_inicio": 15,
-        "linha_fim": 15,
+        "inicio": 620,
+        "fim": 657,
+        "linha_inicio": 25,
+        "linha_fim": 25,
         "ponteiro_json": ""
       },
       {

@@ -7,8 +7,7 @@ import BrLaw.Achados.Mis_inciso_duplicado
 import BrLaw.Achados.Mis_numeracao_duplicada
 import BrLaw.Achados.Mis_numeral_extenso_divergente
 import BrLaw.Achados.Mis_salto_numeracao_artigo
-import BrLaw.Achados.Mis_salto_numeracao_inciso000
-import BrLaw.Achados.Mis_salto_numeracao_inciso001
+import BrLaw.Achados.Mis_salto_numeracao_inciso00
 import BrLaw.Achados.Mis_salto_numeracao_inciso010
 import BrLaw.Achados.Mis_salto_numeracao_inciso011
 import BrLaw.Achados.Mis_salto_numeracao_inciso10
