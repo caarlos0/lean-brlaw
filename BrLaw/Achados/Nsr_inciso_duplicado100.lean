@@ -78,6 +78,10 @@ theorem inc_dup_818f5e56d546600f : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_818f5e56d546600f_fim (by decide +kernel)
 
+-- LO 1101/2007 | verificada_no_kernel | Inciso duplicado em Art. 56: II
+def inc_dup_acff2d844ba0967a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2007-12-05;1101", sourceId := 200938460, snapshot := "txt/200938460.txt", sha256 := "5e13e5ceae17e2ba2b79951f71557cb9e4a1aacdecab73f1d5274fb78b799d5c", trechoExato := "II — forem adulterados, fraudados ou falsificados;\n\nII — contiverem substancias tóxicas ou nocivas à saúde;", inicio := 29568, fim := 29675, linhaInicio := 709, linhaFim := 711, ponteiroJson := "" }
+theorem inc_dup_acff2d844ba0967a : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_acff2d844ba0967a_evidencia .inciso [200] := by decide +kernel
+
 -- LO 2156/2023 | verificada_no_kernel | Inciso duplicado em Art. 6: XII
 private def inc_dup_b729978495e701a4_c0 : String := "XII - manifestar-se sobre pedido de autorização de funcionamento de estabelecimento de\n"
 private def inc_dup_b729978495e701a4_c1 : String := "Educação Infantil e de Ensino Fundamental, no âmbito do Município, observadas as normas estabelecidas pelo\n"

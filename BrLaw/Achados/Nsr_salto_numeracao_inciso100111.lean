@@ -11,6 +11,10 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Nsr
 
+-- LO 1101/2007 | verificada_no_kernel | Salto na numeração de incisos em Art. 56: II seguido de IV
+def salto_inc_5861faeb066112bc_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2007-12-05;1101", sourceId := 200938460, snapshot := "txt/200938460.txt", sha256 := "5e13e5ceae17e2ba2b79951f71557cb9e4a1aacdecab73f1d5274fb78b799d5c", trechoExato := "II — contiverem substancias tóxicas ou nocivas à saúde;\n\nIV — estiverem sendo transportados fora das condições exigidas;", inicio := 29620, fim := 29740, linhaInicio := 711, linhaFim := 713, ponteiroJson := "" }
+theorem salto_inc_5861faeb066112bc : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_5861faeb066112bc_evidencia .inciso 200 400 := by decide +kernel
+
 -- LO 2326/2026 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: XIV seguido de XVI
 private def salto_inc_58dfdb5a8a21dce9_c0 : String := "XIV - controlar o uso dos veículos que atendem o Gabinete do Prefeito;\n\n                                                                                                       2\n"
 private def salto_inc_58dfdb5a8a21dce9_c1 : String := "       Avenida Tucunduva, 833 • CEP: 85930-503 • Nova Santa Rosa • PR • Fone/Fax: (45) 3253-1144\n"

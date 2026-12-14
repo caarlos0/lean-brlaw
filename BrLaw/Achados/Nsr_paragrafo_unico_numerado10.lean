@@ -15,10 +15,6 @@ namespace BrLaw.Achados.Nsr
 def par_isolado_2883f6da417a2738_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2023-03-23;2156", sourceId := 75389525, snapshot := "txt/75389525.txt", sha256 := "0aa26d178e9e593313e3f97fd6973d0cf96ab32d6bbbc1ad59da8349d6b6b50f", trechoExato := "§ 1º - Para cada conselheiro titular será indicado um respectivo suplente, com igual duração", inicio := 10283, fim := 10375, linhaInicio := 143, linhaFim := 143, ponteiroJson := "" }]
 theorem par_isolado_2883f6da417a2738 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_2883f6da417a2738_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
--- LO 2056/2019 | nao_verificada | Art. 24 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_2f7d39b1bf282082_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2019-12-05;2056", sourceId := 940495476, snapshot := "txt/940495476.txt", sha256 := "7e7978227d7fa03e6cebfbbf1cee27416959bb34a13c9cc4468ccc031e314e93", trechoExato := "§ 1º Os cargosde Professor e Educador Infantilestão distribuídospor nível", inicio := 30649, fim := 30722, linhaInicio := 482, linhaFim := 482, ponteiroJson := "" }]
-theorem par_isolado_2f7d39b1bf282082 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_2f7d39b1bf282082_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LO 703/2001 | verificada_no_kernel | Art. 21 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_3adbce26c7e0ab45_c0 : String := "Art. 21 - No projeto de Lei Orçamentária Anual, bem como em suas\nalterações não serão identificadas as instituições a serem beneficiadas com auxílios e ou\nsubvenções sociais.\n\n"
 private def par_isolado_3adbce26c7e0ab45_c1 : String := "      § 1° - Não serão concedidos auxílios, doações e subvenções a qualquer título a\nempresas com fins lucrativos.\n\n"

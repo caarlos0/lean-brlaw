@@ -32,6 +32,25 @@ theorem salto_inc_02c4b286f2df5738 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_02c4b286f2df5738_fim (by decide +kernel)
 
+-- LO 1296/2010 | verificada_no_kernel | Salto na numeração de incisos em Art. 1: I seguido de IV
+private def salto_inc_099a0a28030253ca_c0 : String := "I — O atendimento à saúde universalizada, integral, regionalizada e hierarquizada;\n\nH - A vigilância Sanitária;\n\n"
+private def salto_inc_099a0a28030253ca_c1 : String := "HI- A vigilância epidemiológica e ações de saúde de interesse individual e coletivo;\n\nIV- O controle e a fiscalização das agressões ao meio ambiente, nele compreendido o"
+def salto_inc_099a0a28030253ca_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2010-04-14;1296", sourceId := 2025205669, snapshot := "txt/2025205669.txt", sha256 := "5e6d974b8b8c3d55b6f5873be1522c10c8d9bbd68edacdfdd46952c63431550b", trechoExato := "", inicio := 579, fim := 861, linhaInicio := 21, linhaFim := 27, ponteiroJson := "", trechoPartes := [salto_inc_099a0a28030253ca_c0, salto_inc_099a0a28030253ca_c1] }
+private def salto_inc_099a0a28030253ca_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 113, lineCount := 4, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_099a0a28030253ca_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_099a0a28030253ca_c0 = some (salto_inc_099a0a28030253ca_s0, [(.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_099a0a28030253ca_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 111, Char.ofNat 32, Char.ofNat 111, Char.ofNat 100, Char.ofNat 105, Char.ofNat 100, Char.ofNat 110, Char.ofNat 101, Char.ofNat 101, Char.ofNat 114, Char.ofNat 112, Char.ofNat 109, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 101, Char.ofNat 108, Char.ofNat 101, Char.ofNat 110, Char.ofNat 32, Char.ofNat 44, Char.ofNat 101, Char.ofNat 116, Char.ofNat 110, Char.ofNat 101, Char.ofNat 105, Char.ofNat 98, Char.ofNat 109, Char.ofNat 97, Char.ofNat 32, Char.ofNat 111, Char.ofNat 105, Char.ofNat 101, Char.ofNat 109, Char.ofNat 32, Char.ofNat 111, Char.ofNat 97, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 115, Char.ofNat 115, Char.ofNat 101, Char.ofNat 114, Char.ofNat 103, Char.ofNat 97, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 97, Char.ofNat 122, Char.ofNat 105, Char.ofNat 108, Char.ofNat 97, Char.ofNat 99, Char.ofNat 115, Char.ofNat 105, Char.ofNat 102, Char.ofNat 32, Char.ofNat 97, Char.ofNat 32, Char.ofNat 101, Char.ofNat 32, Char.ofNat 101, Char.ofNat 108, Char.ofNat 111, Char.ofNat 114, Char.ofNat 116, Char.ofNat 110, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 79, Char.ofNat 32, Char.ofNat 45, Char.ofNat 86, Char.ofNat 73]], charCount := 282, lineCount := 6, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_099a0a28030253ca_p1 : BrLaw.Evidencia.escanearParte salto_inc_099a0a28030253ca_s0 salto_inc_099a0a28030253ca_c1 = some (salto_inc_099a0a28030253ca_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
+private theorem salto_inc_099a0a28030253ca_fim : BrLaw.Evidencia.finalizarScan salto_inc_099a0a28030253ca_s1 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
+theorem salto_inc_099a0a28030253ca : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_099a0a28030253ca_evidencia .inciso 100 400 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_099a0a28030253ca_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_099a0a28030253ca_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_099a0a28030253ca_s1)))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_099a0a28030253ca_fim (by decide +kernel)
+
+-- LO 1101/2007 | verificada_no_kernel | Salto na numeração de incisos em Art. 49: I seguido de IV
+def salto_inc_5dacde5b09f9a6e1_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2007-12-05;1101", sourceId := 200938460, snapshot := "txt/200938460.txt", sha256 := "5e13e5ceae17e2ba2b79951f71557cb9e4a1aacdecab73f1d5274fb78b799d5c", trechoExato := "I— advertência;\n\nH-— multa;\n\nHI — apreensão e/ou condenação dos produtos;\n\nIV — suspensão da inspeção ou interdição permanente ou temporária do estabelecimento;", inicio := 23529, fim := 23689, linhaInicio := 557, linhaFim := 563, ponteiroJson := "" }
+theorem salto_inc_5dacde5b09f9a6e1 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_5dacde5b09f9a6e1_evidencia .inciso 100 400 := by decide +kernel
+
 -- LO 2282/2025 | verificada_no_kernel | Salto na numeração de incisos em Art. 25: III seguido de V
 private def salto_inc_616fa133ae53effb_c0 : String := "III – Redução do número de estagiários contratados;\n\n        Avenida Tucunduva, 833 • CEP: 85930-503 • Nova Santa Rosa • PR• Fone/Fax: (45) 3253-1144\n"
 private def salto_inc_616fa133ae53effb_c1 : String := "      www.novasantarosa.pr.gov.br• novasantarosa@novasantarosa.pr.gov.br• CNPJ: 77.116.663/0001-09\n"
@@ -49,5 +68,9 @@ theorem salto_inc_616fa133ae53effb : BrLaw.Evidencia.SaltoExtraidoConfere salto_
   exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_616fa133ae53effb_fim (by decide +kernel)
+
+-- LO 1296/2010 | verificada_no_kernel | Salto na numeração de incisos em Art. 8: II seguido de IV
+def salto_inc_861fdade05f2461e_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2010-04-14;1296", sourceId := 2025205669, snapshot := "txt/2025205669.txt", sha256 := "5e6d974b8b8c3d55b6f5873be1522c10c8d9bbd68edacdfdd46952c63431550b", trechoExato := "II - integrará o orçamento do município, em obediência ao principio da unidade;\n\nIV - observará, na sua elaboração e na execução, os padrões e normas estabelecidas na", inicio := 7527, fim := 7693, linhaInicio := 201, linhaFim := 203, ponteiroJson := "" }
+theorem salto_inc_861fdade05f2461e : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_861fdade05f2461e_evidencia .inciso 200 400 := by decide +kernel
 
 end BrLaw.Achados.Nsr

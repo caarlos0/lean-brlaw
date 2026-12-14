@@ -6,7 +6,7 @@
   "model": "jev-1.14.0",
   "prompt_version": "v3",
   "max_chars": 24000,
-  "generated_at": "2026-12-13T04:25:30Z",
+  "generated_at": "2026-12-14T15:46:52Z",
   "years": [
     2022,
     2023,
@@ -19,18 +19,18 @@
   "summary": {
     "total": 238,
     "scored": 196,
-    "cached": 0,
+    "cached": 194,
     "skipped": 42,
     "skipped_by_reason": {
       "oversized": 42
     },
     "errors": 0,
     "flagged": 14,
-    "total_state_chars": 965960,
-    "total_input_tokens": 433214,
+    "total_state_chars": 963818,
+    "total_input_tokens": 433473,
     "total_output_tokens": 19796,
-    "uncached_input_tokens": 433214,
-    "estimated_cost_usd": 0.018195
+    "uncached_input_tokens": 6676,
+    "estimated_cost_usd": 0.00028
   },
   "items": [
     {
@@ -68,7 +68,7 @@
       "cache_key": "54e5c6538af94a169fcb5a8af6771d1c4eceb5a71bbab7fcd91c2d5fe687c26f",
       "estimated_input_tokens": 1238,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.52,
@@ -117,7 +117,7 @@
       "cache_key": "48e947a90ed94628767a122a19b99f54401e65712f24c4d0034c49a994022520",
       "estimated_input_tokens": 872,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.53,
@@ -148,7 +148,7 @@
       "cache_key": "6123cc324c1904f99264192b490a81cb7e2d156dec90141731aa12d85263f1f6",
       "estimated_input_tokens": 1189,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.59,
@@ -179,7 +179,7 @@
       "cache_key": "613dafb5a040a66393a92a804b98b100ad828f6c613a6dccad076e01d2551709",
       "estimated_input_tokens": 2021,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.65,
@@ -210,7 +210,7 @@
       "cache_key": "8a72e3c232844b8497328c733fece7c44d8f28b9f2971c7c9d27858e252e9ef7",
       "estimated_input_tokens": 996,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.44,
@@ -277,7 +277,7 @@
       "cache_key": "e8014af6d06bbdf9f9781b6c8e7370995936c214df9d32ae11c8979db561b4e9",
       "estimated_input_tokens": 2642,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.45,
@@ -308,7 +308,7 @@
       "cache_key": "5c97ce615af13ad173af36dd75fffed834e0d2c798f42131145e29a1226835c9",
       "estimated_input_tokens": 1582,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.67,
@@ -339,7 +339,7 @@
       "cache_key": "d491f49a0e87a7fc690c7973f17551bfa34e4623f0759d18cce443a1870de873",
       "estimated_input_tokens": 1329,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.64,
@@ -370,7 +370,7 @@
       "cache_key": "cd8ae5bf038f5622094b47d6667372fac416526fe996ca5982d60afcf6ef5878",
       "estimated_input_tokens": 1205,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.6,
@@ -401,7 +401,7 @@
       "cache_key": "17d517353943e7e72369e631f627017a789fb34186d1ba63e7b770b03f795758",
       "estimated_input_tokens": 1316,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.54,
@@ -432,7 +432,7 @@
       "cache_key": "0c837115137d1fe7a0ec3eafd3664ba29d1b3a5a1d5317d1d19b2687126c6e20",
       "estimated_input_tokens": 5833,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.75,
@@ -481,7 +481,7 @@
       "cache_key": "8d3af0be2cfc709dd9d1a61f8ec7bd847075c22957ab8dd91354583cc6d4deb9",
       "estimated_input_tokens": 1193,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.5,
@@ -512,7 +512,7 @@
       "cache_key": "21da1fe7d6675e18b456c69c72d1386ce058d78922668aae43bede2c76da82f4",
       "estimated_input_tokens": 1073,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.47,
@@ -543,7 +543,7 @@
       "cache_key": "247e2f57ac5c85e3d3e4f6e749aee5f38fce05cc385d15958af6e8a3447e9571",
       "estimated_input_tokens": 3432,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 1.4,
@@ -574,7 +574,7 @@
       "cache_key": "4b675c189c0bdb9ed977860cc87c93c07d1f562976a08273ac06430488548952",
       "estimated_input_tokens": 1404,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.47,
@@ -605,7 +605,7 @@
       "cache_key": "ee5e87e07057b869ea79d8373772ba0340dae901036e5b684987c27d22284698",
       "estimated_input_tokens": 1083,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.43,
@@ -654,7 +654,7 @@
       "cache_key": "35530b64802be2248a2c1ef738e3954eab82130c7650e6eccc220722b0b83304",
       "estimated_input_tokens": 1409,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.61,
@@ -721,7 +721,7 @@
       "cache_key": "a1d435c67804baa39dc6b68b20b0508a4785a2bf91265da6e70d1b99b83fefdd",
       "estimated_input_tokens": 845,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.67,
@@ -770,7 +770,7 @@
       "cache_key": "b46e7ff4d76b40e48306296e320454de034e95df0fada3a1f0ccf08c051c5eae",
       "estimated_input_tokens": 974,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.54,
@@ -819,7 +819,7 @@
       "cache_key": "452d0d2376bfea0f543be4c51a3bb0362d258ce53803d23201ccc15bd3d3a5b1",
       "estimated_input_tokens": 1377,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.63,
@@ -850,7 +850,7 @@
       "cache_key": "7ed5ac61ce0afa03b1a5bd05aaa465cc0846c6d8a4058c3568bee8be7f4798b4",
       "estimated_input_tokens": 5349,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.68,
@@ -899,7 +899,7 @@
       "cache_key": "4e37a5049490a7bb2ef5ea903af3b2446ecfc799cc083f5bd787b116e7577307",
       "estimated_input_tokens": 5730,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.44,
@@ -930,7 +930,7 @@
       "cache_key": "50dc084125a312e40000b955ee56cbd5ecc9922afc7fca5ed231e4995f0f8951",
       "estimated_input_tokens": 801,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.52,
@@ -961,7 +961,7 @@
       "cache_key": "b0856864fbfe92ea729f23d82060a4ebacfb29636b3249b9e090931f631d5e14",
       "estimated_input_tokens": 2025,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.57,
@@ -992,7 +992,7 @@
       "cache_key": "a362b4c29a5adf35df7b86a8b99f16c78a4e8c46945a59a87d558c81355c14cd",
       "estimated_input_tokens": 994,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.5,
@@ -1023,7 +1023,7 @@
       "cache_key": "3b9d09f0553450fe31a82408af6be6788ede854985e77f3cb0225ef347f0f6b1",
       "estimated_input_tokens": 1729,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.79,
@@ -1054,7 +1054,7 @@
       "cache_key": "294b225a688f67bd085cc05b12d425fc3ece35d3b0dd2219d49ea061a28712d8",
       "estimated_input_tokens": 836,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.48,
@@ -1085,7 +1085,7 @@
       "cache_key": "753814704ea67e5a41ed38dca561c50876148cbfdfb14f60751d6222214ad4bb",
       "estimated_input_tokens": 1089,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.69,
@@ -1116,7 +1116,7 @@
       "cache_key": "6d99840b839c7afede97fe269ae16b32c1169164a2aa3e6e0cae1c42d5f68831",
       "estimated_input_tokens": 722,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.12,
         "ai_likelihood": 0.52,
@@ -1147,7 +1147,7 @@
       "cache_key": "08664240c2df5c834efe5955af83135d3f20036142309f0065cb79983f240c9f",
       "estimated_input_tokens": 3552,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.01,
@@ -1178,7 +1178,7 @@
       "cache_key": "03b9d4643b86cf5a1e7e7c5aa9a026ddcb5fd2d20cb19a2e7d3c898667b5533b",
       "estimated_input_tokens": 3216,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.79,
@@ -1209,7 +1209,7 @@
       "cache_key": "962b31ad8de9c285a60994e58584f94e4010db7cc320dbff88ec5a8af732dd34",
       "estimated_input_tokens": 1133,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.47,
@@ -1240,7 +1240,7 @@
       "cache_key": "3f1ad9a577b121290c3396d809e84851cce7b6cf05b490033934ca082ece569b",
       "estimated_input_tokens": 1151,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.61,
@@ -1289,7 +1289,7 @@
       "cache_key": "933ef9886ce0944f298dea2ab13b99c3333b1ce6c1509df02d4cdad688cd2700",
       "estimated_input_tokens": 1539,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.71,
@@ -1320,7 +1320,7 @@
       "cache_key": "020b1dde11cb35cc241423b67ed35d32502ed30158e5b150f9fbdd38362c3586",
       "estimated_input_tokens": 839,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.48,
@@ -1351,7 +1351,7 @@
       "cache_key": "26ce5f5de1913f1e796415ec0a4876efbb4a48c993f6aea6072380b0fa266c8b",
       "estimated_input_tokens": 1076,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 1.12,
@@ -1382,7 +1382,7 @@
       "cache_key": "3485ab73358936a5fd6d0ee4a188465d576dde905c22044b13357917f62862ea",
       "estimated_input_tokens": 1739,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.01,
@@ -1413,7 +1413,7 @@
       "cache_key": "eb44dce312be8cb216e8583564af27500a175313d3b0c6b47ddf81d8befce56b",
       "estimated_input_tokens": 2046,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.57,
@@ -1444,7 +1444,7 @@
       "cache_key": "2d9087d5ccd495396dccde87a6188407f7b54063f5b3c5eae9ff02e3556abbc2",
       "estimated_input_tokens": 828,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.12,
         "ai_likelihood": 0.47,
@@ -1493,7 +1493,7 @@
       "cache_key": "751968cf09ac313db7bba414816a8b9cde3c2a065f3964986cb26c1442b56fbe",
       "estimated_input_tokens": 871,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 1.01,
@@ -1524,7 +1524,7 @@
       "cache_key": "e638d7d481a38cf120582b6d3eaaf3e3f212c6947def8d9538c4f6b4a44d53a1",
       "estimated_input_tokens": 825,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.48,
@@ -1555,7 +1555,7 @@
       "cache_key": "5561ab0e247d4c258628a6ebb204312b76270199f2313cc691cb2b36f020b693",
       "estimated_input_tokens": 981,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.46,
@@ -1586,7 +1586,7 @@
       "cache_key": "b5024ba9f84e24d88a6713df6a48b900b580f2819a41c0ea6a54e3c4d072367c",
       "estimated_input_tokens": 770,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.12,
         "ai_likelihood": 0.46,
@@ -1617,7 +1617,7 @@
       "cache_key": "224dfb7b911ce725c9aa07357d07cc477f019f331455f71566d30eefa250bc61",
       "estimated_input_tokens": 877,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.5,
@@ -1666,7 +1666,7 @@
       "cache_key": "03e2d7787d4461d0e49ba4810c1e15f50bca84488b61156816ed55aa16aaebb1",
       "estimated_input_tokens": 1397,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.43,
@@ -1697,7 +1697,7 @@
       "cache_key": "b9f9bc3bb09e6e5044cb74c5b85005eb53d775e270cc275e28671b52d6aadc0a",
       "estimated_input_tokens": 706,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.45,
@@ -1728,7 +1728,7 @@
       "cache_key": "8382448a10b994e69f1a0126554c72a0d7c821f5863816a156dcdcc87bdd077c",
       "estimated_input_tokens": 923,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.54,
@@ -1777,7 +1777,7 @@
       "cache_key": "023515b4a0aa42d2f7f7c8d7772fd803ad5defb727b11ff03b61efac7204c209",
       "estimated_input_tokens": 1304,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.44,
@@ -1826,7 +1826,7 @@
       "cache_key": "1b6177b4e442afd980f9cf9ef955e08873b9ed584ddc429e3497a12aab5f1676",
       "estimated_input_tokens": 1393,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.59,
@@ -1857,7 +1857,7 @@
       "cache_key": "b3c3e74ef37a13428553328085f91629ec4576282eb077eb6680f9c0635d6c5c",
       "estimated_input_tokens": 1372,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.89,
@@ -1888,7 +1888,7 @@
       "cache_key": "452c56596892bb3d59fecccbdcd2de7805f01050ec2f7b73e578227f2429947f",
       "estimated_input_tokens": 1070,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.99,
@@ -1919,7 +1919,7 @@
       "cache_key": "a8e0749f664d09f6422616b150855f7b227e098bc09eaeefd78618a874046caa",
       "estimated_input_tokens": 3675,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.79,
@@ -1950,7 +1950,7 @@
       "cache_key": "0d6a13f5bfb520eed11d003269b66c21ee65762277e41492591f814d581f99f0",
       "estimated_input_tokens": 767,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.54,
@@ -1981,7 +1981,7 @@
       "cache_key": "7c9ac19004320d291ea2a049e88c71187b895c3665949fb20858698da39478a4",
       "estimated_input_tokens": 987,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.53,
@@ -2012,7 +2012,7 @@
       "cache_key": "e20e1df12cbfbc4a2c5131972ae5a5b040902377c9059a28ea5720e1d14d0093",
       "estimated_input_tokens": 1374,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.64,
@@ -2043,7 +2043,7 @@
       "cache_key": "9c7e0b528a3441df62d9bee208aa41623c0122fb15550d2505656f4d38f0c8dd",
       "estimated_input_tokens": 1060,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.54,
@@ -2074,7 +2074,7 @@
       "cache_key": "b624e01e89d32e454943bec3e3b5afc3a51a4e9e49715519348a49ccc49bf175",
       "estimated_input_tokens": 1190,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.51,
@@ -2123,7 +2123,7 @@
       "cache_key": "fae8df637ded134c778d0f7972c5061bec6d8d5261687f4037b47e3e53f7fab1",
       "estimated_input_tokens": 695,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.1,
         "ai_likelihood": 0.51,
@@ -2154,7 +2154,7 @@
       "cache_key": "27bd406c086bc899dc55b8b26e7103457336c3d40901772fd853dfcbf6ee2545",
       "estimated_input_tokens": 1818,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.83,
@@ -2185,7 +2185,7 @@
       "cache_key": "ccefb7b699b8d44020323a93ab7db7abfa0c9dc2b234c71108e45be3dbd04938",
       "estimated_input_tokens": 2658,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.66,
@@ -2216,7 +2216,7 @@
       "cache_key": "3e49b022f9376eed7035d0fec297fa0e2cde355689eff7abee64be9b795cc5f7",
       "estimated_input_tokens": 3077,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.45,
@@ -2247,7 +2247,7 @@
       "cache_key": "b5439279afeb19a5ab46c1aee5f4aaebf003a9da36ddb6e3e8db98da66950e6c",
       "estimated_input_tokens": 5645,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.82,
@@ -2296,7 +2296,7 @@
       "cache_key": "8dda5f3068a759bfcc5a158303617dd271e14d14b13ef28bbd62b6dc8850f860",
       "estimated_input_tokens": 1043,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.13,
         "ai_likelihood": 0.49,
@@ -2327,7 +2327,7 @@
       "cache_key": "c3ce2488f22bae3e51f342ed6e988d79c544f684d95e54134b95122e15e62d66",
       "estimated_input_tokens": 1017,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 1.07,
@@ -2358,7 +2358,7 @@
       "cache_key": "9639b4e09ca75e7c10657506935af1131bce05ab9e940a21c4189237a0b5bd81",
       "estimated_input_tokens": 964,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.47,
@@ -2389,7 +2389,7 @@
       "cache_key": "19c9af95c85c5426b8d0899a77fb928db25f12de0463af70e8ffb697ebee0b11",
       "estimated_input_tokens": 1128,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.96,
@@ -2420,7 +2420,7 @@
       "cache_key": "4b0c7b24252e4f3b760d376371a5ae74840a44d2f40e61f5576d8b29ca509569",
       "estimated_input_tokens": 891,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.58,
@@ -2451,7 +2451,7 @@
       "cache_key": "7ba6c5e7e325270d55e17286dde05831991e8190c98b6355bb26a7a1ccba3305",
       "estimated_input_tokens": 939,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 1.23,
@@ -2482,7 +2482,7 @@
       "cache_key": "cf430e165fffc3d5d021306c0433f5579d8501a0fe97346ad49c967d20bfdaed",
       "estimated_input_tokens": 1017,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.43,
@@ -2513,7 +2513,7 @@
       "cache_key": "6b332ce673f17911d522f29787c7462088b7ba24c7f6783b1dd0f74a496fdb66",
       "estimated_input_tokens": 861,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.52,
@@ -2544,7 +2544,7 @@
       "cache_key": "41ecc5464c918fdfbd089586cdd8b8b613a0123a640deebb9f7610926242b419",
       "estimated_input_tokens": 1536,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.57,
@@ -2575,7 +2575,7 @@
       "cache_key": "f75d508527a65e91a793522fff8acdd5cd49be67969ddc0af29de80009727f11",
       "estimated_input_tokens": 983,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.62,
@@ -2606,7 +2606,7 @@
       "cache_key": "6d5145ac915ebab45c17c8380dbf9b99e93d98f648df6733abf5c2066016b03c",
       "estimated_input_tokens": 974,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.54,
@@ -2637,7 +2637,7 @@
       "cache_key": "2beb8f5c5c78a5f4069d7a8f62d5fd300138e09a83f358043a5d2df0475926f5",
       "estimated_input_tokens": 1394,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.5,
@@ -2668,7 +2668,7 @@
       "cache_key": "1e6aa68baddc432eb15e901a670da24ae99f445cfc659c7b28cb8cd623607ddc",
       "estimated_input_tokens": 1827,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 1.05,
@@ -2699,7 +2699,7 @@
       "cache_key": "fe222baf5de66bc7bc6b57439d236d554a43d4818113558f6a37137b247676db",
       "estimated_input_tokens": 1712,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.47,
@@ -2730,7 +2730,7 @@
       "cache_key": "d6d517be987ca03f2a47acbf9b4ba2c9a133967807b09e2de95644b7be96d58f",
       "estimated_input_tokens": 1251,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.44,
@@ -2761,7 +2761,7 @@
       "cache_key": "81b96fca8e47f8f78a63431121f5c5690f1fe6b9fa1909eed5762508fd69fc9c",
       "estimated_input_tokens": 2785,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.53,
@@ -2792,7 +2792,7 @@
       "cache_key": "61e850d8ac233a37085ecf828549753126c62cdc18d52a274d14bb70015c047c",
       "estimated_input_tokens": 1038,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.82,
@@ -2818,22 +2818,22 @@
       "ementa": "Dispõe sobre a alteração da Lei Complementar nº 33 de 27 de dezembro de 2018.",
       "url_norma": "https://novasantarosa.pr.gov.br/publicacoes/uploads/planodiretor/0050-2024_1718277898.pdf",
       "url_pdf": "https://novasantarosa.pr.gov.br/publicacoes/uploads/planodiretor/0050-2024_1718277898.pdf",
-      "text_chars": 6904,
-      "text_sha256": "03a6bac38e016c862ebba3df4e2379a5838c62a598eb6b2ad3f1d456169cdd44",
-      "cache_key": "aa054dc5b463f0afc71225d2dc2869525b842c6896927b542cfc1d94f7e699e7",
-      "estimated_input_tokens": 2146,
+      "text_chars": 6221,
+      "text_sha256": "d4431cb9db7bbb9210e2cca824f7e14e9e415357f92a468e6c99074411a56da6",
+      "cache_key": "f257d7e5116e3d4dc6dcc88545b711a41786fbb970efe8a2aeccacb3543e1af8",
+      "estimated_input_tokens": 1976,
       "status": "ok",
       "cached": false,
       "scores": {
         "ai_drafted": 0.24,
-        "ai_likelihood": 0.45,
-        "llm_prose_style": 0.06,
-        "federal_or_model_template": 0.51,
-        "ocr_artifacts": 0.45
+        "ai_likelihood": 0.41,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.52,
+        "ocr_artifacts": 0.95
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 3607,
+        "input_tokens": 3971,
         "output_tokens": 101
       }
     },
@@ -2854,7 +2854,7 @@
       "cache_key": "88e3e9252e5127d981becae5f3201e8ea9ffaa1faaef3d4120dbee67e43a5eca",
       "estimated_input_tokens": 1161,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.98,
@@ -2885,7 +2885,7 @@
       "cache_key": "59f5d4fee6b6c60a70b30c1dcbed361dbb316f1fbc6cdd1bdd0ec1dccc631dbd",
       "estimated_input_tokens": 1335,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 1.03,
@@ -2916,7 +2916,7 @@
       "cache_key": "cb3058b692d0fcadd5e400296237f0125e4ab4b00397c5cc8bd7a991f15e2568",
       "estimated_input_tokens": 1982,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.56,
@@ -2942,22 +2942,22 @@
       "ementa": "Dispõe sobre abertura de Crédito Adicional Suplementar.",
       "url_norma": "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/2244-2024_1732707143.pdf",
       "url_pdf": "https://novasantarosa.pr.gov.br/publicacoes/uploads/leis/2244-2024_1732707143.pdf",
-      "text_chars": 5662,
-      "text_sha256": "7b6fe2cb69b94410989385112e98cc364ccc59dda5b3087ec58baac1a46ce177",
-      "cache_key": "550d2c973bfff91a812365fd87eb67a8d213fbf020e1955b7ec9a1ab57461933",
-      "estimated_input_tokens": 1836,
+      "text_chars": 4203,
+      "text_sha256": "fff0546e794f2bef00bad5d9f30108bd17371a926f80a30f2d28b78e39836cb4",
+      "cache_key": "a6c6e6102a485f6cdd6b47a471be5efb27fc8774a83ee37fde3aa8ce24e1c2ba",
+      "estimated_input_tokens": 1471,
       "status": "ok",
       "cached": false,
       "scores": {
-        "ai_drafted": 0.2,
+        "ai_drafted": 0.39,
         "ai_likelihood": 0.43,
-        "llm_prose_style": 0.06,
-        "federal_or_model_template": 0.83,
-        "ocr_artifacts": 0.67
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.96
       },
       "flagged": false,
       "usage": {
-        "input_tokens": 2810,
+        "input_tokens": 2705,
         "output_tokens": 101
       }
     },
@@ -2978,7 +2978,7 @@
       "cache_key": "2901b5920235fcc19dc43c90b63949b25fbd8b3393dcc9246dc99ffc62a2a9bd",
       "estimated_input_tokens": 1676,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.72,
@@ -3009,7 +3009,7 @@
       "cache_key": "8071f0257332867754a0733e909022683ea63cb59a0b5481c8644ddd8a01ab63",
       "estimated_input_tokens": 1559,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.45,
@@ -3040,7 +3040,7 @@
       "cache_key": "95ac16809cf94a5ff96023511f3ae7a510550ecbfb0d3f36eb606b32efaec7ff",
       "estimated_input_tokens": 830,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.62,
@@ -3071,7 +3071,7 @@
       "cache_key": "1750652f7a88506ea83b2e32d6d66b0299d7f8a268efae4d0d1e049ed7764593",
       "estimated_input_tokens": 827,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.51,
@@ -3102,7 +3102,7 @@
       "cache_key": "a7e35218d6f0671710c377a5296e0ee6b1b73f85fbf4e5099c56f98ae5bec1bb",
       "estimated_input_tokens": 1496,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.43,
@@ -3133,7 +3133,7 @@
       "cache_key": "8e6b28a74e30e034b5c1fa70a030d132a190285e22b4235bdef94a07faa0b524",
       "estimated_input_tokens": 1362,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.43,
@@ -3182,7 +3182,7 @@
       "cache_key": "d9d457a554c1bb6744c6055a9e7dd03d912a216f6dff6e720cba5b7f95727231",
       "estimated_input_tokens": 1387,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.65,
@@ -3213,7 +3213,7 @@
       "cache_key": "0f390365b5e5d7bb2500deb501f1ded918fe0a5b98bef16c07c20e32efaa9832",
       "estimated_input_tokens": 974,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.69,
@@ -3244,7 +3244,7 @@
       "cache_key": "01cc2580634610459bf26e147ddbb5690722f986cdf9d772b4cc836fffb42e45",
       "estimated_input_tokens": 745,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.54,
@@ -3275,7 +3275,7 @@
       "cache_key": "eb8cce16dbbf0a72b9b764f69fc4960cfebf107092079e211e00db98d8fb2ef8",
       "estimated_input_tokens": 880,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.17,
         "ai_likelihood": 0.58,
@@ -3306,7 +3306,7 @@
       "cache_key": "63ba91fba18fed2a8195416107b3a4f70760bfefef5f69ffe9d73e18c24e7c15",
       "estimated_input_tokens": 980,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.51,
@@ -3337,7 +3337,7 @@
       "cache_key": "c9d9f6aad91e3dba03a282b8814ca91d13cf826795209cca6cbc66a6533ba5d7",
       "estimated_input_tokens": 756,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.14,
         "ai_likelihood": 0.5,
@@ -3368,7 +3368,7 @@
       "cache_key": "9888f4b357af6783f5bfcbdf5cc80910c78f07c251b47e291a5a1d54d5d8b4af",
       "estimated_input_tokens": 1742,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.79,
@@ -3417,7 +3417,7 @@
       "cache_key": "71f3b821df242324b4e06dace6340bd4a3c10181d9b0af86d04ef78bdc482e80",
       "estimated_input_tokens": 795,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.52,
@@ -3448,7 +3448,7 @@
       "cache_key": "9cfcb09b0731f80401f454d140c1a135e29c5c4580b8364a828a36b8c989f278",
       "estimated_input_tokens": 985,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.48,
@@ -3479,7 +3479,7 @@
       "cache_key": "b22dd2ecd62f74c7c60402b013c4f9196f36d1b4b88fb5a51b61fe4954949350",
       "estimated_input_tokens": 2128,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 1.07,
@@ -3510,7 +3510,7 @@
       "cache_key": "041bad26adf9b3d62c0af5cf5fb25fac0f1b7239be133b12b8c575f7d05d3a17",
       "estimated_input_tokens": 1286,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.51,
@@ -3559,7 +3559,7 @@
       "cache_key": "9922da7b68bde7f808221cb52942f16e9b598716e4e02f7da80e61b571ff33e6",
       "estimated_input_tokens": 966,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.45,
@@ -3590,7 +3590,7 @@
       "cache_key": "701b774b5570789be169ccb3277829b76607c88c0f8ea5963c3f1d5b17ad86db",
       "estimated_input_tokens": 1287,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 1.26,
@@ -3621,7 +3621,7 @@
       "cache_key": "406bccbfe2b49007904cfda258e07d2c64cc94f0edd5967f5d2b1c0c0f6817b1",
       "estimated_input_tokens": 6222,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.42,
@@ -3670,7 +3670,7 @@
       "cache_key": "acf45e2587fb07b9e175205bba8933a4c82955f7e275800e83abce22fccd37f8",
       "estimated_input_tokens": 1418,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.76,
@@ -3719,7 +3719,7 @@
       "cache_key": "8813fafd2561a0ae5f9cfe0f3ecf9b3de8bc7de2c321bdaf373f675f7466b5ad",
       "estimated_input_tokens": 1175,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.68,
@@ -3750,7 +3750,7 @@
       "cache_key": "8f97d38c94af30fee23efd39302248635185e0c7f251b90eb8ed66d357b12799",
       "estimated_input_tokens": 831,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.52,
@@ -3781,7 +3781,7 @@
       "cache_key": "1e84c2a981bb4f81d72c147d2b20f3c4651c2c88bdda3a895ab85a56ba2f9813",
       "estimated_input_tokens": 1221,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.43,
@@ -3812,7 +3812,7 @@
       "cache_key": "961d84ded478b7df29c2c86d5a06d98c080243a027418872fba37e7f8da502cb",
       "estimated_input_tokens": 1457,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.79,
@@ -3843,7 +3843,7 @@
       "cache_key": "a2075206f6b044090d31d79dedef8444b6f58f975a35179408e907d1d02a20e8",
       "estimated_input_tokens": 876,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.59,
@@ -3910,7 +3910,7 @@
       "cache_key": "44f47529b4552c9274490d434353a1ffa03de0e27d529e3c20fdf84c01a440f8",
       "estimated_input_tokens": 1041,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.43,
@@ -3941,7 +3941,7 @@
       "cache_key": "6cf43121c260a7f3ced3a5645e97cc9d15f4fb795f957850f675d886b7791535",
       "estimated_input_tokens": 2564,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.58,
@@ -3972,7 +3972,7 @@
       "cache_key": "366d711ff8d93e9f5ed89408b7a7aa55c2cfdffa65b9508ec9f0f7eaddee255c",
       "estimated_input_tokens": 1340,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.45,
@@ -4003,7 +4003,7 @@
       "cache_key": "fc333f96ba78a64dddaef4aed48c3c9e52da9d7037251cede4748064671e5e7e",
       "estimated_input_tokens": 1691,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.4,
@@ -4034,7 +4034,7 @@
       "cache_key": "102947bd0f3af7dd02130c29ea7e62f12036602abfbe0f71d4bb510d8f32efa5",
       "estimated_input_tokens": 1082,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.48,
@@ -4065,7 +4065,7 @@
       "cache_key": "1edf520a02c724afb4abc386fd270731e5a74af1df24428b9fffc2f10fc2c530",
       "estimated_input_tokens": 846,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.53,
@@ -4096,7 +4096,7 @@
       "cache_key": "7c513f5e1caf0eac6b7ffe68e8e03b4ab26a08ff5809cab7bfbc3a1b059d72d8",
       "estimated_input_tokens": 1301,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.54,
@@ -4127,7 +4127,7 @@
       "cache_key": "5aef9e4d94b348a0ff4caafcc3d1fd0f259049025ed6f306abb2ed2003d16687",
       "estimated_input_tokens": 1781,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.84,
@@ -4158,7 +4158,7 @@
       "cache_key": "b1d0b3ecc67b1759f5bb6c69c568969de600dd8c4822c7f3b4dff56d06d8cb0b",
       "estimated_input_tokens": 2068,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 1.14,
@@ -4189,7 +4189,7 @@
       "cache_key": "f0e6a8620bcd115d0bf9fae73f538ccc0501564d10ee3c218e04e7739e6865fe",
       "estimated_input_tokens": 854,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.69,
@@ -4220,7 +4220,7 @@
       "cache_key": "74ea8131460fbf725efcd3ea52df7add2b553d352e39480bcbc2e036c6610ad6",
       "estimated_input_tokens": 5365,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.05,
@@ -4251,7 +4251,7 @@
       "cache_key": "fc21bb453356b38890dae653d1cbd9ebc6dac7bef2754024f77c1b764c8620cd",
       "estimated_input_tokens": 4471,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 1.47,
@@ -4282,7 +4282,7 @@
       "cache_key": "0be8ac8613a463a74468349828d2167b8355dac77c076cf0d378507bf9092e7f",
       "estimated_input_tokens": 3446,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.67,
@@ -4331,7 +4331,7 @@
       "cache_key": "e56d9f7116a1b1c22d2b9139d12fdc31b5495d30e24533d3208d8700dcab48c0",
       "estimated_input_tokens": 1107,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.88,
@@ -4362,7 +4362,7 @@
       "cache_key": "f948139789913c344569264f59a450d49c99cddd5da3bcc8e8079b21b0faf28c",
       "estimated_input_tokens": 1099,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.51,
@@ -4393,7 +4393,7 @@
       "cache_key": "8b12afb3f3fa66f55a9fe50d5279a809e2923200721183d6d6118a689d55c67c",
       "estimated_input_tokens": 749,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.16,
         "ai_likelihood": 0.53,
@@ -4424,7 +4424,7 @@
       "cache_key": "2431603edd4f4655a7c13464a20da33d8b3ea2a782dc35a038a9f24ceb841ca1",
       "estimated_input_tokens": 1440,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 0.92,
@@ -4455,7 +4455,7 @@
       "cache_key": "41b305e3bc71ebe4beaaaf9ae2ccbaf33c5dbf84f59326a0fc2fcbd724dd3457",
       "estimated_input_tokens": 1587,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.67,
@@ -4486,7 +4486,7 @@
       "cache_key": "dbfc39c7fba796c17cb7d2ca4bb4fedc25d24e47a7fe266c6b233b23750a3336",
       "estimated_input_tokens": 1985,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.74,
@@ -4517,7 +4517,7 @@
       "cache_key": "0d789b21550f356e2af5fca7fa7a2ea0acf18f6b41a40e186622a9d635d7f589",
       "estimated_input_tokens": 873,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.76,
@@ -4548,7 +4548,7 @@
       "cache_key": "b3457b57707456d967c5a56235c9a68bfe741767fc17b95ecc1c48e940db63a6",
       "estimated_input_tokens": 4498,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.57,
@@ -4579,7 +4579,7 @@
       "cache_key": "0f83dab6d65a0c6153ef3aff589b72c5ade22f3c786492c334aa3ea97b4c16ab",
       "estimated_input_tokens": 5720,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.31,
@@ -4610,7 +4610,7 @@
       "cache_key": "a30cd909494c3c874459fb844ef7780e4d36d990bf575838e45aa0a4305ff7e3",
       "estimated_input_tokens": 815,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.56,
@@ -4641,7 +4641,7 @@
       "cache_key": "1ffbc3331a3bf32809b0b4923eac94199fa78cc66f296791cbb478a1ea41a199",
       "estimated_input_tokens": 1539,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 1.46,
@@ -4690,7 +4690,7 @@
       "cache_key": "46a47eb1bfba65e3549d3250610cbd90db726636ba51c2fe9138e94030500e96",
       "estimated_input_tokens": 753,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.53,
@@ -4721,7 +4721,7 @@
       "cache_key": "a72166a74082f1b3e1968e0c742071d531c3465b30b08dec29c92bce60418ca8",
       "estimated_input_tokens": 1238,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.52,
@@ -4770,7 +4770,7 @@
       "cache_key": "2da023ede9dde07a772e761fadfa6747d354559f81046251a5d9d54bb053c410",
       "estimated_input_tokens": 1004,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.05,
@@ -4837,7 +4837,7 @@
       "cache_key": "3d2d7361b1edeeb479a5b3ba827e93325e14b4bea43b134ec4f9ba6377f753a3",
       "estimated_input_tokens": 861,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.82,
@@ -4868,7 +4868,7 @@
       "cache_key": "6be87f6ed5512f70f975724ba3dd99fdb702978ab3de2554e429e68dfc29ec01",
       "estimated_input_tokens": 816,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.58,
@@ -4899,7 +4899,7 @@
       "cache_key": "faf02b9446e4caa33dc5d978d299b8578c3f28056171bb67077d32615c6ef0f0",
       "estimated_input_tokens": 967,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.52,
@@ -4930,7 +4930,7 @@
       "cache_key": "bed55c0711c967cd707a2c8794c8b54027e9648cd8bedc57c5c19ba31252134c",
       "estimated_input_tokens": 1008,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.59,
@@ -4961,7 +4961,7 @@
       "cache_key": "ed035402cf778e5294c66a385298b0b466a1daa1aa86235ea7bf8299dc1f7b60",
       "estimated_input_tokens": 1056,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.83,
@@ -4992,7 +4992,7 @@
       "cache_key": "27a2f450cd1a0d8e97c9a69bbe7ec2d34d2316934a80215eadc317928d9872ce",
       "estimated_input_tokens": 5182,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 1.62,
@@ -5023,7 +5023,7 @@
       "cache_key": "9ca719f4aed251f3bd1110579a89f4c533fa33d556fa946eac3a33d3034b0395",
       "estimated_input_tokens": 1464,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 1.04,
@@ -5054,7 +5054,7 @@
       "cache_key": "04822bfff98173ed8b3328e71d9d1a47e365687cdbbbfb74fe6af0cdad18a983",
       "estimated_input_tokens": 1724,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.73,
@@ -5121,7 +5121,7 @@
       "cache_key": "dd5a8c2a83ee5467936545cc09fdc15c894154000a58250e447c94064f69e2e5",
       "estimated_input_tokens": 3719,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 0.93,
@@ -5152,7 +5152,7 @@
       "cache_key": "bc9cc30458c7d3a8a878a4abf6c16e01137d04f63aa3afea268ead36c5af79f7",
       "estimated_input_tokens": 1092,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.81,
@@ -5183,7 +5183,7 @@
       "cache_key": "7291be0bdc671cc443d12712dac3d5394348f98fe02aa9c56fc57e2e0989f780",
       "estimated_input_tokens": 1294,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.68,
@@ -5214,7 +5214,7 @@
       "cache_key": "0de1090234ac1490255e13eb66dd49dd09fc4a17e522ff8aa7460542cf969c89",
       "estimated_input_tokens": 1375,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 2.08,
@@ -5263,7 +5263,7 @@
       "cache_key": "32eaae195383a7d5e62d8be36e3e9ae7bf481d0f92ab6849c00084886b002ed8",
       "estimated_input_tokens": 3316,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.94,
@@ -5330,7 +5330,7 @@
       "cache_key": "08bf8c2a0c5f363513a6c09455604f769ae5fdc28331df806870b2f621e04f17",
       "estimated_input_tokens": 1071,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.83,
@@ -5361,7 +5361,7 @@
       "cache_key": "f1fb192013ea5e514ea8bc13c98c30caea1a54fe895f4387381d08ba45a34354",
       "estimated_input_tokens": 1020,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.57,
@@ -5392,7 +5392,7 @@
       "cache_key": "024a56ae4641ff8428718cbdbc801a239b34aa86fe1edc3d17110472b96f8c1b",
       "estimated_input_tokens": 2277,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.48,
@@ -5423,7 +5423,7 @@
       "cache_key": "c8528c5e30f51bd08b803be02f3b997bfdaa00faa08c2ef5a538b01942555807",
       "estimated_input_tokens": 944,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 0.79,
@@ -5454,7 +5454,7 @@
       "cache_key": "12cb0ee99a956dc34cab585a1c7cd97a6bbac76cc58ad3f114186c4aac35a6bc",
       "estimated_input_tokens": 2507,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.52,
@@ -5485,7 +5485,7 @@
       "cache_key": "17f16fbbc8a4a779207afa0f5d42141f79c5c0055372a29746dbd36ff7944a78",
       "estimated_input_tokens": 1336,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.96,
@@ -5516,7 +5516,7 @@
       "cache_key": "5514256c9fae57e76ee074b7f0451794cf8847a8558c48e19d7c5334be4b214b",
       "estimated_input_tokens": 1514,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.87,
@@ -5547,7 +5547,7 @@
       "cache_key": "a27ae114157e692d7eda41ffa71a7bf8411f4d3a72bfc023749eb01302a73cd6",
       "estimated_input_tokens": 2049,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.51,
@@ -5578,7 +5578,7 @@
       "cache_key": "66e7c0b3a450b359777577cbfd4ee8d580d811c332c83b5d29e140729334254f",
       "estimated_input_tokens": 1812,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 0.95,
@@ -5609,7 +5609,7 @@
       "cache_key": "e5cbf66b1b0522e9a89b247088a51f9e84cd22677858529a6073171a0335608b",
       "estimated_input_tokens": 801,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.63,
@@ -5658,7 +5658,7 @@
       "cache_key": "a77b99a7c050da3511fd96a9dda19936d8043a6143d70730607514727976ba2f",
       "estimated_input_tokens": 960,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.68,
@@ -5689,7 +5689,7 @@
       "cache_key": "7363710fd32b44788e983432075d23c6255f658bf212bb3c9959110aaafb22f2",
       "estimated_input_tokens": 3235,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.6,
@@ -5738,7 +5738,7 @@
       "cache_key": "8c97af8d52ffcd354bb6a3f14a65aff412f271dfb968d45072e95ace05f7e152",
       "estimated_input_tokens": 2210,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.58,
@@ -5769,7 +5769,7 @@
       "cache_key": "0c61dc8d1f888c02eedd37d31db9bf859ae184938c1b3cdc442aa6a3e0c90b46",
       "estimated_input_tokens": 1395,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.49,
@@ -5800,7 +5800,7 @@
       "cache_key": "8a42ae5b74a03758b36dd2ecf4445d1ee3c823b794c10f18ab8441bb9ec48074",
       "estimated_input_tokens": 5686,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.17,
@@ -5831,7 +5831,7 @@
       "cache_key": "e776e17125c3ea2e410d65741895679028d23ebb6abbc5b5d07a6159b45465c9",
       "estimated_input_tokens": 745,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.68,
@@ -5880,7 +5880,7 @@
       "cache_key": "40538455811be39539addc10249f2475d8614582c3ebf3c5579bd024d46cce84",
       "estimated_input_tokens": 1261,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.56,
@@ -5911,7 +5911,7 @@
       "cache_key": "be1cccc45287a23a9d1e254ae73041cf6ad201ce644bdce9e1d64f82bacea4e3",
       "estimated_input_tokens": 4504,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.5,
@@ -5942,7 +5942,7 @@
       "cache_key": "e0b262d03ad4d36f71e54cc03d9ced7daa81c9569f08e6b2766df90b6ed1b91c",
       "estimated_input_tokens": 824,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.58,
@@ -5973,7 +5973,7 @@
       "cache_key": "81c76eab8cdd64a0eb183670b0ff2f9f68a6542412915a0618ff351111e2da1a",
       "estimated_input_tokens": 922,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.09,
@@ -6004,7 +6004,7 @@
       "cache_key": "205ab83d9b02f5d2906be1e1cf4813ecc4a6d8126386479be64699ae8579eb17",
       "estimated_input_tokens": 962,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.55,
@@ -6035,7 +6035,7 @@
       "cache_key": "42dcececdb85379ad544465ef9d83c26b3fa3422e79d4c7be24768e6331bbf95",
       "estimated_input_tokens": 1271,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 0.64,
@@ -6066,7 +6066,7 @@
       "cache_key": "30a20d6e8b66f3dbc822e36a978a6b6d3c0fce597ef1db426a50413043a3122e",
       "estimated_input_tokens": 2155,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.84,
@@ -6097,7 +6097,7 @@
       "cache_key": "2f456bcff3ff5cb6171bfad0c2e1fd2c023f1d6b5f52af9609d764b18aeea225",
       "estimated_input_tokens": 783,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.23,
         "ai_likelihood": 0.66,
@@ -6128,7 +6128,7 @@
       "cache_key": "16cbeebae64352766c6bbd39cbea7ec37798447184c45e33bcae7b19686024c1",
       "estimated_input_tokens": 934,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.86,
@@ -6195,7 +6195,7 @@
       "cache_key": "7b09d67e6d9816ba7d430c6e90a2162efbce4669c0e8db31c113892d150b354c",
       "estimated_input_tokens": 1577,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.62,
@@ -6226,7 +6226,7 @@
       "cache_key": "e7d707cf87a76663c310310ba817da6520470ad6eadbc7bb39cb331f2e049229",
       "estimated_input_tokens": 1670,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.74,
@@ -6257,7 +6257,7 @@
       "cache_key": "5c80f23fb5f878fc6d0cb076609f389fa39ca21db505eefc90817e90bb03d301",
       "estimated_input_tokens": 862,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.66,
@@ -6288,7 +6288,7 @@
       "cache_key": "7e5e5f88b0ee8d0b87aa39d50a6af3250fa30ca51fff99089cc93b207a0da6f4",
       "estimated_input_tokens": 1140,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.72,
@@ -6319,7 +6319,7 @@
       "cache_key": "394dfb3a780fd93c11e65ecef9d45494a42e243a411f101b12d8393460d6342f",
       "estimated_input_tokens": 766,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.71,
@@ -6350,7 +6350,7 @@
       "cache_key": "bdd60e5b033b0dab73f370268f45cd233dcf06978d99dd8021b3a5d0ea1e451c",
       "estimated_input_tokens": 1013,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.73,
@@ -6381,7 +6381,7 @@
       "cache_key": "5b8fa6a5241ae85dd076b5d3375a4c816f0036b1f36ab48e0667df47c16a8517",
       "estimated_input_tokens": 3218,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 2.28,
@@ -6412,7 +6412,7 @@
       "cache_key": "627c6d4cc70ef666c22111927aeb586592deb67ee47fe2193af6b51a296840eb",
       "estimated_input_tokens": 2892,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.54,
@@ -6461,7 +6461,7 @@
       "cache_key": "1b4e19b8589af2802c1c7a83150f3587897a90e2ca86f010869aaabe2831b564",
       "estimated_input_tokens": 1404,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 1.17,
@@ -6492,7 +6492,7 @@
       "cache_key": "b592c5a36d9b59486da60eef983d63e1509d1183e8269a489fba76920c068c6c",
       "estimated_input_tokens": 755,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.63,
@@ -6523,7 +6523,7 @@
       "cache_key": "3d15db0e820bdc2c62452085c903d3edb9901a55861fd384e8f1baba3b1fdf99",
       "estimated_input_tokens": 4491,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.68,
@@ -6554,7 +6554,7 @@
       "cache_key": "d9daaca1962aa45ead9eb0c275998f359ebef260b58777f99d601a09e9176db9",
       "estimated_input_tokens": 987,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.67,
@@ -6585,7 +6585,7 @@
       "cache_key": "7c5c402875cf00e11e196d7343e1e25559243e88094e25b5bb99a586d8d212cf",
       "estimated_input_tokens": 1212,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.89,
@@ -6616,7 +6616,7 @@
       "cache_key": "993a7f99da891d4420ca719eb52d02b1f6c5de59d9b4585457cb22190de88689",
       "estimated_input_tokens": 790,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.2,
         "ai_likelihood": 0.58,
@@ -6647,7 +6647,7 @@
       "cache_key": "3fbf91dcbaa6f3777bb96151de894a2f6020ffd390fe08a5097fb7d7deef705a",
       "estimated_input_tokens": 1239,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.71,
@@ -6678,7 +6678,7 @@
       "cache_key": "ce141ec4aaa73e1d44607f58177030f83292f916047b65b878ad9ffd02157df9",
       "estimated_input_tokens": 1986,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.88,
@@ -6709,7 +6709,7 @@
       "cache_key": "67df3864c8a49b30a4ac07d03c644a9529b80f40170002d7efcfa8829174fcb7",
       "estimated_input_tokens": 750,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.26,
         "ai_likelihood": 0.63,
@@ -6740,7 +6740,7 @@
       "cache_key": "fb2352e2ec0eb980521223ba5e8378e107a1de31ec2ec6acaae0cd682574e8ed",
       "estimated_input_tokens": 1578,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.35,
@@ -6771,7 +6771,7 @@
       "cache_key": "8a63ab8efb0a7c61cf8e6e6d14d26dc222b23227fe057ae025c8a091850b746e",
       "estimated_input_tokens": 1040,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.61,
@@ -6802,7 +6802,7 @@
       "cache_key": "c5e905b53bc85fa9e71cb4a1af007850a20f5e7788d3f29bea460cec9b7e411b",
       "estimated_input_tokens": 3507,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.24,
@@ -6851,7 +6851,7 @@
       "cache_key": "c7e93a3b879f0df0f57a88be078880430a5205590cd660d4efd7c193e06014ce",
       "estimated_input_tokens": 1176,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.9,

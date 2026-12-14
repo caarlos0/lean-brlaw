@@ -11,17 +11,9 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Nsr
 
--- LO 2056/2019 | nao_verificada | Art. 27 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_081131c961b3a8b1_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2019-12-05;2056", sourceId := 940495476, snapshot := "txt/940495476.txt", sha256 := "7e7978227d7fa03e6cebfbbf1cee27416959bb34a13c9cc4468ccc031e314e93", trechoExato := "§ 1º Para adquirir o direito ao avanço de uma referência de vencimento", inicio := 33220, fim := 33290, linhaInicio := 522, linhaFim := 522, ponteiroJson := "" }]
-theorem par_isolado_081131c961b3a8b1 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_081131c961b3a8b1_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
 -- LOM 1/2006 | nao_verificada | Art. 30 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 def par_isolado_260f10bc15507a2b_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei.organica:2006-11-10;1", sourceId := 452429049, snapshot := "txt/452429049.txt", sha256 := "fa228f733a2aa4282cd0ba83e2d18d2c9540f60b468a8c1d43dad1de72025b6b", trechoExato := "§ 1º Os subsídios de que trata o inciso VI deste artigo serão fixados em", inicio := 42562, fim := 42634, linhaInicio := 677, linhaFim := 677, ponteiroJson := "" }]
 theorem par_isolado_260f10bc15507a2b : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_260f10bc15507a2b_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
-
--- LOM 1/2006 | nao_verificada | Art. 137 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
-def par_isolado_3ba0e6c31a82ee55_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_isolado", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei.organica:2006-11-10;1", sourceId := 452429049, snapshot := "txt/452429049.txt", sha256 := "fa228f733a2aa4282cd0ba83e2d18d2c9540f60b468a8c1d43dad1de72025b6b", trechoExato := "§ 1° A publicidade dos atos, programas, obras, serviços e campanhas dos órgãos", inicio := 130796, fim := 130874, linhaInicio := 2176, linhaFim := 2176, ponteiroJson := "" }]
-theorem par_isolado_3ba0e6c31a82ee55 : BrLaw.Evidencia.RegraSobreDadosExtraidos par_isolado_3ba0e6c31a82ee55_evidencias (BrLaw.Regras.paragrafoNumeradoIsolado [100] [] = true) := by decide +kernel
 
 -- LO 703/2001 | verificada_no_kernel | Art. 7 possui apenas § 1º; LC 95/1998, art. 10, II prevê 'Parágrafo único'
 private def par_isolado_84830cfc2a9815d1_c0 : String := "Art. 7° - A programação de investimentos do Projeto de Lei Orçamentário\nAnual, deverá apresentar consonância com as prioridades governamentais incluídas no\nPlano Plurianual.\n\n"

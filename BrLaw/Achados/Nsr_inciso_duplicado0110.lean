@@ -37,4 +37,12 @@ theorem inc_dup_5ba739550dd61c72 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_5ba739550dd61c72_fim (by decide +kernel)
 
+-- LO 1411/2011 | verificada_no_kernel | Inciso duplicado em Art. 7: I
+def inc_dup_a01d0e08e48a0467_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2011-12-07;1411", sourceId := 249896929, snapshot := "txt/249896929.txt", sha256 := "eb225b9704005b42a37f533b0cd087edc72cb1445430f6b4bb159912497cdabc", trechoExato := "I - receber atribuições, funções ou cargos não previstos no respectivo\ncontrato;\n\nI - ser nomeado ou designado, ainda que a título precário ou em", inicio := 6181, fim := 6326, linhaInicio := 134, linhaFim := 137, ponteiroJson := "" }
+theorem inc_dup_a01d0e08e48a0467 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_a01d0e08e48a0467_evidencia .inciso [100] := by decide +kernel
+
+-- LO 1101/2007 | verificada_no_kernel | Inciso duplicado em Art. 9: VII
+def inc_dup_e012ecb8cca6c2bc_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2007-12-05;1101", sourceId := 200938460, snapshot := "txt/200938460.txt", sha256 := "5e13e5ceae17e2ba2b79951f71557cb9e4a1aacdecab73f1d5274fb78b799d5c", trechoExato := "VII — Cartão do Cadastro Geral de Contribuinte (CGC) ou Cadastro Nacional de Pessoa\nJurídica (CNPJ);\n\nVII — Contrato de trabalho do responsável técnico.", inicio := 4197, fim := 4349, linhaInicio := 100, linhaFim := 103, ponteiroJson := "" }
+theorem inc_dup_e012ecb8cca6c2bc : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_e012ecb8cca6c2bc_evidencia .inciso [700] := by decide +kernel
+
 end BrLaw.Achados.Nsr

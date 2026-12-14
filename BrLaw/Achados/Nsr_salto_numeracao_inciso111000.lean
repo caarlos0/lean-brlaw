@@ -64,6 +64,10 @@ theorem salto_inc_777b47475b1fc009 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_777b47475b1fc009_fim (by decide +kernel)
 
+-- LO 1101/2007 | verificada_no_kernel | Salto na numeração de incisos em Art. 9: I seguido de IV
+def salto_inc_c68d3b1ed670545c_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2007-12-05;1101", sourceId := 200938460, snapshot := "txt/200938460.txt", sha256 := "5e13e5ceae17e2ba2b79951f71557cb9e4a1aacdecab73f1d5274fb78b799d5c", trechoExato := "I— Consulta prévia junto ao Município;\n\nIH — Licença prévia do Instituto Ambiental do Paraná (LAP);\n\nHI — Planta baixa;\n\nIV — Projeto hídro - sanitário;", inicio := 3925, fim := 4077, linhaInicio := 88, linhaFim := 94, ponteiroJson := "" }
+theorem salto_inc_c68d3b1ed670545c : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_c68d3b1ed670545c_evidencia .inciso 100 400 := by decide +kernel
+
 -- LO 1655/2014 | verificada_no_kernel | Salto na numeração de incisos em Art. 70: XI seguido de XIII
 private def salto_inc_f6313b59459f22c2_c0 : String := "XI - atender às normas de segurança e higiene do trabalho;\n       Avenida Tucunduva, 833 • CEP: 85930-000 • Nova Santa Rosa • PR • Fone/Fax: (45) 3253-1144\n"
 private def salto_inc_f6313b59459f22c2_c1 : String := "     www.novasantarosa.pr.gov.br • novasantarosa@novasantarosa.pr.gov.br • CNPJ: 77.116.663/0001-09\n\x0c             XII - coordenar a investigação de surtos e epidemias, em especial de\n"

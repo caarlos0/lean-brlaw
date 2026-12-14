@@ -31,6 +31,10 @@ theorem salto_inc_1c16417e9df74c01 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_1c16417e9df74c01_fim (by decide +kernel)
 
+-- LO 1101/2007 | verificada_no_kernel | Salto na numeração de incisos em Art. 32: XII seguido de XIV
+def salto_inc_68ea6ebac134533e_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;nova.santa.rosa:municipal:lei:2007-12-05;1101", sourceId := 200938460, snapshot := "txt/200938460.txt", sha256 := "5e13e5ceae17e2ba2b79951f71557cb9e4a1aacdecab73f1d5274fb78b799d5c", trechoExato := "XII — Nome e número de inscrição no Conselho Regional de Medicina Veterinária (CRMV)\ndo responsável técnico;\n\nXIV — Informações nutricionais (tabela)", inicio := 16876, fim := 17025, linhaInicio := 400, linhaFim := 403, ponteiroJson := "" }
+theorem salto_inc_68ea6ebac134533e : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_68ea6ebac134533e_evidencia .inciso 1200 1400 := by decide +kernel
+
 -- LO 1655/2014 | verificada_no_kernel | Salto na numeração de incisos em Art. 52: XV seguido de XVII
 private def salto_inc_919e64c6b4bedf21_c0 : String := "XV - adotar medidas fiscalizadoras e de controle das fontes poluidoras\ndo meio ambiente;\n\n\n"
 private def salto_inc_919e64c6b4bedf21_c1 : String := "       Avenida Tucunduva, 833 • CEP: 85930-000 • Nova Santa Rosa • PR • Fone/Fax: (45) 3253-1144\n"
