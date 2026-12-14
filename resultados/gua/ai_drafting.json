@@ -6,7 +6,7 @@
   "model": "jev-1.14.0",
   "prompt_version": "v3",
   "max_chars": 24000,
-  "generated_at": "2026-12-13T04:24:42Z",
+  "generated_at": "2026-12-14T16:45:33Z",
   "years": [
     2022,
     2023,
@@ -18,20 +18,20 @@
   "calibration": null,
   "summary": {
     "total": 339,
-    "scored": 214,
-    "cached": 0,
-    "skipped": 125,
+    "scored": 303,
+    "cached": 214,
+    "skipped": 36,
     "skipped_by_reason": {
-      "missing_text": 105,
-      "oversized": 20
+      "missing_text": 2,
+      "oversized": 34
     },
     "errors": 0,
-    "flagged": 111,
-    "total_state_chars": 921487,
-    "total_input_tokens": 453149,
-    "total_output_tokens": 21614,
-    "uncached_input_tokens": 453149,
-    "estimated_cost_usd": 0.019032
+    "flagged": 119,
+    "total_state_chars": 1580500,
+    "total_input_tokens": 773723,
+    "total_output_tokens": 30603,
+    "uncached_input_tokens": 320574,
+    "estimated_cost_usd": 0.013464
   },
   "items": [
     {
@@ -51,7 +51,7 @@
       "cache_key": "b9be1e6d00424ba20ade133522d7e581d5a1583e2f78a49857f481b3fb97d6c0",
       "estimated_input_tokens": 1178,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.61,
@@ -77,8 +77,24 @@
       "ementa": "Estima a Receita e Fixa a Despesa para o Exercício Financeiro de 2023, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/174",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/174/lei_n_2.265-2022_-_receita_e_despesa_exercicio_financeiro_2023.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8952,
+      "text_sha256": "fef1f1ad57b4e00f28e79622876b69ce4231bf557762299b516adc3ae58c8364",
+      "cache_key": "8de04dec86895618f155fa8746820e8dd79a8f8b988ff7a3d2017006f941a750",
+      "estimated_input_tokens": 2658,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4342,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -92,8 +108,11 @@
       "ementa": "Dispõe sobre as Diretrizes Orçamentárias para o exercício de Financeiro de 2023, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/175",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/175/lei_n_2.264-2022_-_diretrizes_orcamentarias.pdf",
+      "text_chars": 41694,
+      "text_sha256": "0a175dd4f79d6d2aeac283e6198dc8e3f471d3d60b57ad0c0369de4f062b3314",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -112,7 +131,7 @@
       "cache_key": "3a56ac11393e7077e87c9e84348ebabee4c751a0c696aca29b1f43918a809acc",
       "estimated_input_tokens": 675,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.72,
@@ -138,8 +157,24 @@
       "ementa": "Autoriza o Poder Executivo a contratar operação de crédito com a CAIXA ECONÔMICA FEDERAL, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/470",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/470/lei_n_2.211-2022_-_operacao_de_credito.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2277,
+      "text_sha256": "96a68416e2f3b707f48b6a58b63a457687c5dec7f01c71ecbae56f31c866b613",
+      "cache_key": "7014d7d0260f08bccb8aa03e0eb99ef97e4a16664996c4af523ddb8ce98f80fe",
+      "estimated_input_tokens": 990,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.57,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.87
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1508,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -153,8 +188,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2204 de 09/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2202 de 09/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2203 de 09/12/2021), para criação de dotação para suprir as despesas com Ações de infraestrutura, Urbanização e Iluminação Pública, para o município de Guaíra, Estado do Paraná, no valor de R$ 15.000.000,00 (quinze milhões de reais), por Operação de Crédito, conforme art. 43, §1º, IV, da Lei 4320/1964.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/471",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/471/lei_n_2.212-2022_-_alterar_a_loa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7190,
+      "text_sha256": "b63569946e14a6644d5b3065040a79604eaa75a72da88350f4c53719017e48f8",
+      "cache_key": "4530932b06965bc40e3dc8237cf6c6b66cd6f74c15e1d8595f470491514167a3",
+      "estimated_input_tokens": 2218,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.62,
+        "llm_prose_style": 0.16,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.9
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3820,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -168,8 +219,24 @@
       "ementa": "Concede aos servidores ativos e inativos da Câmara Municipal de Guaíra, a revisão geral anual de 10,16% (dez vírgula dezesseis por cento) no valor real dos vencimentos e dos salários.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/472",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/472/lei_n_2.213-2022_-_revisao_servidores_legislativo.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1491,
+      "text_sha256": "2068d99cc9d2c4654844d1f294168f4ef257078175df4f2f5561220707ca0ab8",
+      "cache_key": "1caadcb72ff1fbe5b4f5ab2708473b0daa5d550b1a71b1e957b484c3cd4cb10b",
+      "estimated_input_tokens": 793,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.21,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.34
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1306,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -183,8 +250,24 @@
       "ementa": "Concede aos agentes políticos da Câmara Municipal de Guaíra, a revisão geral anual de 10,16 (dez vírgula dezesseis por cento) no valor real dos subsídios.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/473",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/473/lei_n_2.214-2022_-_revisao_agentes_politicos.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1346,
+      "text_sha256": "747c5f10eee7864533e6ef0fba94d72ca7281a22534f43e3a48e6897f2221a31",
+      "cache_key": "7dab06d8be13e712c33446204a3be3e98e0feabd7afadb8cb1b145569002621f",
+      "estimated_input_tokens": 757,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.61
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1248,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -198,8 +281,24 @@
       "ementa": "Assegura o direito à reposição inflacionária do valor real dos subsídios do Prefeito, Vice-Prefeito, Procurador Jurídico e Secretários do Município de Guaíra, Estado do Paraná, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/474",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/474/lei_n_2.215-2022_-_reposicao_subsidios_prefeito.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1297,
+      "text_sha256": "451c40ca0f7854db9fa2b4fc1f630d5060524c62e755fba65d226f6a6c5908c3",
+      "cache_key": "ae0d9a0aa248b1e56c1cea1ff40623fde1b5864fec71d5c96c6cf032b34c30ab",
+      "estimated_input_tokens": 745,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.69,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.3
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1244,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -213,8 +312,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por excesso de arrecadação no valor de R$ 1.079.908,40 (um milhão, setenta e nove mil, novecentos e oito reais e quarenta centavos.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/475",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/475/lei_n_2.216-2022_-_alterar_a_loa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 12113,
+      "text_sha256": "bbf02b83f8cfd65e19c6a3227ee16fbce673cde6fa34f81cf920f119f40d9a98",
+      "cache_key": "10be9d24eed6ddbe81384df1b5952e14769704bd5d255c51d86519f92bd10517",
+      "estimated_input_tokens": 3449,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.39,
+        "ai_likelihood": 0.52,
+        "llm_prose_style": 0.19,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5941,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -228,8 +343,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação e por excesso de arrecadação no valor de R$ 75.000,00 (setenta e cinco mil reais), por anulação de dotação no valor de R$ 35.000,00 (trinta e cinco mil reais), e por superavit financeiro no valor de R$ 7.153.332,97 (sete milhões, cento e cinquenta e três mil, trezentos e trinta e dois reais e noventa e sete centavos) totalizando R$ 7.263.332,97 (sete milhões, duzentos e sessenta e três mil, trezentos e trinta e dois reais e noventa e sete centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/476",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/476/lei_n_2.217-2022_-_alterar_loa_2022.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 17414,
+      "text_sha256": "6abb7f7fd520cf1c7b68873bc79d6c5a6c567788676fc2c1cfe316dd22b43aaf",
+      "cache_key": "c884631580d9b02527ccda9323d9b0e2b2479afc9d0f923167e489d44bb25cbe",
+      "estimated_input_tokens": 4774,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.55,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.2,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 7860,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -243,8 +374,11 @@
       "ementa": "Ratifica a segunda alteração e consolidação do Contrato de Consórcio, oriundo do Protocolo de Intenções do Consórcio Intermunicipal de Saúde Costa Oeste do Paraná - CISCOPAR, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/477",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/477/lei_n_2.218-2022_-_ciscopar.pdf",
+      "text_chars": 55532,
+      "text_sha256": "416c8d5b31bc7290a5165cf7b2119ba45d2ce35e1032d8841990ff48641fd9e8",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -263,7 +397,7 @@
       "cache_key": "2c037c592f4bf849d4e8e9128b14dd0b02f35a45d2bb95ccda1410f7dd2b6eb7",
       "estimated_input_tokens": 611,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.7,
         "ai_likelihood": 1.75,
@@ -294,7 +428,7 @@
       "cache_key": "2dd5f4f47df5ec83584c1bb5e0232ab7701490cd1252c76ce66803f0bd309343",
       "estimated_input_tokens": 583,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 0.73,
@@ -338,8 +472,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/11/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021) para a criação de dotação por excesso de arrecadação no valor de R$ 1.731.507,94 (um milhão, setecentos e trinta e um mil e quinhentos e sete reais e noventa e quatro centavos) conforme abaixo discriminada.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/481",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/481/lei_n_2.222-2022_-_dotacao_saude.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7701,
+      "text_sha256": "d6e40824fa136f190c0810af33cb92b8439d0ef572a4b60aaa7e101920f384d6",
+      "cache_key": "1db56966846acdac030c48b93d0cdda6dfa658a55b39c009a2537e467a4e8170",
+      "estimated_input_tokens": 2346,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.36,
+        "ai_likelihood": 0.42,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4106,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -358,7 +508,7 @@
       "cache_key": "84c62b998479714a9fe9f502876078e6970d3c3ba479262b02da091df0854169",
       "estimated_input_tokens": 681,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 0.8,
@@ -384,8 +534,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2203 de 10/12/2021), para a criação de dotação por crédito especial, no valor de R$ 120.000,00 (centro e vinte mil reais), conforme abaixo discriminado.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/483",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/483/lei_n_2.225-2022_-_dotacao_auxilio_alimentacao.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7826,
+      "text_sha256": "267379f81b2ef6eedd76d3584799f703f252c2f9649ee43f6a93015a2fd0bd84",
+      "cache_key": "c2092cdac71682e9fab4580f441a06e34ea0892bdf1222a027e16c987c4f07cc",
+      "estimated_input_tokens": 2377,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.41,
+        "ai_likelihood": 0.44,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4187,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -399,8 +565,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2203 de 10/12/2021), para a criação de dotação por Superavit Financeiro do exercício de 2021 e anteriores no valor de R$ 150.878,57 (cento e cinquenta mil, oitocentos e setenta e oito reais e cinquenta e sete centavos), conforme abaixo discriminado.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/484",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/484/lei_n_2.226-2022_-_dotacao_saude.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8956,
+      "text_sha256": "c9a869cdc5d20e68779f070dc61a2053c61a839d7caa76d65c38a4ff7bf863df",
+      "cache_key": "aa7d6feae1087642edf4123f95dde67bf1df75ab87cebf3c6219a175ae985487",
+      "estimated_input_tokens": 2659,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.4,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.75,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4291,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -419,7 +601,7 @@
       "cache_key": "94230b9a1c37f49cbc9384a04b474d74b5c9f4c3ed222037d52a4ad35d8f295f",
       "estimated_input_tokens": 820,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 1.59,
@@ -450,7 +632,7 @@
       "cache_key": "477c7c318f9e86e5b79e2e11b172aab5127f98a90e275407f907216215bccbf2",
       "estimated_input_tokens": 1013,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 2.47,
@@ -481,7 +663,7 @@
       "cache_key": "e7c6feffe516d802e6f031a03876119909c18858f42a0f6ffc0346b95c71c116",
       "estimated_input_tokens": 1358,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.35,
@@ -507,8 +689,24 @@
       "ementa": "Autoriza o Poder Executivo receber imóvel por doação com encargos para fins de abertura e prolongamento de via pública.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/488",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/488/lei_n_2.230-2022_-_doacao_imovel_-_abertura_de_rua.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4159,
+      "text_sha256": "6193fabaf6f87c65697b79a78feccdaae1c0a048d15708a9a00aaab66424e9a2",
+      "cache_key": "14948d4446f1dcf28e9511153f1482376587c02ea6be3523e339e9ad955e288a",
+      "estimated_input_tokens": 1460,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.51,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.65,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2244,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -522,8 +720,24 @@
       "ementa": "Autoriza a criação do Conselho de Desenvolvimento Econômico do Município de Guaíra, Estado do Paraná, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/489",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/489/lei_n_2.231-2022_-_conselho_desenv._economico.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 15904,
+      "text_sha256": "b85e4a494fdc49a1a8ccfd9049f392630d4290aebd28fa13ab23c3f543c27a97",
+      "cache_key": "1670238a37cb8fd2a9251aca1f6522db18357a02db38346cf8d8b4d3aef16691",
+      "estimated_input_tokens": 4396,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.49,
+        "ai_likelihood": 2.04,
+        "llm_prose_style": 0.67,
+        "federal_or_model_template": 0.69,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5449,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -542,7 +756,7 @@
       "cache_key": "64dbc12bb0401500793a36cdb71f260c47ebd5fe5ca113dd7acc5fc5db07ef4c",
       "estimated_input_tokens": 602,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.21,
         "ai_likelihood": 0.51,
@@ -568,8 +782,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por excesso de arrecadação no valor de R$ 289.824,28 (duzentos e oitenta e nove mil, oitocentos e vinte e quatro reais e vinte e oito centavos) conforme abaixo discriminada.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/491",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/491/lei_n_2.233-2022_criacao_dotacao_excesso_de_arrec..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 9103,
+      "text_sha256": "a132f487ef84afff88a39eab4ab4df562e7a67a43e7bf136c32db736531d9f39",
+      "cache_key": "564755d7baf5d97ef625336d65c6b6640894dce96f69462de0d1e5c569bd5b52",
+      "estimated_input_tokens": 2696,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.56,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4594,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -588,7 +818,7 @@
       "cache_key": "94336fde7cddd845bd9a320bf4bd82d694ffce507e24f7ddaa0be6990569a68c",
       "estimated_input_tokens": 718,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.19,
         "ai_likelihood": 0.6,
@@ -619,7 +849,7 @@
       "cache_key": "7f5e280f6fd63abbf1a10f3accaf6f279683aed182e7215e6565b0c67f2706f6",
       "estimated_input_tokens": 1880,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.58,
@@ -645,8 +875,11 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por excesso de arrecadação no valor de R$ 5.075.650,71 (cinco milhões, setenta e cinco mil, seiscentos e cinquenta reais e setenta e um centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/495",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/495/lei_n_2.236-2022_-_alterar_loa.pdf",
+      "text_chars": 25734,
+      "text_sha256": "3e372f636fb8da7eff0c248843097d42bd90deadc7f448cd802c043ff385f833",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -660,8 +893,24 @@
       "ementa": "Altera dispositivos da Lei Municipal nº 1.890/2014, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/496",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/496/lei_n_2.237-2022_-_altera_lei_1.890_-_compac.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4413,
+      "text_sha256": "d2195d1713b0209e18624f7427d829976e1b559868fb143581614d148cb47078",
+      "cache_key": "d1c2dd7d5ddd9a520ace6061778c4fe21599393555a5ecd3d6afc1142f0bb4d0",
+      "estimated_input_tokens": 1524,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.8,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.68,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2111,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -675,8 +924,24 @@
       "ementa": "Altera o §2º do artigo 2º da Lei Municipal nº 2.133/2020 e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/497",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/497/lei_n_2.238-2022_-_altera_lei_2.133_falta_as_sessoes.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1243,
+      "text_sha256": "8a56972029aa1c41ef7f1030b9e271def1173c0b47de15836dc6f4617d9068d0",
+      "cache_key": "0752ea23eb788c7e7a33336c3afedb97e4b6cee292ed2c44ee065408d6278243",
+      "estimated_input_tokens": 731,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.14,
+        "ai_likelihood": 0.37,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.51,
+        "ocr_artifacts": 0.91
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1252,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -690,8 +955,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por superávit financeiro no valor de R$ 2.097.930,91 (dois milhões, noventa e sete mil, novecentos e trinta reais e noventa e um centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/498",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/498/lei_n_2.239-2022_-_criacao_dotacao_superavit_r_2.097.93091.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5574,
+      "text_sha256": "8ff470d7174b9a97a3725022a568ac58f58e8e078f25ea5568d5fba53ef5f586",
+      "cache_key": "588917e37605ee25ad14ccf8c0df9d7cd4ed33c66c1e28ebd1c5c5e2dd629aac",
+      "estimated_input_tokens": 1814,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.39,
+        "ai_likelihood": 0.6,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3181,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -705,8 +986,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por superávit financeiro de 2021 no valor de R$ 8.000,00 (oito mil reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/499",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/499/lei_n_2.240-2022_-_criacao_dotacao_r_8.00000.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3749,
+      "text_sha256": "f752b3fff9a32d1175de23069241528d414db6a776866f345b3e2586bf0afa0f",
+      "cache_key": "d02f768dc88d5afb4fca259bbbc1e1db42c376f74d411e04a02faba0f61e3167",
+      "estimated_input_tokens": 1358,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.49,
+        "ai_likelihood": 0.7,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2249,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -720,8 +1017,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual (Lei Municipal 2.202, de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2022), para criação de dotação por excesso de arrecadação no valor de R$ 156.695,59 (cento e cinquenta e seis mil, seiscentos e noventa e cinco reais e cinquenta e nove centavos) conforme abaixo discriminada.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/500",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/500/lei_n_2.241-2022_-_criacao_dotacao_r_156.69559.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5119,
+      "text_sha256": "cc56801aff8a7d1ee0a25e66bda4f77507d0013e6ded795c17e23f04fe2f4632",
+      "cache_key": "5dcd28df693ada985dc4bc40419207c918450e92c2d9bbc71f44b8ca83ae5b12",
+      "estimated_input_tokens": 1700,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.61,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2821,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -740,7 +1053,7 @@
       "cache_key": "5c2a5c03acd8bb6295ca98feecbd635044b3d8ce73e489a74dc15ff9881b18c1",
       "estimated_input_tokens": 683,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.15,
         "ai_likelihood": 0.55,
@@ -766,8 +1079,24 @@
       "ementa": "Tomba bens públicos do Município de Guaíra, Estado do Paraná, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/502",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/502/lei_n_2.243-2022_-_tomba_bens_publicos.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4837,
+      "text_sha256": "79b88bb0594f4293ca9bb781164f9665a931f0bc8c4f9b7f79a9e70004812379",
+      "cache_key": "4761a7d68bb3e88ea1948318def5ef8d372c0f6e5102a02865cb25f5667db538",
+      "estimated_input_tokens": 1630,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.55,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2567,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -786,7 +1115,7 @@
       "cache_key": "8cdc5db7e293e61673bbeb8ae72f8cb1e7ce9925d4ab79cdc20589b93a8db5cc",
       "estimated_input_tokens": 1109,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.57,
@@ -812,8 +1141,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.203 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por Superávit Financeiro do exercício de 2021 e anteriores no valor de R$ 398.134,60 (trezentos e noventa e oito mil, cento e trinta e quatro reais e sessenta centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/504",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/504/lei_n_2.245-2022_-_alt._loa_ppa_e_ldo_criacao_dotacao_r_398.13460.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3924,
+      "text_sha256": "fc7682743ebb69bf6b6e5781c950cdaec02dcdb746d6c15e0228414e37dc4b84",
+      "cache_key": "5035c458ede35c551d76075905007210366342a154b399d1a7da50c5996a9cd6",
+      "estimated_input_tokens": 1401,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.25,
+        "ai_likelihood": 0.53,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.91
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2320,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -827,8 +1172,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por excesso de arrecadação no valor de R$ 2.684.431,98 (dois milhões, seiscentos e oitenta e quatro mil, quatrocentos e trinta e um reais e noventa e oito centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/505",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/505/lei_n_2.246-2022_-_alt._loa_ppa_e_ldo_criacao_dotacao_r_2.684.43198.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 17305,
+      "text_sha256": "0312d885183c5ae690adbe72b8d3c8360f906285341d017626021cc1d9ea5660",
+      "cache_key": "1a80fe2c55c91e62a0b3b6a72388835fd5653dc559666135936a7d208fe77a99",
+      "estimated_input_tokens": 4747,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.31,
+        "ai_likelihood": 0.46,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 8625,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -842,8 +1203,11 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021) para criação de dotação e por excesso de arrecadação no valor de R$ 27.875.232,97 (vinte e sete milhões, oitocentos e setenta e cinco mil, duzentos e trinta e dois reais e noventa e sete centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/506",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/506/lei_n_2.247-2022_-_criacao_de_dotacao.pdf",
+      "text_chars": 60493,
+      "text_sha256": "db68cbe5d6c02b8e65389a928bc6c2dba6db1264579fd4c9c28ec9321170f2cf",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -857,8 +1221,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 10/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 10/12/2021), para criação de dotação por excesso de arrecadação no valor de R$ 1.264.100,00 (um milhão, duzentos e sessenta e quatro mil e cem reais), e por redução de dotação no valor de R$ 100.000,00 (cem mil reais), totalizando R$ 1.364.100,00 (um milhão, trezentos e sessenta e quatro mil e cem reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/507",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/507/lei_n_2.248-2022_-_criacao_dotacao_r_1.264.10000.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 20918,
+      "text_sha256": "71fc5c26b3f97143b2436730d81c13db38140b9a8200191ddbb6ce622ea23fe7",
+      "cache_key": "eeabcac3bcc3e3ed92333fc3061d3a4750207e2cde8914081667c2772fe7094d",
+      "estimated_input_tokens": 5650,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.43,
+        "ai_likelihood": 0.49,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.81,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 9691,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -872,8 +1252,24 @@
       "ementa": "Institui o mês \"Maio Laranja\" sobre a importância da conscientização, prevenção, orientação e combate ao Abuso e Exploração Sexual de Criança e Adolescente.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/508",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/508/lei_n_2.249-2022_-_maio_laranja.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2890,
+      "text_sha256": "58ce2c431a20e6a44de12721c64597663eb74819bc46049452dafdc1488d3d97",
+      "cache_key": "c4ab78225da4453d4647c9512677f203ea89baefdb1067295648a732c20d13b8",
+      "estimated_input_tokens": 1143,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.36,
+        "ai_likelihood": 1.2,
+        "llm_prose_style": 0.5,
+        "federal_or_model_template": 0.75,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1699,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -905,8 +1301,24 @@
       "ementa": "Autoriza a cessão de imóvel que especifica em prol de entidade civil, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/510",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/510/lei_n_2.251-2022_-_cessao_de_imovel.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3063,
+      "text_sha256": "c0f7b18267571582e05b84ee12d763eb575b7a7db67f7f301ace897222fd99a6",
+      "cache_key": "1cc18eb4ddb7658e8fb3ef342e347246e7bb2354cd9cc89009c8bf1af368b2bf",
+      "estimated_input_tokens": 1186,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.61,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1792,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -920,8 +1332,24 @@
       "ementa": "Institui o programa \"Feira Solidária\", para autorizar entidades assistenciais a expor e comercializar produtos, bem como receber doações, em praças municipais de Guaíra - Estado do Paraná.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/511",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/511/lei_n_2.252-2022_-_programa_feira_solidaria.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3278,
+      "text_sha256": "31e79dcf6e0e12a9237e7b618f0f0311ac2571ec2019692c9e198689cae97336",
+      "cache_key": "7f2b50b7751c4b399d8cd5be4c8bd0e5295a898fec859c817f9cbc2518afcc14",
+      "estimated_input_tokens": 1240,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.24,
+        "ai_likelihood": 0.6,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.57,
+        "ocr_artifacts": 0.89
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1875,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -935,8 +1363,24 @@
       "ementa": "Autoriza o Poder Executivo a custear despesas para confraternização em comemoração ao dia do Servidor Público, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/512",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/512/lei_n_2.253-2022_-_autoriza_o_poder_exec._custear_despesas_confrat._dia_do_servidor_publico.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1641,
+      "text_sha256": "fc9964f75da66520cc9cd7f3d75b4fdb0d0799ba5e8a5a4c2d74020629d40807",
+      "cache_key": "3401215bcec558d20e2aa83de8ad7bae1f3e401a5c5d681abe43cfab9cf2c8a1",
+      "estimated_input_tokens": 831,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.56,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1350,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -950,8 +1394,24 @@
       "ementa": "Assegura às mulheres em situação de vulnerabilidade social e/ou de baixa renda do município de Guaíra, Estado do Paraná, o recebimento gratuito de absorvente íntimo higiênico, a ser fornecido pelo Poder Público Municipal, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/513",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/513/lei_n_2.254-2022_-_recebimento_gratuito_absorventes.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3856,
+      "text_sha256": "3ba644d7b7095b5e9460c241598eeafb76eaabee2a28274ef4769d95c671a326",
+      "cache_key": "429fb12e3bbb6a66d37e2d4fd03b0ad1d2cfc73527dc554d47af41526cb69d45",
+      "estimated_input_tokens": 1384,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.14,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2131,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -965,8 +1425,24 @@
       "ementa": "Dispõe sobre a autorização da presença de Doulas durante o trabalho de parto, parto e pós-parto imediato em estabelecimento hospitalares do Município de Guaíra.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/514",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/514/lei_n_2.255-2022_-_presenca_de_doulas_parto.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4456,
+      "text_sha256": "b344b7e679a875bdf8fd225a62c517eed7e6b61fefa1425432ad0b03eab829e4",
+      "cache_key": "f80edbd739c4bb574dd0e93573b078918024dbe12a29be4e2dbea4bb59f638ac",
+      "estimated_input_tokens": 1534,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.56,
+        "ai_likelihood": 1.34,
+        "llm_prose_style": 0.3,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2203,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -980,8 +1456,24 @@
       "ementa": "Altera a Lei nº 1941, de 08 de julho de 2015, que criou, no Município de Guaíra, Estado do Paraná, o Conselho Municipal da Juventude - COMJUVE, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/515",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/515/lei_n_2.256-2022_-_comjuve.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 6521,
+      "text_sha256": "6b451d6e525c6d37384ab2f7448865ad9e8189a343e3f41fc9f4a926b7ddb37b",
+      "cache_key": "105fa4dfa1533fbc04193d40dd99a92154be8f2c2c9da2e7bf6d3f2ff8be939f",
+      "estimated_input_tokens": 2051,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.88,
+        "llm_prose_style": 0.2,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2872,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -995,8 +1487,24 @@
       "ementa": "institui o concurso de beleza miss e mister, Guaíra como evento oficial do município, e revoga a lei municipal nº 1872, de 28/03/2014, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/516",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/516/lei_n_2.257-2022_-_concurso_miss_e_mister_guaira..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4691,
+      "text_sha256": "ba4ade8af3d540fdfcf05a1adf2da8e4b56959004c09e42bf260b0a2bcdce2f8",
+      "cache_key": "cdec020e5ba0a78bd05ed597c7b92a0a1fca445adbdd82ad3e2a63903fe7e475",
+      "estimated_input_tokens": 1593,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.36,
+        "ai_likelihood": 0.9,
+        "llm_prose_style": 0.25,
+        "federal_or_model_template": 0.52,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2238,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1015,7 +1523,7 @@
       "cache_key": "92230b22659d4497ef97db37a7d8d6867f0febc4ac81e3f18d6d38c00145effa",
       "estimated_input_tokens": 932,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.72,
         "ai_likelihood": 1.68,
@@ -1041,8 +1549,24 @@
       "ementa": "Autoriza o Poder Executivo a conceder a exploração do serviço público de transporte coletivo urbano e rural de passageiros e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/518",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/518/lei_n_2.259-2022_-_exploracao_de_transporte_coletivo.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 13996,
+      "text_sha256": "11af114f7f1c9f7b0fbca4fec3775c626f70d4901dc307b71a21f4ada15c20ac",
+      "cache_key": "50e6b907ff2d74f57235c412a5db66deffa4a6c2456ae5817d9a95f7f8e3ef63",
+      "estimated_input_tokens": 3919,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.25,
+        "ai_likelihood": 0.69,
+        "llm_prose_style": 0.14,
+        "federal_or_model_template": 0.86,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5088,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1061,7 +1585,7 @@
       "cache_key": "2141ef5800dd443becb69c1646d0f83c68fc704432c47ca5633dd74626bf6825",
       "estimated_input_tokens": 823,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.49,
@@ -1087,8 +1611,11 @@
       "ementa": "Dispõe sobre alterações da Lei Municipal nº 2.202 de 09/12/2021, com inserções de metas no plano plurianual para o período de 2023 a 2025, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/520",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/520/lei_n_2.261-2022_-_alteracao_da_lei_2.202_de_09.12.2021.pdf",
+      "text_chars": 82556,
+      "text_sha256": "aa956888b535edc52088cba41892a5e942575201235cb41e7b77afc7fdd42fa8",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1107,7 +1634,7 @@
       "cache_key": "7660dd9fe97f21f8657de133e2fb2628a7e1b90a9a3de414031bf1dbb4d3e102",
       "estimated_input_tokens": 555,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.5,
@@ -1133,8 +1660,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2022 (Lei Municipal 2.204 de 09/12/2021) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.022 de 09/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.203 de 09/12/2021), para a criação de dotação por excesso de arrecadação, no valor de R$ 708.925,00 (setecentos e oito mil, novecentos e vinte e cinco reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/522",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/522/lei_n_2.263_-_2022_-_altera_loa_ppa_e_ldo_dotacao_excesso_arrec_r_708.92500.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 12504,
+      "text_sha256": "b42ab629d9f84b73ba2f4d32ee1d419c4046f92563343d10cafe21c22ff014bc",
+      "cache_key": "fc91fbafbc77bd6464e2c4a084f1796aeeb55cd5a8a0d3d92bd2c57ea41c79c0",
+      "estimated_input_tokens": 3546,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.34,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 6502,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1148,8 +1691,24 @@
       "ementa": "Autoriza a concessão de incentivos e/ou benefícios à Lar Cooperativa Agroindustrial, com o fim de readequação e implantação de acesso aos núcleos de produção de ovos férteis e recria de matrizes no município de Guaíra, Estado do Paraná, nos termos das Leis Municipais nº s 1313 de 1º de julho 2005, 1368 de 26 de dezembro de 2005 e 1721 de 05 de maio de 2011, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/523",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2022/523/lei_n_2.266-2022_-_concessao_de_incentivos_a_lar_cooperativa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4958,
+      "text_sha256": "d6d35b3752827d1d2ccb327eb2784071657b9f6f272aba93fafbd1eaa6f8b8a3",
+      "cache_key": "c1ad04866cde58d25306bef7f038db64cfdd1d5971248d74ec85b3e891ec05a3",
+      "estimated_input_tokens": 1660,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.73,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2394,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1168,7 +1727,7 @@
       "cache_key": "06fcc808334b8f19d03d7687e0c55a29676a3d7a17e4585cb9e86d1e6c517910",
       "estimated_input_tokens": 1837,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.6,
         "ai_likelihood": 1.26,
@@ -1199,7 +1758,7 @@
       "cache_key": "e90420cf1c1b9fcebec7ee2ebdbce7ca4dab8b60e34aab3270eec4f58ad7e195",
       "estimated_input_tokens": 1255,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.56,
@@ -1230,7 +1789,7 @@
       "cache_key": "235210c10b65a773da9e823da8745cc6003bdd81d8b01c86dc8205b29b6f8c39",
       "estimated_input_tokens": 1174,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 1.2,
@@ -1261,7 +1820,7 @@
       "cache_key": "fec7daf82d3ce75b4c86c05b5eeb47068a5cae8fbb65d0f605cf1634be41247f",
       "estimated_input_tokens": 760,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.54,
@@ -1292,7 +1851,7 @@
       "cache_key": "db28602dd8212168e19e490a409258a7d8d20178dc6faee8ff3462c69e298618",
       "estimated_input_tokens": 2649,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.9,
@@ -1323,7 +1882,7 @@
       "cache_key": "c88c572caa3b8b9330959d2725f0d8e667cae93a91e911c6b21b722cfe1ebc1b",
       "estimated_input_tokens": 2365,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.8,
@@ -1354,7 +1913,7 @@
       "cache_key": "b077d5bda678183e89f784fd51aed79c9ac2d7fe6fa19969d93b041e26decf3c",
       "estimated_input_tokens": 442,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.06,
         "ai_likelihood": 1.21,
@@ -1385,7 +1944,7 @@
       "cache_key": "2626339c9a8eba9f64b7f626a17c737255e6e765091e325ea3a49d0edaea1c0c",
       "estimated_input_tokens": 669,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.24,
         "ai_likelihood": 0.73,
@@ -1411,8 +1970,24 @@
       "ementa": "Concede aos servidores ativos e inativos da Câmara Municipal de Guaíra, a revisão geral anual de 7% (sete por cento) no valor real dos vencimentos e dos salários.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/26",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/26/lei_n_2.270-2023_-_revisao_geral_anual_dos_servidores_camara.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1738,
+      "text_sha256": "b3345d3ced52dc8ae64d2d1270b197e79468fa70a530e72503c3d2cc23f0c822",
+      "cache_key": "f410a7bee65edce93991225927eb4564f5d7599282b71114e88a25d52deeae84",
+      "estimated_input_tokens": 855,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.46,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1421,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1426,8 +2001,24 @@
       "ementa": "Concede aos agentes políticos da Câmara Municipal de Guaíra, a revisão geral anual de 5,93% (cinco vírgula noventa e três por cento) no valor real dos subsídios vigentes.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/27",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/27/lei_n_2.271-2023_-_revisao_geral_agentes_politicos_camara.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1774,
+      "text_sha256": "8b32553257c350a256ab7bd1979a979e268baf44a80d20fc611887e7b6dd6175",
+      "cache_key": "4e6754e935e347e4958f95b532157ffdd95b8da9f1b9fc8bfd90248a11bb1736",
+      "estimated_input_tokens": 864,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.16,
+        "ai_likelihood": 0.48,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.74,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1438,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1441,8 +2032,24 @@
       "ementa": "Assegura o direito à revisão geral anual do valor real dos subsídios dos Prefeito, Vice-Prefeito, Procurador Jurídico e Secretários do Município de Guaíra, Estado do Paraná, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/28",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/28/lei_n_2.272-2023_-_revisao_geral_subsidios_prefeito.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1748,
+      "text_sha256": "6ab398083d92d66d0eb289d312f6a36f82f3d16fae902050f8abb65a2dc1b8e6",
+      "cache_key": "338f5c16d1373173db30ec1494f865928c3d46127505cc54e6378e655c971dc4",
+      "estimated_input_tokens": 857,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.64,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.89
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1423,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1456,8 +2063,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e a reajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para criação de dotação por SUPERAVIT financeiro no valor de R$ 1.285.255,24 (um milhão, duzentos e oitenta e cinco mil, duzentos e cinquenta e cinco reais e vinte e quatro centavos) conforme abaixo discriminada.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/29",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/29/lei_n_2.273-2023_-_altera_a_loa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 22032,
+      "text_sha256": "ccffa40dee37f121a5af126a6e8abf771794b018901128279994bb8705618e17",
+      "cache_key": "e2db434ee96da4221b299681d311e221450c9939bba200241e89a3ce07bdd46a",
+      "estimated_input_tokens": 5928,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 10351,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1471,8 +2094,24 @@
       "ementa": "Altera os requisitos do Anexo II, da Lei Municipal nº 2.221 de 01 de abril de 2022.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/30",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/30/lei_n_2.274-2023_-_altera_anexoii_da_lei_2221-2022.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2728,
+      "text_sha256": "ac96d81ac4ed21a6a63932e358c63c2fce874d5e4bcf9f69db6b8f91aeb7b18a",
+      "cache_key": "e2dd383ab06b8aed00885494a377a8348fbb4b8e3e2b82fce5a1290e71394e80",
+      "estimated_input_tokens": 1102,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.13,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.04,
+        "federal_or_model_template": 0.47,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1853,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1486,8 +2125,24 @@
       "ementa": "Dispõe sobre as diretrizes para implementação de políticas públicas de estímulo, incentivo, promoção e apoio a mulher empreendedora no âmbito municipal de Guaíra, Estado do Paraná.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/31",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/31/lei_n_2.275-2023_-_mulher_empreendedora.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 13773,
+      "text_sha256": "09f9267b8914585ef0d286b6074de898325c72ed805e89fe0f595a220b378174",
+      "cache_key": "008e31eec7a4f536cf1797f83e70fbb8754ebda9fafb5bf8e5dae94f20b130e4",
+      "estimated_input_tokens": 3864,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.62,
+        "ai_likelihood": 2.57,
+        "llm_prose_style": 0.8,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 4836,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1506,7 +2161,7 @@
       "cache_key": "9497cdae2912a811b079b757d2e760cd62cf2c811d82ddb4db09f97595f4256c",
       "estimated_input_tokens": 661,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.55,
@@ -1532,8 +2187,24 @@
       "ementa": "Reajusta os valores das diárias estabelecidos no artigo 3º da Lei nº 2.062, de 24/09/2018.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/35",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/35/lei_n_2.277-2023_-_reajusta_valores_da_diarias.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2126,
+      "text_sha256": "0f328b22b716c7bd51131ae11fdbfa900686721d1afe86e00403bb4bd467a2a8",
+      "cache_key": "c16898ef957d0d881f4e7df24c0a7d3621c747c6e4ed7b3b1858361c1c063d93",
+      "estimated_input_tokens": 952,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.5,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.72,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1535,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1547,8 +2218,24 @@
       "ementa": "Altera os artigos 2º, 5º e 6º da Lei Municipal nº 2.223/2022.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/36",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/36/lei_n_2.278-2023_-_altera_artigos_da_lei_kit_lanche.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4190,
+      "text_sha256": "1b0594d088fbeb070a70d669cb04b0fbcda12285eb9db245a115c4f78a740e2d",
+      "cache_key": "1b6584ad6fc2537d78f9da43f325a84d855827493365b1953e8fd10b3d26aedd",
+      "estimated_input_tokens": 1468,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.26,
+        "ai_likelihood": 0.72,
+        "llm_prose_style": 0.19,
+        "federal_or_model_template": 0.41,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2350,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1580,8 +2267,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para criação de dotação por excesso de arrecadação no valor de R$ 647.000,00 (seiscentos e quarenta e sete mil reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/38",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/38/lei_n_2.280-2023_-_altera_loa_excesso_de_arrecadacao.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 10035,
+      "text_sha256": "dfd463cfc22ab1034dfebdfeb57324ec6ea45de2df58c573ff2f5accf3d4918d",
+      "cache_key": "94d8cbbd43c5156587f6880964d6604fc1a3ac62225e51df0d198307e6018079",
+      "estimated_input_tokens": 2929,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.31,
+        "ai_likelihood": 0.46,
+        "llm_prose_style": 0.14,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5222,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1595,8 +2298,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para criação de dotação por superavit financeiro no valor de R$ 102.920,00 (cento e dois mil e novecentos e vinte reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/168",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/168/lei_n_2.281-2023_-_altera_loa_dotacao_por_superavit_financeiro.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8008,
+      "text_sha256": "49444d63744d167122256f8a01b2f2ab22f837570ab8486f8704d6ddafc43cd3",
+      "cache_key": "b5275bdf8c6a695d6482541517ab24306068a8e9712a5a5212af4c50b3764dcd",
+      "estimated_input_tokens": 2422,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.28,
+        "ai_likelihood": 0.44,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3967,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1615,7 +2334,7 @@
       "cache_key": "91cd8c09611746798644f0cfc85d7ce437634c24dc3dcfcbc4538ba3dd071e31",
       "estimated_input_tokens": 579,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.66,
@@ -1641,8 +2360,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a Lei de Diretrizes Orçamentárias (Lei Municipal 2203 de 09/12/2021, em sua planilha de Anexos de Metas Fiscais no DEMONSTRATIVO 7 de Estimativa e Compensação da renúncia de Receita conforme art. 4º, §2º, Inciso V.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/171",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/171/lei_n_2.282-2023_-_altera_diretrizes_orcamentarias.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 16770,
+      "text_sha256": "53fb7a6f04b4f1d037671b484a94de84e42425d4f4d50a6999f26de22e9f2724",
+      "cache_key": "b4d1ae68b56b557a0010927aa695555f5e51cedc745e8db9733131139b9c600d",
+      "estimated_input_tokens": 4613,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.4,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.71,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 7983,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1661,7 +2396,7 @@
       "cache_key": "902a69f2ed8be020b9f0ecde4f26865ba026de996bb3f7cc7f5297d77b7a21b4",
       "estimated_input_tokens": 1005,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.56,
         "ai_likelihood": 1.02,
@@ -1687,8 +2422,24 @@
       "ementa": "Cria diretrizes gerais para implementação e uso do Dispositivo de Segurança Preventiva (Botão do Pânico), nas CEMeis escolas municipais de Guaíra/PR.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/177",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/177/lei_n_2.285-2023_-_botao_do_panico.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4778,
+      "text_sha256": "ba532319b5e57ed92a05061d815c1710da535e3900362c6d1a1e76cae5c4ad79",
+      "cache_key": "c8a35d4a54abe2a54704e0c2908fc7029bfeadea264da061ee8a53eb9dc9c2a3",
+      "estimated_input_tokens": 1615,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.77,
+        "llm_prose_style": 0.14,
+        "federal_or_model_template": 0.59,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2328,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1720,8 +2471,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a conceder ajuda de custo mensal aos médicos participantes do Programa Médicos pelo Brasil que exercerem atividades no Município de Guaíra, Estado do Paraná, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/300",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/300/lei_n_2.287-2023_-_programa_medicos_pelo_brasil.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 6781,
+      "text_sha256": "144559a0cc6507ac8d695ad12f8ed54371614c2d9160986289bc2e41fa1832de",
+      "cache_key": "8eb487453354ef6afeeef8356272f18be6f96bab7b6a13f9d082bcd8e1eeedfe",
+      "estimated_input_tokens": 2116,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.61,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.74,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2838,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1740,7 +2507,7 @@
       "cache_key": "d4aba15b63067f98b8a7802da2aea91bedbfc79e153178f513ae3e503782d521",
       "estimated_input_tokens": 1553,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.5,
         "ai_likelihood": 1.16,
@@ -1771,7 +2538,7 @@
       "cache_key": "a47010644eb013a7ce94471bc35dc535fe007ffe58647bfb2bfd6b871f2a8ea3",
       "estimated_input_tokens": 597,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 0.86,
@@ -1802,7 +2569,7 @@
       "cache_key": "1a5fe9188fc2c5a64ef52fe9042dbe8c1e0ac22dec314ca6fc1915cb15c58e2b",
       "estimated_input_tokens": 610,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.68,
@@ -1828,8 +2595,24 @@
       "ementa": "Autoriza concessão de uso não onerosa de bem público municipal, denominado Ponto de Pesca Profissional 053, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/532",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/532/lei_n_2.290-2023_-_ponto_de_pesaca.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 11861,
+      "text_sha256": "5e838dc1eef3e0962bd662373163a9f9a35a999ca19e21ec0a876d6b3b7efcdf",
+      "cache_key": "19d28e56726687f4b0233636ae60e3b0ecd39953b671302780c9f7dbb6b9fbfe",
+      "estimated_input_tokens": 3386,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.28,
+        "ai_likelihood": 0.66,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.68,
+        "ocr_artifacts": 0.89
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4380,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1843,8 +2626,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para a criação de dotação por excesso de arrecadação no valor de R$ 247.491,58 (duzentos e quarenta e sete mil, quatrocentos e noventa e um reais e cinquenta e oito centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/533",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/533/lei_n_2.291-2023_-_alterar_a_loa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 11189,
+      "text_sha256": "de71390fcdfa22252a629e203ebceecc502b3132e58393a0e1d6acfa88219c30",
+      "cache_key": "a9f5974bb2408a490bd65254981aa87cd118a6b071c61d76767eeeef39b2db40",
+      "estimated_input_tokens": 3218,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.38,
+        "ai_likelihood": 0.49,
+        "llm_prose_style": 0.14,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5508,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1858,8 +2657,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal nº 2.265 de 16.12.2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal nº 2.202 de 10.12.2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal nº 2.264 de 16.12.2022), para criação de dotação por redução no valor de R$ 3.750.000,00 (três milhões, setecentos e cinquenta mil reais) conforme abaixo discriminada.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/534",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/534/lei_n_2.294-2023_-_alterar_loa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8774,
+      "text_sha256": "cd9bbbca69e2a0b04cfc8e0c8f392b8288494243067572d97bc870d5ef4cb798",
+      "cache_key": "59b993502b6851178e68eb6e699d9b7385f6d33cd352b44a529343ad9f80d7fe",
+      "estimated_input_tokens": 2614,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.5,
+        "ai_likelihood": 0.58,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 4272,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1891,8 +2706,24 @@
       "ementa": "Fixa os subsídios do Prefeito, Vice-Prefeito, Secretários Municipais e do Procurador Geral do Município para a legislatura 2025 a 2028, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/536",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/536/lei_n_2.295-2023_-_subsidio_prefeito.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5719,
+      "text_sha256": "89667fe452f45a273ca07637b71bd4808a893a2e2696fb2ae5f18edb4c6526ab",
+      "cache_key": "33efdf8360f2a9e4105fcc61253539ad95f47a08fddff93bc074cc6219793c90",
+      "estimated_input_tokens": 1850,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.49,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2736,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1906,8 +2737,24 @@
       "ementa": "Fixa o subsídio dos vereadores da Câmara Municipal de Guaíra para a legislatura dos anos 2025 a 2028.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/537",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/537/lei_n_2.296-2023_-_subsidio_dos_vereadores.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3819,
+      "text_sha256": "fdf4188587b6b616c343da0d205b2c5447afcbdaf8a326883bdbcd42cbb7eba7",
+      "cache_key": "78cda19d2d3dcf4bfcfba357e991cf9c03e9b6df3a8407c1f00faca3d0f0bcc3",
+      "estimated_input_tokens": 1375,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.18,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.91
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2239,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1926,7 +2773,7 @@
       "cache_key": "564ec33d32d74acf0e66a88e592496f4b230f16c8d7d8386052f2dc5a06ae3a2",
       "estimated_input_tokens": 600,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 0.94,
@@ -1952,8 +2799,24 @@
       "ementa": "Autoriza a cessão de uso de imóvel que especifica mediante o devido processo licitatório, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/542",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/542/lei_n_2.303-2023_-_cessao_de_uso_de_imovel.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3055,
+      "text_sha256": "2a801a04113d2d2ccb2af2bf8b03a07e28cd180d58b68e3535e046b4abbfe20e",
+      "cache_key": "809768c2d227253acd54a591b1d001c93e0e37eda54ae3945aeda0bf5caa7184",
+      "estimated_input_tokens": 1184,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.23,
+        "ai_likelihood": 0.65,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1758,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -1972,7 +2835,7 @@
       "cache_key": "eff8b679b285624c655ab61cf5417c43d694c063726e5febbbd5cde9e221fdf5",
       "estimated_input_tokens": 627,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.59,
@@ -1998,8 +2861,11 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA - Lei Orçamentária Anual 2023 (Lei Municipal 2.265 de 16/12/2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para criação de saldo de dotação por crédito adicional suplementar por excesso de arrecadação no valor de R$ 22.032.679,92 (vinte e dois milhões, trinta e dois mil, seiscentos e setenta e nove reais e noventa e dois centavos), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/544",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/544/lei_n_2.298-2023_-_altera_a_loa_.pdf",
+      "text_chars": 61261,
+      "text_sha256": "af40cd64df742c3ac54b0f1dc907b89db66df196d8778fb60d721ffd25739aad",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2013,8 +2879,24 @@
       "ementa": "Autoriza a cessão de imóvel que especifica em prol de entidade civil, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/545",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/545/lei_n_2.299-2023_-_cessao_de_imovel.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3136,
+      "text_sha256": "8e1518af02af86a48c3baa1236a16fc22503a3cd7dcade3787a07a186d4b1827",
+      "cache_key": "2508365a77f734f03520f33c32641d6fae2e2a2c91eef5f082623d9aeebb4296",
+      "estimated_input_tokens": 1204,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.23,
+        "ai_likelihood": 0.71,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.78,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1789,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2028,8 +2910,24 @@
       "ementa": "Dá publicidade aos termos de Regularização Fundiária com base no Provimento Conjunto nº 02/2020 do Tribunal de Justiça do Estado do Paraná, legitima, instrumentaliza e autoriza o procedimento de titulação dos lotes inseridos em áreas irregulares do Município de Guaíra, Estado do Paraná, nos termos do \"Programa Moradia Legal\", e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/546",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/546/lei_n_2.302-2023_-_regularizacao_fundiaria.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3956,
+      "text_sha256": "08bc08fc569a8d80b150037108b87492060580d40b5e819edaefd271bc0aa17c",
+      "cache_key": "c4e480a735c972ea2ff8b65b93681422f194e4ea6942189dfd210e1de067afbe",
+      "estimated_input_tokens": 1409,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.56,
+        "ai_likelihood": 1.92,
+        "llm_prose_style": 0.6,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1962,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2043,8 +2941,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para criação de dotação por SUPERAVIT financeiro no valor de R$ 150.000,00 (cento e cinquenta mil reais), conforme abaixo discriminada.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/547",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/547/lei_n_2.304-2023_-_superavit.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5924,
+      "text_sha256": "f348cac0530a6b351049e07e2581846f99ccd3bba4cfdd9684022c3599916edd",
+      "cache_key": "d2c4c0d86c49df7d34adb1e588a30af39590ef7d1b874558b19b4ea14e247733",
+      "estimated_input_tokens": 1901,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.43,
+        "ai_likelihood": 0.6,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3437,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2063,7 +2977,7 @@
       "cache_key": "5c5d226ac2d744a85053d47fcf6f4df2675510186934e52acc31f34ae329ec09",
       "estimated_input_tokens": 1560,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.35,
@@ -2089,8 +3003,24 @@
       "ementa": "Autoriza o Município de Guaíra, Estado do Paraná, a realizar a cessão de uso de maquinário agrícola, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/549",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/549/lei_n_2.307-2023_-_cessao_de_uso_de_maquinario_agricola..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8578,
+      "text_sha256": "24bf110b2cdbf40c9cc5190b3e5313ff92eabadcce8a3b9c7e00f4e26394bf73",
+      "cache_key": "9daf5b3c4678e1b631c98524c64bc78a0835b4821c7cedae619ba5ac208f0507",
+      "estimated_input_tokens": 2565,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.32,
+        "ai_likelihood": 0.75,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.85
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3429,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2104,8 +3034,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2023 (Lei Municipal nº 2.265 de 16.12.2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal nº 2.202 de 10.12.2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal nº 2.264 de 16.12.2022), para criação de dotação por excesso de arrecadação, no valor de R$ 321.850,00 (trezentos e vinte e um mil, setecentos e trinta e sete reais e dezoito centavos).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/550",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/550/lei_n_2.305-2023_-_altera_a_loa_2023_e_ajusta_plano_plurianual.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8108,
+      "text_sha256": "a9102079f2071ec8e3362294c04bc3257b5b9b2f89e22750250fe65fb1b0f5fa",
+      "cache_key": "bcc010437a56c3c938c30841eda80980d46b988c72ea2588847df2aee23539b7",
+      "estimated_input_tokens": 2447,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.53,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.81,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 4183,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2124,7 +3070,7 @@
       "cache_key": "7bad6093cbc4a7cd3a26d037752a580d03d0d1ad37a08495c65ba023deb0e766",
       "estimated_input_tokens": 691,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 0.92,
@@ -2155,7 +3101,7 @@
       "cache_key": "0d00ac07b6c8a9d5a2ec6977de7751831ce4ae7a8d287dc8d56e4cc5d05ba35f",
       "estimated_input_tokens": 1148,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 1.06,
@@ -2181,8 +3127,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a doar imóvel público Municipal em prol da COHAPAR para implantação de Condomínio do Idoso, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/553",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/553/lei_n_2.310-2023_-_imovel_condominio_do_idoso.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5017,
+      "text_sha256": "1de712bd765a6aa54a6ae0ceabfcb21c4ec58d051528b90fc42edbd4d09337e8",
+      "cache_key": "93f47e666da8656a14a7cc94590af12965f82aa5768dfcd7e5f8ddb69f9fa833",
+      "estimated_input_tokens": 1675,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.58,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2486,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2196,8 +3158,11 @@
       "ementa": "Autoriza o Poder Executivo Municipal a conceder parcela de complementação financeira, condicionada ao recebimento dos recursos do governo federal, para repasse aos ocupantes dos cargos de enfermeiros, técnicos de enfermagem, auxiliares de enfermagem e parteiras, estabelecidos pela Emenda Constitucional nº 127 de 22 de dezembro de 2022, Lei Federal nº 14.343 de 2 de agosto de 2022, ADI - STF - 7222 e demais normas aplicáveis, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/554",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/554/lei_n_2.311-2023_-_piso_salarial_enfermeiros.pdf",
+      "text_chars": 29815,
+      "text_sha256": "0759e93d176e001ee753d11731ef04aa3844858f57a63cf28fd0b2913f67eb9b",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2211,8 +3176,11 @@
       "ementa": "Dispõe sobre as diretrizes para a elaboração e execução da Lei Orçamentária Anual para 2024 e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/555",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/555/lei_n_2.321-2023_-_ldo_2024.pdf",
+      "text_chars": 80615,
+      "text_sha256": "69f6eb40cd01f5a53666fbaa217431d1401af86baf174cd6be2b9739633180bd",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2231,7 +3199,7 @@
       "cache_key": "36f130f4454555725c0b7fb09968c89decfadba6d2edcd1e727ddd258d37fe7a",
       "estimated_input_tokens": 1269,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.69,
@@ -2257,8 +3225,11 @@
       "ementa": "Dispõe sobre alterações da Lei Municipal nº 2.202 de 09.12.2021, com inserções de metas no plano plurianual para o período de 2024 a 2025, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/557",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/557/lei_n_2.322-2023_-_ppa.pdf",
+      "text_chars": 146869,
+      "text_sha256": "fca311f40272ea914a679cc220cc997d7b0b484d870588611221860412d41943",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2272,8 +3243,11 @@
       "ementa": "Estima a Receita e Fixa a despesa para o Exercício Financeiro de 2024, e dá outras disposições.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/558",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/558/lei_n_2.323-2023_-_loa.pdf",
+      "text_chars": 93286,
+      "text_sha256": "0fd1d9b1852579d907adde485ad3b584c8d7c72f5c0196072016b4304773a654",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2287,8 +3261,24 @@
       "ementa": "Altera LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e ajusta as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022) para a criação de dotação por excesso de arrecadação, no valor de R$ 405.000,00 (quatrocentos e cinco mil reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/559",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/559/lei_n_2.316-2023_-_altera_a_loa_2023_-_saude.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 11362,
+      "text_sha256": "f4259ab1f0de18f6a276acd7493eae6d046ccd37f54ab5c175655068d1da8ed6",
+      "cache_key": "73c58c1127ce110834a1f867cebb931b4ab06123bd5f1118f03a1fef455dc84e",
+      "estimated_input_tokens": 3261,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.33,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.77,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5389,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2302,8 +3292,24 @@
       "ementa": "Autoriza a concessão de incentivos e/ou benefícios à empresa Laticínios Guaíra Ltda., e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/560",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/560/lei_n_2.317-2023_-_incentivos_a_empresa_laticinios_guaira.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 9617,
+      "text_sha256": "8d6ee8f68db5b9c8ce9f7370633ff3971d685db4d4db708ed1bf53cbc82ce5e3",
+      "cache_key": "27a32cefe13f4c762ea58e4115ce162172cb544b522cf2984b8bbdafccf3f89b",
+      "estimated_input_tokens": 2825,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.21,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.75,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3971,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2322,7 +3328,7 @@
       "cache_key": "f15f13c0cdc56ddf505b7cb576214ddbdf8cb4d78fa8ae98b7ddd8e309247d4b",
       "estimated_input_tokens": 910,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.26,
@@ -2348,8 +3354,24 @@
       "ementa": "LOA 2023 (Lei Municipal 2.265 de 16/12/2022) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.264 de 16/12/2022), para a criação de dotação por redução de despesas no valor de R$ 100.000,00 (cem mil reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/562",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/562/lei_n_2.313-2023_-_seguranca_publica.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8791,
+      "text_sha256": "b91702e6e646db19e4abdc97c627a0b7a1ad69ee86b2b9b6e6de5f2e30905f3a",
+      "cache_key": "efe0098505d6d8eef0f3c05469fb8f95e46dc94bb303ef86a6e92a6483715f51",
+      "estimated_input_tokens": 2618,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.46,
+        "ai_likelihood": 0.59,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4219,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2363,8 +3385,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a conceder transferência financeira, condicionada ao recebimento dos recursos do governo federal, para repasse a Associação Assistencial de Guaíra referente ao Programa Nacional de Redução das Filas de Cirurgias Eletivas, Exames Complementares e Consultas Especializadas, no âmbito do Sistema Único de Saúde (SUS), visando dar cumprimento ao disposto na legislação federal Portaria GM/MS nº 90, de 03 de fevereiro de 2023.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/563",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/563/lei_n_2.314-2023_-_programa_reducao_de_filas_sus.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 15173,
+      "text_sha256": "5236489a34b6271aefc8261554d02b97d080beb50df8a64068717b83bf071358",
+      "cache_key": "99131307a2f9e8708947864ec2eb9ab5ce76f7ecac3ad845f4ed9258a2d87d05",
+      "estimated_input_tokens": 4214,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.39,
+        "ai_likelihood": 0.9,
+        "llm_prose_style": 0.2,
+        "federal_or_model_template": 0.84,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 6054,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2383,7 +3421,7 @@
       "cache_key": "fc7253a0ed0524152c6172a694572f32655b1a603040b22ff870933d05e8c70e",
       "estimated_input_tokens": 5068,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 1.69,
@@ -2414,7 +3452,7 @@
       "cache_key": "40d000d01565c2e0b9262e71d2ce3a0b9774c1c7cb1fd71fabbc0599a1a185b4",
       "estimated_input_tokens": 686,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.81,
@@ -2445,7 +3483,7 @@
       "cache_key": "c7b16595c0261da2dd5c38534cf99d39e90059622789c6a50c157763429c0195",
       "estimated_input_tokens": 698,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 1.24,
@@ -2476,7 +3514,7 @@
       "cache_key": "337264c774f3afebabc4f162db5d9876e0f14c601d69e6103c7978fc9d28f3c0",
       "estimated_input_tokens": 1347,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 1.09,
@@ -2507,7 +3545,7 @@
       "cache_key": "9f1e986a92431396b536a67314d20e5f31a04c12626c28f08e82562e1bbd1586",
       "estimated_input_tokens": 575,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.18,
         "ai_likelihood": 0.59,
@@ -2538,7 +3576,7 @@
       "cache_key": "ffd90694a1c5ad0744c02ec76d73dff54d9c528694c3f2e7226b898d9ea9a4a3",
       "estimated_input_tokens": 1087,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.28,
         "ai_likelihood": 0.84,
@@ -2564,8 +3602,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a doar imóvel público Municipal, em prol do Governo do Estado do Paraná - Secretaria de Educação - Núcleo Regional de Educação de Toledo, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/570",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/570/lei_n_2.334-2023_-_doar_imovel_publico-_educacao.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4813,
+      "text_sha256": "c6ac2c52358b898c0a121e985bd641e4f5ecda1de64d22d90eca39aa111d0fe8",
+      "cache_key": "db9d4cf00b9024710850db7f638849624ee3b930be6553c785037fb363070e57",
+      "estimated_input_tokens": 1624,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.49,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.58,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2466,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2584,7 +3638,7 @@
       "cache_key": "eb7b143ab6eb098393ec9d353516adab924802bbdc420c701caca7bf2f61a0bb",
       "estimated_input_tokens": 1015,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.39,
@@ -2615,7 +3669,7 @@
       "cache_key": "b3143fb2567d6e1a7975df65c0032506ddac28b8a6e4ee9f6d9d4aca9fd10d6a",
       "estimated_input_tokens": 691,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.42,
         "ai_likelihood": 0.96,
@@ -2641,8 +3695,24 @@
       "ementa": "Autoriza a cessão de uso de imóvel que especifica mediante o devido processo licitatório, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/573",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/573/lei_n_2.326-2023_-_cessao_de_uso_de_imovel.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 6314,
+      "text_sha256": "ab8bb89c030ff53e61cc825404fa76f7fcb9a47e664e398b6e3a465c3ea7fb0f",
+      "cache_key": "75eb4046b030f62ce924e71a233cb52f473d1f20ee9025c755f617cfc61d2ce4",
+      "estimated_input_tokens": 1999,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.15,
+        "ai_likelihood": 0.55,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2915,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2661,7 +3731,7 @@
       "cache_key": "9e9ff8b5121a536df0efa4ae6d0f96c4aeafd3cbac8440c881c6999c37dae784",
       "estimated_input_tokens": 854,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.39,
         "ai_likelihood": 1.45,
@@ -2687,8 +3757,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a receber em doação os imóveis constituídos pelos lotes nº 5-REM-4, lote nº 05-Remanescente \"H-06\" e lote nº 5 - Remanescente-H-05-B, todos do Novo Loteamento da Prefeitura Municipal de Guaíra, situados na Cidade de Guaíra, Estado do Paraná, e a executar as obras de infraestrutura básica, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/575",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/575/lei_n_2.328-2023_-_executivo_receber_doacao_de_imoveis.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 11544,
+      "text_sha256": "4cf0e84fda8d6a96826bf85219e3f3076788673d605e1db0dd26d5ed867c0a44",
+      "cache_key": "b41c1b5c51d97627ef304571b1398864a0daeeb263f60e766a7340eaa34c3e73",
+      "estimated_input_tokens": 3306,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.5,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.55,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5233,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2702,8 +3788,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a receber em doação o imóvel constituído pelo lote rural nº 1.678-A-1, a ser desmembrado do lote rural 1.678-A, da 5ª Gleba do Loteamento da Companhia Mate Laranjeira, Município de Guaíra, Estado do Paraná, assim como autoriza realizar investimentos públicos sobre o imóvel, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/576",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/576/lei_n_2.329-2023_-_docao_imovel_companhia_mate_laranjeira.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5450,
+      "text_sha256": "7b9900ffac88bacfea5e5da2720f08906dd4bb057eae63329fb8dd378cd9b347",
+      "cache_key": "f890b004ff216bf222b93c9865883786350dfce408126fc09753155d629722de",
+      "estimated_input_tokens": 1783,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.19,
+        "ai_likelihood": 0.41,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.59,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2808,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2717,8 +3819,11 @@
       "ementa": "Fica o Poder Executivo autorizado a alterar a LOA 2023 (Lei Municipal 2.265 de 16.12.2022), ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 10.12.2021), para a criação de dotação por excesso de arrecadação, no valor de R$ 1.557.000,00 (um milhão, quinhentos e cinquenta e sete mil reais), e por redução de dotação no valor de R$ 1.000,00 (um mil reais), totalizando R$ 1.558.000,00 (um milhão, quinhentos e cinquenta e oito mil reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/577",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/577/lei_n_2.330-2023_-_excesso_de_arrecadacao_saude.pdf",
+      "text_chars": 27038,
+      "text_sha256": "f43278913f5de519d34e7da05b188f6218fc6caa392a1009b14504181357d69e",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2737,7 +3842,7 @@
       "cache_key": "14eaec0f27e651432fce7b9e453e092fb6c1ec5cd7a21a99503aa6de5f23031e",
       "estimated_input_tokens": 648,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.27,
         "ai_likelihood": 0.75,
@@ -2768,7 +3873,7 @@
       "cache_key": "14ccc5f80fa01b149526cad7a1066034149d4a1ac9a6e7e4e7b6d0e4699e1bea",
       "estimated_input_tokens": 1004,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 1.08,
@@ -2799,7 +3904,7 @@
       "cache_key": "e6a84226fa783c45a958457d8fe9961467559b0dd3256cece0205229d1502650",
       "estimated_input_tokens": 1155,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.44,
@@ -2825,8 +3930,24 @@
       "ementa": "Institui o Domicílio Eletrônico do Contribuinte - DEC, altera a Lei Complementar nº 01 de 22 de dezembro de 2006, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/582",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/582/lei_complementar_006-2023_-_domicilio_eletronico_do_contribuint.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7949,
+      "text_sha256": "7cee9132523f88ee91afde5f78e8321e0822c20176b884110002d3ee53bb4bfb",
+      "cache_key": "b263543d3eadfd120587dfe566a8464e84bbddd7c845ec54c652812ebdbb0ec8",
+      "estimated_input_tokens": 2408,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.78,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.74,
+        "ocr_artifacts": 0.9
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3132,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2840,8 +3961,24 @@
       "ementa": "Institui o Programa de Recuperação Fiscal de Guaíra - REFIG 2023, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/583",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/583/lei_complementar_005-2023_-_refig_2023.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 14220,
+      "text_sha256": "fe1bebe5a149975be52d25a8e5fa268b2bffd035824ecc1cf7d4e5ff82196b6c",
+      "cache_key": "b1bb70fffa5027c18cc29a481b0b1240ff84a3e33dff39ab726ddec8a608ab85",
+      "estimated_input_tokens": 3975,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.44,
+        "ai_likelihood": 0.81,
+        "llm_prose_style": 0.18,
+        "federal_or_model_template": 0.7,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5554,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2860,7 +3997,7 @@
       "cache_key": "67606131e1d1f04af98944137fcc6ce0c13c5c8e7d3e07812e0f22a578569b94",
       "estimated_input_tokens": 806,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.17,
@@ -2891,7 +4028,7 @@
       "cache_key": "4567c31a7dd246da0c22cf45e5748879f6b7633d4c3105b96452e4b560d46508",
       "estimated_input_tokens": 1725,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.2,
@@ -2917,8 +4054,24 @@
       "ementa": "Autoriza o Poder Executivo Municipal a efetuar permuta do Lote \"A\", com área de 1.353,40 m², a ser desmembrado da unificação dos lote denominado de ÁREA PÚBLICA-INSTITUCIONAL e ÁREA PÚBLICA-ÁREA DE RESERVA TÉCNICA I, situado no loteamento GUAÍRA I, II E III - COHAPAR - VILA ALTA, Cidade de Guaíra, Estado do Paraná (anexo 4), a ser permutado com parte do imóvel denominado de Quadra nº 39-A, com área de 2.736,00 m² (anexo 2), a ser desmembrado da quadra nº 39 da 4ª Gleba do Plano de Loteamento da Companhia Mate Laranjeira, localizado no Distrito de Dr. Oliveira Castro, Município de Guaíra, Estado do Paraná, de propriedade da Mitra Diocesana de Toledo, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/586",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2023/586/lei_complementar_09-2023_.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 8762,
+      "text_sha256": "abb9ec3d21a6c84edc0a2397fda4a60be67ca1518a9b751514f1c5c6bb9fa850",
+      "cache_key": "f34c374df69d455f6dea02d845a68d7f40257e32e45253bf07722bfa377371ae",
+      "estimated_input_tokens": 2611,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.5,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.48,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3949,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2952,7 +4105,7 @@
       "cache_key": "9c0011b6d7091153f61bf87b530e1a12832a8e72a11e2ff3e99d3a91b107c208",
       "estimated_input_tokens": 682,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 0.87,
@@ -2978,8 +4131,24 @@
       "ementa": "Assegura o direito à revisão geral anual do valor real dos subsídios do Prefeito, Vice-prefeito, Procurador Jurídico e Secretários do Município de Guaíra, Estado do Paraná, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/3",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/3/lei_n_2.336-2024_-_revisao_dos_subsidios_do_prefeiro.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1526,
+      "text_sha256": "0823a268667480e5015a1d383ca0dd2ed6d02254887021097d44af4a6eac4ffd",
+      "cache_key": "cc3367d66b0b48a3edf9e8195690e26b9ef4a2baef2a89dfc14400d84c4e7fb5",
+      "estimated_input_tokens": 802,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.66,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.91
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1306,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -2993,8 +4162,24 @@
       "ementa": "Concede aos servidores ativos e inativos da Câmara Municipal de Guaíra, a revisão geral anual de 3,17% (três vírgula setenta e um por cento) no valor real dos vencimentos e dos salários.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/4",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/4/lei_n_2.337-2024_-_revisao_salarios_servidores_camara.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1566,
+      "text_sha256": "dd10f50d670967e71bd02e9eda740250db989af72fde51baf65c21a45da84e20",
+      "cache_key": "1fde835f743829a0d7d1b413ded85008539203614f136b077c15d5a25fb5c37f",
+      "estimated_input_tokens": 812,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.17,
+        "ai_likelihood": 0.52,
+        "llm_prose_style": 0.05,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.86
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1334,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3008,8 +4193,24 @@
       "ementa": "Concede aos agentes políticos da Câmara Municipal de Guaíra, a revisão geral anual de 3,71% (três vírgula setenta e um por cento) no valor real dos subsídios vigentes.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/5",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/5/lei_n_2.338-2024_-_revisao_salarios_agentes_politicos_camara.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1571,
+      "text_sha256": "7ee8689a1094f6102ae1023f5aa16cb1eb00ebfe6f6f2ebc8ed7633724df6b64",
+      "cache_key": "407ea386e9d58d34538cffee90dea385307d642bbebc3662385b35107538de19",
+      "estimated_input_tokens": 813,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.21,
+        "ai_likelihood": 0.49,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.79,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1323,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3028,7 +4229,7 @@
       "cache_key": "0d06b3dd956192fefad85d05fdaf5c232b84e82305b148ea4ddffe4c290ee3da",
       "estimated_input_tokens": 1322,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.45,
@@ -3054,8 +4255,24 @@
       "ementa": "Autoriza o Poder Executivo a contratar operação de crédito com a Agência de Fomento do Paraná S.A., e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/7",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/7/lei_n_2.340-2024_-_operacao_credito_fomento_parana.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3346,
+      "text_sha256": "b6e480bde0a97efb36f947c60aa31077abb77fd64ca5ccc0c96e97fb0c1ebb1f",
+      "cache_key": "e9a934754a490d3e304f0af353576c1c81b948ccbd4d23b4f2110c08d2080b9c",
+      "estimated_input_tokens": 1257,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.24,
+        "ai_likelihood": 0.63,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.87
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1797,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3069,8 +4286,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2024 (Lei Municipal 2.323 de 07/12/2023) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal 2202 de 09/12/2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07/12/2023), para criação de dotação para suprir as despesas com Ações de infraestrutura, Urbanização para o município de Guaíra, Estado do Paraná, no valor de R$ 30.000.000,00 (trinta milhões de reais), por Operação de Crédito, conforme art. 43, §1º, IV da Lei 4320/1964.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/8",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/8/lei_n_2.341-2024_-_criacao_de_dotacao_infraestrutura.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5037,
+      "text_sha256": "929f66933d4400b447bee718b9445fe6ff2cb62fe11718d85046c58a8193c9ad",
+      "cache_key": "01cf1ecd490f16522acfd9a1e2441db75ac948453d8465c9bf3c20dcf638fb06",
+      "estimated_input_tokens": 1680,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.62,
+        "llm_prose_style": 0.13,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2843,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3084,8 +4317,24 @@
       "ementa": "Altera a LOA 2024 (Lei Municipal 2.323 de 07.12.2023) e ajusta as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 09.12.2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07.12.2023), para criação de dotação por superavit no valor de R$ 150.000,00 (cento e cinquenta mil reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/9",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/9/lei_n_2.342-2024_-_superavit_financeiro.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3501,
+      "text_sha256": "24160062d15e6a00c6ae58d075335996a4c3706459f19eebb4abc053fc6ba75d",
+      "cache_key": "0b816e13486c26d4c2f0a1a7a8736e29989298e5f6811dae89e0db5415392b05",
+      "estimated_input_tokens": 1296,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.3,
+        "ai_likelihood": 0.64,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.88,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2149,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3099,8 +4348,24 @@
       "ementa": "Autoriza o Poder Executivo a alterar a LOA 2024 (Lei Municipal nº 2.323 de 07.12.2023) e a ajustar as programações estabelecidas no Plano Plurianual - 2022 a 2025 (Lei Municipal nº 2202 de 09.12.2021) e a Lei de Diretrizes Orçamentárias (Lei Municipal nº 2.321 de 07.12.2023), para a criação de dotação para suprir as despesas com Modalidade Produção de Conjuntos Habitacionais para o município de Guaíra, Estado do Paraná, no valor de R$ 6.316.050,00 (seis milhões, trezentos e dezesseis mil e cinquenta reais), por Operação de Crédito, conforme art. 43, §1º, IV, da Lei nº 4320/1964.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/10",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/10/lei_n_2.343-2024_-_dotacao_producao_de_conjuntos_habitacionais.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 9942,
+      "text_sha256": "869e4205c176e281b017b1421d4ce8dbb1d2fc76cf541ccaf2b276a47b96365c",
+      "cache_key": "71875de076a0b2b1d3fd6ab0c21cc52fb581a9107c2b0fec53c091ad179db250",
+      "estimated_input_tokens": 2906,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.47,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 5137,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3114,8 +4379,24 @@
       "ementa": "Autoria o Poder Executivo a contratar Operação de Crédito com a Caixa Econômica Federal, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/11",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/11/lei_n_2.344-2024_-_operacao_de_credito_com_caixa_economica.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4986,
+      "text_sha256": "cdbb0af3e6c25341e2e83554b52b8c15b2d03990cb164d6506cd8f1f172999cf",
+      "cache_key": "cbcef7281c2bbe39ebf6f05ab2130221b7ea1752d1f69538080b4444c4283d82",
+      "estimated_input_tokens": 1667,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.24,
+        "ai_likelihood": 0.51,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.89,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2461,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3129,8 +4410,24 @@
       "ementa": "Altera a Lei Municipal nº 2.230 de 05 de maio de 2022, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/12",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/12/lei_n_2.345-2024_-_altera_a_lei_2.230-2022.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7081,
+      "text_sha256": "3fb67e27bd29f694228468f84dd16c2a72b0c32864629ed1304531fe1dddab53",
+      "cache_key": "527e67e99c579bd7bfa39c12be209e70cb403528aa04068381902d8519369ee4",
+      "estimated_input_tokens": 2191,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.22,
+        "ai_likelihood": 0.43,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.58,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 3573,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3149,7 +4446,7 @@
       "cache_key": "407180739fb83fb5e972772882e41589eec5e618f272ab1013b9da4da23cb7ab",
       "estimated_input_tokens": 4028,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.77,
@@ -3180,7 +4477,7 @@
       "cache_key": "6b10cad6274354597a98883006b9440efd8416df35a63e0cc59d2432f75c5cf8",
       "estimated_input_tokens": 1973,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.03,
@@ -3206,8 +4503,24 @@
       "ementa": "Ratifica os atos do Poder Executivo Municipal como associado da Associação dos Municípios do Paraná - AMP e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/15",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/15/lei_n_2.348-2024_-_ratifica_os_atos_do_executivo_com_amp.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5428,
+      "text_sha256": "4cb701425480219e2fcdbc5cc17b9630969e3c147f3d922809bfc68a7d07d924",
+      "cache_key": "051b26e9938bd0b76e3230aba6ea3d992f3f60d5ce2530fb72d0420a59726e3f",
+      "estimated_input_tokens": 1777,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.27,
+        "ai_likelihood": 0.92,
+        "llm_prose_style": 0.29,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2482,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3226,7 +4539,7 @@
       "cache_key": "c6978eb04e8585c3eec939d207be2565cb7a6d48436438264486838c7f15dc10",
       "estimated_input_tokens": 2418,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.67,
         "ai_likelihood": 1.63,
@@ -3252,8 +4565,24 @@
       "ementa": "Altera a LOA 2024 (Lei Municipal nº 2.323 de 07.12.2023) e ajusta as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 (Lei Municipal nº 2.202 de 09.12.2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal nº 2.321 de 07.12.2023), para a criação de dotação por excesso de arrecadação no valor de R$ 2.111.709,00 (dois milhões cento e onze mil setecentos e nove reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/17",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/17/lei_n_2.350-2024_-_excesso_de_arrecadacao_r_2.111.70900.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 17337,
+      "text_sha256": "d45afead7e696cb4e7f4bc588478c69c0d1ae8e8e93c7f10c2ff666df24080c7",
+      "cache_key": "f02be9272c9557765c17635891111d799bbd1286d80bc2b248d54ead9cadb9a2",
+      "estimated_input_tokens": 4755,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.4,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.75,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 7884,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3272,7 +4601,7 @@
       "cache_key": "37374e4463cffddc32bb7e52e41d4cde8d17cf79bb6cb3624dc434702655dc11",
       "estimated_input_tokens": 662,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 1.18,
@@ -3298,8 +4627,24 @@
       "ementa": "Altera a LOA 2024 (Lei Municipal 2.323 de 07/12/2023) e ajusta as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 09/12/2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07/12/2023), para a criação de dotação por EXCESSO DE ARRECADAÇÃO para abertura de Crédito Adicional Suplementar no valor de R$ 737.446,22 (setecentos e trinta e sete mil, quatrocentos e quarenta e seis reais e vinte e dois centavos), e do Crédito Especial no valor de R$ 1.000,00 (um mil reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/19",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/19/lei_n_2.352-2024_-_excesso_de_arrecadacao_r_737.44622.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 16351,
+      "text_sha256": "a54a3b4a7af81042b23bca8282b80bd228b4c3a006d305f08776a940b5080e29",
+      "cache_key": "8b2838c7b639622b90d750be01567d04c234088cf7b153207ca5e6a54bb57e8f",
+      "estimated_input_tokens": 4508,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.29,
+        "ai_likelihood": 0.41,
+        "llm_prose_style": 0.09,
+        "federal_or_model_template": 0.8,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 7394,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3313,8 +4658,24 @@
       "ementa": "Autoriza o Poder Executivo receber imóvel por doação destinada a construção de barracão industrial e/ou ao uso de serviços municipais.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/20",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/20/lei_complementar_02-2024_-_receber_imovel_por_doacao.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 4731,
+      "text_sha256": "b2344d01028f7c14885d73021ba1ce59402ebee226796840b10c52724007faa5",
+      "cache_key": "8f758b72fcdc0d4c4f877c61d92e88f7912db360087ae24fa56e837858ed3ad1",
+      "estimated_input_tokens": 1603,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.2,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.07,
+        "federal_or_model_template": 0.6,
+        "ocr_artifacts": 0.89
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 2357,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3333,7 +4694,7 @@
       "cache_key": "0711748ab08743753e34016ab81adf68fdce3652af0c39b06e271fefa0669507",
       "estimated_input_tokens": 841,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 1.49,
@@ -3359,8 +4720,24 @@
       "ementa": "Autoriza o Município de Guaíra, Estado do Paraná, a realizar a cessão de uso de bens móveis, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/540",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/540/lei_n_2.354-2024_-_cessao_de_uso_de_bens_lar_sao_jose.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 9288,
+      "text_sha256": "542e165a8f1c5e7e4c95197ec2592332592b37d2f6afcb2032aef1933d08816e",
+      "cache_key": "6b6220e238a6cd905031f1a4513dca50d24e4344585be52195e2a7ee399bc420",
+      "estimated_input_tokens": 2742,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.4,
+        "ai_likelihood": 0.74,
+        "llm_prose_style": 0.11,
+        "federal_or_model_template": 0.81,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4307,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3374,8 +4751,24 @@
       "ementa": "Autoriza o Poder Executivo a celebrar Acordo de Cooperação ou Instrumento congênere com o Departamento de Polícia Federal, bem como, alterar a LOA 2024 e ajustar as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 e LDO - Lei de Diretrizes Orçamentárias 2024, para a criação de dotação por SUPERAVIT no valor de R$ 380.000,00 (trezentos e oitenta mil reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/541",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/541/lei_n_2.355-2024_-_superavit_-_r_380.00000.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 9580,
+      "text_sha256": "b142507187966d110ed4f024f1640b1fc0b637d9ea0d88c69eeb1a1a24ebc61b",
+      "cache_key": "652cffc533c9e4b8c203bdbeee50f8b2b1df3b6a60534cadf6c09c53437e60e6",
+      "estimated_input_tokens": 2815,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.35,
+        "ai_likelihood": 0.64,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 4274,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3394,7 +4787,7 @@
       "cache_key": "e1ff141bfa86081ef79e31cdf6ea0981e9d2ae4a899484c0048e80374adfed78",
       "estimated_input_tokens": 1148,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.59,
         "ai_likelihood": 1.8,
@@ -3420,8 +4813,24 @@
       "ementa": "Altera a LOA 2024 (Lei Municipal 2.323 de 07/12/2023) e ajusta as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 09/12/2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07/12/2023), para a criação de dotação por EXCESSO DE ARRECADAÇÃO para a abertura de Crédito Adicional Suplementar no valor de R$ 238.000,00 (duzentos mil reais) e de Crédito Especial no valor de R$ 1.000,00 (um mil reais), totalizando R$ 239.000,00 (duzentos e trinta e nove mil reais), e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/607",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/607/lei_n_2.357-2024_-_excesso_de_arrecadacao_r_238.00000.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 15905,
+      "text_sha256": "cceac5aa776532214ff01f8edeb76018cab315ea21d3fb6d7089e50369f4e351",
+      "cache_key": "6d446e44378a84fffbae12177161afdaa41905b55f094d5ae06c3c2f6c4b7645",
+      "estimated_input_tokens": 4397,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.39,
+        "ai_likelihood": 0.56,
+        "llm_prose_style": 0.12,
+        "federal_or_model_template": 0.82,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 7438,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3440,7 +4849,7 @@
       "cache_key": "70bfd50879cf08ce5a2854eb3b9c61bbf55d95a493c55a8328123a48a7b3278c",
       "estimated_input_tokens": 1154,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.88,
@@ -3471,7 +4880,7 @@
       "cache_key": "6543cdaf5132c868231cc49a1453ae1500deeda43fab9980cef17561291a310f",
       "estimated_input_tokens": 1023,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.97,
@@ -3497,8 +4906,24 @@
       "ementa": "Altera a LOA 2024 (Lei Municipal 2.323 de 07/12/2023)  e ajusta as programações estabelecidas no PPA - Plano Plurianual – 2022 a 2025 (Lei Municipal 2.202 de 09/12/2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07/12/2023), para a criação de dotação por EXCESSO DE ARRECADAÇÃO para abertura de Crédito Adicional Suplementar no valor de R$ 364.000,00 (trezentos e sessenta e quatro mil reais) e de Crédito Especial no valor de R$ 1.000,00 (um mil reais), totalizando R$ 365.000,00 (trezentos e sessenta e cinco mil reais).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/659",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/659/lei_n_2.359-2024_-_altera_loa.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 10518,
+      "text_sha256": "14c90a6905831bcc3fe7170c437f166844d5f93fc526ed8a291d71b8d7204d61",
+      "cache_key": "6f80051c68868b4d67671abdc17d9351340ada3440a44e79dccd8ea6666e99a7",
+      "estimated_input_tokens": 3050,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.55,
+        "ai_likelihood": 0.61,
+        "llm_prose_style": 0.19,
+        "federal_or_model_template": 0.86,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 5179,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3517,7 +4942,7 @@
       "cache_key": "114def421defcea6e92fe5407e70d9f59c665196ddc668b0c87ba3c7d8333321",
       "estimated_input_tokens": 2025,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.55,
@@ -3548,7 +4973,7 @@
       "cache_key": "5248f0d9d0ba06463aa394234feaced981ceb658de88482a158df9a0807e3011",
       "estimated_input_tokens": 559,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.67,
@@ -3579,7 +5004,7 @@
       "cache_key": "b6213a4fb4a82abd2052ecbcfd18be759b73f4aa476c1e4c6e33596d95f6c582",
       "estimated_input_tokens": 758,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 1.01,
@@ -3610,7 +5035,7 @@
       "cache_key": "5905f804df35525643f6d5816c59922573d34c7cbefb2f73dec7d35e0190b601",
       "estimated_input_tokens": 1247,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 1.31,
@@ -3636,8 +5061,11 @@
       "ementa": "Autoriza o Poder Executivo a criar e efetuar a abertura de Crédito Adicional Suplementar no Orçamento Anual do exercício de 2024 alterar a LOA 2024 (Lei Municipal 2.323 de 07/12/2023) e ajusta as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 09/12/2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07/12/2023), para a criação de dotação por excesso de arrecadação para abertura de Crédito Adicional Suplementar para criação de dotação para suprir as despesas no valor de R$ 28.778.837,47 (vinte e oito milhões, setecentos e setenta e oito mil, oitocentos e trinta e sete reais e quarenta e sete centavos).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/667",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/667/lei_n_2.364-2024_-_exceso_de_arrecadacao_r_28.778.83747.pdf",
+      "text_chars": 77959,
+      "text_sha256": "ca597085147bbfb58f012a56fc94e9e0cfba62cd91aab6642752dede4edc8cda",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3651,8 +5079,24 @@
       "ementa": "Altera a LOA 2024 (Lei Municipal 2.323 de 07/12/2023) e ajusta as programações estabelecidas no PPA - Plano Plurianual - 2022 a 2025 (Lei Municipal 2.202 de 09/12/2021) e LDO - Lei de Diretrizes Orçamentárias (Lei Municipal 2.321 de 07/12/2023), para a criação de dotação por EXCESSO DE ARRECADAÇÃO para abertura de Crédito Adicional Suplementar no valor de R$ 10.801.154,82 (dez milhões, oitocentos e um mil, cento e cinquenta e quatro reais e oitenta e dois centavos) e de Crédito Especial no valor de R$ 1.307.792,98 (um milhão, trezentos e sete mil, setecentos e noventa e dois reais e noventa e oito centavos), totalizando R$ 12.108.946,98 (doze milhões, cento e oito mil, novecentos e quarenta e seis reais e noventa e oito centavos).",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/668",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2024/668/lei_n_2.365-2024_-_excesso_arrecadacao_r_12.108.94698.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 14984,
+      "text_sha256": "603722b82fd76aa324cde6067b91674446f307129289684c62480008a8647cec",
+      "cache_key": "0ea851ab2be15794434e1f1d11308070c3a5a932490b4daebb76b83bf436c5a0",
+      "estimated_input_tokens": 4166,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.69,
+        "ai_likelihood": 0.75,
+        "llm_prose_style": 0.17,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.97
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 7125,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -3671,7 +5115,7 @@
       "cache_key": "4f2ef66c18ea6dbeb79119e7e52edbae3457f1ed6b0b1f388926ba08e88246e6",
       "estimated_input_tokens": 1112,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 1.78,
@@ -3702,7 +5146,7 @@
       "cache_key": "c2551f8092ef2f241b48c3c7a20cc2bf2dfd462e1253d066cfca0beaac1c41ba",
       "estimated_input_tokens": 729,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 1.21,
@@ -3733,7 +5177,7 @@
       "cache_key": "94057f3de3d0b32f74d14a68aa0e8446e51fca97ad8f936d1a43550655216c3d",
       "estimated_input_tokens": 912,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.29,
@@ -3764,7 +5208,7 @@
       "cache_key": "dd568e488aa1dde55cd3f4688a97a1d855df9bc49db9929eaa80f4e6b2658937",
       "estimated_input_tokens": 647,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.98,
@@ -3795,7 +5239,7 @@
       "cache_key": "a0cb99639f0424a177da1db926fdf3b0b53ca1ff92656907be32e2f5c71a84f1",
       "estimated_input_tokens": 1003,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 0.95,
@@ -3844,7 +5288,7 @@
       "cache_key": "b0a152cf507811d84ffcfe9b25b3d0578b11c68b4e6d194f3385df5141d2b917",
       "estimated_input_tokens": 1394,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.7,
@@ -3875,7 +5319,7 @@
       "cache_key": "717a6afc24f5f58e2aa33730c003cd8f2a6ebb30202fab00c853fae3a787da53",
       "estimated_input_tokens": 813,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.8,
@@ -3924,7 +5368,7 @@
       "cache_key": "07f942d242d459000b0a4e24103ad33187abe62c2b53159104e00231829b426c",
       "estimated_input_tokens": 1476,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.73,
         "ai_likelihood": 2.04,
@@ -3955,7 +5399,7 @@
       "cache_key": "33a3dbc96e7d20e227d7d0d3fe8a8da29b46b9a3be8d7db492176575b2883694",
       "estimated_input_tokens": 2985,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.01,
@@ -3986,7 +5430,7 @@
       "cache_key": "cd3aafcc6e814193c39817ee9acb5ea45159621f772068d420ffae2eb7f60703",
       "estimated_input_tokens": 2065,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 1.34,
@@ -4017,7 +5461,7 @@
       "cache_key": "c0375c719125731c559fd2270f45c9c26d824408795557eeb5bd1b8c9400dbe7",
       "estimated_input_tokens": 1555,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.73,
         "ai_likelihood": 1.26,
@@ -4048,7 +5492,7 @@
       "cache_key": "92906e3c83a30f7eb45c7dc61c9e9dd66fe0d3a770185f11262c823bd47521f9",
       "estimated_input_tokens": 443,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.06,
         "ai_likelihood": 1.24,
@@ -4079,7 +5523,7 @@
       "cache_key": "195e77ab74167b1000a40f260a8edb8d141be67655bf904a439db1de8a17a016",
       "estimated_input_tokens": 3770,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.8,
         "ai_likelihood": 2.88,
@@ -4110,7 +5554,7 @@
       "cache_key": "9f2e8185f67b0baca9c0fcd81822491f7e5794155f39054ce76e7353456ac889",
       "estimated_input_tokens": 1593,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 1.47,
@@ -4141,7 +5585,7 @@
       "cache_key": "b92dca585c4c31d7b8b033090383a8f12579a0cae5ea550ee37f9237f92b28ef",
       "estimated_input_tokens": 991,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.14,
@@ -4172,7 +5616,7 @@
       "cache_key": "5915fa7a2c9c3907bbcb548a5a38b0b78420deb2d21ee47e5ee13835d5a420a3",
       "estimated_input_tokens": 1200,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 2.23,
@@ -4203,7 +5647,7 @@
       "cache_key": "88b0b835fbbd02fef93ca0862da1b36adff9a902d8366dcb89995e8043907ce9",
       "estimated_input_tokens": 970,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.5,
         "ai_likelihood": 1.87,
@@ -4234,7 +5678,7 @@
       "cache_key": "7d1a6f44fc84a1a65be7b7971db989f856197b67abacb7d062ec8a03af5f15b5",
       "estimated_input_tokens": 1145,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.56,
         "ai_likelihood": 1.8,
@@ -4265,7 +5709,7 @@
       "cache_key": "49857dac24b464fc66de5fdd44a1384cfa9af5e508bc2723db5f7dcad4393d2e",
       "estimated_input_tokens": 5270,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.68,
         "ai_likelihood": 2.73,
@@ -4296,7 +5740,7 @@
       "cache_key": "01ade6171f3498abcf9ae8988d64ac056ebba8f550ba2487de4e3da83f63241d",
       "estimated_input_tokens": 686,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.01,
@@ -4327,7 +5771,7 @@
       "cache_key": "5aedd4960eadf0b7acdf2f3f2197ffdfd53a14126fea0f37736eb045738aaf2d",
       "estimated_input_tokens": 671,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.3,
         "ai_likelihood": 0.8,
@@ -4358,7 +5802,7 @@
       "cache_key": "800db4f7e47aed490cfbcf1fa647ecd868d1b09d39e340980fb4004c4cdc20d1",
       "estimated_input_tokens": 2975,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.6,
         "ai_likelihood": 1.62,
@@ -4389,7 +5833,7 @@
       "cache_key": "d964238815b99b252186a84b85486e8a6593ab45a8d5f3949067e65020a7ead0",
       "estimated_input_tokens": 753,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 0.98,
@@ -4420,7 +5864,7 @@
       "cache_key": "df0848f324217d31356dac0c71df45b5c244bdf46dac8ef3fc8022eec21977d7",
       "estimated_input_tokens": 667,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 1.28,
@@ -4451,7 +5895,7 @@
       "cache_key": "d733e9444b28f993450a40fb58d953aa9c44d015d58fe472fd4f3dbbcd0e4424",
       "estimated_input_tokens": 676,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 0.93,
@@ -4482,7 +5926,7 @@
       "cache_key": "eeec1c161ad55825cd38b655b1dba73d7f90ab09f26bd4bb33bc9f3be144f356",
       "estimated_input_tokens": 1874,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.21,
@@ -4513,7 +5957,7 @@
       "cache_key": "9b73f3a50d7a8a715e7e12927d9e3501a3efdfd77a060ba4fa5082383dfebb5e",
       "estimated_input_tokens": 1604,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.67,
         "ai_likelihood": 1.78,
@@ -4544,7 +5988,7 @@
       "cache_key": "8e86454f7e005a4b39ab1ce1de654067413637cf3cb62cfc4ac4c832122b6e7d",
       "estimated_input_tokens": 1045,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.63,
         "ai_likelihood": 1.77,
@@ -4575,7 +6019,7 @@
       "cache_key": "63b0c1779d26cd7e65e085f8790ad0450274005d2dbea6a11291ef5a36e45533",
       "estimated_input_tokens": 591,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.22,
         "ai_likelihood": 0.56,
@@ -4606,7 +6050,7 @@
       "cache_key": "4239d49756f88b0f55b477ef704e367bfb84e3c58d9d408ddb96f4b9dc6794f6",
       "estimated_input_tokens": 2494,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.6,
         "ai_likelihood": 1.13,
@@ -4637,7 +6081,7 @@
       "cache_key": "3d19d914fba0d920cdd076510975c46a863ef1bf908d29c32a7b065c159b8864",
       "estimated_input_tokens": 1936,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.07,
@@ -4668,7 +6112,7 @@
       "cache_key": "ea24f13be8b1d1244a279fecb94d21141a942dfc2ddc25a4611680fe0b5bfd43",
       "estimated_input_tokens": 1775,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.28,
@@ -4699,7 +6143,7 @@
       "cache_key": "ac99864ed0d74d647a9a6730c810253afc84cb47cb96cd12db37dfb6df8b405b",
       "estimated_input_tokens": 1577,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 1.28,
@@ -4730,7 +6174,7 @@
       "cache_key": "65eb331325cbe6cafd708aaf80eb764ff45b80155a69057d547e2c51c588df0f",
       "estimated_input_tokens": 654,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.52,
@@ -4761,7 +6205,7 @@
       "cache_key": "0729c19c01f305e83e7d9054d29325b2874526c0ddc20bef398a173f0159f40b",
       "estimated_input_tokens": 1741,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 2.51,
@@ -4792,7 +6236,7 @@
       "cache_key": "b6c9872cbcc19ce2ecee88ab2aeb07b7554fa18656063bff12c4b1683b834d06",
       "estimated_input_tokens": 933,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.75,
@@ -4823,7 +6267,7 @@
       "cache_key": "f76aaa91cd3bb8edbcc196cd2c0c9046cafc58bb4b31b9470b18abe586ef5a98",
       "estimated_input_tokens": 1762,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.23,
@@ -4854,7 +6298,7 @@
       "cache_key": "ecdce7ba0827ce5b94f0b91381d21d65a1b50c5908881a1772456327ee3c6989",
       "estimated_input_tokens": 1265,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 1.93,
@@ -4885,7 +6329,7 @@
       "cache_key": "517b09b9ec2d63296c6f4ad4c7feaa0bafbe7ef1088a34e94b20ca8e170992e1",
       "estimated_input_tokens": 1549,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 2.4,
@@ -4916,7 +6360,7 @@
       "cache_key": "9c62e7cb12e2da6c2466837b32702efbcd4117b961b0350cc30094a73c64f4b1",
       "estimated_input_tokens": 935,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 2.41,
@@ -4947,7 +6391,7 @@
       "cache_key": "edd795aa9d87c0d7eea0d063d60a8f889dbce01d13ede4f23e8dda7df6e47a0f",
       "estimated_input_tokens": 3155,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.66,
         "ai_likelihood": 1.88,
@@ -4978,7 +6422,7 @@
       "cache_key": "f934a5c4f560086f07b86eddd090335f4ab70ed7eeedfa4131ac9c3e438e0343",
       "estimated_input_tokens": 609,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.59,
         "ai_likelihood": 0.94,
@@ -5009,7 +6453,7 @@
       "cache_key": "ce5bb9698226f26aa36835453011dfb492f33996483672a168a2b1c2974199f2",
       "estimated_input_tokens": 626,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.73,
@@ -5040,7 +6484,7 @@
       "cache_key": "a7ed590506f5db929eb12f56d5a96ac2d87381a9d33bb737abc378d0ed4771de",
       "estimated_input_tokens": 987,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.54,
@@ -5071,7 +6515,7 @@
       "cache_key": "34cb458daf2ca999ea3ab063e1dc09057b02fdc03bf3fa400aace15ae0d10c08",
       "estimated_input_tokens": 1141,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 2.07,
@@ -5102,7 +6546,7 @@
       "cache_key": "433035d62aeb7963a00f6eb1575862730bcc73764b4608a3198a4e725897a7a3",
       "estimated_input_tokens": 2059,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.88,
@@ -5133,7 +6577,7 @@
       "cache_key": "2653ad314e526d50c342c01c4081ef433eb242e2769785b8b7fe5713a890cc10",
       "estimated_input_tokens": 770,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 0.98,
@@ -5164,7 +6608,7 @@
       "cache_key": "3529808ffd05772b63762d56d2e579d2d185a9d7454f7d8b39e95595178794c5",
       "estimated_input_tokens": 2498,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.74,
         "ai_likelihood": 2.11,
@@ -5195,7 +6639,7 @@
       "cache_key": "e03ca4b2764759e1e2ddce8cda3f40e206fe1d39070f312928967f66dbc8d5b0",
       "estimated_input_tokens": 3755,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.7,
@@ -5221,8 +6665,11 @@
       "ementa": "Autoriza o Poder Executivo Municipal a receber imóveis por doação da Itaipu Binacional, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/1709",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2025/1709/lei_complementar_n_03-2025_-_imoveis_da_itaipu.pdf",
+      "text_chars": 47293,
+      "text_sha256": "f3eca7bb45cacdcf32c4ffb9d73120e4fe605aa0bc220442259079a539bb9e20",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5241,7 +6688,7 @@
       "cache_key": "7efe496bbc699b17356c4453379927ac75fb0b5eadaf79c9205eada895557014",
       "estimated_input_tokens": 1353,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 1.14,
@@ -5272,7 +6719,7 @@
       "cache_key": "97373fb192cfb309324d8ca4f44f86582ee15b1154e479189a5af03a0db6fffe",
       "estimated_input_tokens": 1379,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.31,
@@ -5303,7 +6750,7 @@
       "cache_key": "1ef5ce2408e7e5e13a2406a9f2990ec4958d600fe6110a670b610d742358410e",
       "estimated_input_tokens": 2444,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.63,
         "ai_likelihood": 2.13,
@@ -5334,7 +6781,7 @@
       "cache_key": "cee9fbc46d98133f1031ad106a45f84c2a031b4c0a1fd1c730c6be8c9dbbfd96",
       "estimated_input_tokens": 2186,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 2.2,
@@ -5365,7 +6812,7 @@
       "cache_key": "0b81ec136b0023c4cc0ef8037b6571c65f125cea6989ac8abd2a19b9ee733b80",
       "estimated_input_tokens": 2679,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.71,
         "ai_likelihood": 2.64,
@@ -5396,7 +6843,7 @@
       "cache_key": "0158feca12f84e003c881944a536e83fa0194ae16a945d28b9fd361d08eb2a8f",
       "estimated_input_tokens": 2078,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.66,
         "ai_likelihood": 2.29,
@@ -5427,7 +6874,7 @@
       "cache_key": "2ad32b187924eb415d2637fd69450c98685c8bc6634ede1bb69cfc90809a6d77",
       "estimated_input_tokens": 2030,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.21,
@@ -5458,7 +6905,7 @@
       "cache_key": "ab9a93053615af2422517091cb929c809ea1cf1cf62ecc131c626cf2498d432e",
       "estimated_input_tokens": 1284,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.55,
@@ -5489,7 +6936,7 @@
       "cache_key": "9445e7d5d639b4843d4676fe6bf5c76cdf02cd16a085a30b34694777ce252ad7",
       "estimated_input_tokens": 803,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.45,
         "ai_likelihood": 1.18,
@@ -5520,7 +6967,7 @@
       "cache_key": "5dfe77b29eed66724b365dbbb24b1e6438bd576813070cb0bd170465cef8f7a7",
       "estimated_input_tokens": 1141,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.68,
         "ai_likelihood": 1.67,
@@ -5551,7 +6998,7 @@
       "cache_key": "50a6aac633458ff0ee16a081b4bf2e7b0b90dea6b5f8d490db0cc4cf9c18614f",
       "estimated_input_tokens": 2852,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.73,
         "ai_likelihood": 1.22,
@@ -5600,7 +7047,7 @@
       "cache_key": "b6b4597944cf68fa426903eec2723ac2802fd2e10db2a99e35c5988cbfcda57d",
       "estimated_input_tokens": 1436,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.14,
@@ -5631,7 +7078,7 @@
       "cache_key": "e14e578e09aae6bd14fc5b7bf86dcf6883f52790d6a499d3f286e3a9d45ff434",
       "estimated_input_tokens": 1017,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 1.89,
@@ -5662,7 +7109,7 @@
       "cache_key": "1fc6b4e1b29521e8396e3baad80ba471432c0df051ab805febbd2073a05ecbd5",
       "estimated_input_tokens": 4168,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 1.62,
@@ -5693,7 +7140,7 @@
       "cache_key": "1d3fa34eb04e2361b9c46d491ac2cc9be130542796e235347a1bdbe2b2cd7971",
       "estimated_input_tokens": 1345,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.65,
         "ai_likelihood": 1.28,
@@ -5724,7 +7171,7 @@
       "cache_key": "c48888e44eb5c96232d2bb669f579ddc0e18fb5490a4c7202282e0cfc84dd054",
       "estimated_input_tokens": 952,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.56,
         "ai_likelihood": 1.41,
@@ -5773,7 +7220,7 @@
       "cache_key": "0cedf2fbc0792bb04ec36c8cfda6fd9e295876750faea91610f52d3756194f27",
       "estimated_input_tokens": 1500,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.67,
         "ai_likelihood": 1.77,
@@ -5804,7 +7251,7 @@
       "cache_key": "cbfd81394f6d1727fb72241cf62e61b99c70669412af9d55a51d8e5b76b91899",
       "estimated_input_tokens": 2723,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 1.18,
@@ -5835,7 +7282,7 @@
       "cache_key": "e1a9409866fdc5f75b0be682f879061cbebf6b0b505d64ec3decb4020f1ec973",
       "estimated_input_tokens": 1104,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.81,
@@ -5866,7 +7313,7 @@
       "cache_key": "7228770571a936ffe871059de2a03c27f0271f36a7d50a05bae8d96905fdc1a5",
       "estimated_input_tokens": 2618,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.31,
@@ -5897,7 +7344,7 @@
       "cache_key": "86a41f1264a8d74729ac2e0383f226f4e978d3919a912a837b0f0395a9bb6093",
       "estimated_input_tokens": 2289,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 1.17,
@@ -5928,7 +7375,7 @@
       "cache_key": "92141b1e3fb44aedb2b5fdb45c6e7290ceca0af01f5904a3bdc11bdbb9debc5e",
       "estimated_input_tokens": 6003,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.66,
         "ai_likelihood": 1.86,
@@ -5959,7 +7406,7 @@
       "cache_key": "24e1cd6c74566ca37e58e0a6e6c9857a8d8afe646c13e9a3284c9d522100d996",
       "estimated_input_tokens": 733,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.72,
         "ai_likelihood": 2.28,
@@ -5990,7 +7437,7 @@
       "cache_key": "f7193f01d9e4aab5dcd9be5e728c4846f4a9bd6b33597a3ce5b779164f8a6e59",
       "estimated_input_tokens": 682,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.45,
@@ -6021,7 +7468,7 @@
       "cache_key": "4b0c7d4e87c537d314b0fef5e3f594bf216e1710e8b57a2c80a4e38655811830",
       "estimated_input_tokens": 1606,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 2.32,
@@ -6047,8 +7494,24 @@
       "ementa": "Altera o Anexo XVII da Lei Complementar nº 01/2006 (Código Tributário Municipal de Guaíra - Paraná), que dispõe sobre a Taxa de Coleta de Lixo, e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/2060",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2025/2060/lei_complementar_n_004-2025_taxa_coleta_de_lixo.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 2058,
+      "text_sha256": "d72315963a2dd8111f2210fb41a37119ab9d96344c1680cd2faa357a7b36f7ad",
+      "cache_key": "28125aa38417982be14f0d2a7befa20698e46e376a498bf7718321e21ceedad8",
+      "estimated_input_tokens": 935,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.47,
+        "ai_likelihood": 0.9,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.31,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1696,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6067,7 +7530,7 @@
       "cache_key": "db20597a274d016b5ca9be5f711a96b92325cc9bea9c394813f0c5bde6395204",
       "estimated_input_tokens": 6207,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.77,
         "ai_likelihood": 2.75,
@@ -6116,7 +7579,7 @@
       "cache_key": "09607360bec0ded67e11907b904ad2ace3473db4a0bdcdfddf45c82801d9076d",
       "estimated_input_tokens": 1407,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 1.72,
@@ -6165,7 +7628,7 @@
       "cache_key": "5915e50a03f91940bcdc995ba60e958ed34a6b58f251c877d2f02fe39f7d51ba",
       "estimated_input_tokens": 892,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 1.63,
@@ -6232,7 +7695,7 @@
       "cache_key": "04bcdc99699b4484174b74347d6d05bb2b8ba1cf4818002f5f6287ff3ee12bc0",
       "estimated_input_tokens": 2838,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 1.18,
@@ -6263,7 +7726,7 @@
       "cache_key": "8b681528458c5408917581f38421d0372753b224876104bd8338ab0f4fd54419",
       "estimated_input_tokens": 705,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.42,
@@ -6294,7 +7757,7 @@
       "cache_key": "79632b9a7f7036b09fc5753a5dd598bbf2038a46efecc0d01fd3468e5453e931",
       "estimated_input_tokens": 589,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.25,
         "ai_likelihood": 0.68,
@@ -6325,7 +7788,7 @@
       "cache_key": "bd4c9504bc6500a3a5165aecbd9825a1b2f5ec7f677d8bf3ee74b92215e28285",
       "estimated_input_tokens": 1825,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 2.19,
@@ -6356,7 +7819,7 @@
       "cache_key": "cca8258edfaa3d366153b2e7d8f29985637c9a6e86f41a8aeb4836e3822cee58",
       "estimated_input_tokens": 1294,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.66,
         "ai_likelihood": 1.44,
@@ -6387,7 +7850,7 @@
       "cache_key": "92d8dbb0743756ab144a4aabb580c5a531e84bac8efa761cba000041702d5544",
       "estimated_input_tokens": 2231,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.73,
         "ai_likelihood": 2.23,
@@ -6418,7 +7881,7 @@
       "cache_key": "95ebb0d4e2ac5c2631e601bd114fde5d27be64471d5fe95bda93a5ae5afe2b07",
       "estimated_input_tokens": 947,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.67,
         "ai_likelihood": 1.78,
@@ -6477,8 +7940,11 @@
       "ementa": "Dispõe sobre o Sistema Viário do Município de Guaíra e dá outras providências.",
       "url_norma": "https://sapl.guaira.pr.leg.br/norma/2082",
       "url_pdf": "https://sapl.guaira.pr.leg.br/media/sapl/public/normajuridica/2025/2082/lei_complementar_n_07-2025_-_sistema_viario.pdf",
+      "text_chars": 56919,
+      "text_sha256": "b6ca55a5abf779c7434b4f0ff7248ecb9640e46df8fe2effee833777e183ec1a",
+      "max_chars": 24000,
       "status": "skipped",
-      "error": "missing_text"
+      "error": "oversized"
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6587,7 +8053,7 @@
       "cache_key": "8f112d6dd0a67549aa0d8f72ec416ed1e275dcdfbba6152fd16ebc539668ca51",
       "estimated_input_tokens": 719,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 1.04,
@@ -6618,7 +8084,7 @@
       "cache_key": "83389cf2652c38181c0471b5a88801d77c282344f7b82bd02d8837280f375961",
       "estimated_input_tokens": 3098,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.59,
         "ai_likelihood": 1.14,
@@ -6649,7 +8115,7 @@
       "cache_key": "acd6c819878f0e0f957ecbc2ead636fae8887bd1c204408717fcdbcc9a4d8190",
       "estimated_input_tokens": 1302,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 1.35,
@@ -6680,7 +8146,7 @@
       "cache_key": "df27929ccaf1271d869cd9b82d9a2162a4c6cd03a62b8aa564a8544a18929410",
       "estimated_input_tokens": 643,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 0.87,
@@ -6711,7 +8177,7 @@
       "cache_key": "0230d2883890596b54b819025e5c9aa481da6bd166a0007d014f09f14d370c7d",
       "estimated_input_tokens": 2059,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.68,
         "ai_likelihood": 1.73,
@@ -6742,7 +8208,7 @@
       "cache_key": "99c00a1cda7549fef55e41f8a207d78ffd668d1e576b43a551ec0757c53b81cc",
       "estimated_input_tokens": 1171,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.41,
@@ -6773,7 +8239,7 @@
       "cache_key": "15958c1ad07a52ba96a774310549f72fcc0c08dad1571e8ae04238403ded6ab3",
       "estimated_input_tokens": 634,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.08,
@@ -6804,7 +8270,7 @@
       "cache_key": "e084c4393fc24f0031fd0b5f7d22a87c33c86620094011d75d999562db95d09a",
       "estimated_input_tokens": 1514,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 0.85,
@@ -6835,7 +8301,7 @@
       "cache_key": "fc78562e846bf76368953a021f5c6f23365c5272775cd4a516b2ea6200205d5d",
       "estimated_input_tokens": 443,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.07,
         "ai_likelihood": 1.31,
@@ -6866,7 +8332,7 @@
       "cache_key": "6895de730a024147e7b8f99873ec40260dbde5d4fe1c8086300a6432ed021622",
       "estimated_input_tokens": 3892,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.68,
         "ai_likelihood": 1.88,
@@ -6897,7 +8363,7 @@
       "cache_key": "820f9f8c9a78f95a4410eebf88de83c9b7b8c9d2bb49a8484a5204837cdb0748",
       "estimated_input_tokens": 2051,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.52,
         "ai_likelihood": 0.94,
@@ -6928,7 +8394,7 @@
       "cache_key": "1ca15536b10b6a60b3cb7fa7002f1e0f602fc05eda4deece638fd59700d4596d",
       "estimated_input_tokens": 986,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 1.21,
@@ -6959,7 +8425,7 @@
       "cache_key": "3619575c36ad9de7a45235469e8b00b36c52574c37765be35cbf84c933020a8a",
       "estimated_input_tokens": 806,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 1.33,
@@ -6990,7 +8456,7 @@
       "cache_key": "323853e54b1065ccc4ad32c654c5b4b9fe1816d8e82290967b6b96c3fe05c03d",
       "estimated_input_tokens": 891,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 1.46,
@@ -7021,7 +8487,7 @@
       "cache_key": "d3c95e80119b07cfb020a4aad60b21f552e4e3c8f45e91297410b6845b31de7d",
       "estimated_input_tokens": 1760,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.51,
         "ai_likelihood": 1.31,
@@ -7052,7 +8518,7 @@
       "cache_key": "7e2f18df7cbb7ba6ccd752f7717c21e64a5837beaa3590bdf6a912de1704a3cb",
       "estimated_input_tokens": 810,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.36,
         "ai_likelihood": 1.12,
@@ -7083,7 +8549,7 @@
       "cache_key": "2199826ce16a4c13831e8739337576a0e029736610a245fb594aa7e0efbeb30c",
       "estimated_input_tokens": 1238,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 0.93,
@@ -7114,7 +8580,7 @@
       "cache_key": "1af939d742b422465573f39b2d75495da4aaa07e34241ae2eadd267e5586670a",
       "estimated_input_tokens": 1903,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 0.88,
@@ -7145,7 +8611,7 @@
       "cache_key": "72074f2455bdc0ffa72db6aa23f35a72584d43b2fd0f58e7aa3d34c60aac73fa",
       "estimated_input_tokens": 971,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.54,
         "ai_likelihood": 0.92,
@@ -7176,7 +8642,7 @@
       "cache_key": "dd9347258ce7a252e66af8cc8064c1518c56e17f287b47fbbd9a51671fba6e80",
       "estimated_input_tokens": 2751,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.53,
         "ai_likelihood": 0.71,
@@ -7207,7 +8673,7 @@
       "cache_key": "0a5ccdf61e9293cabbe468da81d157467704bc2ac3dccab60821ff0f8a62dc5b",
       "estimated_input_tokens": 3572,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.61,
         "ai_likelihood": 2.05,
@@ -7238,7 +8704,7 @@
       "cache_key": "aaed5adf91dc22df1c8da27729359e82ff4b58893d9a4e9f74d19970adb24e7d",
       "estimated_input_tokens": 1328,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.67,
         "ai_likelihood": 2.21,
@@ -7269,7 +8735,7 @@
       "cache_key": "1a88a0785494f9c8932807733ce3c403bfc3c419b154eaa8ffcc558c1d166cd9",
       "estimated_input_tokens": 732,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.31,
         "ai_likelihood": 0.9,
@@ -7300,7 +8766,7 @@
       "cache_key": "8f8ece2e429a3f18b1b7c0f014f0a74b8aea0bd2975870d604002d75592522ef",
       "estimated_input_tokens": 559,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.29,
         "ai_likelihood": 0.69,
@@ -7331,7 +8797,7 @@
       "cache_key": "632f01b2070c62bb753681cb67e2bb3f8b0815164e00a0c8785dfc224e12319e",
       "estimated_input_tokens": 596,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.35,
         "ai_likelihood": 0.91,
@@ -7362,7 +8828,7 @@
       "cache_key": "7fb86f0969110eee3f695dfacff12eb414ea5ccf241c736aab4c22a937b05436",
       "estimated_input_tokens": 6112,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.63,
         "ai_likelihood": 1.68,
@@ -7393,7 +8859,7 @@
       "cache_key": "4efb5956913065454a108adb50042004a936cda39e486fee46ec4518c771028c",
       "estimated_input_tokens": 665,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.4,
         "ai_likelihood": 1.88,
@@ -7424,7 +8890,7 @@
       "cache_key": "050de60d17b396e93d3cd28088436211cc11177f349df5c22a6bb8f3711b9581",
       "estimated_input_tokens": 2694,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.43,
         "ai_likelihood": 0.68,
@@ -7455,7 +8921,7 @@
       "cache_key": "29878bca6f55761229791add0bf44878f9c56d8544959a99c70bee8d904327b2",
       "estimated_input_tokens": 1061,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.65,
         "ai_likelihood": 0.94,
@@ -7486,7 +8952,7 @@
       "cache_key": "f989300430196c5d77d93b94b9d3c6b2b6421f9c53ebc37c3295d2bd6170fffb",
       "estimated_input_tokens": 1749,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.62,
         "ai_likelihood": 0.8,
@@ -7517,7 +8983,7 @@
       "cache_key": "c2d3d651b7d9a57873d7784e153344ca59986a58ef1dbdb99af1f259eb9344d9",
       "estimated_input_tokens": 1815,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 2.54,
@@ -7548,7 +9014,7 @@
       "cache_key": "39b917ff55fd6abf4edc9f5bb8f80920f4cee607f2b4bcb37876f84c91b7e107",
       "estimated_input_tokens": 810,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.33,
         "ai_likelihood": 0.93,
@@ -7579,7 +9045,7 @@
       "cache_key": "42d398f0e130cf2b352ce2529a6450746a08c401a65faa7764c684bf75ddff17",
       "estimated_input_tokens": 763,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.41,
         "ai_likelihood": 1.63,
@@ -7610,7 +9076,7 @@
       "cache_key": "828606231be8c91494eaab37544de4f1ad036e4b11c6d28d56d6a015415580e0",
       "estimated_input_tokens": 1004,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 0.94,
@@ -7641,7 +9107,7 @@
       "cache_key": "7abae2aa55696f0c1532721ea8231f1c9693b2d1ed7ecf0257a3d194d7829205",
       "estimated_input_tokens": 2655,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 0.75,
@@ -7672,7 +9138,7 @@
       "cache_key": "312e0b41a39dec97872911af498ec3010d665af4e9f0b21a1a3c177635270b02",
       "estimated_input_tokens": 1302,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.37,
         "ai_likelihood": 0.53,
@@ -7703,7 +9169,7 @@
       "cache_key": "ca6ac68e856db866973e1795f3d6018238730897992551e1388a3e838c73c1b3",
       "estimated_input_tokens": 1232,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.58,
         "ai_likelihood": 0.83,
@@ -7734,7 +9200,7 @@
       "cache_key": "c0e43a3a3ee3d323b2f650cc96ea52e6b612513a3d72609b87b73929bf78ecb1",
       "estimated_input_tokens": 1055,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.44,
         "ai_likelihood": 0.84,
@@ -7765,7 +9231,7 @@
       "cache_key": "8d7e1a58f3d6b5e66b868edc7ef2ab4808ad9640508cececfa537255925ccac3",
       "estimated_input_tokens": 1386,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.64,
         "ai_likelihood": 0.73,
@@ -7796,7 +9262,7 @@
       "cache_key": "415aef1472c5fa3d0852548e2a23746c308232272ff43ba911f7f21f119733ce",
       "estimated_input_tokens": 590,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.69,
@@ -7827,7 +9293,7 @@
       "cache_key": "8d85b61042ba71108ce2894e44fac32b7c27f3bb0a895e7383e094f83d547987",
       "estimated_input_tokens": 957,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.48,
         "ai_likelihood": 2.11,
@@ -7876,7 +9342,7 @@
       "cache_key": "c8e484ece3bbbbc931271a053751721e8ad90038178b75a79ef7cba4fb2f349b",
       "estimated_input_tokens": 918,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.65,
         "ai_likelihood": 1.11,
@@ -7907,7 +9373,7 @@
       "cache_key": "ffd2260dce3203fd5227b7e6948d5063caa57d5997e50497738f846fb09117fb",
       "estimated_input_tokens": 768,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 2.26,
@@ -7938,7 +9404,7 @@
       "cache_key": "0a90219fcad0594686e06b780a25862e8724051b47dd77176c892571369cb6e7",
       "estimated_input_tokens": 698,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 1.59,
@@ -7969,7 +9435,7 @@
       "cache_key": "a8f562df1861a04bd13ac298989df9203fc8d44155a300a254c237d3f777fbd7",
       "estimated_input_tokens": 2102,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.68,
         "ai_likelihood": 1.18,
@@ -8000,7 +9466,7 @@
       "cache_key": "85d5b5a4d082341690d64d99c8e7b1bffa67eb5eae6ddd14167d6a549575e157",
       "estimated_input_tokens": 1705,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.56,
         "ai_likelihood": 1.79,
@@ -8031,7 +9497,7 @@
       "cache_key": "ffa6b77817c3d0f2a97a4cfc16e6094078956da25a5c9a04e8ffea31730c1895",
       "estimated_input_tokens": 2594,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.73,
         "ai_likelihood": 2.77,
@@ -8062,7 +9528,7 @@
       "cache_key": "795aa7805922b5a70891a1c0608b7cd0dd53e122b19f4bd5668aa7f0a572efa0",
       "estimated_input_tokens": 1070,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.63,
         "ai_likelihood": 0.97,
@@ -8093,7 +9559,7 @@
       "cache_key": "cffe71a97c79e9bd9f15775434e74eba6dc59d7f539d70b56cd02a04d89fff3b",
       "estimated_input_tokens": 848,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.38,
         "ai_likelihood": 0.85,
@@ -8124,7 +9590,7 @@
       "cache_key": "f4b4c2a684f74f089fe3f3ac93f672202dcd550122b2b2bf0b55d0e5657c21db",
       "estimated_input_tokens": 2386,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 1.97,
@@ -8155,7 +9621,7 @@
       "cache_key": "2e90fc4514e160fc887be09be807b3466db2c1ebb18d8e57f7164c7ba05c3faf",
       "estimated_input_tokens": 791,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.34,
         "ai_likelihood": 1.04,
@@ -8186,7 +9652,7 @@
       "cache_key": "ff122de643c0e81380968348b7514e9fbf2d31f5fe6e1876f9128b513adf85cf",
       "estimated_input_tokens": 2174,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.66,
         "ai_likelihood": 2.07,
@@ -8217,7 +9683,7 @@
       "cache_key": "56f5e4cf233207b6ce980569b1f5c7a5e2d02af312a64f0b6bae21e2411af702",
       "estimated_input_tokens": 2000,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.47,
         "ai_likelihood": 1.64,
@@ -8248,7 +9714,7 @@
       "cache_key": "cc168bcd6d4a1b51f267cd4c83fc4d89bdd686cdb66fc1157555e52491940020",
       "estimated_input_tokens": 1834,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 1.52,
@@ -8279,7 +9745,7 @@
       "cache_key": "6c44aa210cb691c025fce5487a3379949f011a6a2d5ea2255190dad357de766c",
       "estimated_input_tokens": 2765,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.72,
         "ai_likelihood": 2.67,
@@ -8310,7 +9776,7 @@
       "cache_key": "9ab65cb44f7373958c7bde928fe2d25eb85be9afa2331a04ceeb4cae7c4047c8",
       "estimated_input_tokens": 966,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 0.82,
@@ -8341,7 +9807,7 @@
       "cache_key": "40be75d104256a4c3b198f8b4ab9ba1e288563b80e3b153f83d80d36ccd274af",
       "estimated_input_tokens": 991,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.55,
         "ai_likelihood": 1.71,
@@ -8372,7 +9838,7 @@
       "cache_key": "5d749b99c519b131ec5501e710f0a1fc279875f31608ef98838d9039616d6cda",
       "estimated_input_tokens": 2149,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.46,
         "ai_likelihood": 1.46,
@@ -8403,7 +9869,7 @@
       "cache_key": "5385c18dfe4ec33060c71cc406fbb57a7e1ff10d1745e1c6d5ca1c72f1302c03",
       "estimated_input_tokens": 769,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.49,
         "ai_likelihood": 1.65,
@@ -8434,7 +9900,7 @@
       "cache_key": "b907792c4f0a4b11daaaf88fe69ced70f79be465abf955f43dfdb6ea23e4fba3",
       "estimated_input_tokens": 570,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.72,
@@ -8465,7 +9931,7 @@
       "cache_key": "b83a54e1c63f4e552f169e13a371f9848dcd8795a5bf54d90e51185e0f88e50a",
       "estimated_input_tokens": 1430,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.57,
         "ai_likelihood": 1.97,
@@ -8496,7 +9962,7 @@
       "cache_key": "731818d04e93a0a7df4f0285ef5adf3db79d473a07e8792c17043ffb07a93a3d",
       "estimated_input_tokens": 632,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.32,
         "ai_likelihood": 0.91,
@@ -8527,7 +9993,7 @@
       "cache_key": "8629f0cbe607e01cdb5e624dcf667334813f1da7dd16a6350528d3c9a860d677",
       "estimated_input_tokens": 4325,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 1.95,
@@ -8558,7 +10024,7 @@
       "cache_key": "b594727509ef0dfe21ec08f7eb48fdee071514745ff4734fd0f14ba17540a27a",
       "estimated_input_tokens": 3604,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.71,
         "ai_likelihood": 2.58,
@@ -8589,7 +10055,7 @@
       "cache_key": "b9b673fa2206142614fd971549e0d413391e51c97e353bfe241763d4b27c85f5",
       "estimated_input_tokens": 4410,
       "status": "ok",
-      "cached": false,
+      "cached": true,
       "scores": {
         "ai_drafted": 0.69,
         "ai_likelihood": 2.54,

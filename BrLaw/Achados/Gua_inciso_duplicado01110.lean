@@ -11,21 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Gua
 
--- LO 1687/2010 | verificada_no_kernel | Inciso duplicado em Art. 2: I
-private def inc_dup_0a7c429c5ff8895a_c0 : String := "I – implementar políticas de inclusão social;\nII – promover o desenvolvimento econômico sustentável;\nIII – criar espaços para a participação popular;\n"
-private def inc_dup_0a7c429c5ff8895a_c1 : String := "IV – desenvolver modelo de gestão pública eficiente e democrática.\nI - DAS METAS FISCAIS"
-def inc_dup_0a7c429c5ff8895a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;guaira:municipal:lei:2010-07-06;1687", sourceId := 2613, snapshot := "txt/2613.txt", sha256 := "ee07f0ffce5c92297ae0118e218cf45ef01d3f1b8f3cd1264e1d9dcb772e0bfa", trechoExato := "", inicio := 1138, fim := 1376, linhaInicio := 17, linhaFim := 21, ponteiroJson := "", trechoPartes := [inc_dup_0a7c429c5ff8895a_c0, inc_dup_0a7c429c5ff8895a_c1] }
-private def inc_dup_0a7c429c5ff8895a_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 150, lineCount := 3, prevRefArt := false, prevRefSub := false }
-private theorem inc_dup_0a7c429c5ff8895a_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_0a7c429c5ff8895a_c0 = some (inc_dup_0a7c429c5ff8895a_s0, [(.cabecalho .inciso 100 false, false), (.cabecalho .inciso 200 false, false), (.cabecalho .inciso 300 false, false)]) := by decide +kernel
-private def inc_dup_0a7c429c5ff8895a_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 83, Char.ofNat 73, Char.ofNat 65, Char.ofNat 67, Char.ofNat 83, Char.ofNat 73, Char.ofNat 70, Char.ofNat 32, Char.ofNat 83, Char.ofNat 65, Char.ofNat 84, Char.ofNat 69, Char.ofNat 77, Char.ofNat 32, Char.ofNat 83, Char.ofNat 65, Char.ofNat 68, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 73]], charCount := 238, lineCount := 4, prevRefArt := false, prevRefSub := false }
-private theorem inc_dup_0a7c429c5ff8895a_p1 : BrLaw.Evidencia.escanearParte inc_dup_0a7c429c5ff8895a_s0 inc_dup_0a7c429c5ff8895a_c1 = some (inc_dup_0a7c429c5ff8895a_s1, [(.cabecalho .inciso 400 false, false)]) := by decide +kernel
-private theorem inc_dup_0a7c429c5ff8895a_fim : BrLaw.Evidencia.finalizarScan inc_dup_0a7c429c5ff8895a_s1 = some (.cabecalho .inciso 100 false, false) := by decide +kernel
-theorem inc_dup_0a7c429c5ff8895a : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_0a7c429c5ff8895a_evidencia .inciso [100] := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0a7c429c5ff8895a_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_0a7c429c5ff8895a_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_0a7c429c5ff8895a_s1)))
-  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 inc_dup_0a7c429c5ff8895a_fim (by decide +kernel)
-
 -- LC 12/2025 | verificada_no_kernel | Inciso duplicado em Art. 7: I
 private def inc_dup_6e6399119d10dd69_c0 : String := "I – edificações residenciais com área computável superior a 10.000m² (dez mil metros quadrados), ou compostas de 70 (setenta) ou mais unidades autônomas;\n"
 private def inc_dup_6e6399119d10dd69_c1 : String := "I - edificações destinadas a outro uso, com área da projeção da edificação superior a 5.000m² (cinco mil metros quadrados);"
@@ -42,5 +27,29 @@ theorem inc_dup_6e6399119d10dd69 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_6e6399119d10dd69_fim (by decide +kernel)
+
+-- LO 1917/2014 | verificada_no_kernel | Inciso duplicado em Art. 6: II
+private def inc_dup_b9d11001e290cff1_c0 : String := "II - Suplementar as respectivas dotações, com recursos do\n\nexcesso de arrecadação verificado na respectiva fonte de recurso de cada unidade\n"
+private def inc_dup_b9d11001e290cff1_c1 : String := "orçamentária, sobre o valor original aprovado nesta lei e nos termos previstos no inciso II,\n\ndo 8 1º, do artigo 43, da Lei Federal nº 4.320, de 1964;\n\n"
+private def inc_dup_b9d11001e290cff1_c2 : String := "II — Suplementar as respectivas dotações, com recursos do"
+def inc_dup_b9d11001e290cff1_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;guaira:municipal:lei:2014-12-10;1917", sourceId := 151, snapshot := "txt/151.txt", sha256 := "fecdaa4e8b4ee6a7b93f409aea973c929d9d0b5537a065e7f98eebb9bdb9fac8", trechoExato := "", inicio := 7958, fim := 8307, linhaInicio := 254, linhaFim := 261, ponteiroJson := "", trechoPartes := [inc_dup_b9d11001e290cff1_c0, inc_dup_b9d11001e290cff1_c1, inc_dup_b9d11001e290cff1_c2] }
+private def inc_dup_b9d11001e290cff1_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 140, lineCount := 3, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_b9d11001e290cff1_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_b9d11001e290cff1_c0 = some (inc_dup_b9d11001e290cff1_s0, [(.cabecalho .inciso 200 false, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_b9d11001e290cff1_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 292, lineCount := 7, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_b9d11001e290cff1_p1 : BrLaw.Evidencia.escanearParte inc_dup_b9d11001e290cff1_s0 inc_dup_b9d11001e290cff1_c1 = some (inc_dup_b9d11001e290cff1_s1, [(.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def inc_dup_b9d11001e290cff1_f2 : List Char := [Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 115, Char.ofNat 114, Char.ofNat 117, Char.ofNat 99, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 109, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 44, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 231, Char.ofNat 97, Char.ofNat 116, Char.ofNat 111, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 118, Char.ofNat 105, Char.ofNat 116, Char.ofNat 99, Char.ofNat 101, Char.ofNat 112, Char.ofNat 115, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 32, Char.ofNat 114, Char.ofNat 97, Char.ofNat 116, Char.ofNat 110, Char.ofNat 101, Char.ofNat 109, Char.ofNat 101, Char.ofNat 108, Char.ofNat 112, Char.ofNat 117, Char.ofNat 83, Char.ofNat 32, Char.ofNat 8212, Char.ofNat 32, Char.ofNat 73, Char.ofNat 73]
+private def inc_dup_b9d11001e290cff1_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := inc_dup_b9d11001e290cff1_f2 :: inc_dup_b9d11001e290cff1_s1.curFragsRev, charCount := 349, lineCount := 7, prevRefArt := false, prevRefSub := false }
+private theorem inc_dup_b9d11001e290cff1_p2 : BrLaw.Evidencia.escanearParte inc_dup_b9d11001e290cff1_s1 inc_dup_b9d11001e290cff1_c2 = some (inc_dup_b9d11001e290cff1_s2, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := inc_dup_b9d11001e290cff1_s1) (p := inc_dup_b9d11001e290cff1_c2) (frag := inc_dup_b9d11001e290cff1_f2) (n := 57) (by decide +kernel) rfl (by decide)
+private theorem inc_dup_b9d11001e290cff1_fim : BrLaw.Evidencia.finalizarScan inc_dup_b9d11001e290cff1_s2 = some (.cabecalho .inciso 200 false, false) := by decide +kernel
+theorem inc_dup_b9d11001e290cff1 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_b9d11001e290cff1_evidencia .inciso [200] := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_b9d11001e290cff1_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_b9d11001e290cff1_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_b9d11001e290cff1_p2 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_b9d11001e290cff1_s2))))
+  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 inc_dup_b9d11001e290cff1_fim (by decide +kernel)
+
+-- LO 2255/2022 | verificada_no_kernel | Inciso duplicado em Art. 4: II
+def inc_dup_f44563be0aacbb30_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;guaira:municipal:lei:2022-10-24;2255", sourceId := 514, snapshot := "txt/514.txt", sha256 := "b344b7e679a875bdf8fd225a62c517eed7e6b61fefa1425432ad0b03eab829e4", trechoExato := "II — sindicância administrativa;\nII — denúncia ao órgão competente.", inicio := 3137, fim := 3204, linhaInicio := 67, linhaFim := 68, ponteiroJson := "" }
+theorem inc_dup_f44563be0aacbb30 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_f44563be0aacbb30_evidencia .inciso [200] := by decide +kernel
 
 end BrLaw.Achados.Gua

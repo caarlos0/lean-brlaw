@@ -1,38 +1,41 @@
 {
   "normas_no_catalogo": 2550,
-  "normas_com_texto": 1163,
-  "normas_revogadas_detectadas": 22,
-  "total_achados": 446,
+  "normas_com_texto": 2492,
+  "normas_revogadas_detectadas": 27,
+  "total_achados": 798,
   "por_categoria": {
     "revogacao_duplicada": 1,
-    "publicacao_anterior_sancao": 4,
-    "anexo_normativo_ausente": 36,
-    "vinculacao_salario_minimo": 6,
-    "clausula_revogacao_generica": 172,
+    "publicacao_anterior_sancao": 6,
+    "anexo_normativo_ausente": 42,
+    "vinculacao_salario_minimo": 7,
+    "clausula_revogacao_generica": 263,
     "remissao_futura": 116,
     "paragrafo_duplicado": 2,
+    "salto_numeracao_artigo": 28,
+    "formatacao_artigo_lc95": 65,
+    "numeral_extenso_divergente": 21,
+    "remissao_norma_revogada": 15,
+    "inciso_duplicado": 57,
     "vigencia_anterior_sancao": 3,
     "paragrafo_unico_numerado": 33,
-    "remissao_norma_revogada": 13,
-    "salto_numeracao_artigo": 4,
-    "salto_numeracao_inciso": 3,
-    "comando_alterador_divergente": 1,
+    "salto_numeracao_inciso": 58,
+    "salto_numeracao_alinea": 7,
+    "delegacao_decreto_reserva_legal": 8,
+    "credito_adicional_sem_fonte_ou_ilimitado": 19,
+    "comando_alterador_divergente": 3,
     "paragrafo_unico_com_numerado": 7,
-    "formatacao_artigo_lc95": 2,
-    "inciso_duplicado": 9,
-    "numeracao_duplicada": 3,
-    "credito_adicional_soma_incorreta": 1,
-    "numeral_extenso_divergente": 6,
-    "remissao_artigo_revogado": 1,
-    "credito_adicional_sem_fonte_ou_ilimitado": 8,
-    "anterioridade_e_irretroatividade_tributaria": 8,
-    "salto_numeracao_paragrafo": 1,
-    "delegacao_decreto_reserva_legal": 5,
-    "alinea_duplicada": 1
+    "numeracao_duplicada": 6,
+    "anterioridade_e_irretroatividade_tributaria": 9,
+    "hierarquia_normativa": 1,
+    "alinea_duplicada": 5,
+    "credito_adicional_soma_incorreta": 2,
+    "remissao_artigo_revogado": 2,
+    "palavra_repetida": 8,
+    "despesa_pessoal_periodo_eleitoral_lrf": 4
   },
   "por_extracao": {
-    "nao_verificada": 29,
-    "verificada_no_kernel": 417
+    "nao_verificada": 52,
+    "verificada_no_kernel": 746
   },
   "data_corte": 20261204,
   "revogadas": {
@@ -41,13 +44,18 @@
     "1617": "LO 2417/2025",
     "359": "LO 2415/2025",
     "2032": "LO 2306/2023",
+    "1214": "LO 2259/2022",
     "1812": "LO 2182/2021",
     "1983": "LO 2175/2021",
+    "378": "LO 2167/2021",
+    "2693": "LO 2166/2021",
+    "161": "LO 2117/2019",
     "1816": "LO 2089/2019",
     "2538": "LO 2083/2019",
     "226": "LO 2026/2017",
     "240": "LO 2017/2017",
     "2337": "LO 1924/2014",
+    "2142": "LO 1890/2014",
     "2209": "LO 1887/2014",
     "2595": "LO 1695/2010",
     "2234": "LO 1599/2008",
@@ -92,22 +100,25 @@
         ],
         "em_andamento": true,
         "normas_catalogo": 149,
-        "normas_com_texto": 145,
-        "normas_afetadas": 17,
-        "achados": 24,
-        "achados_por_100_normas": 16.1,
+        "normas_com_texto": 148,
+        "normas_afetadas": 18,
+        "achados": 37,
+        "achados_por_100_normas": 24.8,
         "por_categoria": {
+          "alinea_duplicada": 2,
           "anexo_normativo_ausente": 9,
-          "clausula_revogacao_generica": 4,
+          "clausula_revogacao_generica": 5,
           "delegacao_decreto_reserva_legal": 2,
-          "inciso_duplicado": 1,
+          "inciso_duplicado": 4,
           "publicacao_anterior_sancao": 2,
           "remissao_futura": 4,
+          "salto_numeracao_alinea": 1,
+          "salto_numeracao_inciso": 6,
           "vinculacao_salario_minimo": 2
         },
         "por_grau": {
-          "certo": 19,
-          "provavel": 5
+          "certo": 20,
+          "provavel": 17
         }
       },
       {
@@ -120,25 +131,32 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 246,
-        "normas_com_texto": 111,
-        "normas_afetadas": 28,
-        "achados": 40,
-        "achados_por_100_normas": 16.3,
+        "normas_com_texto": 242,
+        "normas_afetadas": 50,
+        "achados": 72,
+        "achados_por_100_normas": 29.3,
         "por_categoria": {
           "anexo_normativo_ausente": 6,
           "anterioridade_e_irretroatividade_tributaria": 1,
-          "clausula_revogacao_generica": 6,
+          "clausula_revogacao_generica": 11,
+          "despesa_pessoal_periodo_eleitoral_lrf": 2,
+          "formatacao_artigo_lc95": 1,
+          "inciso_duplicado": 9,
+          "numeral_extenso_divergente": 1,
           "paragrafo_duplicado": 1,
           "paragrafo_unico_numerado": 4,
-          "publicacao_anterior_sancao": 1,
+          "publicacao_anterior_sancao": 2,
           "remissao_futura": 12,
-          "remissao_norma_revogada": 7,
+          "remissao_norma_revogada": 8,
+          "salto_numeracao_alinea": 2,
+          "salto_numeracao_artigo": 2,
+          "salto_numeracao_inciso": 7,
           "vigencia_anterior_sancao": 1,
-          "vinculacao_salario_minimo": 1
+          "vinculacao_salario_minimo": 2
         },
         "por_grau": {
-          "certo": 16,
-          "provavel": 24
+          "certo": 25,
+          "provavel": 47
         }
       },
       {
@@ -151,28 +169,33 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 158,
-        "normas_com_texto": 90,
-        "normas_afetadas": 14,
-        "achados": 23,
-        "achados_por_100_normas": 14.6,
+        "normas_com_texto": 153,
+        "normas_afetadas": 27,
+        "achados": 57,
+        "achados_por_100_normas": 36.1,
         "por_categoria": {
+          "anexo_normativo_ausente": 1,
           "anterioridade_e_irretroatividade_tributaria": 1,
-          "clausula_revogacao_generica": 2,
+          "clausula_revogacao_generica": 6,
           "comando_alterador_divergente": 1,
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "delegacao_decreto_reserva_legal": 1,
+          "despesa_pessoal_periodo_eleitoral_lrf": 1,
           "formatacao_artigo_lc95": 2,
-          "inciso_duplicado": 1,
+          "inciso_duplicado": 15,
           "numeracao_duplicada": 1,
+          "numeral_extenso_divergente": 1,
           "paragrafo_unico_com_numerado": 1,
           "paragrafo_unico_numerado": 3,
           "remissao_futura": 5,
           "remissao_norma_revogada": 1,
-          "salto_numeracao_artigo": 3,
-          "salto_numeracao_inciso": 1,
+          "salto_numeracao_artigo": 4,
+          "salto_numeracao_inciso": 11,
           "vinculacao_salario_minimo": 1
         },
         "por_grau": {
-          "certo": 6,
-          "provavel": 17
+          "certo": 14,
+          "provavel": 43
         }
       },
       {
@@ -185,24 +208,34 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 210,
-        "normas_com_texto": 58,
-        "normas_afetadas": 26,
-        "achados": 37,
-        "achados_por_100_normas": 17.6,
+        "normas_com_texto": 202,
+        "normas_afetadas": 70,
+        "achados": 127,
+        "achados_por_100_normas": 60.5,
         "por_categoria": {
+          "alinea_duplicada": 1,
           "anexo_normativo_ausente": 12,
-          "clausula_revogacao_generica": 14,
-          "inciso_duplicado": 1,
-          "numeral_extenso_divergente": 1,
+          "anterioridade_e_irretroatividade_tributaria": 1,
+          "clausula_revogacao_generica": 30,
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "delegacao_decreto_reserva_legal": 1,
+          "formatacao_artigo_lc95": 1,
+          "hierarquia_normativa": 1,
+          "inciso_duplicado": 16,
+          "numeral_extenso_divergente": 8,
           "paragrafo_unico_com_numerado": 1,
           "paragrafo_unico_numerado": 1,
           "publicacao_anterior_sancao": 1,
           "remissao_futura": 5,
+          "remissao_norma_revogada": 1,
+          "salto_numeracao_alinea": 4,
+          "salto_numeracao_artigo": 13,
+          "salto_numeracao_inciso": 28,
           "vinculacao_salario_minimo": 1
         },
         "por_grau": {
-          "certo": 29,
-          "provavel": 8
+          "certo": 49,
+          "provavel": 78
         }
       },
       {
@@ -215,26 +248,30 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 194,
-        "normas_com_texto": 132,
-        "normas_afetadas": 25,
-        "achados": 39,
-        "achados_por_100_normas": 20.1,
+        "normas_com_texto": 192,
+        "normas_afetadas": 59,
+        "achados": 87,
+        "achados_por_100_normas": 44.8,
         "por_categoria": {
-          "anexo_normativo_ausente": 3,
-          "clausula_revogacao_generica": 8,
+          "anexo_normativo_ausente": 4,
+          "clausula_revogacao_generica": 39,
           "credito_adicional_sem_fonte_ou_ilimitado": 1,
           "credito_adicional_soma_incorreta": 1,
-          "inciso_duplicado": 2,
-          "numeral_extenso_divergente": 3,
+          "despesa_pessoal_periodo_eleitoral_lrf": 1,
+          "formatacao_artigo_lc95": 10,
+          "inciso_duplicado": 4,
+          "numeracao_duplicada": 1,
+          "numeral_extenso_divergente": 4,
           "paragrafo_unico_com_numerado": 1,
           "remissao_artigo_revogado": 1,
           "remissao_futura": 16,
           "remissao_norma_revogada": 2,
+          "salto_numeracao_artigo": 1,
           "vigencia_anterior_sancao": 1
         },
         "por_grau": {
-          "certo": 14,
-          "provavel": 25
+          "certo": 47,
+          "provavel": 40
         }
       },
       {
@@ -247,29 +284,36 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 348,
-        "normas_com_texto": 196,
-        "normas_afetadas": 129,
-        "achados": 182,
-        "achados_por_100_normas": 52.3,
+        "normas_com_texto": 345,
+        "normas_afetadas": 178,
+        "achados": 258,
+        "achados_por_100_normas": 74.1,
         "por_categoria": {
-          "alinea_duplicada": 1,
-          "anexo_normativo_ausente": 5,
+          "alinea_duplicada": 2,
+          "anexo_normativo_ausente": 9,
           "anterioridade_e_irretroatividade_tributaria": 1,
-          "clausula_revogacao_generica": 100,
-          "credito_adicional_sem_fonte_ou_ilimitado": 2,
+          "clausula_revogacao_generica": 133,
+          "comando_alterador_divergente": 1,
+          "credito_adicional_sem_fonte_ou_ilimitado": 5,
+          "credito_adicional_soma_incorreta": 1,
           "delegacao_decreto_reserva_legal": 3,
-          "inciso_duplicado": 2,
+          "formatacao_artigo_lc95": 19,
+          "inciso_duplicado": 6,
+          "numeracao_duplicada": 2,
+          "numeral_extenso_divergente": 1,
           "paragrafo_duplicado": 1,
           "paragrafo_unico_com_numerado": 3,
           "paragrafo_unico_numerado": 15,
+          "remissao_artigo_revogado": 1,
           "remissao_futura": 44,
           "remissao_norma_revogada": 3,
           "revogacao_duplicada": 1,
-          "salto_numeracao_inciso": 1
+          "salto_numeracao_artigo": 4,
+          "salto_numeracao_inciso": 3
         },
         "por_grau": {
-          "certo": 115,
-          "provavel": 67
+          "certo": 156,
+          "provavel": 102
         }
       },
       {
@@ -282,22 +326,24 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 97,
-        "normas_com_texto": 83,
-        "normas_afetadas": 46,
-        "achados": 63,
-        "achados_por_100_normas": 64.9,
+        "normas_com_texto": 96,
+        "normas_afetadas": 51,
+        "achados": 103,
+        "achados_por_100_normas": 106.2,
         "por_categoria": {
           "anterioridade_e_irretroatividade_tributaria": 2,
-          "clausula_revogacao_generica": 38,
-          "inciso_duplicado": 2,
+          "clausula_revogacao_generica": 39,
+          "delegacao_decreto_reserva_legal": 1,
+          "formatacao_artigo_lc95": 32,
+          "inciso_duplicado": 3,
           "paragrafo_unico_numerado": 8,
           "remissao_futura": 11,
-          "salto_numeracao_artigo": 1,
-          "salto_numeracao_inciso": 1
+          "salto_numeracao_artigo": 4,
+          "salto_numeracao_inciso": 3
         },
         "por_grau": {
-          "certo": 40,
-          "provavel": 23
+          "certo": 42,
+          "provavel": 61
         }
       },
       {
@@ -311,9 +357,9 @@
         "em_andamento": false,
         "normas_catalogo": 75,
         "normas_com_texto": 75,
-        "normas_afetadas": 12,
-        "achados": 14,
-        "achados_por_100_normas": 18.7,
+        "normas_afetadas": 11,
+        "achados": 13,
+        "achados_por_100_normas": 17.3,
         "por_categoria": {
           "anexo_normativo_ausente": 1,
           "credito_adicional_sem_fonte_ou_ilimitado": 2,
@@ -322,12 +368,11 @@
           "paragrafo_unico_com_numerado": 1,
           "paragrafo_unico_numerado": 2,
           "remissao_futura": 3,
-          "salto_numeracao_paragrafo": 1,
           "vinculacao_salario_minimo": 1
         },
         "por_grau": {
           "certo": 5,
-          "provavel": 9
+          "provavel": 8
         }
       },
       {
@@ -362,18 +407,20 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 123,
-        "normas_com_texto": 111,
-        "normas_afetadas": 10,
-        "achados": 14,
-        "achados_por_100_normas": 11.4,
+        "normas_com_texto": 122,
+        "normas_afetadas": 14,
+        "achados": 23,
+        "achados_por_100_normas": 18.7,
         "por_categoria": {
           "anterioridade_e_irretroatividade_tributaria": 3,
+          "comando_alterador_divergente": 1,
           "credito_adicional_sem_fonte_ou_ilimitado": 3,
+          "palavra_repetida": 8,
           "remissao_futura": 7,
           "vigencia_anterior_sancao": 1
         },
         "por_grau": {
-          "certo": 7,
+          "certo": 16,
           "provavel": 7
         }
       },
@@ -389,7 +436,7 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 122,
-        "normas_com_texto": 12,
+        "normas_com_texto": 122,
         "normas_afetadas": 2,
         "achados": 2,
         "achados_por_100_normas": 1.6,
@@ -410,12 +457,16 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 112,
-        "normas_com_texto": 18,
-        "normas_afetadas": 0,
-        "achados": 0,
-        "achados_por_100_normas": 0.0,
-        "por_categoria": {},
-        "por_grau": {}
+        "normas_com_texto": 112,
+        "normas_afetadas": 1,
+        "achados": 1,
+        "achados_por_100_normas": 0.9,
+        "por_categoria": {
+          "publicacao_anterior_sancao": 1
+        },
+        "por_grau": {
+          "certo": 1
+        }
       },
       {
         "numero": 6,
@@ -427,12 +478,18 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 119,
-        "normas_com_texto": 6,
-        "normas_afetadas": 0,
-        "achados": 0,
-        "achados_por_100_normas": 0.0,
-        "por_categoria": {},
-        "por_grau": {}
+        "normas_com_texto": 117,
+        "normas_afetadas": 2,
+        "achados": 2,
+        "achados_por_100_normas": 1.7,
+        "por_categoria": {
+          "credito_adicional_sem_fonte_ou_ilimitado": 1,
+          "numeral_extenso_divergente": 1
+        },
+        "por_grau": {
+          "certo": 1,
+          "provavel": 1
+        }
       },
       {
         "numero": 5,
@@ -444,12 +501,16 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 94,
-        "normas_com_texto": 8,
-        "normas_afetadas": 0,
-        "achados": 0,
-        "achados_por_100_normas": 0.0,
-        "por_categoria": {},
-        "por_grau": {}
+        "normas_com_texto": 93,
+        "normas_afetadas": 2,
+        "achados": 2,
+        "achados_por_100_normas": 2.1,
+        "por_categoria": {
+          "credito_adicional_sem_fonte_ou_ilimitado": 2
+        },
+        "por_grau": {
+          "certo": 2
+        }
       },
       {
         "numero": 4,
@@ -461,12 +522,18 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 165,
-        "normas_com_texto": 12,
-        "normas_afetadas": 0,
-        "achados": 0,
-        "achados_por_100_normas": 0.0,
-        "por_categoria": {},
-        "por_grau": {}
+        "normas_com_texto": 165,
+        "normas_afetadas": 5,
+        "achados": 5,
+        "achados_por_100_normas": 3.0,
+        "por_categoria": {
+          "credito_adicional_sem_fonte_ou_ilimitado": 3,
+          "numeral_extenso_divergente": 2
+        },
+        "por_grau": {
+          "certo": 3,
+          "provavel": 2
+        }
       },
       {
         "numero": 3,
@@ -478,7 +545,7 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 110,
-        "normas_com_texto": 7,
+        "normas_com_texto": 100,
         "normas_afetadas": 0,
         "achados": 0,
         "achados_por_100_normas": 0.0,
@@ -495,12 +562,16 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 95,
-        "normas_com_texto": 11,
-        "normas_afetadas": 0,
-        "achados": 0,
-        "achados_por_100_normas": 0.0,
-        "por_categoria": {},
-        "por_grau": {}
+        "normas_com_texto": 82,
+        "normas_afetadas": 1,
+        "achados": 1,
+        "achados_por_100_normas": 1.1,
+        "por_categoria": {
+          "numeral_extenso_divergente": 1
+        },
+        "por_grau": {
+          "provavel": 1
+        }
       },
       {
         "numero": 1,
@@ -512,7 +583,7 @@
         ],
         "em_andamento": false,
         "normas_catalogo": 50,
-        "normas_com_texto": 5,
+        "normas_com_texto": 43,
         "normas_afetadas": 0,
         "achados": 0,
         "achados_por_100_normas": 0.0,
@@ -532,14 +603,14 @@
     },
     "reconciliacao": {
       "normas_catalogo_total": 2550,
-      "normas_com_texto_total": 1163,
-      "normas_afetadas_total": 317,
-      "achados_total": 446,
+      "normas_com_texto_total": 2492,
+      "normas_afetadas_total": 499,
+      "achados_total": 798,
       "achados_nao_vinculados": 0
     }
   },
   "extracao": {
-    "cached": 1163,
+    "cached": 2492,
     "pdftotext": 0,
     "pypdf": 0,
     "sapl_ta": 0,
@@ -550,10 +621,10 @@
     "dry_run_accept": 0,
     "dry_run_reject": 0,
     "placeholder": 0,
-    "none": 1330,
+    "none": 0,
     "no_pdf": 57,
     "no_pdf_sem_url": 17,
-    "cached_none": 0,
+    "cached_none": 1,
     "skip_download": true,
     "sem_url_pdf": 551
   },
