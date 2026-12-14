@@ -692,3 +692,78 @@ captured_at = "2026-12-12"
 prefeitura = "https://cascavel.atende.net/cidadao/pagina/ex-prefeitos"
 prefeito_atual = "https://cascavel.atende.net/cidadao/pagina/secretarios-e-responsaveis"
 transicao_2025 = "https://cascavel.atende.net/cidadao/noticia/gestao-20252028-com-prefeito-renato-silva-a-frente-novo-secretariado-e-formado-por-profissionais-de-excelencia-em-cascavel"
+
+[cities.mis]
+status = "active"
+name = "Missal"
+uf = "PR"
+ibge = 4116059
+source_label = "SAPL da Câmara (cobertura parcial)"
+source_url = "https://sapl.missal.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [4, 5, 6, 9, 10]
+default_act_type_id = 5
+organic_law_source_id = 890
+organic_law_amendment_ids = []
+hostname = "mis.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Missal"
+site_description = "Pesquise os 892 atos normativos públicos do SAPL da Câmara Municipal de Missal (PR), em cobertura parcial sem leis ordinárias nem complementares, e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "missal"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "Cobertura parcial do SAPL da Câmara Municipal de Missal: o acervo reúne 892 atos publicados entre 2007-07-20 e 2026-12-03 (654 Portarias, 149 Decretos Legislativos, 87 Resoluções, 1 Lei Orgânica Municipal e 1 Regimento Interno). Não há Leis Ordinárias, Leis Complementares nem Emendas à Lei Orgânica cadastradas no SAPL; a ausência de emendas na API não implica inexistência de emendas à Lei Orgânica.",
+    "A norma 890 (Lei Orgânica Municipal) traz no PDF o texto adotado pela Emenda nº 001/2007 como nova redação da Lei Orgânica, mantida como texto-base consolidado no catálogo.",
+    "Missal foi criado pela Lei Estadual nº 7.566/1981 (1981-12-30) e emancipado político-administrativamente em 1983-02-01, data de posse do primeiro prefeito (Luciano Kreutz) e da 1ª Câmara de Vereadores; a API do SAPL registra a 1ª Legislatura como 1983-01-01 a 1988-12-31.",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1983-01-01", data_fim = "1988-12-31" },
+    { numero = 2, data_inicio = "1989-01-01", data_fim = "1992-12-31" },
+    { numero = 3, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 4, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 5, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 6, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 7, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 8, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 9, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 10, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 11, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Luciano Kreutz", data_inicio = "1983-02-01", data_fim = "1988-12-31", tipo = "eleito", fontes = ["camara_historia", "prefeitura_historia"] },
+    { nome = "Laci Dionísio Giehl", data_inicio = "1989-01-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["camara_historia"] },
+    { nome = "Luciano Kreutz", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["camara_historia"] },
+    { nome = "Laci Dionísio Giehl", data_inicio = "1997-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["camara_historia", "tse_arquivo_do_voto"] },
+    { nome = "Plínio Stuani", data_inicio = "2005-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["camara_historia", "tse_arquivo_do_voto"] },
+    { nome = "Adilto Luis Ferrari", data_inicio = "2009-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["prefeito_atual", "camara_historia", "tse_arquivo_do_voto"] },
+    { nome = "Hilário Jacó Willers", data_inicio = "2017-01-01", data_fim = "2020-12-31", tipo = "eleito", fontes = ["camara_historia", "tse_arquivo_do_voto"] },
+    { nome = "Adilto Luis Ferrari", data_inicio = "2021-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeito_atual", "camara_historia", "tse_arquivo_do_voto"] },
+    { nome = "Adilto Luis Ferrari", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeito_atual", "tse_arquivo_do_voto"] },
+]
+
+[cities.mis.sapl]
+base_url = "https://sapl.missal.pr.leg.br"
+estado = "Paraná"
+municipio = "Missal"
+esfera = "M"
+delay_seconds = 0.2
+tipo_sigla_aliases = { DEC = "DL" }
+
+[cities.mis.legislature_source]
+name = "SAPL Câmara Municipal de Missal"
+url = "https://sapl.missal.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100"
+captured_at = "2026-12-14"
+
+[cities.mis.mayor_source]
+name = "Câmara Municipal e Prefeitura de Missal / TSE (Arquivo do Voto)"
+url = "https://www.missal.pr.leg.br/institucional/historia"
+captured_at = "2026-12-14"
+
+[cities.mis.prefeito_sources]
+camara_historia = "https://www.missal.pr.leg.br/institucional/historia"
+prefeitura_historia = "https://www.missal.pr.gov.br/pagina/historia/"
+prefeito_atual = "https://www.missal.pr.gov.br/governo/gestor/1/"
+tse_arquivo_do_voto = "https://arquivodovoto.com.br/municipios/pr/missal/"

@@ -58,6 +58,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
+            _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
             # Planned city and stale directory with complete files must be ignored.
@@ -153,6 +154,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "mis"),
+                        "--project-name=mis-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "alt"),
                         "--project-name=alt-law-lean",
                     ],
@@ -224,6 +233,10 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
             _touch(sites_dir / "ero" / "laws.json")
+            _touch(sites_dir / "nsr" / "laws.json")
+            _touch(sites_dir / "tol" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
+            _touch(sites_dir / "mis" / "laws.json")
             # alt has index.html but is missing laws.json.
             _touch(sites_dir / "alt" / "index.html", "<html></html>")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -251,6 +264,10 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "sth" / "laws.json")
             _touch(sites_dir / "mer" / "laws.json")
             _touch(sites_dir / "ero" / "laws.json")
+            _touch(sites_dir / "nsr" / "laws.json")
+            _touch(sites_dir / "tol" / "laws.json")
+            _touch(sites_dir / "cac" / "laws.json")
+            _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
 
             stderr = io.StringIO()
@@ -288,6 +305,7 @@ class TestDeploySites(unittest.TestCase):
             self.assertIn("Missing catalog bundle for nsr", err)
             self.assertIn("Missing catalog bundle for tol", err)
             self.assertIn("Missing catalog bundle for cac", err)
+            self.assertIn("Missing catalog bundle for mis", err)
             self.assertIn("Missing catalog bundle for alt", err)
             self.assertIn("Missing hub bundle", err)
 
@@ -349,6 +367,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
+            _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -392,6 +411,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "nsr" / "laws.json")
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
+            _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -449,6 +469,10 @@ class TestTaskfileColonNamingAndDryRun(unittest.TestCase):
             (
                 ["build:cac"],
                 ("scripts.gen_site --city cac --out-dir build/sites/cac",),
+            ),
+            (
+                ["build:mis"],
+                ("scripts.gen_site --city mis --out-dir build/sites/mis",),
             ),
             (
                 ["deploy:mcr"],
