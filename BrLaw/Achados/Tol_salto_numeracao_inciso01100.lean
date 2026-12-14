@@ -72,8 +72,4 @@ theorem salto_inc_747817bca11fca27 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
 def salto_inc_89fa545a9a9d8323_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-08-19;103", sourceId := 251, snapshot := "txt/251.txt", sha256 := "ccbe2a1fd59cf3ec63cec3fb1034b6f57c5b5cb2c1492d609818359aa65ac96c", trechoExato := "II - ao cálculo dos índices atribuídos;\n\nIN - ao valor da contribuição;\n\nIV - ao número de prestações.", inicio := 5608, fim := 5710, linhaInicio := 122, linhaFim := 126, ponteiroJson := "" }
 theorem salto_inc_89fa545a9a9d8323 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_89fa545a9a9d8323_evidencia .inciso 200 400 := by decide +kernel
 
--- LO 2594/2023 | verificada_no_kernel | Salto na numeração de incisos em Art. 9: VII seguido de IX
-def salto_inc_d85b251900a77be0_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594", sourceId := 2453, snapshot := "txt/2453.txt", sha256 := "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3", trechoExato := "VII - 2.176, de 26 de agosto de 2014;\n\nIX - 2.240, de 21 de julho de 2017;", inicio := 6701, fim := 6775, linhaInicio := 154, linhaFim := 156, ponteiroJson := "" }
-theorem salto_inc_d85b251900a77be0 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_d85b251900a77be0_evidencia .inciso 700 900 := by decide +kernel
-
 end BrLaw.Achados.Tol

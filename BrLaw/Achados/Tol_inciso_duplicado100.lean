@@ -11,6 +11,10 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
+-- LO 24/2019 | verificada_no_kernel | Inciso duplicado em Art. 6: II
+def inc_dup_01299d473fd9f7c4_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24", sourceId := 1396, snapshot := "txt/1396.txt", sha256 := "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf", trechoExato := "II — memorial descritivo do projeto;\n\nII — orçamento total ou parcial do custo das obras, em conformidade com o", inicio := 3607, fim := 3718, linhaInicio := 79, linhaFim := 81, ponteiroJson := "" }
+theorem inc_dup_01299d473fd9f7c4 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_01299d473fd9f7c4_evidencia .inciso [200] := by decide +kernel
+
 -- LO 2642/2023 | nao_verificada | Inciso duplicado em Art. 2: I
 def inc_dup_08957c01c0c3d40d_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-08-16;2642", sourceId := 2509, snapshot := "txt/2509.txt", sha256 := "a3643d03ec08f69fa29483242245d6b1e715445f54e674389b4558ed78645788", trechoExato := "I- no orçamento da administração direta:", inicio := 1024, fim := 1064, linhaInicio := 25, linhaFim := 25, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-08-16;2642", sourceId := 2509, snapshot := "txt/2509.txt", sha256 := "a3643d03ec08f69fa29483242245d6b1e715445f54e674389b4558ed78645788", trechoExato := "I - no orçamento do Fundo Municipal de Trânsito:", inicio := 6090, fim := 6138, linhaInicio := 91, linhaFim := 91, ponteiroJson := "" }]
 theorem inc_dup_08957c01c0c3d40d : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_08957c01c0c3d40d_evidencias (BrLaw.todosDuplicados [100, 100] [100] = true) := by decide +kernel
@@ -80,10 +84,6 @@ theorem inc_dup_9ae4d1b9231ffbb4 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_9ae4d1b9231ffbb4_fim (by decide +kernel)
-
--- LO 2594/2023 | verificada_no_kernel | Inciso duplicado em Art. 9: VI
-def inc_dup_a0ae5ba5a09a1392_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594", sourceId := 2453, snapshot := "txt/2453.txt", sha256 := "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3", trechoExato := "VI- 2.019, de 28 de dezembro de 2009;\n\nVI - 2.108, de 19 de setembro de 2012;", inicio := 6622, fim := 6699, linhaInicio := 150, linhaFim := 152, ponteiroJson := "" }
-theorem inc_dup_a0ae5ba5a09a1392 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_a0ae5ba5a09a1392_evidencia .inciso [600] := by decide +kernel
 
 -- LO 2569/2023 | nao_verificada | Inciso duplicado em Art. 2: I
 def inc_dup_ac25dc31f41d7a7b_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-04-03;2569", sourceId := 2426, snapshot := "txt/2426.txt", sha256 := "5a0f51d76e61a80f00d01ec12bd712643acddea6034f2ab73e1155b530c32794", trechoExato := "I- crédito adicional suplementar no valor de R$ 11.358.472,05 (onze", inicio := 682, fim := 749, linhaInicio := 20, linhaFim := 20, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-04-03;2569", sourceId := 2426, snapshot := "txt/2426.txt", sha256 := "5a0f51d76e61a80f00d01ec12bd712643acddea6034f2ab73e1155b530c32794", trechoExato := "I - crédito adicional especial no valor de R$ 100.000,00 (cem mil reais),", inicio := 16637, fim := 16710, linhaInicio := 230, linhaFim := 230, ponteiroJson := "" }]

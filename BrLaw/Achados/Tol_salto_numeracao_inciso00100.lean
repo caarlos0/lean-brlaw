@@ -42,6 +42,10 @@ theorem salto_inc_1f0df64d7dcd7eed : BrLaw.Evidencia.SaltoExtraidoConfere salto_
 def salto_inc_3babfefdabfb4b18_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2016-09-16;2233", sourceId := 895, snapshot := "txt/895.txt", sha256 := "bb5f73257348eee83871838b4beb23ed374adc24ef87c3aef4b32fff66350d81", trechoExato := "II — extração de argila;\n\nHI — extração de madeira;\n\nIV — extração de minérios;", inicio := 45793, fim := 45872, linhaInicio := 1100, linhaFim := 1104, ponteiroJson := "" }
 theorem salto_inc_3babfefdabfb4b18 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_3babfefdabfb4b18_evidencia .inciso 200 400 := by decide +kernel
 
+-- LO 2594/2023 | verificada_no_kernel | Salto na numeração de incisos em Art. 9: VII seguido de IX
+def salto_inc_46f7438490171830_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594", sourceId := 2453, snapshot := "txt/2453.txt", sha256 := "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c", trechoExato := "VII - 2.176, de 26 de agosto de 2014;\nIX - 2.240, de 21 de julho de 2017;", inicio := 6669, fim := 6742, linhaInicio := 148, linhaFim := 149, ponteiroJson := "" }
+theorem salto_inc_46f7438490171830 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_46f7438490171830_evidencia .inciso 700 900 := by decide +kernel
+
 -- LO 2320/2020 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
 private def salto_inc_5c91e73f3b982b05_c0 : String := "II – manter o animal privado de luz solar, sombra ou abrigo contra\nintempéries, de alimentação adequada e água, assim como deixar de prover-lhe\n"
 private def salto_inc_5c91e73f3b982b05_c1 : String := "assistência veterinária por profissional habilitado, quando necessário;\n              III − lesionar ou agredir os animais, sujeitando-os a qualquer experiência\n"

@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
--- LO 14/2019 | nao_verificada | Inciso duplicado em Art. 2: II
-def inc_dup_2ed7629af5c3870f_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-03-12;14", sourceId := 1379, snapshot := "txt/1379.txt", sha256 := "c6205933a327217f9ea8bfe8336c6fe42c60bf9e4367f07871e222a3fcba3eba", trechoExato := "II - no orçamento do Fundo Municipal de Trânsito:", inicio := 11886, fim := 11935, linhaInicio := 164, linhaFim := 164, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-03-12;14", sourceId := 1379, snapshot := "txt/1379.txt", sha256 := "c6205933a327217f9ea8bfe8336c6fe42c60bf9e4367f07871e222a3fcba3eba", trechoExato := "II - no orçamento do Fundo de Reequipamento do Corpo de Bombeiros", inicio := 12565, fim := 12630, linhaInicio := 173, linhaFim := 173, ponteiroJson := "" }]
-theorem inc_dup_2ed7629af5c3870f : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_2ed7629af5c3870f_evidencias (BrLaw.todosDuplicados [100, 200, 200] [200] = true) := by decide +kernel
-
 -- LO 2246/2017 | verificada_no_kernel | Inciso duplicado em Art. 3: XVII
 private def inc_dup_313e1ec2b49643f7_c0 : String := "XVII — Anexo XVII: Mapa Georreferenciado do perímetro urbano da Vila Rural Salto\nSão Francisco, em Concórdia do Oeste;\n"
 private def inc_dup_313e1ec2b49643f7_c1 : String := "XVII - Anexo XVIll: Mapa Georreferenciado do perímetro urbano da localidade da"
@@ -85,14 +81,6 @@ theorem inc_dup_37d7d94bfe43ced0 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_37d7d94bfe43ced0_fim (by decide +kernel)
 
--- LO 2563/2023 | nao_verificada | Inciso duplicado em Art. 3: I
-def inc_dup_69aeb95f4d0b78cb_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-03-21;2563", sourceId := 2418, snapshot := "txt/2418.txt", sha256 := "e796905f28ad52407b68c793d5cca321bfc5c1cd1dd4791be408696393ab7c89", trechoExato := "I- os cancelamentos parciais das seguintes naturezas de despesa e", inicio := 9591, fim := 9656, linhaInicio := 149, linhaFim := 149, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-03-21;2563", sourceId := 2418, snapshot := "txt/2418.txt", sha256 := "e796905f28ad52407b68c793d5cca321bfc5c1cd1dd4791be408696393ab7c89", trechoExato := "I- recursos provenientes de superávit financeiro de exercícios anteriores", inicio := 14055, fim := 14128, linhaInicio := 219, linhaFim := 219, ponteiroJson := "" }]
-theorem inc_dup_69aeb95f4d0b78cb : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_69aeb95f4d0b78cb_evidencias (BrLaw.todosDuplicados [100, 100] [100] = true) := by decide +kernel
-
--- LO 2442/2022 | nao_verificada | Inciso duplicado em Art. 2: I
-def inc_dup_7fb17e1ed0e84430_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2022-06-07;2442", sourceId := 2275, snapshot := "txt/2275.txt", sha256 := "f637e24832910feb97c8fc44118d61e31579934d25d8adc900336f6a5c738572", trechoExato := "I- crédito adicional suplementar no valor de R$ 932.839,07 (novecentos", inicio := 687, fim := 757, linhaInicio := 20, linhaFim := 20, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2022-06-07;2442", sourceId := 2275, snapshot := "txt/2275.txt", sha256 := "f637e24832910feb97c8fc44118d61e31579934d25d8adc900336f6a5c738572", trechoExato := "I - crédito adicional especial no valor de R$ 6.000,00 (seis mil reais),", inicio := 7146, fim := 7218, linhaInicio := 99, linhaFim := 99, ponteiroJson := "" }]
-theorem inc_dup_7fb17e1ed0e84430 : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_7fb17e1ed0e84430_evidencias (BrLaw.todosDuplicados [100, 100] [100] = true) := by decide +kernel
-
 -- LC 20/2016 | verificada_no_kernel | Inciso duplicado em Art. 29: I
 private def inc_dup_cacf275532f29b04_c0 : String := "I — fomentar práticas desportivas e de iniciativas de lazer, formais e não\nformais como direito do cidadão para a melhoria da qualidade de vida e de promoção\nsocial;\n\n"
 private def inc_dup_cacf275532f29b04_c1 : String := "I — incentivar as manifestações desportivas e de lazer visando à sua"
@@ -109,20 +97,5 @@ theorem inc_dup_cacf275532f29b04 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_cacf275532f29b04_fim (by decide +kernel)
-
--- LO 97/2015 | verificada_no_kernel | Inciso duplicado em Art. 17: II
-private def inc_dup_d9629893f77d8c65_c0 : String := "II — transposição, a realocação de recursos que ocorre entre programas de\ntrabalho, dentro do mesmo órgão, ampliando, desta forma, um programa previsto na lei\n"
-private def inc_dup_d9629893f77d8c65_c1 : String := "orçamentária com recursos de outro também nela previsto;\n\nII — remanejamento, a realocação de recursos em sede intra-organizacional,"
-def inc_dup_d9629893f77d8c65_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2015-08-31;97", sourceId := 684, snapshot := "txt/684.txt", sha256 := "555afba48a7ef818c5004edc50540bfeef05e522a3bf7e074d35d800e155c0a7", trechoExato := "", inicio := 13989, fim := 14280, linhaInicio := 316, linhaFim := 320, ponteiroJson := "", trechoPartes := [inc_dup_d9629893f77d8c65_c0, inc_dup_d9629893f77d8c65_c1] }
-private def inc_dup_d9629893f77d8c65_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 159, lineCount := 2, prevRefArt := false, prevRefSub := false }
-private theorem inc_dup_d9629893f77d8c65_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial inc_dup_d9629893f77d8c65_c0 = some (inc_dup_d9629893f77d8c65_s0, [(.cabecalho .inciso 200 false, false), (.texto, false)]) := by decide +kernel
-private def inc_dup_d9629893f77d8c65_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 44, Char.ofNat 108, Char.ofNat 97, Char.ofNat 110, Char.ofNat 111, Char.ofNat 105, Char.ofNat 99, Char.ofNat 97, Char.ofNat 122, Char.ofNat 105, Char.ofNat 110, Char.ofNat 97, Char.ofNat 103, Char.ofNat 114, Char.ofNat 111, Char.ofNat 45, Char.ofNat 97, Char.ofNat 114, Char.ofNat 116, Char.ofNat 110, Char.ofNat 105, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 101, Char.ofNat 115, Char.ofNat 32, Char.ofNat 109, Char.ofNat 101, Char.ofNat 32, Char.ofNat 115, Char.ofNat 111, Char.ofNat 115, Char.ofNat 114, Char.ofNat 117, Char.ofNat 99, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 231, Char.ofNat 97, Char.ofNat 99, Char.ofNat 111, Char.ofNat 108, Char.ofNat 97, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 97, Char.ofNat 32, Char.ofNat 44, Char.ofNat 111, Char.ofNat 116, Char.ofNat 110, Char.ofNat 101, Char.ofNat 109, Char.ofNat 97, Char.ofNat 106, Char.ofNat 101, Char.ofNat 110, Char.ofNat 97, Char.ofNat 109, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 8212, Char.ofNat 32, Char.ofNat 73, Char.ofNat 73]], charCount := 291, lineCount := 4, prevRefArt := false, prevRefSub := false }
-private theorem inc_dup_d9629893f77d8c65_p1 : BrLaw.Evidencia.escanearParte inc_dup_d9629893f77d8c65_s0 inc_dup_d9629893f77d8c65_c1 = some (inc_dup_d9629893f77d8c65_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
-private theorem inc_dup_d9629893f77d8c65_fim : BrLaw.Evidencia.finalizarScan inc_dup_d9629893f77d8c65_s1 = some (.cabecalho .inciso 200 false, false) := by decide +kernel
-theorem inc_dup_d9629893f77d8c65 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_d9629893f77d8c65_evidencia .inciso [200] := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_d9629893f77d8c65_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty inc_dup_d9629893f77d8c65_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty inc_dup_d9629893f77d8c65_s1)))
-  exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 inc_dup_d9629893f77d8c65_fim (by decide +kernel)
 
 end BrLaw.Achados.Tol

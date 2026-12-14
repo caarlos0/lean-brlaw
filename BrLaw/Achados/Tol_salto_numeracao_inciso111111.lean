@@ -56,6 +56,21 @@ theorem salto_inc_9f7ae14fd11c3d35 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_9f7ae14fd11c3d35_fim (by decide +kernel)
 
+-- LO 2646/2023 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: VII seguido de IX
+private def salto_inc_b075d28ad18b3eaa_c0 : String := "VII - admitir em seu quadro de colaboradores pessoas que advenham\nde programas promovidos pelo Município de Toledo, que visem à inserção no\n"
+private def salto_inc_b075d28ad18b3eaa_c1 : String := "mercado de trabalho, através da Agência do Trabalhador de Toledo;\n\nIX - assumir todas e quaisquer despesas relativas a direitos"
+def salto_inc_b075d28ad18b3eaa_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646", sourceId := 2514, snapshot := "txt/2514.txt", sha256 := "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340", trechoExato := "", inicio := 4584, fim := 4851, linhaInicio := 95, linhaFim := 99, ponteiroJson := "", trechoPartes := [salto_inc_b075d28ad18b3eaa_c0, salto_inc_b075d28ad18b3eaa_c1] }
+private def salto_inc_b075d28ad18b3eaa_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 140, lineCount := 2, prevRefArt := true, prevRefSub := true }
+private theorem salto_inc_b075d28ad18b3eaa_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_b075d28ad18b3eaa_c0 = some (salto_inc_b075d28ad18b3eaa_s0, [(.cabecalho .inciso 700 false, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_b075d28ad18b3eaa_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 115, Char.ofNat 111, Char.ofNat 116, Char.ofNat 105, Char.ofNat 101, Char.ofNat 114, Char.ofNat 105, Char.ofNat 100, Char.ofNat 32, Char.ofNat 97, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 118, Char.ofNat 105, Char.ofNat 116, Char.ofNat 97, Char.ofNat 108, Char.ofNat 101, Char.ofNat 114, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 115, Char.ofNat 101, Char.ofNat 112, Char.ofNat 115, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 114, Char.ofNat 101, Char.ofNat 117, Char.ofNat 113, Char.ofNat 115, Char.ofNat 105, Char.ofNat 97, Char.ofNat 117, Char.ofNat 113, Char.ofNat 32, Char.ofNat 101, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 111, Char.ofNat 116, Char.ofNat 32, Char.ofNat 114, Char.ofNat 105, Char.ofNat 109, Char.ofNat 117, Char.ofNat 115, Char.ofNat 115, Char.ofNat 97, Char.ofNat 32, Char.ofNat 45, Char.ofNat 32, Char.ofNat 88, Char.ofNat 73]], charCount := 267, lineCount := 4, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_b075d28ad18b3eaa_p1 : BrLaw.Evidencia.escanearParte salto_inc_b075d28ad18b3eaa_s0 salto_inc_b075d28ad18b3eaa_c1 = some (salto_inc_b075d28ad18b3eaa_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
+private theorem salto_inc_b075d28ad18b3eaa_fim : BrLaw.Evidencia.finalizarScan salto_inc_b075d28ad18b3eaa_s1 = some (.cabecalho .inciso 900 false, false) := by decide +kernel
+theorem salto_inc_b075d28ad18b3eaa : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_b075d28ad18b3eaa_evidencia .inciso 700 900 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_b075d28ad18b3eaa_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_b075d28ad18b3eaa_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_b075d28ad18b3eaa_s1)))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_b075d28ad18b3eaa_fim (by decide +kernel)
+
 -- LO 61/2017 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: VII seguido de XII
 private def salto_inc_e2fbeb818a28c2bb_c0 : String := "VII – lote urbano nº 120 da quadra nº 17, com área de 260,00m²\n(duzentos e sessenta metros quadrados), Matrícula nº 45.798 do 1º Serviço de Registro\nde Imóveis;\n"
 private def salto_inc_e2fbeb818a28c2bb_c1 : String := "             VIII − lote urbano nº 130 da quadra nº 17, com área de 250,00m²\n(duzentos e cinquenta metros quadrados), Matrícula nº 45.799 do 1º Serviço de\nRegistro de Imóveis;\n"

@@ -46,6 +46,10 @@ theorem salto_inc_0010d25f867344cf : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_0010d25f867344cf_fim (by decide +kernel)
 
+-- LO 24/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
+def salto_inc_5c5fc67d15f7f232_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24", sourceId := 1396, snapshot := "txt/1396.txt", sha256 := "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf", trechoExato := "II — orçamento total ou parcial do custo das obras, em conformidade com o\nAnexo Único desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela", inicio := 3645, fim := 3812, linhaInicio := 81, linhaFim := 84, ponteiroJson := "" }
+theorem salto_inc_5c5fc67d15f7f232 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_5c5fc67d15f7f232_evidencia .inciso 200 400 := by decide +kernel
+
 -- LO 97/2015 | verificada_no_kernel | Salto na numeração de incisos em Art. 4: I seguido de IV
 private def salto_inc_6f4460bc3f8528fc_c0 : String := "I — Atividade, um instrumento de programação para alcançar o objetivo de\num programa, envolvendo um conjunto de operações que se realizam de modo contínuo e\n"
 private def salto_inc_6f4460bc3f8528fc_c1 : String := "permanente, das quais resulta um produto necessário à manutenção da ação de governo;\n\nIH — Projeto, um instrumento de programação para alcançar o objetivo de um\n"
@@ -72,6 +76,23 @@ theorem salto_inc_6f4460bc3f8528fc : BrLaw.Evidencia.SaltoExtraidoConfere salto_
 -- LO 59/2017 | verificada_no_kernel | Salto na numeração de incisos em Art. 4: VII seguido de IX
 def salto_inc_80ff0a67875137d5_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2017-07-20;59", sourceId := 1052, snapshot := "txt/1052.txt", sha256 := "a53c5f2bc11eb07fa5831182cf50516034e7ad63d0010512e886b5b2ccf25eec", trechoExato := "VII - o Anexo de Riscos Fiscais;\nIX - as disposições gerais.", inicio := 4718, fim := 4778, linhaInicio := 119, linhaFim := 120, ponteiroJson := "" }
 theorem salto_inc_80ff0a67875137d5 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_80ff0a67875137d5_evidencia .inciso 700 900 := by decide +kernel
+
+-- LO 28/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 9, parágrafo único: I seguido de IV
+private def salto_inc_c39f9d29465e357a_c0 : String := "I— ao erro na localização ou quaisquer outras características do imóvel;\n\nIH — ao cálculo dos índices atribuídos;\n\nHI — ao valor da contribuição;\n\n"
+private def salto_inc_c39f9d29465e357a_c1 : String := "IV — ao número de prestações."
+def salto_inc_c39f9d29465e357a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28", sourceId := 1258, snapshot := "txt/1258.txt", sha256 := "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec", trechoExato := "", inicio := 6246, fim := 6422, linhaInicio := 133, linhaFim := 139, ponteiroJson := "", trechoPartes := [salto_inc_c39f9d29465e357a_c0, salto_inc_c39f9d29465e357a_c1] }
+private def salto_inc_c39f9d29465e357a_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 147, lineCount := 6, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_c39f9d29465e357a_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_inc_c39f9d29465e357a_c0 = some (salto_inc_c39f9d29465e357a_s0, [(.cabecalho .inciso 100 false, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_inc_c39f9d29465e357a_f1 : List Char := [Char.ofNat 46, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 231, Char.ofNat 97, Char.ofNat 116, Char.ofNat 115, Char.ofNat 101, Char.ofNat 114, Char.ofNat 112, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 111, Char.ofNat 114, Char.ofNat 101, Char.ofNat 109, Char.ofNat 250, Char.ofNat 110, Char.ofNat 32, Char.ofNat 111, Char.ofNat 97, Char.ofNat 32, Char.ofNat 8212, Char.ofNat 32, Char.ofNat 86, Char.ofNat 73]
+private def salto_inc_c39f9d29465e357a_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := salto_inc_c39f9d29465e357a_f1 :: salto_inc_c39f9d29465e357a_s0.curFragsRev, charCount := 176, lineCount := 6, prevRefArt := false, prevRefSub := false }
+private theorem salto_inc_c39f9d29465e357a_p1 : BrLaw.Evidencia.escanearParte salto_inc_c39f9d29465e357a_s0 salto_inc_c39f9d29465e357a_c1 = some (salto_inc_c39f9d29465e357a_s1, []) :=
+  BrLaw.Evidencia.escanearParte_sem_quebra (st := salto_inc_c39f9d29465e357a_s0) (p := salto_inc_c39f9d29465e357a_c1) (frag := salto_inc_c39f9d29465e357a_f1) (n := 29) (by decide +kernel) rfl (by decide)
+private theorem salto_inc_c39f9d29465e357a_fim : BrLaw.Evidencia.finalizarScan salto_inc_c39f9d29465e357a_s1 = some (.cabecalho .inciso 400 false, false) := by decide +kernel
+theorem salto_inc_c39f9d29465e357a : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_c39f9d29465e357a_evidencia .inciso 100 400 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_c39f9d29465e357a_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_inc_c39f9d29465e357a_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_inc_c39f9d29465e357a_s1)))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_inc_c39f9d29465e357a_fim (by decide +kernel)
 
 -- LC 20/2016 | verificada_no_kernel | Salto na numeração de incisos em Art. 32: VII seguido de IX
 def salto_inc_fb1415b37397258e_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei.complementar:2016-09-16;20", sourceId := 896, snapshot := "txt/896.txt", sha256 := "b7dcbbe6f58e386b4864525fd4cfaff0667c5eb8fd9fffaadbbf84364bbd8bc6", trechoExato := "VII — valorização das tradições étnicas presentes no Município;\n\nIX — implantação de projetos e ações de intercâmbio internacional, em", inicio := 30466, fim := 30600, linhaInicio := 773, linhaFim := 775, ponteiroJson := "" }

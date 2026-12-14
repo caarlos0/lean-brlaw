@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
--- LO 2377/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: f) seguida de h)
-def salto_ali_067c5314d7490759_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377", sourceId := 2174, snapshot := "txt/2174.txt", sha256 := "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85", trechoExato := "f) Operador de Espargidor Asfáltico;\n\n9) Operador de Vibroacabadora;\n\nh) Operador de Retroescavadeira;", inicio := 2136, fim := 2238, linhaInicio := 56, linhaFim := 60, ponteiroJson := "" }
-theorem salto_ali_067c5314d7490759 : BrLaw.Evidencia.SaltoExtraidoConfere salto_ali_067c5314d7490759_evidencia .alinea 600 800 := by decide +kernel
-
 -- LO 2344/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 6, inciso XV: e) seguida de g)
 private def salto_ali_35304ff6437722fd_c0 : String := "e) assistir e garantir os direitos destes segmentos, atuando na prevenção e\ncombate à violência, e, neste sentido, contribuir para a formação e capacitação de agentes\n"
 private def salto_ali_35304ff6437722fd_c1 : String := "públicos, em articulação com os demais órgãos públicos e em parceria com outras\ninstituições; f) manter e garantir o funcionamento e a articulação dos Conselhos\n"

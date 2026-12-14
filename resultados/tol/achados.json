@@ -1,6 +1,6 @@
 [
   {
-    "id": "a63b72314a6b93a8",
+    "id": "857e8ef19680d18d",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-11-27;2697",
@@ -12,8 +12,8 @@
     "artigo": 600,
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 6: XVII",
-    "trecho": "NE Estado do Paraná Art. 6º - São atribuições do Procurador-Geral do Município: | - dirigir a Procuradoria-Geral do Município, exercendo a supervisão, gestão",
-    "teorema": "inc_dup_a63b72314a6b93a8",
+    "trecho": "DO Estado do Paraná Art. 6º - São atribuições do Procurador-Geral do Município: | - dirigir a Procuradoria-Geral do Município, exercendo a supervisão, gestão",
+    "teorema": "inc_dup_857e8ef19680d18d",
     "payload": {
       "sequencia": [
         400,
@@ -45,10 +45,10 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "XVII - uniformizar a orientação jurídica da Procuradoria-Geral do",
-        "inicio": 10322,
-        "fim": 10387,
+        "inicio": 10278,
+        "fim": 10343,
         "linha_inicio": 259,
         "linha_fim": 259,
         "ponteiro_json": ""
@@ -60,10 +60,10 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "XVII - convocar o Colegiado de Procuradores, para deliberação e",
-        "inicio": 10442,
-        "fim": 10505,
+        "inicio": 10398,
+        "fim": 10461,
         "linha_inicio": 262,
         "linha_fim": 262,
         "ponteiro_json": ""
@@ -75,10 +75,10 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "XVII - uniformizar a orientação jurídica da Procuradoria-Geral do\nMunicípio, quando necessário, homologando pareceres;\n\nXVII - convocar o Colegiado de Procuradores, para deliberação e",
-        "inicio": 10322,
-        "fim": 10505,
+        "inicio": 10278,
+        "fim": 10461,
         "linha_inicio": 259,
         "linha_fim": 262,
         "ponteiro_json": ""
@@ -88,7 +88,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "a6250665f5cd8f31",
+    "id": "989535bb9ada19d0",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-11-27;2697",
@@ -101,7 +101,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 9: XII, XVII",
     "trecho": "uradores Municipais Art. 9º - A Procuradoria-Geral do Município atuará através dos Procuradores Municipais investidos no cargo, aos quais incumbe, além das tar",
-    "teorema": "inc_dup_a6250665f5cd8f31",
+    "teorema": "inc_dup_989535bb9ada19d0",
     "payload": {
       "sequencia": [
         300,
@@ -136,12 +136,12 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "XII - auxiliar na elaboração das informações que devam ser prestadas",
-        "inicio": 14636,
-        "fim": 14704,
-        "linha_inicio": 369,
-        "linha_fim": 369,
+        "inicio": 14573,
+        "fim": 14641,
+        "linha_inicio": 368,
+        "linha_fim": 368,
         "ponteiro_json": ""
       },
       {
@@ -151,12 +151,12 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "XII - propor ao Prefeito, por intermédio do Procurador-Geral do",
-        "inicio": 14790,
-        "fim": 14853,
-        "linha_inicio": 372,
-        "linha_fim": 372,
+        "inicio": 14727,
+        "fim": 14790,
+        "linha_inicio": 371,
+        "linha_fim": 371,
         "ponteiro_json": ""
       },
       {
@@ -166,12 +166,12 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "XII - auxiliar na elaboração das informações que devam ser prestadas\nem mandado de segurança pelo Prefeito, Secretários e outras autoridades municipais;\n\nXII - propor ao Prefeito, por intermédio do Procurador-Geral do\nMunicípio, projetos e alterações de atos legislativos, revogação ou declaração de\nnulidade de atos administrativos;\n\nXIV - requisitar a qualquer Secretaria Municipal ou entidade da\nAdministração Indireta, certidões, cópias, exames, diligências, perícias, informações\ne esclarecimentos necessários ao cumprimento de suas finalidades;\n\nXV - zelar pela observância das leis e atos emanados dos poderes\npúblicos;\n\nXVI - auxiliar nas informações a serem prestadas pelo Prefeito nas ações\nde controle concentrado de constitucionalidade e nas relativas a medidas\nimpugnadoras de ato ou omissão municipal;\n\nXVII - exercer o controle documental dos processos e procedimentos sob\nsua responsabilidade;\n\nXVII - atuar perante o Tribunal de Contas do Estado, na defesa dos",
-        "inicio": 14636,
-        "fim": 15613,
-        "linha_inicio": 369,
-        "linha_fim": 390,
+        "inicio": 14573,
+        "fim": 15550,
+        "linha_inicio": 368,
+        "linha_fim": 389,
         "ponteiro_json": ""
       }
     ],
@@ -179,7 +179,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "ee0341a44823a64d",
+    "id": "740addc74fa50b9c",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-11-27;2697",
@@ -192,7 +192,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 10: VI seguido de VIII",
     "trecho": "Técnico-Legislativo Art. 10 - Ao Setor Técnico-Legislativo compete: I- proceder à elaboração de projetos de lei, mensagens aditivas, vetos, decretos, portaria",
-    "teorema": "salto_inc_ee0341a44823a64d",
+    "teorema": "salto_inc_740addc74fa50b9c",
     "payload": {
       "sequencia": [
         100,
@@ -213,12 +213,12 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "VI - executar os serviços de organização e de atualização da coletânea",
-        "inicio": 16531,
-        "fim": 16601,
-        "linha_inicio": 421,
-        "linha_fim": 421,
+        "inicio": 16456,
+        "fim": 16526,
+        "linha_inicio": 419,
+        "linha_fim": 419,
         "ponteiro_json": ""
       },
       {
@@ -228,12 +228,12 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "VIII - desempenhar outras atribuições correlatas.",
-        "inicio": 16759,
-        "fim": 16808,
-        "linha_inicio": 427,
-        "linha_fim": 427,
+        "inicio": 16684,
+        "fim": 16733,
+        "linha_inicio": 425,
+        "linha_fim": 425,
         "ponteiro_json": ""
       },
       {
@@ -243,12 +243,12 @@
         "source_id": 2610,
         "url": "https://sapl.toledo.pr.leg.br/norma/2610",
         "snapshot": "txt/2610.txt",
-        "sha256": "1250938d2a74e5e1a541231c0d4fd0034b94c6a4db491cf150a12e239c2346d6",
+        "sha256": "d38d53b35f31e1e1028c62e03b8d23163dc6d6cc6fdb1a5b5d48e0fdae99a84c",
         "trecho_exato": "VI - executar os serviços de organização e de atualização da coletânea\nda legislação municipal;\n\nVE - alimentar e manter atualizado o banco de dados da legislação\nmunicipal no site oficial do Município de Toledo na internet; e\n\nVIII - desempenhar outras atribuições correlatas.",
-        "inicio": 16531,
-        "fim": 16808,
-        "linha_inicio": 421,
-        "linha_fim": 427,
+        "inicio": 16456,
+        "fim": 16733,
+        "linha_inicio": 419,
+        "linha_fim": 425,
         "ponteiro_json": ""
       }
     ],
@@ -2667,166 +2667,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "335039618e154d82",
-    "categoria": "salto_numeracao_artigo",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-    "norma_origem": "LO 2651/2023",
-    "url_origem": "https://sapl.toledo.pr.leg.br/norma/2524",
-    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-    "norma_alvo": "LO 2651/2023",
-    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2524",
-    "artigo": 1500,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de artigos: Art. 2 seguido de Art. 15",
-    "trecho": "sto para cada zona. Art. 15 - Os alvarás de localização e funcionamento de usos e atividades econômicas no Município de Toledo serão concedidos sempre a título",
-    "teorema": "salto_art_335039618e154d82",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        1500,
-        5700,
-        6100,
-        6201,
-        6202,
-        300
-      ],
-      "anterior": 200,
-      "posterior": 1500
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-        "source_id": 2524,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2524",
-        "snapshot": "txt/2524.txt",
-        "sha256": "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437",
-        "trecho_exato": "Art. 2º - À Lei nº 2.366, de 23 de dezembro de 2021, passa a vigorar",
-        "inicio": 468,
-        "fim": 536,
-        "linha_inicio": 12,
-        "linha_fim": 12,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-        "source_id": 2524,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2524",
-        "snapshot": "txt/2524.txt",
-        "sha256": "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437",
-        "trecho_exato": "Art. 15 - Os alvarás de localização e funcionamento de usos e atividades",
-        "inicio": 879,
-        "fim": 951,
-        "linha_inicio": 20,
-        "linha_fim": 20,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-        "source_id": 2524,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2524",
-        "snapshot": "txt/2524.txt",
-        "sha256": "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437",
-        "trecho_exato": "Art. 2º - À Lei nº 2.366, de 23 de dezembro de 2021, passa a vigorar\ncom as seguintes alterações:\n\n“Art. 14 - Os alvarás de localização e funcionamento de estabelecimento\ncomercial, de prestação de serviço ou industrial, somente serão concedidos, precedidos\nde consulta prévia locacional, quando exigível, e desde que observadas as normas\nestabelecidas nesta Lei quanto ao uso do solo previsto para cada zona.\n\nArt. 15 - Os alvarás de localização e funcionamento de usos e atividades",
-        "inicio": 468,
-        "fim": 951,
-        "linha_inicio": 12,
-        "linha_fim": 20,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "2bb87b0378f138b8",
-    "categoria": "salto_numeracao_artigo",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-    "norma_origem": "LO 2651/2023",
-    "url_origem": "https://sapl.toledo.pr.leg.br/norma/2524",
-    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-    "norma_alvo": "LO 2651/2023",
-    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2524",
-    "artigo": 6100,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de artigos: Art. 57 seguido de Art. 61",
-    "trecho": "olo urbano e rural. Art. 61-.. Ill - usos tolerados: correspondem às atividades que, mesmo incompatíveis com os objetivos da zona, já se encontram regularment",
-    "teorema": "salto_art_2bb87b0378f138b8",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        1500,
-        5700,
-        6100,
-        6201,
-        6202,
-        300
-      ],
-      "anterior": 5700,
-      "posterior": 6100
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-        "source_id": 2524,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2524",
-        "snapshot": "txt/2524.txt",
-        "sha256": "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437",
-        "trecho_exato": "Art. 57-..",
-        "inicio": 1450,
-        "fim": 1460,
-        "linha_inicio": 30,
-        "linha_fim": 30,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-        "source_id": 2524,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2524",
-        "snapshot": "txt/2524.txt",
-        "sha256": "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437",
-        "trecho_exato": "Art. 61-..",
-        "inicio": 1642,
-        "fim": 1652,
-        "linha_inicio": 36,
-        "linha_fim": 36,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651",
-        "source_id": 2524,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2524",
-        "snapshot": "txt/2524.txt",
-        "sha256": "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437",
-        "trecho_exato": "Art. 57-..\n\nParágrafo único - Caberá à COMURB sugerir ao Chefe do Poder Executivo\najustes, atualizações e alterações na regulamentação da legislação de uso e ocupação\ndo solo urbano e rural.\n\nArt. 61-..",
-        "inicio": 1450,
-        "fim": 1652,
-        "linha_inicio": 30,
-        "linha_fim": 36,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
     "id": "28db87e24f25b703",
     "categoria": "numeracao_duplicada",
     "grau": "provavel",
@@ -2904,7 +2744,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "031e9878f1e19eef",
+    "id": "eafc051c72490a9f",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
@@ -2917,7 +2757,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 2: I seguido de IV",
     "trecho": "ováveis - CIBiogás. Art. 2º - Fica desafetado de bem de uso especial para bem de uso dominical o imóvel identificado como lote rural nº 87/88/89/90.A.2, com ár",
-    "teorema": "salto_inc_031e9878f1e19eef",
+    "teorema": "salto_inc_eafc051c72490a9f",
     "payload": {
       "sequencia": [
         100,
@@ -2935,12 +2775,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "I - ao Norte, com lotes rurais nº 87/88/89/90.C, em azimute de",
-        "inicio": 1051,
-        "fim": 1113,
-        "linha_inicio": 25,
-        "linha_fim": 25,
+        "inicio": 1046,
+        "fim": 1108,
+        "linha_inicio": 27,
+        "linha_fim": 27,
         "ponteiro_json": ""
       },
       {
@@ -2950,12 +2790,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "IV - a Oeste, com o lote rural nº 87/88/89/90.A.1, em azimute de",
-        "inicio": 1482,
-        "fim": 1546,
-        "linha_inicio": 35,
-        "linha_fim": 35,
+        "inicio": 1477,
+        "fim": 1541,
+        "linha_inicio": 37,
+        "linha_fim": 37,
         "ponteiro_json": ""
       },
       {
@@ -2965,12 +2805,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "I - ao Norte, com lotes rurais nº 87/88/89/90.C, em azimute de\n78º40'21”, na extensão de 197,00 metros;\n\nI-a Leste, pela estrada de rodagem, com o lote rural nº 91, em azimute\nde 173º05, na extensão de 80,00 metros, em azimute de 152º47”, na extensão de\n87,30 metros, em azimute de 165º25', na extensão de 116,20 metros;\n\nHI - ao Sul, com o lote rural nº 87/88/89/90.A.1, em azimute de\n234º01'29”, na extensão de 150,29 metros; e\n\nIV - a Oeste, com o lote rural nº 87/88/89/90.A.1, em azimute de",
-        "inicio": 1051,
-        "fim": 1546,
-        "linha_inicio": 25,
-        "linha_fim": 35,
+        "inicio": 1046,
+        "fim": 1541,
+        "linha_inicio": 27,
+        "linha_fim": 37,
         "ponteiro_json": ""
       }
     ],
@@ -2978,7 +2818,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "a3dbc74e7441d398",
+    "id": "e06766844a2e1310",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
@@ -2991,7 +2831,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 3: VII",
     "trecho": "o de 352,75 metros. Art. 3º - Fica, também, o Município de Toledo autorizado a proceder à doação, com encargos, do imóvel descrito no artigo 2º desta Lei, medi",
-    "teorema": "inc_dup_a3dbc74e7441d398",
+    "teorema": "inc_dup_e06766844a2e1310",
     "payload": {
       "sequencia": [
         100,
@@ -3017,12 +2857,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "VII - responsabilizar-se pelo licenciamento, encargos e demais",
-        "inicio": 4373,
-        "fim": 4435,
-        "linha_inicio": 89,
-        "linha_fim": 89,
+        "inicio": 4357,
+        "fim": 4419,
+        "linha_inicio": 90,
+        "linha_fim": 90,
         "ponteiro_json": ""
       },
       {
@@ -3032,12 +2872,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "VII - admitir em seu quadro de colaboradores pessoas que advenham",
-        "inicio": 4600,
-        "fim": 4665,
-        "linha_inicio": 94,
-        "linha_fim": 94,
+        "inicio": 4584,
+        "fim": 4649,
+        "linha_inicio": 95,
+        "linha_fim": 95,
         "ponteiro_json": ""
       },
       {
@@ -3047,12 +2887,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "VII - responsabilizar-se pelo licenciamento, encargos e demais\nobrigações perante os órgãos ambientais e outros regulatórios das atividades a\nserem exercidas pelo CIBiogás, assim como em relação aos produtores e\nfornecedores;\n\nVII - admitir em seu quadro de colaboradores pessoas que advenham",
-        "inicio": 4373,
-        "fim": 4665,
-        "linha_inicio": 89,
-        "linha_fim": 94,
+        "inicio": 4357,
+        "fim": 4649,
+        "linha_inicio": 90,
+        "linha_fim": 95,
         "ponteiro_json": ""
       }
     ],
@@ -3060,7 +2900,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "e716a3db12c7f49e",
+    "id": "82f9a1afcd294411",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
@@ -3073,7 +2913,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 3: I seguido de IV",
     "trecho": "o de 352,75 metros. Art. 3º - Fica, também, o Município de Toledo autorizado a proceder à doação, com encargos, do imóvel descrito no artigo 2º desta Lei, medi",
-    "teorema": "salto_inc_e716a3db12c7f49e",
+    "teorema": "salto_inc_82f9a1afcd294411",
     "payload": {
       "sequencia": [
         100,
@@ -3098,12 +2938,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "I- promover a implantação e a operação, no imóvel descrito no artigo",
-        "inicio": 1947,
-        "fim": 2015,
-        "linha_inicio": 45,
-        "linha_fim": 45,
+        "inicio": 1942,
+        "fim": 2010,
+        "linha_inicio": 47,
+        "linha_fim": 47,
         "ponteiro_json": ""
       },
       {
@@ -3113,12 +2953,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "IV - desenvolver programas de incentivo com produtores para a",
-        "inicio": 2848,
-        "fim": 2909,
-        "linha_inicio": 64,
-        "linha_fim": 64,
+        "inicio": 2832,
+        "fim": 2893,
+        "linha_inicio": 65,
+        "linha_fim": 65,
         "ponteiro_json": ""
       },
       {
@@ -3128,12 +2968,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
-        "trecho_exato": "I- promover a implantação e a operação, no imóvel descrito no artigo\n2º, da Central de Bioenergia no Município de Toledo, com área edificada mínima\nde 6.476,66m? (seis mil quatrocentos e setenta e seis metros e sessenta e seis\ndecímetros quadrados), de acordo com o plano de trabalho anexo ao Convênio nº\n4500051095/4500051096, firmado entre a Itaipu Binacional e o CIBiogás, visando\nà produção de energia elétrica a partir do biogás resultante da codigestão e\nbiodigestão de substratos e de fertilizantes oriundos do digestato;\n\nMUNICÍPIO DE TOLEDO\nA psi Z\nNE Estado do Paraná\n\nIH - concluir as obras da Central de Bioenergia referida no inciso\nanterior até novembro de 2023, devendo entrar em operação e funcionamento\npleno até, no máximo, janeiro de 2024;\n\nHI - implantar o selo de produção sustentável (“selo verde”),\nobjetivando a valorização e a competitividade nas atividades da suinocultura;\n\nIV - desenvolver programas de incentivo com produtores para a",
-        "inicio": 1947,
-        "fim": 2909,
-        "linha_inicio": 45,
-        "linha_fim": 64,
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
+        "trecho_exato": "I- promover a implantação e a operação, no imóvel descrito no artigo\n2º, da Central de Bioenergia no Município de Toledo, com área edificada mínima\nde 6.476,66m? (seis mil quatrocentos e setenta e seis metros e sessenta e seis\ndecímetros quadrados), de acordo com o plano de trabalho anexo ao Convênio nº\n4500051095/4500051096, firmado entre a Itaipu Binacional e o CIBiogás, visando\nà produção de energia elétrica a partir do biogás resultante da codigestão e\nbiodigestão de substratos e de fertilizantes oriundos do digestato;\n\nMUNICÍPIO DE TOLEDO\nEstado do Paraná\n\nIH - concluir as obras da Central de Bioenergia referida no inciso\nanterior até novembro de 2023, devendo entrar em operação e funcionamento\npleno até, no máximo, janeiro de 2024;\n\nHI - implantar o selo de produção sustentável (“selo verde”),\nobjetivando a valorização e a competitividade nas atividades da suinocultura;\n\nIV - desenvolver programas de incentivo com produtores para a",
+        "inicio": 1942,
+        "fim": 2893,
+        "linha_inicio": 47,
+        "linha_fim": 65,
         "ponteiro_json": ""
       }
     ],
@@ -3141,7 +2981,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "b6b3cfcbb91526b1",
+    "id": "b075d28ad18b3eaa",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
@@ -3154,7 +2994,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 3: VII seguido de IX",
     "trecho": "o de 352,75 metros. Art. 3º - Fica, também, o Município de Toledo autorizado a proceder à doação, com encargos, do imóvel descrito no artigo 2º desta Lei, medi",
-    "teorema": "salto_inc_b6b3cfcbb91526b1",
+    "teorema": "salto_inc_b075d28ad18b3eaa",
     "payload": {
       "sequencia": [
         100,
@@ -3179,12 +3019,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "VII - admitir em seu quadro de colaboradores pessoas que advenham",
-        "inicio": 4600,
-        "fim": 4665,
-        "linha_inicio": 94,
-        "linha_fim": 94,
+        "inicio": 4584,
+        "fim": 4649,
+        "linha_inicio": 95,
+        "linha_fim": 95,
         "ponteiro_json": ""
       },
       {
@@ -3194,12 +3034,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "IX - assumir todas e quaisquer despesas relativas a direitos",
-        "inicio": 4807,
-        "fim": 4867,
-        "linha_inicio": 98,
-        "linha_fim": 98,
+        "inicio": 4791,
+        "fim": 4851,
+        "linha_inicio": 99,
+        "linha_fim": 99,
         "ponteiro_json": ""
       },
       {
@@ -3209,87 +3049,12 @@
         "source_id": 2514,
         "url": "https://sapl.toledo.pr.leg.br/norma/2514",
         "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
+        "sha256": "40508f1ba1f0f6e42c559f823050a4eabda880f5fdc88c7e707b9ed907ce2340",
         "trecho_exato": "VII - admitir em seu quadro de colaboradores pessoas que advenham\nde programas promovidos pelo Município de Toledo, que visem à inserção no\nmercado de trabalho, através da Agência do Trabalhador de Toledo;\n\nIX - assumir todas e quaisquer despesas relativas a direitos",
-        "inicio": 4600,
-        "fim": 4867,
-        "linha_inicio": 94,
-        "linha_fim": 98,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "f4f98dbb5f2577a0",
-    "categoria": "inciso_duplicado",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
-    "norma_origem": "LO 2646/2023",
-    "url_origem": "https://sapl.toledo.pr.leg.br/norma/2514",
-    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
-    "norma_alvo": "LO 2646/2023",
-    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2514",
-    "artigo": 400,
-    "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 4: I",
-    "trecho": "l! Estado do Paraná Art. 4º - Ficam revogados os Decretos nºs: I- 878, de 30 de julho de 2020; e I- 730, de 1º de março de 2023. Art. 5º - Esta Lei entra em vig",
-    "teorema": "inc_dup_f4f98dbb5f2577a0",
-    "payload": {
-      "sequencia": [
-        100,
-        100
-      ],
-      "duplicados": [
-        100
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "inciso_duplicado_1",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
-        "source_id": 2514,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2514",
-        "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
-        "trecho_exato": "I- 878, de 30 de julho de 2020; e",
-        "inicio": 5454,
-        "fim": 5487,
-        "linha_inicio": 116,
-        "linha_fim": 116,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "inciso_duplicado_2",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
-        "source_id": 2514,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2514",
-        "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
-        "trecho_exato": "I- 730, de 1º de março de 2023.",
-        "inicio": 5488,
-        "fim": 5519,
-        "linha_inicio": 117,
-        "linha_fim": 117,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646",
-        "source_id": 2514,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2514",
-        "snapshot": "txt/2514.txt",
-        "sha256": "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4",
-        "trecho_exato": "I- 878, de 30 de julho de 2020; e\nI- 730, de 1º de março de 2023.",
-        "inicio": 5454,
-        "fim": 5519,
-        "linha_inicio": 116,
-        "linha_fim": 117,
+        "inicio": 4584,
+        "fim": 4851,
+        "linha_inicio": 95,
+        "linha_fim": 99,
         "ponteiro_json": ""
       }
     ],
@@ -3951,7 +3716,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "9ed965b168187218",
+    "id": "53cf25cead87f6aa",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594",
@@ -3964,7 +3729,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 3: II seguido de IV",
     "trecho": "da para cada local. Art. 3º - O estacionamento de veículos em vias ou logradouros públicos, na área abrangida pelo “EstaR”, será gratuito pelo período máximo e",
-    "teorema": "salto_inc_9ed965b168187218",
+    "teorema": "salto_inc_53cf25cead87f6aa",
     "payload": {
       "sequencia": [
         100,
@@ -3986,12 +3751,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
         "trecho_exato": "II - os veículos das Polícias Civile Militar;",
-        "inicio": 1478,
-        "fim": 1523,
-        "linha_inicio": 42,
-        "linha_fim": 42,
+        "inicio": 1469,
+        "fim": 1514,
+        "linha_inicio": 43,
+        "linha_fim": 43,
         "ponteiro_json": ""
       },
       {
@@ -4001,12 +3766,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
         "trecho_exato": "IV - outros veículos no desempenho de serviços de utilidade pública,",
-        "inicio": 1525,
-        "fim": 1593,
-        "linha_inicio": 44,
-        "linha_fim": 44,
+        "inicio": 1516,
+        "fim": 1584,
+        "linha_inicio": 45,
+        "linha_fim": 45,
         "ponteiro_json": ""
       },
       {
@@ -4016,12 +3781,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
         "trecho_exato": "II - os veículos das Polícias Civile Militar;\n\nIV - outros veículos no desempenho de serviços de utilidade pública,",
-        "inicio": 1478,
-        "fim": 1593,
-        "linha_inicio": 42,
-        "linha_fim": 44,
+        "inicio": 1469,
+        "fim": 1584,
+        "linha_inicio": 43,
+        "linha_fim": 45,
         "ponteiro_json": ""
       }
     ],
@@ -4029,7 +3794,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "a0ae5ba5a09a1392",
+    "id": "e9c853ffef24476d",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594",
@@ -4040,12 +3805,14 @@
     "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2453",
     "artigo": 900,
     "paragrafo": 0,
-    "detalhe": "Inciso duplicado em Art. 9: VI",
-    "trecho": "nele estabelecido. Art. 9º - Ficam revogadas as Leis n: I- 1.783, de 1º de dezembro de 1995; N - 1.789, de 2 de julho de 1996; HI - 1.820, de 25 de março d",
-    "teorema": "inc_dup_a0ae5ba5a09a1392",
+    "detalhe": "Inciso duplicado em Art. 9: II, VI",
+    "trecho": "nele estabelecido. Art. 9º - Ficam revogadas as Leis n: I- 1.783, de 1º de dezembro de 1995; II - 1.789, de 2 de julho de 1996; II - 1.820, de 25 de março de",
+    "teorema": "inc_dup_e9c853ffef24476d",
     "payload": {
       "sequencia": [
         100,
+        200,
+        200,
         400,
         500,
         600,
@@ -4056,6 +3823,7 @@
         1100
       ],
       "duplicados": [
+        200,
         600
       ]
     },
@@ -4068,12 +3836,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
-        "trecho_exato": "VI- 2.019, de 28 de dezembro de 2009;",
-        "inicio": 6622,
-        "fim": 6659,
-        "linha_inicio": 150,
-        "linha_fim": 150,
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
+        "trecho_exato": "II - 1.789, de 2 de julho de 1996;",
+        "inicio": 6443,
+        "fim": 6477,
+        "linha_inicio": 140,
+        "linha_fim": 140,
         "ponteiro_json": ""
       },
       {
@@ -4083,12 +3851,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
-        "trecho_exato": "VI - 2.108, de 19 de setembro de 2012;",
-        "inicio": 6661,
-        "fim": 6699,
-        "linha_inicio": 152,
-        "linha_fim": 152,
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
+        "trecho_exato": "II - 1.820, de 25 de março de 1999;",
+        "inicio": 6479,
+        "fim": 6514,
+        "linha_inicio": 142,
+        "linha_fim": 142,
         "ponteiro_json": ""
       },
       {
@@ -4098,12 +3866,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
-        "trecho_exato": "VI- 2.019, de 28 de dezembro de 2009;\n\nVI - 2.108, de 19 de setembro de 2012;",
-        "inicio": 6622,
-        "fim": 6699,
-        "linha_inicio": 150,
-        "linha_fim": 152,
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
+        "trecho_exato": "II - 1.789, de 2 de julho de 1996;\n\nII - 1.820, de 25 de março de 1999;\n\nIV - 1.907, de 22 de setembro de 2005;\nV- 2.012, de 20 de novembro de 2009;\nVI- 2.019, de 28 de dezembro de 2009;\nVI - 2.108, de 19 de setembro de 2012;",
+        "inicio": 6443,
+        "fim": 6668,
+        "linha_inicio": 140,
+        "linha_fim": 147,
         "ponteiro_json": ""
       }
     ],
@@ -4111,7 +3879,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "591067958a0c60b1",
+    "id": "f5fecc084d10c3b0",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594",
@@ -4122,12 +3890,14 @@
     "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2453",
     "artigo": 900,
     "paragrafo": 0,
-    "detalhe": "Salto na numeração de incisos em Art. 9: I seguido de IV",
-    "trecho": "nele estabelecido. Art. 9º - Ficam revogadas as Leis n: I- 1.783, de 1º de dezembro de 1995; N - 1.789, de 2 de julho de 1996; HI - 1.820, de 25 de março d",
-    "teorema": "salto_inc_591067958a0c60b1",
+    "detalhe": "Salto na numeração de incisos em Art. 9: II seguido de IV",
+    "trecho": "nele estabelecido. Art. 9º - Ficam revogadas as Leis n: I- 1.783, de 1º de dezembro de 1995; II - 1.789, de 2 de julho de 1996; II - 1.820, de 25 de março de",
+    "teorema": "salto_inc_f5fecc084d10c3b0",
     "payload": {
       "sequencia": [
         100,
+        200,
+        200,
         400,
         500,
         600,
@@ -4137,7 +3907,7 @@
         1000,
         1100
       ],
-      "anterior": 100,
+      "anterior": 200,
       "posterior": 400
     },
     "evidencia": "kernel_verified",
@@ -4149,12 +3919,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
-        "trecho_exato": "I- 1.783, de 1º de dezembro de 1995;",
-        "inicio": 6434,
-        "fim": 6470,
-        "linha_inicio": 140,
-        "linha_fim": 140,
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
+        "trecho_exato": "II - 1.820, de 25 de março de 1999;",
+        "inicio": 6479,
+        "fim": 6514,
+        "linha_inicio": 142,
+        "linha_fim": 142,
         "ponteiro_json": ""
       },
       {
@@ -4164,12 +3934,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
         "trecho_exato": "IV - 1.907, de 22 de setembro de 2005;",
-        "inicio": 6544,
-        "fim": 6582,
-        "linha_inicio": 146,
-        "linha_fim": 146,
+        "inicio": 6516,
+        "fim": 6554,
+        "linha_inicio": 144,
+        "linha_fim": 144,
         "ponteiro_json": ""
       },
       {
@@ -4179,12 +3949,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
-        "trecho_exato": "I- 1.783, de 1º de dezembro de 1995;\n\nN - 1.789, de 2 de julho de 1996;\n\nHI - 1.820, de 25 de março de 1999;\n\nIV - 1.907, de 22 de setembro de 2005;",
-        "inicio": 6434,
-        "fim": 6582,
-        "linha_inicio": 140,
-        "linha_fim": 146,
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
+        "trecho_exato": "II - 1.820, de 25 de março de 1999;\n\nIV - 1.907, de 22 de setembro de 2005;",
+        "inicio": 6479,
+        "fim": 6554,
+        "linha_inicio": 142,
+        "linha_fim": 144,
         "ponteiro_json": ""
       }
     ],
@@ -4192,7 +3962,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "d85b251900a77be0",
+    "id": "46f7438490171830",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594",
@@ -4204,11 +3974,13 @@
     "artigo": 900,
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 9: VII seguido de IX",
-    "trecho": "nele estabelecido. Art. 9º - Ficam revogadas as Leis n: I- 1.783, de 1º de dezembro de 1995; N - 1.789, de 2 de julho de 1996; HI - 1.820, de 25 de março d",
-    "teorema": "salto_inc_d85b251900a77be0",
+    "trecho": "nele estabelecido. Art. 9º - Ficam revogadas as Leis n: I- 1.783, de 1º de dezembro de 1995; II - 1.789, de 2 de julho de 1996; II - 1.820, de 25 de março de",
+    "teorema": "salto_inc_46f7438490171830",
     "payload": {
       "sequencia": [
         100,
+        200,
+        200,
         400,
         500,
         600,
@@ -4230,12 +4002,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
         "trecho_exato": "VII - 2.176, de 26 de agosto de 2014;",
-        "inicio": 6701,
-        "fim": 6738,
-        "linha_inicio": 154,
-        "linha_fim": 154,
+        "inicio": 6669,
+        "fim": 6706,
+        "linha_inicio": 148,
+        "linha_fim": 148,
         "ponteiro_json": ""
       },
       {
@@ -4245,12 +4017,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
         "trecho_exato": "IX - 2.240, de 21 de julho de 2017;",
-        "inicio": 6740,
-        "fim": 6775,
-        "linha_inicio": 156,
-        "linha_fim": 156,
+        "inicio": 6707,
+        "fim": 6742,
+        "linha_inicio": 149,
+        "linha_fim": 149,
         "ponteiro_json": ""
       },
       {
@@ -4260,12 +4032,12 @@
         "source_id": 2453,
         "url": "https://sapl.toledo.pr.leg.br/norma/2453",
         "snapshot": "txt/2453.txt",
-        "sha256": "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3",
-        "trecho_exato": "VII - 2.176, de 26 de agosto de 2014;\n\nIX - 2.240, de 21 de julho de 2017;",
-        "inicio": 6701,
-        "fim": 6775,
-        "linha_inicio": 154,
-        "linha_fim": 156,
+        "sha256": "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c",
+        "trecho_exato": "VII - 2.176, de 26 de agosto de 2014;\nIX - 2.240, de 21 de julho de 2017;",
+        "inicio": 6669,
+        "fim": 6742,
+        "linha_inicio": 148,
+        "linha_fim": 149,
         "ponteiro_json": ""
       }
     ],
@@ -8933,7 +8705,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "e8bb199fc2d579db",
+    "id": "5b791011737d94cb",
     "categoria": "alinea_duplicada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
@@ -8945,8 +8717,8 @@
     "artigo": 200,
     "paragrafo": 1,
     "detalhe": "Alínea duplicada em Art. 2, parágrafo único, inciso I: a), b), c), d), e), f), h), i), j), k)",
-    "trecho": "te artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista de A",
-    "teorema": "ali_dup_e8bb199fc2d579db",
+    "trecho": "e artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista",
+    "teorema": "ali_dup_5b791011737d94cb",
     "payload": {
       "sequencia": [
         100,
@@ -9000,12 +8772,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "a) Operador de Trator de Pneu;",
-        "inicio": 1598,
-        "fim": 1628,
-        "linha_inicio": 32,
-        "linha_fim": 32,
+        "inicio": 1587,
+        "fim": 1617,
+        "linha_inicio": 42,
+        "linha_fim": 42,
         "ponteiro_json": ""
       },
       {
@@ -9015,12 +8787,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "a) Lavador;",
-        "inicio": 1956,
-        "fim": 1967,
-        "linha_inicio": 45,
-        "linha_fim": 45,
+        "inicio": 1958,
+        "fim": 1969,
+        "linha_inicio": 68,
+        "linha_fim": 68,
         "ponteiro_json": ""
       },
       {
@@ -9030,12 +8802,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "a) no Grupo Ocupacional Operacional:",
-        "inicio": 2608,
-        "fim": 2644,
-        "linha_inicio": 84,
-        "linha_fim": 84,
+        "inicio": 2595,
+        "fim": 2631,
+        "linha_inicio": 106,
+        "linha_fim": 106,
         "ponteiro_json": ""
       },
       {
@@ -9045,12 +8817,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
-        "trecho_exato": "a) Operador de Trator de Pneu;\nb) Contra Mestre;\nc) Motorista de Carreta;\nd) Eletricista de Automóvel;\ne) Soldador;\nf) Torneiro Mecânico;\n9) Auxiliar de Mecânico;\nh) Oficial de Manutenção;\ni) Engenheiro de Segurança do Trabalho;\nj) Engenheiro E létrico;\nk) Engenheiro Mecânico; e\n|) Desenhista;\nIN - a declaração em extinção dos seguintes empregos públicos:\na) Lavador;\nb) Operador de Trator de Esteira;\nc) Operador de Betoneira;\nd) Operador de Munck;\n\nLAMER MUNICIPIO DE TOLEDO\nNG z\nSuá Estado do Paraná\n\ne) Operador de Extrusora Guia;\n\nf) Operador de Espargidor Asfáltico;\n\n9) Operador de Vibroacabadora;\n\nh) Operador de Retroescavadeira;\n\ni) Operador de Britador;\n\nj) Operador de Motoniveladora;\n\nk) Operador de Rolo Compactador;\n\n|) Operador de Pá Carregadeira;\n\nm) Operador de Usina de Solo;\n\nn) Operador de Usina Asfáltica;\n\no) Operador de Caldeira;\n\np) Operador de Escavadeira Hidráulica;\n\nq) Técnico Contábil; e\n\nr) Assistente E conômico Financeiro; e\n\nNI - a criação dos seguintes empregos públicos:\n\na) no Grupo Ocupacional Operacional:\n\n1.0 de Operador de Máquinas I;\n\n2.0 de Operador de Máquinas II;\n\n3.0 de Operador de Usina I; e\n\n4. o de Operador de Usina II; e\n\nb) no Grupo Ocupacional Técnico-Administrativo, o de Almoxarife.",
-        "inicio": 1598,
-        "fim": 2839,
-        "linha_inicio": 32,
-        "linha_fim": 94,
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
+        "trecho_exato": "a) Operador de Trator de Pneu;\n\nb) Contra Mestre;\n\nc) Motorista de Carreta;\n\nd) Eletricista de Automóvel;\n\ne) Soldador;\n\nf) Torneiro Mecânico;\n\n9) Auxiliar de Mecânico;\n\nh) Oficial de Manutenção;\n\ni) Engenheiro de Segurança do Trabalho;\n\nj) Engenheiro E létrico;\n\nk) Engenheiro Mecânico; e\n\n|) Desenhista;\n\nIN - a declaração em extinção dos seguintes empregos públicos:\n\na) Lavador;\n\nb) Operador de Trator de Esteira;\n\nc) Operador de Betoneira;\n\nd) Operador de Munck;\n\nMUNICÍPIO DE TOLEDO\nEstado do Paraná\n\ne) Operador de Extrusora Guia;\n\nf) Operador de Espargidor Asfáltico;\n\n9) Operador de Vibroacabadora;\n\nh) Operador de Retroescavadeira;\n\ni) Operador de Britador;\n\nj) Operador de Motoniveladora;\n\nk) Operador de Rolo Compactador;\n\n|) Operador de Pá Carregadeira;\n\nm) Operador de Usina de Solo;\n\nn) Operador de Usina Asfáltica;\n\no) Operador de Caldeira;\n\np) Operador de Escavadeira Hidráulica;\nq) Técnico Contábil; e\n\nr) Assistente E conômico Financeiro; e\nNI - a criação dos seguintes empregos públicos:\na) no Grupo Ocupacional Operacional:\n1.0 de Operador de Máquinas I;\n\n2.0 de Operador de Máquinas II;\n\n3.0 de Operador de Usina I; e\n\n4. o de Operador de Usina II; e\n\nb) no Grupo Ocupacional Técnico-Administrativo, o de Almoxarife.",
+        "inicio": 1587,
+        "fim": 2825,
+        "linha_inicio": 42,
+        "linha_fim": 115,
         "ponteiro_json": ""
       }
     ],
@@ -9058,7 +8830,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "04f24346da0b4d3d",
+    "id": "aa240a04b2153328",
     "categoria": "salto_numeracao_alinea",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
@@ -9070,8 +8842,8 @@
     "artigo": 200,
     "paragrafo": 1,
     "detalhe": "Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: f) seguida de h)",
-    "trecho": "te artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista de A",
-    "teorema": "salto_ali_04f24346da0b4d3d",
+    "trecho": "e artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista",
+    "teorema": "salto_ali_aa240a04b2153328",
     "payload": {
       "sequencia": [
         100,
@@ -9115,12 +8887,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "f) Torneiro Mecânico;",
-        "inicio": 1714,
-        "fim": 1735,
-        "linha_inicio": 37,
-        "linha_fim": 37,
+        "inicio": 1708,
+        "fim": 1729,
+        "linha_inicio": 52,
+        "linha_fim": 52,
         "ponteiro_json": ""
       },
       {
@@ -9130,112 +8902,112 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "h) Oficial de Manutenção;",
-        "inicio": 1761,
-        "fim": 1786,
-        "linha_inicio": 39,
-        "linha_fim": 39,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
-        "source_id": 2174,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2174",
-        "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
-        "trecho_exato": "f) Torneiro Mecânico;\n9) Auxiliar de Mecânico;\nh) Oficial de Manutenção;",
-        "inicio": 1714,
-        "fim": 1786,
-        "linha_inicio": 37,
-        "linha_fim": 39,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "067c5314d7490759",
-    "categoria": "salto_numeracao_alinea",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
-    "norma_origem": "LO 2377/2021",
-    "url_origem": "https://sapl.toledo.pr.leg.br/norma/2174",
-    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
-    "norma_alvo": "LO 2377/2021",
-    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2174",
-    "artigo": 200,
-    "paragrafo": 1,
-    "detalhe": "Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: f) seguida de h)",
-    "trecho": "te artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista de A",
-    "teorema": "salto_ali_067c5314d7490759",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        800,
-        900,
-        1000,
-        1100,
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        800,
-        900,
-        1000,
-        1100,
-        1300,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800,
-        100,
-        200
-      ],
-      "anterior": 600,
-      "posterior": 800
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "alinea_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
-        "source_id": 2174,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2174",
-        "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
-        "trecho_exato": "f) Operador de Espargidor Asfáltico;",
-        "inicio": 2136,
-        "fim": 2172,
+        "inicio": 1757,
+        "fim": 1782,
         "linha_inicio": 56,
         "linha_fim": 56,
         "ponteiro_json": ""
       },
       {
+        "papel": "recorte_estrutural",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
+        "source_id": 2174,
+        "url": "https://sapl.toledo.pr.leg.br/norma/2174",
+        "snapshot": "txt/2174.txt",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
+        "trecho_exato": "f) Torneiro Mecânico;\n\n9) Auxiliar de Mecânico;\n\nh) Oficial de Manutenção;",
+        "inicio": 1708,
+        "fim": 1782,
+        "linha_inicio": 52,
+        "linha_fim": 56,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "c5426449a1264949",
+    "categoria": "salto_numeracao_alinea",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
+    "norma_origem": "LO 2377/2021",
+    "url_origem": "https://sapl.toledo.pr.leg.br/norma/2174",
+    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
+    "norma_alvo": "LO 2377/2021",
+    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2174",
+    "artigo": 200,
+    "paragrafo": 1,
+    "detalhe": "Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: f) seguida de h)",
+    "trecho": "e artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista",
+    "teorema": "salto_ali_c5426449a1264949",
+    "payload": {
+      "sequencia": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        800,
+        900,
+        1000,
+        1100,
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        800,
+        900,
+        1000,
+        1100,
+        1300,
+        1400,
+        1500,
+        1600,
+        1700,
+        1800,
+        100,
+        200
+      ],
+      "anterior": 600,
+      "posterior": 800
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "alinea_anterior",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
+        "source_id": 2174,
+        "url": "https://sapl.toledo.pr.leg.br/norma/2174",
+        "snapshot": "txt/2174.txt",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
+        "trecho_exato": "f) Operador de Espargidor Asfáltico;",
+        "inicio": 2126,
+        "fim": 2162,
+        "linha_inicio": 81,
+        "linha_fim": 81,
+        "ponteiro_json": ""
+      },
+      {
         "papel": "alinea_posterior",
         "tipo_fonte": "texto_extraido",
         "urn": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "h) Operador de Retroescavadeira;",
-        "inicio": 2206,
-        "fim": 2238,
-        "linha_inicio": 60,
-        "linha_fim": 60,
+        "inicio": 2196,
+        "fim": 2228,
+        "linha_inicio": 85,
+        "linha_fim": 85,
         "ponteiro_json": ""
       },
       {
@@ -9245,12 +9017,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "f) Operador de Espargidor Asfáltico;\n\n9) Operador de Vibroacabadora;\n\nh) Operador de Retroescavadeira;",
-        "inicio": 2136,
-        "fim": 2238,
-        "linha_inicio": 56,
-        "linha_fim": 60,
+        "inicio": 2126,
+        "fim": 2228,
+        "linha_inicio": 81,
+        "linha_fim": 85,
         "ponteiro_json": ""
       }
     ],
@@ -9258,7 +9030,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "dbad17c7bcb4f41a",
+    "id": "2eef4d2bcd0e5b6b",
     "categoria": "salto_numeracao_alinea",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377",
@@ -9270,8 +9042,8 @@
     "artigo": 200,
     "paragrafo": 1,
     "detalhe": "Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: k) seguida de m)",
-    "trecho": "te artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista de A",
-    "teorema": "salto_ali_dbad17c7bcb4f41a",
+    "trecho": "e artigo implicam: I- a extinção dos seguintes empregos públicos: a) Operador de Trator de Pneu; b) Contra Mestre; c) Motorista de Carreta; d) Eletricista",
+    "teorema": "salto_ali_2eef4d2bcd0e5b6b",
     "payload": {
       "sequencia": [
         100,
@@ -9315,12 +9087,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "k) Operador de Rolo Compactador;",
-        "inicio": 2298,
-        "fim": 2330,
-        "linha_inicio": 66,
-        "linha_fim": 66,
+        "inicio": 2288,
+        "fim": 2320,
+        "linha_inicio": 91,
+        "linha_fim": 91,
         "ponteiro_json": ""
       },
       {
@@ -9330,12 +9102,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "m) Operador de Usina de Solo;",
-        "inicio": 2365,
-        "fim": 2394,
-        "linha_inicio": 70,
-        "linha_fim": 70,
+        "inicio": 2355,
+        "fim": 2384,
+        "linha_inicio": 95,
+        "linha_fim": 95,
         "ponteiro_json": ""
       },
       {
@@ -9345,12 +9117,12 @@
         "source_id": 2174,
         "url": "https://sapl.toledo.pr.leg.br/norma/2174",
         "snapshot": "txt/2174.txt",
-        "sha256": "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85",
+        "sha256": "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2",
         "trecho_exato": "k) Operador de Rolo Compactador;\n\n|) Operador de Pá Carregadeira;\n\nm) Operador de Usina de Solo;",
-        "inicio": 2298,
-        "fim": 2394,
-        "linha_inicio": 66,
-        "linha_fim": 70,
+        "inicio": 2288,
+        "fim": 2384,
+        "linha_inicio": 91,
+        "linha_fim": 95,
         "ponteiro_json": ""
       }
     ],
@@ -9500,7 +9272,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "9909476a37540e95",
+    "id": "4a60b43cc9ad5538",
     "categoria": "numeracao_duplicada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-12-23;2363",
@@ -9513,7 +9285,7 @@
     "paragrafo": 0,
     "detalhe": "Artigo duplicado: Art. 4",
     "trecho": "Art. 4º - O CMDM é composto por 18 (dezoito) mulheres titulares, e suas | Art. 4º - Esta Lei entra em vigor na data de sua publicação e gerará",
-    "teorema": "dup_9909476a37540e95",
+    "teorema": "dup_4a60b43cc9ad5538",
     "payload": {
       "artigos_ordem": [
         100,
@@ -9536,12 +9308,12 @@
         "source_id": 2158,
         "url": "https://sapl.toledo.pr.leg.br/norma/2158",
         "snapshot": "txt/2158.txt",
-        "sha256": "7489b8cbc64a72606ba9877419d12ef45d1291e4defede531c4e5c77f109317f",
+        "sha256": "578b5127843880b0ec3ec6a857d0558e5973c91ddff7b8a1e738bed7513c3533",
         "trecho_exato": "Art. 4º - O CMDM é composto por 18 (dezoito) mulheres titulares, e suas",
-        "inicio": 759,
-        "fim": 830,
-        "linha_inicio": 22,
-        "linha_fim": 22,
+        "inicio": 752,
+        "fim": 823,
+        "linha_inicio": 26,
+        "linha_fim": 26,
         "ponteiro_json": ""
       },
       {
@@ -9551,12 +9323,12 @@
         "source_id": 2158,
         "url": "https://sapl.toledo.pr.leg.br/norma/2158",
         "snapshot": "txt/2158.txt",
-        "sha256": "7489b8cbc64a72606ba9877419d12ef45d1291e4defede531c4e5c77f109317f",
+        "sha256": "578b5127843880b0ec3ec6a857d0558e5973c91ddff7b8a1e738bed7513c3533",
         "trecho_exato": "Art. 4º - Esta Lei entra em vigor na data de sua publicação e gerará",
-        "inicio": 2578,
-        "fim": 2646,
-        "linha_inicio": 66,
-        "linha_fim": 66,
+        "inicio": 2564,
+        "fim": 2632,
+        "linha_inicio": 75,
+        "linha_fim": 75,
         "ponteiro_json": ""
       }
     ],
@@ -13688,7 +13460,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "8918e649ec99a0ab",
+    "id": "4a54a0659163e255",
     "categoria": "anterioridade_e_irretroatividade_tributaria",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2021-01-07;2333",
@@ -13701,7 +13473,7 @@
     "paragrafo": 0,
     "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2021-01-08, efeitos 2021-01-08 (CF/88 art. 150, III)",
     "trecho": "CIPn: Valor da CIP, no período vigente, atualizada para as diferentes classes e\nfaixas de consumo descritas no Anexo XI desta Lei - Tabela de Alíquotas por\nClasse/Subclasse e Faixa de Consumo; | Esta Lei entra em vigor na data de sua publicação.",
-    "teorema": "ant_trib_8918e649ec99a0ab",
+    "teorema": "ant_trib_4a54a0659163e255",
     "payload": {
       "especie": "contribuicao",
       "publicacao": [
@@ -13729,12 +13501,12 @@
         "source_id": 1668,
         "url": "https://sapl.toledo.pr.leg.br/norma/1668",
         "snapshot": "txt/1668.txt",
-        "sha256": "45b0461cef746d01c8554fa638470ca7d38c9b12c53ad3125968ac687f405987",
+        "sha256": "f486e659172452fdf4d4f4525e8d209577e3c049c1bb02eb721cfceb3689cc4a",
         "trecho_exato": "CIPn: Valor da CIP, no período vigente, atualizada para as diferentes classes e\nfaixas de consumo descritas no Anexo XI desta Lei - Tabela de Alíquotas por\nClasse/Subclasse e Faixa de Consumo;",
-        "inicio": 1228,
-        "fim": 1420,
-        "linha_inicio": 32,
-        "linha_fim": 34,
+        "inicio": 1219,
+        "fim": 1411,
+        "linha_inicio": 33,
+        "linha_fim": 35,
         "ponteiro_json": ""
       },
       {
@@ -13744,12 +13516,12 @@
         "source_id": 1668,
         "url": "https://sapl.toledo.pr.leg.br/norma/1668",
         "snapshot": "txt/1668.txt",
-        "sha256": "45b0461cef746d01c8554fa638470ca7d38c9b12c53ad3125968ac687f405987",
+        "sha256": "f486e659172452fdf4d4f4525e8d209577e3c049c1bb02eb721cfceb3689cc4a",
         "trecho_exato": "Esta Lei entra em vigor na data de sua publicação.",
-        "inicio": 2576,
-        "fim": 2626,
-        "linha_inicio": 59,
-        "linha_fim": 59,
+        "inicio": 2553,
+        "fim": 2603,
+        "linha_inicio": 63,
+        "linha_fim": 63,
         "ponteiro_json": ""
       },
       {
@@ -13772,7 +13544,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "360ca7172ac28e04",
+    "id": "4d57ec6bbadfcc27",
     "categoria": "anterioridade_e_irretroatividade_tributaria",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2020-12-22;2328",
@@ -13785,7 +13557,7 @@
     "paragrafo": 0,
     "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2020-12-23, efeitos 2020-12-23 (CF/88 art. 150, III)",
     "trecho": "Art. 157-A — Fica criado o Fundo Municipal de Iluminação Pública - FUMIP, de natureza | Esta Lei entra em vigor na data de sua publicação, ficando\nrevogados o art.",
-    "teorema": "ant_trib_360ca7172ac28e04",
+    "teorema": "ant_trib_4d57ec6bbadfcc27",
     "payload": {
       "especie": "contribuicao",
       "publicacao": [
@@ -13813,10 +13585,10 @@
         "source_id": 1660,
         "url": "https://sapl.toledo.pr.leg.br/norma/1660",
         "snapshot": "txt/1660.txt",
-        "sha256": "b1b1bb2b2b9789280bd1743f88fe36b1579517dccefb6025a83d386c3b4ed449",
+        "sha256": "83688bd5027f673ed9cec32cb8751a014e9162906d1b08eeeb812c175949d997",
         "trecho_exato": "Art. 157-A — Fica criado o Fundo Municipal de Iluminação Pública - FUMIP, de natureza",
-        "inicio": 7229,
-        "fim": 7314,
+        "inicio": 7198,
+        "fim": 7283,
         "linha_inicio": 131,
         "linha_fim": 131,
         "ponteiro_json": ""
@@ -13828,12 +13600,12 @@
         "source_id": 1660,
         "url": "https://sapl.toledo.pr.leg.br/norma/1660",
         "snapshot": "txt/1660.txt",
-        "sha256": "b1b1bb2b2b9789280bd1743f88fe36b1579517dccefb6025a83d386c3b4ed449",
+        "sha256": "83688bd5027f673ed9cec32cb8751a014e9162906d1b08eeeb812c175949d997",
         "trecho_exato": "Esta Lei entra em vigor na data de sua publicação, ficando\nrevogados o art.",
-        "inicio": 10018,
-        "fim": 10093,
-        "linha_inicio": 173,
-        "linha_fim": 174,
+        "inicio": 9988,
+        "fim": 10063,
+        "linha_inicio": 174,
+        "linha_fim": 175,
         "ponteiro_json": ""
       },
       {
@@ -14335,7 +14107,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "5f72c7003d51d614",
+    "id": "e0803566e283f71c",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-07-11;2298",
@@ -14348,7 +14120,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 2: II",
     "trecho": "nicipais de Toledo. Art. 2º- Ficam procedidas as seguintes alterações em Anexos da Leinº 1.821, de 27 de abril de 1999, com as modificações posteriormente proc",
-    "teorema": "inc_dup_5f72c7003d51d614",
+    "teorema": "inc_dup_e0803566e283f71c",
     "payload": {
       "sequencia": [
         200,
@@ -14375,12 +14147,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
         "trecho_exato": "II — a Tabela “D” — Funções Gratificadas passa a vigorar com as",
-        "inicio": 1067,
-        "fim": 1130,
-        "linha_inicio": 27,
-        "linha_fim": 27,
+        "inicio": 1062,
+        "fim": 1125,
+        "linha_inicio": 29,
+        "linha_fim": 29,
         "ponteiro_json": ""
       },
       {
@@ -14390,12 +14162,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
         "trecho_exato": "II — de Enfermeiro 1, com atuação no Programa ESF, Símbolo FG 07;",
-        "inicio": 2475,
-        "fim": 2540,
-        "linha_inicio": 75,
-        "linha_fim": 75,
+        "inicio": 2460,
+        "fim": 2525,
+        "linha_inicio": 78,
+        "linha_fim": 78,
         "ponteiro_json": ""
       },
       {
@@ -14405,12 +14177,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
         "trecho_exato": "II — de Coordenador de Esportes de Rendimento, de Competições e de",
-        "inicio": 2542,
-        "fim": 2608,
-        "linha_inicio": 77,
-        "linha_fim": 77,
+        "inicio": 2527,
+        "fim": 2593,
+        "linha_inicio": 80,
+        "linha_fim": 80,
         "ponteiro_json": ""
       },
       {
@@ -14420,12 +14192,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
-        "trecho_exato": "II — a Tabela “D” — Funções Gratificadas passa a vigorar com as\nalterações constantes da que acompanha este diploma legal, consistentes na criação das\nseguintes Funções Grratificadas:\n\na) Supervisor de Equipe de Combate a Endemias, Símbolo FG 02;\n\nb) Agente de Proteção da Aviação Civil (APAC), Símbolo FG 03;\n\nc) Fiscal de Pátio e Pista (FPP), Símbolo FG 03;\n\nd) uma de Ouvidor Municipal do SUS, Símbolo FG 04;\n\ne) Autoridade Sanitária, Símbolo FG 05;\n\nf) uma de Supervisor do Programa S aúde na Escola, Símbolo FG 06;\n\ng) uma de Supervisor dos Processos de Gestão em Saúde, Símbolo FG\n06;\n\nh) uma de Supervisor da Estratégia Saúde da Família (ESF), Símbolo FG\n06;\n\ni) uma de Supervisor da Estratégia de Saúde Bucal, Símbolo FG 06;\n\nj) uma de Supervisor do Setor de Compras e Licitações (Saúde), Símbolo\nEG 06;\n\nk) uma de Supervisor da Sala do Empreendedor, Símbolo FG 06;\n\n1) uma de Coordenador de Segurança em Tecnologia da Informação,\nSímbolo FG 06;\n\nm) uma de Coordenador de Infraestrutura em Tecnologia da Informação,\nSímbolo FG 06;\n\nn) uma de Coordenador de Gerenciamento e Projetos de Tecnologia da\nInformação, Símbolo FG 06;\n\n0) Gerente de Unidade de Saúde, Símbolo FG 07.\n\nAE SD: MUNICIPIO DE TOLEDO\nJus Estado do Paraná\n\n$ 1º — Ficam extintas, na Tabela referida no inciso II do caput deste\nartigo, as seguintes funções gratificadas:\n\nI- de Coordenador de Unidade Básica de Saúde, Símbolo FG 04;\n\nII — de Enfermeiro 1, com atuação no Programa ESF, Símbolo FG 07;\n\nII — de Coordenador de Esportes de Rendimento, de Competições e de",
-        "inicio": 1067,
-        "fim": 2608,
-        "linha_inicio": 27,
-        "linha_fim": 77,
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
+        "trecho_exato": "II — a Tabela “D” — Funções Gratificadas passa a vigorar com as\nalterações constantes da que acompanha este diploma legal, consistentes na criação das\nseguintes Funções Grratificadas:\n\na) Supervisor de Equipe de Combate a Endemias, Símbolo FG 02;\n\nb) Agente de Proteção da Aviação Civil (APAC), Símbolo FG 03;\n\nc) Fiscal de Pátio e Pista (FPP), Símbolo FG 03;\n\nd) uma de Ouvidor Municipal do SUS, Símbolo FG 04;\n\ne) Autoridade Sanitária, Símbolo FG 05;\n\nf) uma de Supervisor do Programa S aúde na Escola, Símbolo FG 06;\n\ng) uma de Supervisor dos Processos de Gestão em Saúde, Símbolo FG\n\n06;\n\nh) uma de Supervisor da Estratégia Saúde da Família (ESF), Símbolo FG\n06;\n\ni) uma de Supervisor da Estratégia de Saúde Bucal, Símbolo FG 06;\n\nj) uma de Supervisor do Setor de Compras e Licitações (Saúde), Símbolo\nEG 06;\n\nk) uma de Supervisor da Sala do Empreendedor, Símbolo FG 06;\n\n1) uma de Coordenador de Segurança em Tecnologia da Informação,\nSímbolo FG 06;\n\nm) uma de Coordenador de Infraestrutura em Tecnologia da Informação,\nSímbolo FG 06;\n\nn) uma de Coordenador de Gerenciamento e Projetos de Tecnologia da\nInformação, Símbolo FG 06;\n\n0) Gerente de Unidade de Saúde, Símbolo FG 07.\n\nMUNICÍPIO DE TOLEDO\nEstado do Paraná\n\n$ 1º — Ficam extintas, na Tabela referida no inciso II do caput deste\nartigo, as seguintes funções gratificadas:\n\nI- de Coordenador de Unidade Básica de Saúde, Símbolo FG 04;\n\nII — de Enfermeiro 1, com atuação no Programa ESF, Símbolo FG 07;\n\nII — de Coordenador de Esportes de Rendimento, de Competições e de",
+        "inicio": 1062,
+        "fim": 2593,
+        "linha_inicio": 29,
+        "linha_fim": 80,
         "ponteiro_json": ""
       }
     ],
@@ -14433,7 +14205,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "663742d009cf1d3c",
+    "id": "0345a7958708480e",
     "categoria": "salto_numeracao_alinea",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-07-11;2298",
@@ -14446,7 +14218,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de alíneas em Art. 2, inciso II: k) seguida de m)",
     "trecho": "-ESF (1, II e IN). II — a Tabela “D” — Funções Gratificadas passa a vigorar com as alterações constantes da que acompanha este diploma legal, consistentes na c",
-    "teorema": "salto_ali_663742d009cf1d3c",
+    "teorema": "salto_ali_0345a7958708480e",
     "payload": {
       "sequencia": [
         100,
@@ -14475,12 +14247,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
         "trecho_exato": "k) uma de Supervisor da Sala do Empreendedor, Símbolo FG 06;",
-        "inicio": 1880,
-        "fim": 1940,
-        "linha_inicio": 54,
-        "linha_fim": 54,
+        "inicio": 1876,
+        "fim": 1936,
+        "linha_inicio": 57,
+        "linha_fim": 57,
         "ponteiro_json": ""
       },
       {
@@ -14490,12 +14262,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
         "trecho_exato": "m) uma de Coordenador de Infraestrutura em Tecnologia da Informação,",
-        "inicio": 2022,
-        "fim": 2090,
-        "linha_inicio": 59,
-        "linha_fim": 59,
+        "inicio": 2018,
+        "fim": 2086,
+        "linha_inicio": 62,
+        "linha_fim": 62,
         "ponteiro_json": ""
       },
       {
@@ -14505,12 +14277,12 @@
         "source_id": 1442,
         "url": "https://sapl.toledo.pr.leg.br/norma/1442",
         "snapshot": "txt/1442.txt",
-        "sha256": "5618ed713c0cfea35b7cf2c0637481ec0db298921d21c02ad75c59b3e2a3dbfe",
+        "sha256": "ed4bf21e93dbfac1daafdd511b01f1f4f3c1d3a3a4553d1610a5a20addf28d21",
         "trecho_exato": "k) uma de Supervisor da Sala do Empreendedor, Símbolo FG 06;\n\n1) uma de Coordenador de Segurança em Tecnologia da Informação,\nSímbolo FG 06;\n\nm) uma de Coordenador de Infraestrutura em Tecnologia da Informação,",
-        "inicio": 1880,
-        "fim": 2090,
-        "linha_inicio": 54,
-        "linha_fim": 59,
+        "inicio": 1876,
+        "fim": 2086,
+        "linha_inicio": 57,
+        "linha_fim": 62,
         "ponteiro_json": ""
       }
     ],
@@ -14687,7 +14459,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "359c580f1727d89f",
+    "id": "43e1e5cc768337a9",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-03-27;2281",
@@ -14700,7 +14472,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 2: I",
     "trecho": "nicipais de Toledo. Art. 2º — Ficam procedidas as seguintes alterações em Anexos da Lei nº 1.821, de 27 de abril de 1999: I — extinção do Padrão 02 e readequa",
-    "teorema": "inc_dup_359c580f1727d89f",
+    "teorema": "inc_dup_43e1e5cc768337a9",
     "payload": {
       "sequencia": [
         100,
@@ -14720,12 +14492,12 @@
         "source_id": 1384,
         "url": "https://sapl.toledo.pr.leg.br/norma/1384",
         "snapshot": "txt/1384.txt",
-        "sha256": "ba586cea02236bb2f79ebc697d1c64a42d1bfe4b194502a59de2c4b19d2ced82",
+        "sha256": "2749baa643507cce9f31eb0590d585870f525d3b6157698bd15595e6a063b6c9",
         "trecho_exato": "I — extinção do Padrão 02 e readequação do Padrão 03 da Tabela “A-1” de",
-        "inicio": 620,
-        "fim": 691,
-        "linha_inicio": 18,
-        "linha_fim": 18,
+        "inicio": 615,
+        "fim": 686,
+        "linha_inicio": 20,
+        "linha_fim": 20,
         "ponteiro_json": ""
       },
       {
@@ -14735,12 +14507,12 @@
         "source_id": 1384,
         "url": "https://sapl.toledo.pr.leg.br/norma/1384",
         "snapshot": "txt/1384.txt",
-        "sha256": "ba586cea02236bb2f79ebc697d1c64a42d1bfe4b194502a59de2c4b19d2ced82",
+        "sha256": "2749baa643507cce9f31eb0590d585870f525d3b6157698bd15595e6a063b6c9",
         "trecho_exato": "I— os servidores enquadrados no Padrão 02 serão reenquadrados no Padrão",
-        "inicio": 1544,
-        "fim": 1615,
-        "linha_inicio": 40,
-        "linha_fim": 40,
+        "inicio": 1540,
+        "fim": 1611,
+        "linha_inicio": 43,
+        "linha_fim": 43,
         "ponteiro_json": ""
       },
       {
@@ -14750,12 +14522,12 @@
         "source_id": 1384,
         "url": "https://sapl.toledo.pr.leg.br/norma/1384",
         "snapshot": "txt/1384.txt",
-        "sha256": "ba586cea02236bb2f79ebc697d1c64a42d1bfe4b194502a59de2c4b19d2ced82",
-        "trecho_exato": "I — extinção do Padrão 02 e readequação do Padrão 03 da Tabela “A-1” de\nVencimentos do Quadro Geral, fixando-se como vencimento inicial o valor de R$\n1.186,88 (um mil cento e oitenta e seis reais e oitenta e oito centavos);\n\nIH — extinção, reclassificação, transformação e criação de funções\ngratificadas;\n\nHI — alteração de denominação dos seguintes cargos de provimento efetivo:\n\na) de Analista de Sistemas (I, II e II) para Analista em Tecnologia da\nInformação (1, II e IN);\n\nb) de Programador de Computador (I, II e III) para Assistente em\nTecnologia da Informação (1, II e TN).\n\nIV — alterações na descrição das atribuições e requisitos exigidos para as\ncarreiras de Analista em Tecnologia da Informação (1, II e II, Assistente em Tecnologia\nda Informação (1, II e II), Cuidador Social (1, II e II) e Assistente em Desenvolvimento\nSocial (I, II e TI).\n\n8 1º — Em virtude do disposto nos incisos do caput deste artigo:\n\nI— os servidores enquadrados no Padrão 02 serão reenquadrados no Padrão",
-        "inicio": 620,
-        "fim": 1615,
-        "linha_inicio": 18,
-        "linha_fim": 40,
+        "sha256": "2749baa643507cce9f31eb0590d585870f525d3b6157698bd15595e6a063b6c9",
+        "trecho_exato": "I — extinção do Padrão 02 e readequação do Padrão 03 da Tabela “A-1” de\nVencimentos do Quadro Geral, fixando-se como vencimento inicial o valor de R$\n1.186,88 (um mil cento e oitenta e seis reais e oitenta e oito centavos);\n\nIH — extinção, reclassificação, transformação e criação de funções\n\ngratificadas;\n\nHI — alteração de denominação dos seguintes cargos de provimento efetivo:\n\na) de Analista de Sistemas (I, II e II) para Analista em Tecnologia da\nInformação (1, II e IN);\n\nb) de Programador de Computador (I, II e III) para Assistente em\nTecnologia da Informação (1, II e TN).\n\nIV — alterações na descrição das atribuições e requisitos exigidos para as\ncarreiras de Analista em Tecnologia da Informação (1, II e II, Assistente em Tecnologia\nda Informação (1, II e II), Cuidador Social (1, II e II) e Assistente em Desenvolvimento\nSocial (I, II e TI).\n\n8 1º — Em virtude do disposto nos incisos do caput deste artigo:\n\nI— os servidores enquadrados no Padrão 02 serão reenquadrados no Padrão",
+        "inicio": 615,
+        "fim": 1611,
+        "linha_inicio": 20,
+        "linha_fim": 43,
         "ponteiro_json": ""
       }
     ],
@@ -26746,152 +26518,6 @@
     "extracao_motivo": ""
   },
   {
-    "id": "8be5ff1c975fa72a",
-    "categoria": "salto_numeracao_artigo",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei.complementar:2009-12-28;14",
-    "norma_origem": "LC 14/2009",
-    "url_origem": "https://sapl.toledo.pr.leg.br/norma/2199",
-    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei.complementar:2009-12-28;14",
-    "norma_alvo": "LC 14/2009",
-    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/2199",
-    "artigo": 6300,
-    "paragrafo": 0,
-    "detalhe": "Salto na numeração de artigos: Art. 61 seguido de Art. 63",
-    "trecho": "edicina do Trabalho Art. 63 — As microempresas serão estimuladas pelo Poder Público e pelos Serviços Sociais Autônomos da comunidade, a formar consórcios para",
-    "teorema": "salto_art_8be5ff1c975fa72a",
-    "payload": {
-      "sequencia": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        1000,
-        1100,
-        1200,
-        1300,
-        1400,
-        1500,
-        1600,
-        1700,
-        1800,
-        1900,
-        2000,
-        2100,
-        2200,
-        2300,
-        2400,
-        2500,
-        2600,
-        2700,
-        2800,
-        2900,
-        3000,
-        3100,
-        3200,
-        3300,
-        3400,
-        3500,
-        3600,
-        3700,
-        3800,
-        3900,
-        4000,
-        4100,
-        4200,
-        4300,
-        4400,
-        4500,
-        4600,
-        4700,
-        4800,
-        4900,
-        5000,
-        5100,
-        5200,
-        5300,
-        5400,
-        5500,
-        5600,
-        5700,
-        5800,
-        5900,
-        6000,
-        6100,
-        6300,
-        6400,
-        6500,
-        6600,
-        6700,
-        6800,
-        6900,
-        7000,
-        7100,
-        7200,
-        7300,
-        7400,
-        7500
-      ],
-      "anterior": 6100,
-      "posterior": 6300
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei.complementar:2009-12-28;14",
-        "source_id": 2199,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2199",
-        "snapshot": "txt/2199.txt",
-        "sha256": "d7cf59269ea7a1adad6d9e74d05c199fbbae955f17a45ae340b5dba9f06f8d39",
-        "trecho_exato": "Art. 61 — Fica o Poder Público municipal autorizado a instituir",
-        "inicio": 50533,
-        "fim": 50596,
-        "linha_inicio": 1094,
-        "linha_fim": 1094,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "artigo_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei.complementar:2009-12-28;14",
-        "source_id": 2199,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2199",
-        "snapshot": "txt/2199.txt",
-        "sha256": "d7cf59269ea7a1adad6d9e74d05c199fbbae955f17a45ae340b5dba9f06f8d39",
-        "trecho_exato": "Art. 63 — As microempresas serão estimuladas pelo Poder Público e",
-        "inicio": 52977,
-        "fim": 53042,
-        "linha_inicio": 1160,
-        "linha_fim": 1160,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "recorte_estrutural",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;toledo:municipal:lei.complementar:2009-12-28;14",
-        "source_id": 2199,
-        "url": "https://sapl.toledo.pr.leg.br/norma/2199",
-        "snapshot": "txt/2199.txt",
-        "sha256": "d7cf59269ea7a1adad6d9e74d05c199fbbae955f17a45ae340b5dba9f06f8d39",
-        "trecho_exato": "Art. 61 — Fica o Poder Público municipal autorizado a instituir\nprograma de inclusão digital, com o objetivo de promover o acesso de Microempresas e\nEmpresas de Pequeno Porte do Município às novas tecnologias da informação e\ncomunicação, em especial à internet, e a implantar programa para fornecimento de sinal da\nrede mundial de computadores em banda larga. via cabo, rádio ou outra forma, inclusive\npara órgãos governamentais do Município.\n\n$ 1º — Caberá ao Poder Público municipal regulamentar e\nestabelecer prioridades no que diz respeito ao fornecimento do sinal de Internet, valor e\ncondições de contraprestação pecuniária, vedações à comercialização e cessão do sinal a\nterceiros, condições de fornecimento, assim como critérios e procedimentos para liberação\ne interrupção do sinal.\n\n$ 2º — Compreendem-se no âmbito do programa referido no caput\ndeste artigo:\n\nI — a abertura e manutenção de espaços públicos dotados de\ncomputadores para acesso gratuito e livre à internet;\n\nIH — o fornecimento de serviços integrados de qualificação. e\norientação; : Lo\n\nts PÁ\n\nby MUNICIPIO DE TOLEDO\n3 AN z\nas Estado do Paraná\n\nII — a produção de conteúdo digital e não-digital para capacitação e\ninformação das empresas atendidas;\n\nIV — a divulgação e a facilitação do uso de serviços públicos\noferecidos por meio da internet;\n\nV — a promoção de ações, presenciais ou não, que contribuam para\no uso de computadores e de novas tecnologias;\n\nVI —- o fomento a projetos comunitários baseados no uso de\ntecnologia da informação; e\n\nVII — a produção de pesquisas e informações sobre inclusão digital.\n\n| Art. 62 — Fica autorizado o Poder Público municipal a firmar\nconvênios ou parcerias com entidades civis públicas ou privadas e instituições de ensino\nsuperior, para o apoio ao desenvolvimento de associações civis sem fins lucrativos, que\nreúnam individualmente as condições seguintes:\n\nI — ser constituída e gerida por estudantes:\n\nIH — ter como objetivo principal propiciar aos seus partícipes,\ncondições de aplicar conhecimentos teóricos adquiridos durante seu curso;\n\nNI — ter entre seus objetivos estatutários o de oferecer serviços a\nMicroempresas e a Empresas de Pequeno Porte;\n\nIV — ter em seu estatuto discriminação das atribuições.\nresponsabilidades e obrigações dos partícipes; e\n\nV — operar sob supervisão de professores e profissionais\nespecializados.\n\nCAPÍTULO XI\nDAS RELAÇÕES DO TRABALHO\nSeção 1\nDa Segurança e da Medicina do Trabalho\n\nArt. 63 — As microempresas serão estimuladas pelo Poder Público e",
-        "inicio": 50533,
-        "fim": 53042,
-        "linha_inicio": 1094,
-        "linha_fim": 1160,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
     "id": "a4e371076427e470",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
@@ -34037,7 +33663,91 @@
     "extracao_motivo": ""
   },
   {
-    "id": "f7f4f8ebd8eb1f91",
+    "id": "62ccb7d54ba7b227",
+    "categoria": "anterioridade_e_irretroatividade_tributaria",
+    "grau": "certo",
+    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
+    "norma_origem": "LO 24/2019",
+    "url_origem": "https://sapl.toledo.pr.leg.br/norma/1396",
+    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
+    "norma_alvo": "LO 24/2019",
+    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/1396",
+    "artigo": 0,
+    "paragrafo": 0,
+    "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2019-04-18, efeitos 2019-04-18 (CF/88 art. 150, III)",
+    "trecho": "Art. 3º — O fato gerador da Contribuição de Melhoria é a valorização de | Esta Lei entra em vigor na data da sua publicação.",
+    "teorema": "ant_trib_62ccb7d54ba7b227",
+    "payload": {
+      "especie": "contribuicao",
+      "publicacao": [
+        2019,
+        4,
+        18
+      ],
+      "efeitos": [
+        2019,
+        4,
+        18
+      ],
+      "onera_contribuinte": true,
+      "violacoes": [
+        "anterioridade_anual",
+        "noventena"
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "clausula_tributaria",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
+        "source_id": 1396,
+        "url": "https://sapl.toledo.pr.leg.br/norma/1396",
+        "snapshot": "txt/1396.txt",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
+        "trecho_exato": "Art. 3º — O fato gerador da Contribuição de Melhoria é a valorização de",
+        "inicio": 861,
+        "fim": 932,
+        "linha_inicio": 25,
+        "linha_fim": 25,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "clausula_vigencia",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
+        "source_id": 1396,
+        "url": "https://sapl.toledo.pr.leg.br/norma/1396",
+        "snapshot": "txt/1396.txt",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
+        "trecho_exato": "Esta Lei entra em vigor na data da sua publicação.",
+        "inicio": 8606,
+        "fim": 8656,
+        "linha_inicio": 191,
+        "linha_fim": 191,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "data_publicacao",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
+        "source_id": 1396,
+        "url": "https://sapl.toledo.pr.leg.br/norma/1396",
+        "snapshot": "catalog.json?source_id=1396",
+        "sha256": "a0ec162e534fea617c7b359fd80e7fbb101420963e5c31557ef044bc4ba5051c",
+        "trecho_exato": "\"data_publicacao\":\"2019-04-18\"",
+        "inicio": 32,
+        "fim": 62,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/data_publicacao"
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "01299d473fd9f7c4",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
@@ -34050,7 +33760,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 6: II",
     "trecho": "las obras públicas. Art. 6º — Para a cobrança da Contribuição de Melhoria, a Administração fará publicar, previamente ao lançamento, edital com os seguintes el",
-    "teorema": "inc_dup_f7f4f8ebd8eb1f91",
+    "teorema": "inc_dup_01299d473fd9f7c4",
     "payload": {
       "sequencia": [
         100,
@@ -34071,12 +33781,12 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — memorial descritivo do projeto;",
-        "inicio": 3626,
-        "fim": 3662,
-        "linha_inicio": 77,
-        "linha_fim": 77,
+        "inicio": 3607,
+        "fim": 3643,
+        "linha_inicio": 79,
+        "linha_fim": 79,
         "ponteiro_json": ""
       },
       {
@@ -34086,12 +33796,12 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade com o",
-        "inicio": 3664,
-        "fim": 3737,
-        "linha_inicio": 79,
-        "linha_fim": 79,
+        "inicio": 3645,
+        "fim": 3718,
+        "linha_inicio": 81,
+        "linha_fim": 81,
         "ponteiro_json": ""
       },
       {
@@ -34101,12 +33811,12 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — memorial descritivo do projeto;\n\nII — orçamento total ou parcial do custo das obras, em conformidade com o",
-        "inicio": 3626,
-        "fim": 3737,
-        "linha_inicio": 77,
-        "linha_fim": 79,
+        "inicio": 3607,
+        "fim": 3718,
+        "linha_inicio": 79,
+        "linha_fim": 81,
         "ponteiro_json": ""
       }
     ],
@@ -34114,7 +33824,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "13440885be7c515d",
+    "id": "5c5fc67d15f7f232",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
@@ -34127,7 +33837,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 6: II seguido de IV",
     "trecho": "las obras públicas. Art. 6º — Para a cobrança da Contribuição de Melhoria, a Administração fará publicar, previamente ao lançamento, edital com os seguintes el",
-    "teorema": "salto_inc_13440885be7c515d",
+    "teorema": "salto_inc_5c5fc67d15f7f232",
     "payload": {
       "sequencia": [
         100,
@@ -34147,12 +33857,12 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade com o",
-        "inicio": 3664,
-        "fim": 3737,
-        "linha_inicio": 79,
-        "linha_fim": 79,
+        "inicio": 3645,
+        "fim": 3718,
+        "linha_inicio": 81,
+        "linha_fim": 81,
         "ponteiro_json": ""
       },
       {
@@ -34162,12 +33872,12 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "IV — determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3762,
-        "fim": 3831,
-        "linha_inicio": 82,
-        "linha_fim": 82,
+        "inicio": 3743,
+        "fim": 3812,
+        "linha_inicio": 84,
+        "linha_fim": 84,
         "ponteiro_json": ""
       },
       {
@@ -34177,12 +33887,12 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
-        "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade com o\nAnexo Unico desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3664,
-        "fim": 3831,
-        "linha_inicio": 79,
-        "linha_fim": 82,
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
+        "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade com o\nAnexo Único desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela",
+        "inicio": 3645,
+        "fim": 3812,
+        "linha_inicio": 81,
+        "linha_fim": 84,
         "ponteiro_json": ""
       }
     ],
@@ -34190,7 +33900,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "a100b9ce23a0aa39",
+    "id": "acf826c48df8d891",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
@@ -34203,7 +33913,7 @@
     "paragrafo": 1,
     "detalhe": "Inciso duplicado em Art. 9, parágrafo único: II",
     "trecho": "o para impugnação. Parágrafo único — Dentro do prazo que lhe for concedido na notificação de lançamento, não inferior a trinta dias, o contribuinte poderá apre",
-    "teorema": "inc_dup_a100b9ce23a0aa39",
+    "teorema": "inc_dup_acf826c48df8d891",
     "payload": {
       "sequencia": [
         100,
@@ -34224,10 +33934,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — ao cálculo dos índices atribuídos;",
-        "inicio": 6157,
-        "fim": 6196,
+        "inicio": 6125,
+        "fim": 6164,
         "linha_inicio": 133,
         "linha_fim": 133,
         "ponteiro_json": ""
@@ -34239,10 +33949,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — ao valor da contribuição;",
-        "inicio": 6198,
-        "fim": 6228,
+        "inicio": 6166,
+        "fim": 6196,
         "linha_inicio": 135,
         "linha_fim": 135,
         "ponteiro_json": ""
@@ -34254,10 +33964,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — ao cálculo dos índices atribuídos;\n\nII — ao valor da contribuição;",
-        "inicio": 6157,
-        "fim": 6228,
+        "inicio": 6125,
+        "fim": 6196,
         "linha_inicio": 133,
         "linha_fim": 135,
         "ponteiro_json": ""
@@ -34267,7 +33977,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "10c10275a31365a4",
+    "id": "75ae310a12131599",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
@@ -34280,7 +33990,7 @@
     "paragrafo": 1,
     "detalhe": "Salto na numeração de incisos em Art. 9, parágrafo único: II seguido de IV",
     "trecho": "o para impugnação. Parágrafo único — Dentro do prazo que lhe for concedido na notificação de lançamento, não inferior a trinta dias, o contribuinte poderá apre",
-    "teorema": "salto_inc_10c10275a31365a4",
+    "teorema": "salto_inc_75ae310a12131599",
     "payload": {
       "sequencia": [
         100,
@@ -34300,10 +34010,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — ao valor da contribuição;",
-        "inicio": 6198,
-        "fim": 6228,
+        "inicio": 6166,
+        "fim": 6196,
         "linha_inicio": 135,
         "linha_fim": 135,
         "ponteiro_json": ""
@@ -34315,10 +34025,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "IV — ao número de prestações.",
-        "inicio": 6230,
-        "fim": 6259,
+        "inicio": 6198,
+        "fim": 6227,
         "linha_inicio": 137,
         "linha_fim": 137,
         "ponteiro_json": ""
@@ -34330,10 +34040,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — ao valor da contribuição;\n\nIV — ao número de prestações.",
-        "inicio": 6198,
-        "fim": 6259,
+        "inicio": 6166,
+        "fim": 6227,
         "linha_inicio": 135,
         "linha_fim": 137,
         "ponteiro_json": ""
@@ -34343,7 +34053,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "173fb628d406ad29",
+    "id": "2f0cdac2de740bd9",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24",
@@ -34356,7 +34066,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 10: II seguido de IV",
     "trecho": "mero de prestações. Art. 10 — O lançamento e suas alterações serão comunicados ao contribuinte através de qualquer uma das seguintes formas: I— por notificaçã",
-    "teorema": "salto_inc_173fb628d406ad29",
+    "teorema": "salto_inc_2f0cdac2de740bd9",
     "payload": {
       "sequencia": [
         100,
@@ -34376,10 +34086,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — por publicação em órgão da imprensa local;",
-        "inicio": 6463,
-        "fim": 6510,
+        "inicio": 6431,
+        "fim": 6478,
         "linha_inicio": 146,
         "linha_fim": 146,
         "ponteiro_json": ""
@@ -34391,10 +34101,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "IV — por remessa do aviso por via postal;",
-        "inicio": 6512,
-        "fim": 6553,
+        "inicio": 6480,
+        "fim": 6521,
         "linha_inicio": 148,
         "linha_fim": 148,
         "ponteiro_json": ""
@@ -34406,10 +34116,10 @@
         "source_id": 1396,
         "url": "https://sapl.toledo.pr.leg.br/norma/1396",
         "snapshot": "txt/1396.txt",
-        "sha256": "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198",
+        "sha256": "134af81582c4e1186b5dbc43de222d405726747c11742833a233b0297766c8bf",
         "trecho_exato": "II — por publicação em órgão da imprensa local;\n\nIV — por remessa do aviso por via postal;",
-        "inicio": 6463,
-        "fim": 6553,
+        "inicio": 6431,
+        "fim": 6521,
         "linha_inicio": 146,
         "linha_fim": 148,
         "ponteiro_json": ""
@@ -34881,7 +34591,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "1ee51222c3451a9f",
+    "id": "4d2d6f25a42fe412",
     "categoria": "anterioridade_e_irretroatividade_tributaria",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-10-16;96",
@@ -34894,7 +34604,7 @@
     "paragrafo": 0,
     "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2018-10-18, efeitos 2018-10-18 (CF/88 art. 150, III)",
     "trecho": "Art. 3º — O fato gerador da Contribuição de Melhoria é a valorização de | Esta Lei entra em vigor na data da sua publicação.",
-    "teorema": "ant_trib_1ee51222c3451a9f",
+    "teorema": "ant_trib_4d2d6f25a42fe412",
     "payload": {
       "especie": "contribuicao",
       "publicacao": [
@@ -34922,12 +34632,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "Art. 3º — O fato gerador da Contribuição de Melhoria é a valorização de",
-        "inicio": 863,
-        "fim": 934,
-        "linha_inicio": 22,
-        "linha_fim": 22,
+        "inicio": 854,
+        "fim": 925,
+        "linha_inicio": 24,
+        "linha_fim": 24,
         "ponteiro_json": ""
       },
       {
@@ -34937,12 +34647,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "Esta Lei entra em vigor na data da sua publicação.",
-        "inicio": 8785,
-        "fim": 8835,
-        "linha_inicio": 189,
-        "linha_fim": 189,
+        "inicio": 8746,
+        "fim": 8796,
+        "linha_inicio": 191,
+        "linha_fim": 191,
         "ponteiro_json": ""
       },
       {
@@ -34965,7 +34675,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "ae27563531630523",
+    "id": "9f40071920862619",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-10-16;96",
@@ -34978,7 +34688,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 6: II seguido de IV",
     "trecho": "las obras públicas. Art. 6º — Para a cobrança da Contribuição de Melhoria, a Administração fará publicar, previamente ao lançamento, edital com os seguintes el",
-    "teorema": "salto_inc_ae27563531630523",
+    "teorema": "salto_inc_9f40071920862619",
     "payload": {
       "sequencia": [
         100,
@@ -34997,12 +34707,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "II — memorial descritivo do projeto;",
-        "inicio": 3347,
-        "fim": 3383,
-        "linha_inicio": 73,
-        "linha_fim": 73,
+        "inicio": 3329,
+        "fim": 3365,
+        "linha_inicio": 75,
+        "linha_fim": 75,
         "ponteiro_json": ""
       },
       {
@@ -35012,12 +34722,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "IV — determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3483,
-        "fim": 3552,
-        "linha_inicio": 78,
-        "linha_fim": 78,
+        "inicio": 3465,
+        "fim": 3534,
+        "linha_inicio": 80,
+        "linha_fim": 80,
         "ponteiro_json": ""
       },
       {
@@ -35027,12 +34737,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "II — memorial descritivo do projeto;\n\nHI — orçamento total ou parcial do custo das obras, em conformidade\ncom o Anexo Unico desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3347,
-        "fim": 3552,
-        "linha_inicio": 73,
-        "linha_fim": 78,
+        "inicio": 3329,
+        "fim": 3534,
+        "linha_inicio": 75,
+        "linha_fim": 80,
         "ponteiro_json": ""
       }
     ],
@@ -35040,7 +34750,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "ba503d1f23de03af",
+    "id": "5d9873fd29a43ee3",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-10-16;96",
@@ -35053,7 +34763,7 @@
     "paragrafo": 1,
     "detalhe": "Salto na numeração de incisos em Art. 9, parágrafo único: I seguido de IV",
     "trecho": "o para impugnação. Parágrafo único — Dentro do prazo que lhe for concedido na notificação de lançamento, não inferior a trinta dias, o contribuinte poderá apre",
-    "teorema": "salto_inc_ba503d1f23de03af",
+    "teorema": "salto_inc_5d9873fd29a43ee3",
     "payload": {
       "sequencia": [
         100,
@@ -35071,12 +34781,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "I— ao erro na localização ou quaisquer outras características do imóvel;",
-        "inicio": 6222,
-        "fim": 6294,
-        "linha_inicio": 129,
-        "linha_fim": 129,
+        "inicio": 6192,
+        "fim": 6264,
+        "linha_inicio": 131,
+        "linha_fim": 131,
         "ponteiro_json": ""
       },
       {
@@ -35086,12 +34796,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "IV — ao número de prestações.",
-        "inicio": 6369,
-        "fim": 6398,
-        "linha_inicio": 135,
-        "linha_fim": 135,
+        "inicio": 6339,
+        "fim": 6368,
+        "linha_inicio": 137,
+        "linha_fim": 137,
         "ponteiro_json": ""
       },
       {
@@ -35101,12 +34811,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "I— ao erro na localização ou quaisquer outras características do imóvel;\n\nIH — ao cálculo dos índices atribuídos;\n\nHI — ao valor da contribuição;\n\nIV — ao número de prestações.",
-        "inicio": 6222,
-        "fim": 6398,
-        "linha_inicio": 129,
-        "linha_fim": 135,
+        "inicio": 6192,
+        "fim": 6368,
+        "linha_inicio": 131,
+        "linha_fim": 137,
         "ponteiro_json": ""
       }
     ],
@@ -35114,7 +34824,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "669436a72f39010d",
+    "id": "851d4b7e9425be2d",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-10-16;96",
@@ -35127,7 +34837,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 10: I seguido de IV",
     "trecho": "mero de prestações. Art. 10 — O lançamento e suas alterações serão comunicados ao contribuinte através de qualquer uma das seguintes formas: I— por notificaçã",
-    "teorema": "salto_inc_669436a72f39010d",
+    "teorema": "salto_inc_851d4b7e9425be2d",
     "payload": {
       "sequencia": [
         100,
@@ -35146,12 +34856,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "I— por notificação direta;",
-        "inicio": 6522,
-        "fim": 6548,
-        "linha_inicio": 140,
-        "linha_fim": 140,
+        "inicio": 6492,
+        "fim": 6518,
+        "linha_inicio": 142,
+        "linha_fim": 142,
         "ponteiro_json": ""
       },
       {
@@ -35161,12 +34871,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "IV — por remessa do aviso por via postal;",
-        "inicio": 6651,
-        "fim": 6692,
-        "linha_inicio": 146,
-        "linha_fim": 146,
+        "inicio": 6621,
+        "fim": 6662,
+        "linha_inicio": 148,
+        "linha_fim": 148,
         "ponteiro_json": ""
       },
       {
@@ -35176,12 +34886,12 @@
         "source_id": 1349,
         "url": "https://sapl.toledo.pr.leg.br/norma/1349",
         "snapshot": "txt/1349.txt",
-        "sha256": "d3ee1e601d5819c319e32d448b39ee18448410a95cd7323c5cf7218662f331ff",
+        "sha256": "a63f3d1e954464412b8c4d8b58a9cf0c673e70fd01d31890b2b4caad059b095e",
         "trecho_exato": "I— por notificação direta;\n\nIH — por publicação no órgão oficial do Município;\n\nHI — por publicação em órgão da imprensa local;\n\nIV — por remessa do aviso por via postal;",
-        "inicio": 6522,
-        "fim": 6692,
-        "linha_inicio": 140,
-        "linha_fim": 146,
+        "inicio": 6492,
+        "fim": 6662,
+        "linha_inicio": 142,
+        "linha_fim": 148,
         "ponteiro_json": ""
       }
     ],
@@ -36521,7 +36231,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "4017c6f5b86338a1",
+    "id": "3b94c4e72bc320e9",
     "categoria": "anterioridade_e_irretroatividade_tributaria",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28",
@@ -36534,7 +36244,7 @@
     "paragrafo": 0,
     "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2018-05-11, efeitos 2018-05-11 (CF/88 art. 150, III)",
     "trecho": "Art. 3º — O fato gerador da Contribuição de Melhoria é a valorização de | Esta Lei entra em vigor na data da sua publicação.",
-    "teorema": "ant_trib_4017c6f5b86338a1",
+    "teorema": "ant_trib_3b94c4e72bc320e9",
     "payload": {
       "especie": "contribuicao",
       "publicacao": [
@@ -36562,12 +36272,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "Art. 3º — O fato gerador da Contribuição de Melhoria é a valorização de",
-        "inicio": 866,
-        "fim": 937,
-        "linha_inicio": 22,
-        "linha_fim": 22,
+        "inicio": 862,
+        "fim": 933,
+        "linha_inicio": 24,
+        "linha_fim": 24,
         "ponteiro_json": ""
       },
       {
@@ -36577,12 +36287,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "Esta Lei entra em vigor na data da sua publicação.",
-        "inicio": 8826,
-        "fim": 8876,
-        "linha_inicio": 191,
-        "linha_fim": 191,
+        "inicio": 8800,
+        "fim": 8850,
+        "linha_inicio": 193,
+        "linha_fim": 193,
         "ponteiro_json": ""
       },
       {
@@ -36605,7 +36315,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "8ec1982c1e545c86",
+    "id": "504bc53a83e1dc73",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28",
@@ -36618,7 +36328,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 6: II",
     "trecho": "las obras públicas. Art. 6º — Para a cobrança da Contribuição de Melhoria, a Administração fará publicar, previamente ao lançamento, edital com os seguintes el",
-    "teorema": "inc_dup_8ec1982c1e545c86",
+    "teorema": "inc_dup_504bc53a83e1dc73",
     "payload": {
       "sequencia": [
         100,
@@ -36639,12 +36349,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "II — memorial descritivo do projeto;",
-        "inicio": 3371,
-        "fim": 3407,
-        "linha_inicio": 73,
-        "linha_fim": 73,
+        "inicio": 3359,
+        "fim": 3395,
+        "linha_inicio": 75,
+        "linha_fim": 75,
         "ponteiro_json": ""
       },
       {
@@ -36654,12 +36364,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade",
-        "inicio": 3409,
-        "fim": 3476,
-        "linha_inicio": 75,
-        "linha_fim": 75,
+        "inicio": 3397,
+        "fim": 3464,
+        "linha_inicio": 77,
+        "linha_fim": 77,
         "ponteiro_json": ""
       },
       {
@@ -36669,12 +36379,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "II — memorial descritivo do projeto;\n\nII — orçamento total ou parcial do custo das obras, em conformidade",
-        "inicio": 3371,
-        "fim": 3476,
-        "linha_inicio": 73,
-        "linha_fim": 75,
+        "inicio": 3359,
+        "fim": 3464,
+        "linha_inicio": 75,
+        "linha_fim": 77,
         "ponteiro_json": ""
       }
     ],
@@ -36682,7 +36392,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "e38c38c8159f2f7b",
+    "id": "2d6e94a696c98068",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28",
@@ -36695,7 +36405,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 6: II seguido de IV",
     "trecho": "las obras públicas. Art. 6º — Para a cobrança da Contribuição de Melhoria, a Administração fará publicar, previamente ao lançamento, edital com os seguintes el",
-    "teorema": "salto_inc_e38c38c8159f2f7b",
+    "teorema": "salto_inc_2d6e94a696c98068",
     "payload": {
       "sequencia": [
         100,
@@ -36715,12 +36425,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade",
-        "inicio": 3409,
-        "fim": 3476,
-        "linha_inicio": 75,
-        "linha_fim": 75,
+        "inicio": 3397,
+        "fim": 3464,
+        "linha_inicio": 77,
+        "linha_fim": 77,
         "ponteiro_json": ""
       },
       {
@@ -36730,12 +36440,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "IV — determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3507,
-        "fim": 3576,
-        "linha_inicio": 78,
-        "linha_fim": 78,
+        "inicio": 3495,
+        "fim": 3564,
+        "linha_inicio": 80,
+        "linha_fim": 80,
         "ponteiro_json": ""
       },
       {
@@ -36745,12 +36455,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "II — orçamento total ou parcial do custo das obras, em conformidade\ncom o Anexo Único desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3409,
-        "fim": 3576,
-        "linha_inicio": 75,
-        "linha_fim": 78,
+        "inicio": 3397,
+        "fim": 3564,
+        "linha_inicio": 77,
+        "linha_fim": 80,
         "ponteiro_json": ""
       }
     ],
@@ -36758,7 +36468,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "f57b909c1894e6f0",
+    "id": "c39f9d29465e357a",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28",
@@ -36771,7 +36481,7 @@
     "paragrafo": 1,
     "detalhe": "Salto na numeração de incisos em Art. 9, parágrafo único: I seguido de IV",
     "trecho": "o para impugnação. Parágrafo único — Dentro do prazo que lhe for concedido na notificação de lançamento, não inferior a trinta dias, o contribuinte poderá apre",
-    "teorema": "salto_inc_f57b909c1894e6f0",
+    "teorema": "salto_inc_c39f9d29465e357a",
     "payload": {
       "sequencia": [
         100,
@@ -36789,12 +36499,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "I— ao erro na localização ou quaisquer outras características do imóvel;",
-        "inicio": 6265,
-        "fim": 6337,
-        "linha_inicio": 131,
-        "linha_fim": 131,
+        "inicio": 6246,
+        "fim": 6318,
+        "linha_inicio": 133,
+        "linha_fim": 133,
         "ponteiro_json": ""
       },
       {
@@ -36804,12 +36514,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "IV — ao número de prestações.",
-        "inicio": 6412,
-        "fim": 6441,
-        "linha_inicio": 137,
-        "linha_fim": 137,
+        "inicio": 6393,
+        "fim": 6422,
+        "linha_inicio": 139,
+        "linha_fim": 139,
         "ponteiro_json": ""
       },
       {
@@ -36819,12 +36529,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "I— ao erro na localização ou quaisquer outras características do imóvel;\n\nIH — ao cálculo dos índices atribuídos;\n\nHI — ao valor da contribuição;\n\nIV — ao número de prestações.",
-        "inicio": 6265,
-        "fim": 6441,
-        "linha_inicio": 131,
-        "linha_fim": 137,
+        "inicio": 6246,
+        "fim": 6422,
+        "linha_inicio": 133,
+        "linha_fim": 139,
         "ponteiro_json": ""
       }
     ],
@@ -36832,7 +36542,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "2ab61e4cd92f9c34",
+    "id": "62be5a656d8b5596",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28",
@@ -36845,7 +36555,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 10: I seguido de IV",
     "trecho": "mero de prestações. Art. 10 — O lançamento e suas alterações serão comunicados ao contribuinte através de qualquer uma das seguintes formas: I— por notificaçã",
-    "teorema": "salto_inc_2ab61e4cd92f9c34",
+    "teorema": "salto_inc_62be5a656d8b5596",
     "payload": {
       "sequencia": [
         100,
@@ -36864,12 +36574,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "I— por notificação direta;",
-        "inicio": 6565,
-        "fim": 6591,
-        "linha_inicio": 142,
-        "linha_fim": 142,
+        "inicio": 6546,
+        "fim": 6572,
+        "linha_inicio": 144,
+        "linha_fim": 144,
         "ponteiro_json": ""
       },
       {
@@ -36879,12 +36589,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "IV — por remessa do aviso por via postal;",
-        "inicio": 6694,
-        "fim": 6735,
-        "linha_inicio": 148,
-        "linha_fim": 148,
+        "inicio": 6675,
+        "fim": 6716,
+        "linha_inicio": 150,
+        "linha_fim": 150,
         "ponteiro_json": ""
       },
       {
@@ -36894,12 +36604,12 @@
         "source_id": 1258,
         "url": "https://sapl.toledo.pr.leg.br/norma/1258",
         "snapshot": "txt/1258.txt",
-        "sha256": "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80",
+        "sha256": "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec",
         "trecho_exato": "I— por notificação direta;\n\nIH — por publicação no órgão oficial do Município;\n\nHI — por publicação em órgão da imprensa local;\n\nIV — por remessa do aviso por via postal;",
-        "inicio": 6565,
-        "fim": 6735,
-        "linha_inicio": 142,
-        "linha_fim": 148,
+        "inicio": 6546,
+        "fim": 6716,
+        "linha_inicio": 144,
+        "linha_fim": 150,
         "ponteiro_json": ""
       }
     ],
@@ -37580,7 +37290,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "1a0f92be437b4f6d",
+    "id": "a66fbc8bda377ec7",
     "categoria": "numeracao_duplicada",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2018-01-12;3",
@@ -37593,14 +37303,14 @@
     "paragrafo": 0,
     "detalhe": "Artigo duplicado: Art. 4",
     "trecho": "Art. 4º — À escola ou CMEI em que não se apresentar candidato às eleições terá | Art. 4º - Ficam revogados a alínea “b” do inciso I e o inciso II e suas",
-    "teorema": "dup_1a0f92be437b4f6d",
+    "teorema": "dup_a66fbc8bda377ec7",
     "payload": {
       "artigos_ordem": [
         100,
         200,
         400,
-        400,
-        500
+        500,
+        400
       ],
       "duplicados": [
         400
@@ -37615,12 +37325,12 @@
         "source_id": 1161,
         "url": "https://sapl.toledo.pr.leg.br/norma/1161",
         "snapshot": "txt/1161.txt",
-        "sha256": "6b9930bb5a34b56792505df7c6050ee439225ad274e2e3f8005411ca7c150f94",
+        "sha256": "fe3c2f5316708aef912b290657a90811f347e19bd76607ee50ee9d3ed56a1b2a",
         "trecho_exato": "Art. 4º — À escola ou CMEI em que não se apresentar candidato às eleições terá",
-        "inicio": 1726,
-        "fim": 1804,
-        "linha_inicio": 48,
-        "linha_fim": 48,
+        "inicio": 1709,
+        "fim": 1787,
+        "linha_inicio": 47,
+        "linha_fim": 47,
         "ponteiro_json": ""
       },
       {
@@ -37630,12 +37340,12 @@
         "source_id": 1161,
         "url": "https://sapl.toledo.pr.leg.br/norma/1161",
         "snapshot": "txt/1161.txt",
-        "sha256": "6b9930bb5a34b56792505df7c6050ee439225ad274e2e3f8005411ca7c150f94",
+        "sha256": "fe3c2f5316708aef912b290657a90811f347e19bd76607ee50ee9d3ed56a1b2a",
         "trecho_exato": "Art. 4º - Ficam revogados a alínea “b” do inciso I e o inciso II e suas",
-        "inicio": 2881,
-        "fim": 2952,
-        "linha_inicio": 79,
-        "linha_fim": 79,
+        "inicio": 2843,
+        "fim": 2914,
+        "linha_inicio": 76,
+        "linha_fim": 76,
         "ponteiro_json": ""
       }
     ],
@@ -37831,7 +37541,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "e263b02c881e73b2",
+    "id": "034c65d4e22cb687",
     "categoria": "anterioridade_e_irretroatividade_tributaria",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127",
@@ -37844,7 +37554,7 @@
     "paragrafo": 0,
     "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2017-12-13, efeitos 2017-12-13 (CF/88 art. 150, III)",
     "trecho": "Art. 3º - O fato gerador da Contribuição de Melhoria é a valorização de | Esta Lei entra em vigor na data da sua publicação.",
-    "teorema": "ant_trib_e263b02c881e73b2",
+    "teorema": "ant_trib_034c65d4e22cb687",
     "payload": {
       "especie": "contribuicao",
       "publicacao": [
@@ -37872,12 +37582,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "Art. 3º - O fato gerador da Contribuição de Melhoria é a valorização de",
-        "inicio": 892,
-        "fim": 963,
-        "linha_inicio": 23,
-        "linha_fim": 23,
+        "inicio": 869,
+        "fim": 940,
+        "linha_inicio": 24,
+        "linha_fim": 24,
         "ponteiro_json": ""
       },
       {
@@ -37887,10 +37597,10 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "Esta Lei entra em vigor na data da sua publicação.",
-        "inicio": 8896,
-        "fim": 8946,
+        "inicio": 8833,
+        "fim": 8883,
         "linha_inicio": 193,
         "linha_fim": 193,
         "ponteiro_json": ""
@@ -37915,7 +37625,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "dfd8338bdceaa2f5",
+    "id": "7ea6686624549143",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127",
@@ -37928,7 +37638,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 6: II seguido de IV",
     "trecho": "las obras públicas. Art. 6º - Para a cobrança da Contribuição de Melhoria, a Administração fará publicar, previamente ao lançamento, edital com os seguintes el",
-    "teorema": "salto_inc_dfd8338bdceaa2f5",
+    "teorema": "salto_inc_7ea6686624549143",
     "payload": {
       "sequencia": [
         100,
@@ -37947,12 +37657,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "II - orçamento total ou parcial do custo das obras, em conformidade",
-        "inicio": 3480,
-        "fim": 3547,
-        "linha_inicio": 77,
-        "linha_fim": 77,
+        "inicio": 3449,
+        "fim": 3516,
+        "linha_inicio": 78,
+        "linha_fim": 78,
         "ponteiro_json": ""
       },
       {
@@ -37962,12 +37672,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "IV - determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3578,
-        "fim": 3647,
-        "linha_inicio": 80,
-        "linha_fim": 80,
+        "inicio": 3547,
+        "fim": 3616,
+        "linha_inicio": 81,
+        "linha_fim": 81,
         "ponteiro_json": ""
       },
       {
@@ -37977,12 +37687,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "II - orçamento total ou parcial do custo das obras, em conformidade\ncom o Anexo Único desta Lei;\n\nIV - determinação da parcela do custo das obras a ser ressarcida pela",
-        "inicio": 3480,
-        "fim": 3647,
-        "linha_inicio": 77,
-        "linha_fim": 80,
+        "inicio": 3449,
+        "fim": 3616,
+        "linha_inicio": 78,
+        "linha_fim": 81,
         "ponteiro_json": ""
       }
     ],
@@ -37990,7 +37700,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "d945ce4c27e3155a",
+    "id": "5d48686b3f084aff",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127",
@@ -38003,7 +37713,7 @@
     "paragrafo": 1,
     "detalhe": "Salto na numeração de incisos em Art. 9, parágrafo único: II seguido de IV",
     "trecho": "o para impugnação. Parágrafo único - Dentro do prazo que lhe for concedido na notificação de lançamento, não inferior a trinta dias, o contribuinte poderá apre",
-    "teorema": "salto_inc_d945ce4c27e3155a",
+    "teorema": "salto_inc_5d48686b3f084aff",
     "payload": {
       "sequencia": [
         100,
@@ -38022,12 +37732,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "II - ao cálculo dos índices atribuídos;",
-        "inicio": 6392,
-        "fim": 6431,
-        "linha_inicio": 134,
-        "linha_fim": 134,
+        "inicio": 6354,
+        "fim": 6393,
+        "linha_inicio": 135,
+        "linha_fim": 135,
         "ponteiro_json": ""
       },
       {
@@ -38037,12 +37747,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "IV - ao número de prestações.",
-        "inicio": 6465,
-        "fim": 6494,
-        "linha_inicio": 138,
-        "linha_fim": 138,
+        "inicio": 6427,
+        "fim": 6456,
+        "linha_inicio": 139,
+        "linha_fim": 139,
         "ponteiro_json": ""
       },
       {
@@ -38052,12 +37762,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "II - ao cálculo dos índices atribuídos;\n\nHI - ao valor da contribuição;\n\nIV - ao número de prestações.",
-        "inicio": 6392,
-        "fim": 6494,
-        "linha_inicio": 134,
-        "linha_fim": 138,
+        "inicio": 6354,
+        "fim": 6456,
+        "linha_inicio": 135,
+        "linha_fim": 139,
         "ponteiro_json": ""
       }
     ],
@@ -38065,7 +37775,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "dfac77dea4c74d05",
+    "id": "04aa487463036f73",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127",
@@ -38078,7 +37788,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 10: I seguido de IV",
     "trecho": "mero de prestações. Art. 10 - O lançamento e suas alterações serão comunicados ao contribuinte através de qualquer uma das seguintes formas: I- por notificaçã",
-    "teorema": "salto_inc_dfac77dea4c74d05",
+    "teorema": "salto_inc_04aa487463036f73",
     "payload": {
       "sequencia": [
         100,
@@ -38097,12 +37807,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "I- por notificação direta;",
-        "inicio": 6618,
-        "fim": 6644,
-        "linha_inicio": 143,
-        "linha_fim": 143,
+        "inicio": 6580,
+        "fim": 6606,
+        "linha_inicio": 144,
+        "linha_fim": 144,
         "ponteiro_json": ""
       },
       {
@@ -38112,12 +37822,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "IV - por remessa do aviso por via postal;",
-        "inicio": 6746,
-        "fim": 6787,
-        "linha_inicio": 149,
-        "linha_fim": 149,
+        "inicio": 6708,
+        "fim": 6749,
+        "linha_inicio": 150,
+        "linha_fim": 150,
         "ponteiro_json": ""
       },
       {
@@ -38127,12 +37837,12 @@
         "source_id": 1120,
         "url": "https://sapl.toledo.pr.leg.br/norma/1120",
         "snapshot": "txt/1120.txt",
-        "sha256": "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca",
+        "sha256": "fa53d74484c2e9d94b38c3d80ec07effb4b1d2d836d74fc68cebeab4537a9765",
         "trecho_exato": "I- por notificação direta;\n\nH - por publicação no órgão oficial do Município;\n\nHI - por publicação em órgão da imprensa local;\n\nIV - por remessa do aviso por via postal;",
-        "inicio": 6618,
-        "fim": 6787,
-        "linha_inicio": 143,
-        "linha_fim": 149,
+        "inicio": 6580,
+        "fim": 6749,
+        "linha_inicio": 144,
+        "linha_fim": 150,
         "ponteiro_json": ""
       }
     ],
@@ -42236,7 +41946,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "bc40f2dcce4523de",
+    "id": "d586e5459c9e0a2f",
     "categoria": "salto_numeracao_inciso",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2015-11-06;139",
@@ -42249,7 +41959,7 @@
     "paragrafo": 0,
     "detalhe": "Salto na numeração de incisos em Art. 2: II seguido de IV",
     "trecho": "erior do Município. Art. 2º - Fica o Executivo municipal autorizado a efetuar os seguintes investimentos: I - instalação de forro de PVC, compreendendo materi",
-    "teorema": "salto_inc_bc40f2dcce4523de",
+    "teorema": "salto_inc_d586e5459c9e0a2f",
     "payload": {
       "sequencia": [
         100,
@@ -42269,12 +41979,12 @@
         "source_id": 800,
         "url": "https://sapl.toledo.pr.leg.br/norma/800",
         "snapshot": "txt/800.txt",
-        "sha256": "b60d3c2986c6a75a47f560dcdd14f3118c79a7e2f1303187426568ab3c86b2dd",
+        "sha256": "051396b984b3932a5e1596a541954ee1fb58b5063870d218de9b7ae7faa0e6c8",
         "trecho_exato": "II - implantação de estrutura de pré-moldado, com área de 691,60m?",
-        "inicio": 961,
-        "fim": 1027,
-        "linha_inicio": 25,
-        "linha_fim": 25,
+        "inicio": 946,
+        "fim": 1012,
+        "linha_inicio": 26,
+        "linha_fim": 26,
         "ponteiro_json": ""
       },
       {
@@ -42284,12 +41994,12 @@
         "source_id": 800,
         "url": "https://sapl.toledo.pr.leg.br/norma/800",
         "snapshot": "txt/800.txt",
-        "sha256": "b60d3c2986c6a75a47f560dcdd14f3118c79a7e2f1303187426568ab3c86b2dd",
+        "sha256": "051396b984b3932a5e1596a541954ee1fb58b5063870d218de9b7ae7faa0e6c8",
         "trecho_exato": "IV - implantação de estrutura de pré-moldado, com área de 200,00m?",
-        "inicio": 1845,
-        "fim": 1911,
-        "linha_inicio": 40,
-        "linha_fim": 40,
+        "inicio": 1830,
+        "fim": 1896,
+        "linha_inicio": 41,
+        "linha_fim": 41,
         "ponteiro_json": ""
       },
       {
@@ -42299,12 +42009,12 @@
         "source_id": 800,
         "url": "https://sapl.toledo.pr.leg.br/norma/800",
         "snapshot": "txt/800.txt",
-        "sha256": "b60d3c2986c6a75a47f560dcdd14f3118c79a7e2f1303187426568ab3c86b2dd",
+        "sha256": "051396b984b3932a5e1596a541954ee1fb58b5063870d218de9b7ae7faa0e6c8",
         "trecho_exato": "II - implantação de estrutura de pré-moldado, com área de 691,60m?\n(30,40m x 22,75m), com cobertura em telha trapezoidal de aço revestido com\naluzinc de 0,5mm, no imóvel identificado como Fração “B”, de Parte do lote rural\nnº 162, integrante do 5º Perímetro da Fazenda Britânia, Transcrição nº 28.153 do 1º\nServiço de Registro de Imóveis desta Comarca, onde funciona a sede da\nAssociação de Moradores e Amigos de Cerro da Lola, no valor total de até R$\n142.792,48 (cento e quarenta e dois mil setecentos e noventa e dois reais e quarenta\ne oito centavos);\n\nHI - execução de piso na sede da Associação de Moradores e Amigos\nde Linha Gramado, no valor de até R$ 32.189,47 (trinta e dois mil cento e oitenta e\nnove reais e quarenta e sete centavos), em Parte do lote rural nº 92.A do 1º\nPerímetro do Imóvel Lopeí, Matrícula nº 46.529 do 1º Serviço de Registro de\nImóveis desta Comarca;\n\nIV - implantação de estrutura de pré-moldado, com área de 200,00m?",
-        "inicio": 961,
-        "fim": 1911,
-        "linha_inicio": 25,
-        "linha_fim": 40,
+        "inicio": 946,
+        "fim": 1896,
+        "linha_inicio": 26,
+        "linha_fim": 41,
         "ponteiro_json": ""
       }
     ],
@@ -44035,6 +43745,69 @@
     "extracao_motivo": ""
   },
   {
+    "id": "4cab48e18b3a915e",
+    "categoria": "inciso_duplicado",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;145",
+    "norma_origem": "LO 145/2014",
+    "url_origem": "https://sapl.toledo.pr.leg.br/norma/341",
+    "urn_alvo": "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;145",
+    "norma_alvo": "LO 145/2014",
+    "url_alvo": "https://sapl.toledo.pr.leg.br/norma/341",
+    "artigo": 300,
+    "paragrafo": 0,
+    "detalhe": "Inciso duplicado em Art. 3: I",
+    "trecho": "s fundos especiais. Art. 3º - A receita será realizada de acordo com a legislação específica em vigor, segundo as seguintes estimativas: I - ADMINISTRAÇÃO DIR",
+    "teorema": "inc_dup_4cab48e18b3a915e",
+    "payload": {
+      "sequencia": [
+        100,
+        200,
+        300,
+        500,
+        100
+      ],
+      "duplicados": [
+        100
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "inciso_duplicado_1",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;145",
+        "source_id": 341,
+        "url": "https://sapl.toledo.pr.leg.br/norma/341",
+        "snapshot": "txt/341.txt",
+        "sha256": "5d833c01984b7d9d74edd8219c20dc02c34db71b3283a7e6ec62cd2f9621ae56",
+        "trecho_exato": "I - ADMINISTRAÇÃO DIRETA...........cciccccccccco",
+        "inicio": 890,
+        "fim": 938,
+        "linha_inicio": 25,
+        "linha_fim": 25,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "inciso_duplicado_2",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;145",
+        "source_id": 341,
+        "url": "https://sapl.toledo.pr.leg.br/norma/341",
+        "snapshot": "txt/341.txt",
+        "sha256": "5d833c01984b7d9d74edd8219c20dc02c34db71b3283a7e6ec62cd2f9621ae56",
+        "trecho_exato": "I - ADMINISTRAÇÃO DIRETA 348.834.519,47",
+        "inicio": 2408,
+        "fim": 2447,
+        "linha_inicio": 89,
+        "linha_fim": 89,
+        "ponteiro_json": ""
+      }
+    ],
+    "extracao": "nao_verificada",
+    "extracao_motivo": ""
+  },
+  {
     "id": "02038462b014add5",
     "categoria": "numeracao_duplicada",
     "grau": "provavel",
@@ -44888,7 +44661,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "a13a90cfa8005bbd",
+    "id": "3f93b85041214e05",
     "categoria": "inciso_duplicado",
     "grau": "provavel",
     "urn_origem": "urn:lex:br;parana;toledo:municipal:lei:2014-09-12;118",
@@ -44901,7 +44674,7 @@
     "paragrafo": 0,
     "detalhe": "Inciso duplicado em Art. 12: II",
     "trecho": "rtigo 4º desta Lei. Art. 12 - Em caso de empate na apuração dos votos, será considerado eleito o candidato a diretor que: I - tenha maior tempo de serviço no",
-    "teorema": "inc_dup_a13a90cfa8005bbd",
+    "teorema": "inc_dup_3f93b85041214e05",
     "payload": {
       "sequencia": [
         100,
@@ -44921,12 +44694,12 @@
         "source_id": 288,
         "url": "https://sapl.toledo.pr.leg.br/norma/288",
         "snapshot": "txt/288.txt",
-        "sha256": "1b53a8436521fbd5c1009aa4d34d13ec1bcaa1f0d65dd8a77c6e2aea462e7388",
+        "sha256": "809f0434ac63ed1f9a8d6fbe03108a006f29a7bd5f4c3b5f4bd48ca226576705",
         "trecho_exato": "II - tenha maior tempo de serviço na rede municipal de ensino de",
-        "inicio": 8009,
-        "fim": 8073,
-        "linha_inicio": 212,
-        "linha_fim": 212,
+        "inicio": 7943,
+        "fim": 8007,
+        "linha_inicio": 213,
+        "linha_fim": 213,
         "ponteiro_json": ""
       },
       {
@@ -44936,12 +44709,12 @@
         "source_id": 288,
         "url": "https://sapl.toledo.pr.leg.br/norma/288",
         "snapshot": "txt/288.txt",
-        "sha256": "1b53a8436521fbd5c1009aa4d34d13ec1bcaa1f0d65dd8a77c6e2aea462e7388",
+        "sha256": "809f0434ac63ed1f9a8d6fbe03108a006f29a7bd5f4c3b5f4bd48ca226576705",
         "trecho_exato": "II - tenha maior titulação na área educacional, considerados,",
-        "inicio": 8083,
-        "fim": 8144,
-        "linha_inicio": 215,
-        "linha_fim": 215,
+        "inicio": 8017,
+        "fim": 8078,
+        "linha_inicio": 216,
+        "linha_fim": 216,
         "ponteiro_json": ""
       },
       {
@@ -44951,12 +44724,12 @@
         "source_id": 288,
         "url": "https://sapl.toledo.pr.leg.br/norma/288",
         "snapshot": "txt/288.txt",
-        "sha256": "1b53a8436521fbd5c1009aa4d34d13ec1bcaa1f0d65dd8a77c6e2aea462e7388",
+        "sha256": "809f0434ac63ed1f9a8d6fbe03108a006f29a7bd5f4c3b5f4bd48ca226576705",
         "trecho_exato": "II - tenha maior tempo de serviço na rede municipal de ensino de\nToledo;\n\nII - tenha maior titulação na área educacional, considerados,",
-        "inicio": 8009,
-        "fim": 8144,
-        "linha_inicio": 212,
-        "linha_fim": 215,
+        "inicio": 7943,
+        "fim": 8078,
+        "linha_inicio": 213,
+        "linha_fim": 216,
         "ponteiro_json": ""
       }
     ],

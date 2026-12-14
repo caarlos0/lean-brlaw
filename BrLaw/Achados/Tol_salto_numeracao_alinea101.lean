@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
--- LO 2377/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: f) seguida de h)
-def salto_ali_04f24346da0b4d3d_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377", sourceId := 2174, snapshot := "txt/2174.txt", sha256 := "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85", trechoExato := "f) Torneiro Mecânico;\n9) Auxiliar de Mecânico;\nh) Oficial de Manutenção;", inicio := 1714, fim := 1786, linhaInicio := 37, linhaFim := 39, ponteiroJson := "" }
-theorem salto_ali_04f24346da0b4d3d : BrLaw.Evidencia.SaltoExtraidoConfere salto_ali_04f24346da0b4d3d_evidencia .alinea 600 800 := by decide +kernel
-
 -- LO 2344/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 6, inciso IV: i) seguida de k)
 private def salto_ali_05c70b9f216190ac_c0 : String := "i) administrar e gerir a utilização dos espaços nos terminais rodoviários;\n\nSs 7\n\nABS MUNICIPIO DE TOLEDO\nNo A\nur dá Estado do Paraná\n\n"
 private def salto_ali_05c70b9f216190ac_c1 : String := ")) administrar e coordenar as atividades da Cozinha Social e dos Restaurantes\nPopulares;\n\nk) exercer a administração central da utilização, controle, manutenção e"

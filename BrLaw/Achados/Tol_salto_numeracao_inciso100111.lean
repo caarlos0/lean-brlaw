@@ -53,6 +53,10 @@ theorem salto_inc_378fd0a408bad580 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_378fd0a408bad580_fim (by decide +kernel)
 
+-- LO 28/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 10: I seguido de IV
+def salto_inc_62be5a656d8b5596_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28", sourceId := 1258, snapshot := "txt/1258.txt", sha256 := "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec", trechoExato := "I— por notificação direta;\n\nIH — por publicação no órgão oficial do Município;\n\nHI — por publicação em órgão da imprensa local;\n\nIV — por remessa do aviso por via postal;", inicio := 6546, fim := 6716, linhaInicio := 144, linhaFim := 150, ponteiroJson := "" }
+theorem salto_inc_62be5a656d8b5596 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_62be5a656d8b5596_evidencia .inciso 100 400 := by decide +kernel
+
 -- LO 73/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 26: VI seguido de VIII
 private def salto_inc_e71a6692416dc7b4_c0 : String := "VI — Demonstrativo VI — Avaliação da Situação Financeira e Atuarial do\nRegime Próprio de Previdência dos Servidores Públicos;\n\n"
 private def salto_inc_e71a6692416dc7b4_c1 : String := "VII —- Demonstrativo VII — Estimativa e Compensação da Renúncia de\nReceita;\n\nMAES MUNICIPIO DE TOLEDO\nca) ;\nQua Estado do Paraná\n\n"

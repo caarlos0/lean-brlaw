@@ -15,6 +15,10 @@ namespace BrLaw.Achados.Tol
 def inc_dup_269190b1ddb5d78b_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;148", sourceId := 344, snapshot := "txt/344.txt", sha256 := "7c7ca65c0da6e6687c90fe62f2ca2ad9be20e5e0fa4448e6b4d8f8e60e5e6555", trechoExato := "I – inclusão das seguintes ações e metas:", inicio := 1042, fim := 1083, linhaInicio := 20, linhaFim := 20, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;148", sourceId := 344, snapshot := "txt/344.txt", sha256 := "7c7ca65c0da6e6687c90fe62f2ca2ad9be20e5e0fa4448e6b4d8f8e60e5e6555", trechoExato := "I – execução de terraplenagem ou aterramento na área destinada à indústria;", inicio := 66913, fim := 66988, linhaInicio := 893, linhaFim := 893, ponteiroJson := "" }]
 theorem inc_dup_269190b1ddb5d78b : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_269190b1ddb5d78b_evidencias (BrLaw.todosDuplicados [100, 200, 100, 200, 300, 400, 500, 600, 300, 400, 500] [100, 200, 300, 400, 500] = true) := by decide +kernel
 
+-- LO 118/2014 | verificada_no_kernel | Inciso duplicado em Art. 12: II
+def inc_dup_3f93b85041214e05_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-09-12;118", sourceId := 288, snapshot := "txt/288.txt", sha256 := "809f0434ac63ed1f9a8d6fbe03108a006f29a7bd5f4c3b5f4bd48ca226576705", trechoExato := "II - tenha maior tempo de serviço na rede municipal de ensino de\nToledo;\n\nII - tenha maior titulação na área educacional, considerados,", inicio := 7943, fim := 8078, linhaInicio := 213, linhaFim := 216, ponteiroJson := "" }
+theorem inc_dup_3f93b85041214e05 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_3f93b85041214e05_evidencia .inciso [200] := by decide +kernel
+
 -- LO 71/2021 | verificada_no_kernel | Inciso duplicado em Art. 3: I
 private def inc_dup_44e13534fbe30043_c0 : String := "I — assegurar os direitos fundamentais da população, com foco na promoção\nintegral dos direitos humanos;\n\nH — a participação da sociedade na administração e gestão pública, com\n"
 private def inc_dup_44e13534fbe30043_c1 : String := "transparência e controle social, por meio de diálogo permanente com servidores, cidadãos em\n"
@@ -129,9 +133,5 @@ theorem inc_dup_e46aa21276801410 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
   exact BrLaw.Evidencia.duplicadoExtraidoConfere_of_partes
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_e46aa21276801410_fim (by decide +kernel)
-
--- LO 24/2019 | verificada_no_kernel | Inciso duplicado em Art. 6: II
-def inc_dup_f7f4f8ebd8eb1f91_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24", sourceId := 1396, snapshot := "txt/1396.txt", sha256 := "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198", trechoExato := "II — memorial descritivo do projeto;\n\nII — orçamento total ou parcial do custo das obras, em conformidade com o", inicio := 3626, fim := 3737, linhaInicio := 77, linhaFim := 79, ponteiroJson := "" }
-theorem inc_dup_f7f4f8ebd8eb1f91 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_f7f4f8ebd8eb1f91_evidencia .inciso [200] := by decide +kernel
 
 end BrLaw.Achados.Tol

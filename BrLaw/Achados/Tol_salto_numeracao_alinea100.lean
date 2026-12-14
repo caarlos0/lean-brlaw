@@ -111,9 +111,9 @@ theorem salto_ali_771c6617746e9ec0 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_ali_771c6617746e9ec0_fim (by decide +kernel)
 
--- LO 2377/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: k) seguida de m)
-def salto_ali_dbad17c7bcb4f41a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377", sourceId := 2174, snapshot := "txt/2174.txt", sha256 := "124e41b6b520615b0569cd3aa9c1db5581d3ccc71077c4a6a80f96fd54316d85", trechoExato := "k) Operador de Rolo Compactador;\n\n|) Operador de Pá Carregadeira;\n\nm) Operador de Usina de Solo;", inicio := 2298, fim := 2394, linhaInicio := 66, linhaFim := 70, ponteiroJson := "" }
-theorem salto_ali_dbad17c7bcb4f41a : BrLaw.Evidencia.SaltoExtraidoConfere salto_ali_dbad17c7bcb4f41a_evidencia .alinea 1100 1300 := by decide +kernel
+-- LO 2377/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: f) seguida de h)
+def salto_ali_c5426449a1264949_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377", sourceId := 2174, snapshot := "txt/2174.txt", sha256 := "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2", trechoExato := "f) Operador de Espargidor Asfáltico;\n\n9) Operador de Vibroacabadora;\n\nh) Operador de Retroescavadeira;", inicio := 2126, fim := 2228, linhaInicio := 81, linhaFim := 85, ponteiroJson := "" }
+theorem salto_ali_c5426449a1264949 : BrLaw.Evidencia.SaltoExtraidoConfere salto_ali_c5426449a1264949_evidencia .alinea 600 800 := by decide +kernel
 
 -- LO 2344/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 5, inciso II: k) seguida de m)
 private def salto_ali_e86ac44be38333b0_c0 : String := "k) o de Diretor do Departamento de Proteção Social Básica;\n\n1) o de Diretor do Departamento de Proteção Social Especial de Média e Alta\nComplexidade;\n\n"

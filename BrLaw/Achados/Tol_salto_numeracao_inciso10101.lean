@@ -26,6 +26,10 @@ theorem salto_inc_2cc12a63fb6dd340 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_2cc12a63fb6dd340_fim (by decide +kernel)
 
+-- LO 28/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
+def salto_inc_2d6e94a696c98068_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28", sourceId := 1258, snapshot := "txt/1258.txt", sha256 := "d0d9063a8da765cf076783d7ad82ed2f1c201e982af314d4349bae040868b9ec", trechoExato := "II — orçamento total ou parcial do custo das obras, em conformidade\ncom o Anexo Único desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela", inicio := 3397, fim := 3564, linhaInicio := 77, linhaFim := 80, ponteiroJson := "" }
+theorem salto_inc_2d6e94a696c98068 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_2d6e94a696c98068_evidencia .inciso 200 400 := by decide +kernel
+
 -- LC 20/2016 | verificada_no_kernel | Salto na numeração de incisos em Art. 19: VII seguido de IX
 private def salto_inc_549f64fec075ea32_c0 : String := "VII — otimização do aproveitamento econômico do potencial turístico\nnatural e cultural do Município, como fonte de empregos e geração de renda;\n\n"
 private def salto_inc_549f64fec075ea32_c1 : String := "IX — estímulo ao Turismo Ecológico Rural em propriedades agrícolas"

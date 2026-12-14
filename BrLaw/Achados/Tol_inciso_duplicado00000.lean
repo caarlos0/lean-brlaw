@@ -56,6 +56,10 @@ theorem inc_dup_47227dde3c0a5119 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 inc_dup_47227dde3c0a5119_fim (by decide +kernel)
 
+-- LO 145/2014 | nao_verificada | Inciso duplicado em Art. 3: I
+def inc_dup_4cab48e18b3a915e_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "inciso_duplicado_1", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;145", sourceId := 341, snapshot := "txt/341.txt", sha256 := "5d833c01984b7d9d74edd8219c20dc02c34db71b3283a7e6ec62cd2f9621ae56", trechoExato := "I - ADMINISTRAÇÃO DIRETA...........cciccccccccco", inicio := 890, fim := 938, linhaInicio := 25, linhaFim := 25, ponteiroJson := "" }, { papel := "inciso_duplicado_2", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-11-25;145", sourceId := 341, snapshot := "txt/341.txt", sha256 := "5d833c01984b7d9d74edd8219c20dc02c34db71b3283a7e6ec62cd2f9621ae56", trechoExato := "I - ADMINISTRAÇÃO DIRETA 348.834.519,47", inicio := 2408, fim := 2447, linhaInicio := 89, linhaFim := 89, ponteiroJson := "" }]
+theorem inc_dup_4cab48e18b3a915e : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_dup_4cab48e18b3a915e_evidencias (BrLaw.todosDuplicados [100, 200, 300, 500, 100] [100] = true) := by decide +kernel
+
 -- LO 76/2018 | verificada_no_kernel | Inciso duplicado em Art. 3: I
 private def inc_dup_f4c2cf06cb79fc4b_c0 : String := "I- a valorização do ser humano e a melhoria da qualidade de vida, por meio\nda inclusão social e implementação de políticas públicas de forma eficiente, eficaz e com\n"
 private def inc_dup_f4c2cf06cb79fc4b_c1 : String := "efetividade em todas as áreas e setores;\n\nH - a participação da sociedade na administração e gestão pública, com\n"

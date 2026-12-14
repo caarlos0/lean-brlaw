@@ -30,6 +30,10 @@ theorem salto_ali_24e66062bc2e9b00 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_ali_24e66062bc2e9b00_fim (by decide +kernel)
 
+-- LO 2377/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 2, parágrafo único, inciso I: k) seguida de m)
+def salto_ali_2eef4d2bcd0e5b6b_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2021-12-27;2377", sourceId := 2174, snapshot := "txt/2174.txt", sha256 := "653ee8206ac7b2e7e42fa378b379dfe0ea6f954017e94fb835116529e60673e2", trechoExato := "k) Operador de Rolo Compactador;\n\n|) Operador de Pá Carregadeira;\n\nm) Operador de Usina de Solo;", inicio := 2288, fim := 2384, linhaInicio := 91, linhaFim := 95, ponteiroJson := "" }
+theorem salto_ali_2eef4d2bcd0e5b6b : BrLaw.Evidencia.SaltoExtraidoConfere salto_ali_2eef4d2bcd0e5b6b_evidencia .alinea 1100 1300 := by decide +kernel
+
 -- LO 2344/2021 | verificada_no_kernel | Salto na numeração de alíneas em Art. 6, inciso VIII: f) seguida de h)
 private def salto_ali_33621ff3fb563c6b_c0 : String := "f) promover o fortalecimento das relações intersetoriais e institucionais entre\nas políticas e demais Órgãos que compõe os sistemas de garantas de direitos dos diversos\n"
 private def salto_ali_33621ff3fb563c6b_c1 : String := "segmentos da sociedade;\n\n£) cumprir com as normativas e pactuações de Gestão do SUAS, observando\nas diretrizes da NOB SUAS, NOB RH SUAS, Política Nacional de Educação Permanente\n"

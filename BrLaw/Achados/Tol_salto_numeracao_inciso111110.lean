@@ -32,8 +32,4 @@ theorem salto_inc_7e57330fb2f5b2b9 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_7e57330fb2f5b2b9_fim (by decide +kernel)
 
--- LO 127/2017 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
-def salto_inc_dfd8338bdceaa2f5_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127", sourceId := 1120, snapshot := "txt/1120.txt", sha256 := "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca", trechoExato := "II - orçamento total ou parcial do custo das obras, em conformidade\ncom o Anexo Único desta Lei;\n\nIV - determinação da parcela do custo das obras a ser ressarcida pela", inicio := 3480, fim := 3647, linhaInicio := 77, linhaFim := 80, ponteiroJson := "" }
-theorem salto_inc_dfd8338bdceaa2f5 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_dfd8338bdceaa2f5_evidencia .inciso 200 400 := by decide +kernel
-
 end BrLaw.Achados.Tol

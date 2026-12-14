@@ -70,8 +70,4 @@ theorem salto_inc_c541bed907a1ed80 : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_c541bed907a1ed80_fim (by decide +kernel)
 
--- LO 127/2017 | verificada_no_kernel | Salto na numeração de incisos em Art. 9, parágrafo único: II seguido de IV
-def salto_inc_d945ce4c27e3155a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127", sourceId := 1120, snapshot := "txt/1120.txt", sha256 := "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca", trechoExato := "II - ao cálculo dos índices atribuídos;\n\nHI - ao valor da contribuição;\n\nIV - ao número de prestações.", inicio := 6392, fim := 6494, linhaInicio := 134, linhaFim := 138, ponteiroJson := "" }
-theorem salto_inc_d945ce4c27e3155a : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_d945ce4c27e3155a_evidencia .inciso 200 400 := by decide +kernel
-
 end BrLaw.Achados.Tol

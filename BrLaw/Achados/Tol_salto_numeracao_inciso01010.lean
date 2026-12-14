@@ -81,10 +81,6 @@ theorem salto_inc_ace9ec1db6b1bc5e : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_ace9ec1db6b1bc5e_fim (by decide +kernel)
 
--- LO 127/2017 | verificada_no_kernel | Salto na numeração de incisos em Art. 10: I seguido de IV
-def salto_inc_dfac77dea4c74d05_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2017-12-12;127", sourceId := 1120, snapshot := "txt/1120.txt", sha256 := "a48dce594afae192aa6072ed8e917f1c1f134032ebe2bf7e612ca8285516f3ca", trechoExato := "I- por notificação direta;\n\nH - por publicação no órgão oficial do Município;\n\nHI - por publicação em órgão da imprensa local;\n\nIV - por remessa do aviso por via postal;", inicio := 6618, fim := 6787, linhaInicio := 143, linhaFim := 149, ponteiroJson := "" }
-theorem salto_inc_dfac77dea4c74d05 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_dfac77dea4c74d05_evidencia .inciso 100 400 := by decide +kernel
-
 -- LC 20/2016 | verificada_no_kernel | Salto na numeração de incisos em Art. 8: I seguido de IV
 private def salto_inc_e1565db5674d4db1_c0 : String := "I — a promoção da qualidade de vida e do meio ambiente, como forma de\npromover saúde;\n\nN — a justa distribuição dos benefícios e ônus decorrentes do processo de\nurbanização;\n\n"
 private def salto_inc_e1565db5674d4db1_c1 : String := "NI — a gestão democrática e participativa da comunidade;\n\nIV — o uso adequado à disponibilidade da infraestrutura urbana de serviços e"

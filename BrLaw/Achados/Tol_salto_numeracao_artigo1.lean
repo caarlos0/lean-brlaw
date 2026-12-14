@@ -11,21 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
--- LO 2651/2023 | verificada_no_kernel | Salto na numeração de artigos: Art. 57 seguido de Art. 61
-private def salto_art_2bb87b0378f138b8_c0 : String := "Art. 57-..\n\nParágrafo único - Caberá à COMURB sugerir ao Chefe do Poder Executivo\najustes, atualizações e alterações na regulamentação da legislação de uso e ocupação\n"
-private def salto_art_2bb87b0378f138b8_c1 : String := "do solo urbano e rural.\n\nArt. 61-.."
-def salto_art_2bb87b0378f138b8_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-09-05;2651", sourceId := 2524, snapshot := "txt/2524.txt", sha256 := "8c0f2597344b256d9698ea6e9338e4216a8c2d42adca70cfbdcfab5b798bd437", trechoExato := "", inicio := 1450, fim := 1652, linhaInicio := 30, linhaFim := 36, ponteiroJson := "", trechoPartes := [salto_art_2bb87b0378f138b8_c0, salto_art_2bb87b0378f138b8_c1] }
-private def salto_art_2bb87b0378f138b8_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 167, lineCount := 4, prevRefArt := false, prevRefSub := false }
-private theorem salto_art_2bb87b0378f138b8_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_art_2bb87b0378f138b8_c0 = some (salto_art_2bb87b0378f138b8_s0, [(.cabecalho .artigo 5700 false, false), (.texto, false), (.cabecalho .paragrafo 1 false, false), (.texto, false)]) := by decide +kernel
-private def salto_art_2bb87b0378f138b8_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 46, Char.ofNat 46, Char.ofNat 45, Char.ofNat 49, Char.ofNat 54, Char.ofNat 32, Char.ofNat 46, Char.ofNat 116, Char.ofNat 114, Char.ofNat 65]], charCount := 202, lineCount := 6, prevRefArt := false, prevRefSub := false }
-private theorem salto_art_2bb87b0378f138b8_p1 : BrLaw.Evidencia.escanearParte salto_art_2bb87b0378f138b8_s0 salto_art_2bb87b0378f138b8_c1 = some (salto_art_2bb87b0378f138b8_s1, [(.texto, false), (.texto, false)]) := by decide +kernel
-private theorem salto_art_2bb87b0378f138b8_fim : BrLaw.Evidencia.finalizarScan salto_art_2bb87b0378f138b8_s1 = some (.cabecalho .artigo 6100 false, false) := by decide +kernel
-theorem salto_art_2bb87b0378f138b8 : BrLaw.Evidencia.SaltoExtraidoConfere salto_art_2bb87b0378f138b8_evidencia .artigo 5700 6100 := by
-  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_2bb87b0378f138b8_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_2bb87b0378f138b8_p1 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_art_2bb87b0378f138b8_s1)))
-  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
-    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
-    hScan.1 salto_art_2bb87b0378f138b8_fim (by decide +kernel)
-
 -- LO 9/2014 | verificada_no_kernel | Salto na numeração de artigos: Art. 1 seguido de Art. 3
 private def salto_art_5fe9fb6f6302eace_c0 : String := "Art. 1º — Esta Lei procede à desafetação e autoriza a outorga da\nconcessão de direito real de uso de área à Centralpack Embalagens Ltda.\n\n"
 private def salto_art_5fe9fb6f6302eace_c1 : String := "o Art. 2º — Fica desafetado de bem de uso especial para bem de uso\ndominical o lote urbano nº 309 da quadra nº 93, com área de 9.632,00 m? (nove mil\n"

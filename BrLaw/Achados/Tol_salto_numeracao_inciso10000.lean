@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
--- LO 28/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 10: I seguido de IV
-def salto_inc_2ab61e4cd92f9c34_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28", sourceId := 1258, snapshot := "txt/1258.txt", sha256 := "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80", trechoExato := "I— por notificação direta;\n\nIH — por publicação no órgão oficial do Município;\n\nHI — por publicação em órgão da imprensa local;\n\nIV — por remessa do aviso por via postal;", inicio := 6565, fim := 6735, linhaInicio := 142, linhaFim := 148, ponteiroJson := "" }
-theorem salto_inc_2ab61e4cd92f9c34 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_2ab61e4cd92f9c34_evidencia .inciso 100 400 := by decide +kernel
-
 -- LO 60/2020 | verificada_no_kernel | Salto na numeração de incisos em Art. 24, parágrafo único: I seguido de IV
 private def salto_inc_664a6ab33d771852_c0 : String := "I— redução das horas-extras realizadas pelos servidores municipais;\n\nH — redução em, pelo menos, vinte por cento das despesas com cargos em\n"
 private def salto_inc_664a6ab33d771852_c1 : String := "comissão e funções de confiança, seja pela extinção de cargos e funções ou pela redução de\nvalores a eles atribuídos;\n\nHI — exoneração dos servidores não-estáveis;\n\n"
@@ -86,16 +82,8 @@ theorem salto_inc_9493b23e64e81a9d : BrLaw.Evidencia.SaltoExtraidoConfere salto_
     (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
     hScan.1 salto_inc_9493b23e64e81a9d_fim (by decide +kernel)
 
--- LO 2594/2023 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: II seguido de IV
-def salto_inc_9ed965b168187218_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594", sourceId := 2453, snapshot := "txt/2453.txt", sha256 := "4421a9a441f18dc3ea5709f7357576082c6ff3ba3eb49c2e196a86d5d2d642d3", trechoExato := "II - os veículos das Polícias Civile Militar;\n\nIV - outros veículos no desempenho de serviços de utilidade pública,", inicio := 1478, fim := 1593, linhaInicio := 42, linhaFim := 44, ponteiroJson := "" }
-theorem salto_inc_9ed965b168187218 : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_9ed965b168187218_evidencia .inciso 200 400 := by decide +kernel
-
 -- LO 76/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 2: II seguido de IV
 def salto_inc_d058e368baed961d_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2018-08-29;76", sourceId := 1248, snapshot := "txt/1248.txt", sha256 := "fcb181c2d762e1fb171f4443e51d6908d532afaeb0b2f70a3c10542847df6ac8", trechoExato := "II - a estrutura e organização dos orçamentos;\n\nHI - as diretrizes gerais para a elaboração dos orçamentos do Município;\n\nIV - as diretrizes gerais para a execução dos orçamentos;", inicio := 1002, fim := 1181, linhaInicio := 26, linhaFim := 30, ponteiroJson := "" }
 theorem salto_inc_d058e368baed961d : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_d058e368baed961d_evidencia .inciso 200 400 := by decide +kernel
-
--- LO 28/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
-def salto_inc_e38c38c8159f2f7b_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2018-05-08;28", sourceId := 1258, snapshot := "txt/1258.txt", sha256 := "374a6b91a86b112b3e65ddca11bf226b3b228113df8b6d3b854115c8f7602e80", trechoExato := "II — orçamento total ou parcial do custo das obras, em conformidade\ncom o Anexo Único desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela", inicio := 3409, fim := 3576, linhaInicio := 75, linhaFim := 78, ponteiroJson := "" }
-theorem salto_inc_e38c38c8159f2f7b : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_e38c38c8159f2f7b_evidencia .inciso 200 400 := by decide +kernel
 
 end BrLaw.Achados.Tol

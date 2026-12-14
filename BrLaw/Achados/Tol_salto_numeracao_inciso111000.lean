@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
--- LO 24/2019 | verificada_no_kernel | Salto na numeração de incisos em Art. 6: II seguido de IV
-def salto_inc_13440885be7c515d_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2019-04-17;24", sourceId := 1396, snapshot := "txt/1396.txt", sha256 := "c19122a984b48d665b93566c96a9105be72f16259fc495d563e172ab21c5a198", trechoExato := "II — orçamento total ou parcial do custo das obras, em conformidade com o\nAnexo Unico desta Lei;\n\nIV — determinação da parcela do custo das obras a ser ressarcida pela", inicio := 3664, fim := 3831, linhaInicio := 79, linhaFim := 82, ponteiroJson := "" }
-theorem salto_inc_13440885be7c515d : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_13440885be7c515d_evidencia .inciso 200 400 := by decide +kernel
-
 -- LO 2257/2018 | verificada_no_kernel | Salto na numeração de incisos em Art. 5: I seguido de IV
 private def salto_inc_7fecb2a2e3245c85_c0 : String := "I - os objetivos estratégicos coerentes com os princípios e as\ndiretrizes da Política Municipal de M obilidade Urbana;\n\nIH - as metas de curto, médio e longo prazos;\n\n"
 private def salto_inc_7fecb2a2e3245c85_c1 : String := "SAE: MUNICIPIO DE TOLEDO\nEL Ea ;\nJus Estado do Paraná\nHI - os indicadores de desempenho e de monitoramento do sistema\nde mobilidade urbana de transporte público;\n"

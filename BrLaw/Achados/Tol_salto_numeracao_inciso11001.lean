@@ -11,6 +11,10 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Tol
 
+-- LO 2594/2023 | verificada_no_kernel | Salto na numeração de incisos em Art. 3: II seguido de IV
+def salto_inc_53cf25cead87f6aa_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-05-22;2594", sourceId := 2453, snapshot := "txt/2453.txt", sha256 := "89e944dec68a45916cba5149c8405b4550ca7a45079cf1c24049ed0a9e649d0c", trechoExato := "II - os veículos das Polícias Civile Militar;\n\nIV - outros veículos no desempenho de serviços de utilidade pública,", inicio := 1469, fim := 1584, linhaInicio := 43, linhaFim := 45, ponteiroJson := "" }
+theorem salto_inc_53cf25cead87f6aa : BrLaw.Evidencia.SaltoExtraidoConfere salto_inc_53cf25cead87f6aa_evidencia .inciso 200 400 := by decide +kernel
+
 -- LC 20/2016 | verificada_no_kernel | Salto na numeração de incisos em Art. 84: I seguido de IV
 private def salto_inc_83b7e01f19f89a73_c0 : String := "I — a modificação de índices e características de parcelamento, uso e\nocupação do solo e subsolo, bem como alterações das normas edilícias, considerado o\n"
 private def salto_inc_83b7e01f19f89a73_c1 : String := "impacto ambiental delas decorrente ou o impacto de vizinhança;\n\nN — a regularização de construções, reformas ou ampliações executadas em\ndesacordo com a legislação vigente;\n\n"

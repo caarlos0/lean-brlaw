@@ -109,8 +109,4 @@ theorem inc_dup_b53ae262fcdd889a : BrLaw.Evidencia.RegraSobreDadosExtraidos inc_
 def inc_dup_c55851fd8875276a_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2014-09-19;120", sourceId := 297, snapshot := "txt/297.txt", sha256 := "f1bc5aa267dbaeb61a70dba2c108879e07b8f6091a29d1d77c4a714e11803993", trechoExato := "VI — as disposições relativas às despesas do Município com pessoal,\nencargos sociais e serviços com terceiros;\n\nVI — o Anexo de Metas Fiscais;", inicio := 1270, fim := 1412, linhaInicio := 40, linhaFim := 43, ponteiroJson := "" }
 theorem inc_dup_c55851fd8875276a : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_c55851fd8875276a_evidencia .inciso [600] := by decide +kernel
 
--- LO 2646/2023 | verificada_no_kernel | Inciso duplicado em Art. 4: I
-def inc_dup_f4f98dbb5f2577a0_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;toledo:municipal:lei:2023-08-24;2646", sourceId := 2514, snapshot := "txt/2514.txt", sha256 := "38fb15bba8bbfd4378714f141bea0d5795225f624348590bac4283914066a0a4", trechoExato := "I- 878, de 30 de julho de 2020; e\nI- 730, de 1º de março de 2023.", inicio := 5454, fim := 5519, linhaInicio := 116, linhaFim := 117, ponteiroJson := "" }
-theorem inc_dup_f4f98dbb5f2577a0 : BrLaw.Evidencia.DuplicadoExtraidoConfere inc_dup_f4f98dbb5f2577a0_evidencia .inciso [100] := by decide +kernel
-
 end BrLaw.Achados.Tol
