@@ -37,6 +37,60 @@
   </div>
 </section>
 
+<section class="hub-section" id="municipios" aria-labelledby="municipios-title">
+  <div class="section-head">
+    <h2 class="section-title" id="municipios-title">Municípios</h2>
+  </div>
+
+  <h3 class="group-title">Ativos</h3>
+  <div class="city-grid" id="active-cities">${active_cards_html}</div>
+
+  <h3 class="group-title">Planejados</h3>
+  <div class="city-grid city-grid-planned" id="planned-cities">
+    ${planned_cards_html}
+  </div>
+</section>
+
+<section
+  class="hub-section"
+  id="padrao-verificacao"
+  aria-labelledby="padrao-verificacao-title"
+>
+  <div class="section-head">
+    <h2 class="section-title" id="padrao-verificacao-title">
+      Padrão legislativo e verificação formal
+    </h2>
+  </div>
+  <div class="hub-method">
+    <article class="hub-method-item">
+      <h3>
+        Padrão (<abbr title="Lei Complementar">LC</abbr> 95/1998, LC 107/2001 e
+        LexML <abbr title="Uniform Resource Name">URN</abbr>)
+      </h3>
+      <p>
+        As normas federais <cite>Lei Complementar nº 95/1998</cite> e
+        <cite>Lei Complementar nº 107/2001</cite> definem como leis brasileiras
+        devem ser escritas, numeradas e revogadas. Cada norma recebe um código
+        padronizado (LexML URN) para organizar as referências.
+      </p>
+    </article>
+    <article class="hub-method-item">
+      <h3>Proposição em Lean (<code>decide +kernel</code>)</h3>
+      <p>
+        As proposições codificadas em Lean 4 usam
+        <code>decide +kernel</code> sem etapas puladas (<code>0 sorry</code>):
+        parte decodifica o trecho exato no kernel e as demais checam a regra
+        sobre os valores extraídos das fontes oficiais municipais. Quando
+        disponíveis no artefato, o painel exibe o trecho estruturado e o hash
+        SHA-256 da fonte ao abrir o achado.
+        <a href="${repo_url}" target="_blank" rel="noopener noreferrer"
+          >Ver provas em Lean 4.36</a
+        >
+      </p>
+    </article>
+  </div>
+</section>
+
 <section
   class="hub-section"
   id="como-funciona"
@@ -102,19 +156,5 @@
         para o teorema gerado.
       </p>
     </article>
-  </div>
-</section>
-
-<section class="hub-section" id="municipios" aria-labelledby="municipios-title">
-  <div class="section-head">
-    <h2 class="section-title" id="municipios-title">Municípios</h2>
-  </div>
-
-  <h3 class="group-title">Ativos</h3>
-  <div class="city-grid" id="active-cities">${active_cards_html}</div>
-
-  <h3 class="group-title">Planejados</h3>
-  <div class="city-grid city-grid-planned" id="planned-cities">
-    ${planned_cards_html}
   </div>
 </section>

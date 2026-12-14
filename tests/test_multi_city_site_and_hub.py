@@ -1650,12 +1650,12 @@ navToggle.classList.add("nav-toggle");
 navToggle.setAttribute("aria-expanded", "false");
 const navLinks = new FakeEl("nav-links", "DIV");
 navLinks.classList.add("nav-links");
-const internalNavLink = getEl("tab-audit", "A");
-internalNavLink.setAttribute("href", "./auditoria");
-const findingsNavLink = getEl("tab-findings", "A");
-findingsNavLink.setAttribute("href", "./achados");
+const homeNavLink = getEl("tab-home", "A");
+homeNavLink.setAttribute("href", "./");
+const internalNavLink = getEl("tab-findings", "A");
+internalNavLink.setAttribute("href", "./achados");
+navLinks.appendChild(homeNavLink);
 navLinks.appendChild(internalNavLink);
-navLinks.appendChild(findingsNavLink);
 nav.appendChild(switcher);
 nav.appendChild(navToggle);
 nav.appendChild(navLinks);
@@ -1666,8 +1666,8 @@ const docListeners = new Map();
 let pushStateCalls = 0;
 const loc = {{
   origin: "https://mcr.lean.caarlos0.dev",
-  href: "https://mcr.lean.caarlos0.dev/inicio",
-  pathname: "/inicio",
+  href: "https://mcr.lean.caarlos0.dev/",
+  pathname: "/",
   search: "",
   hash: "",
 }};
@@ -1822,8 +1822,8 @@ assert.equal(navToggle.getAttribute("aria-expanded"), "true");
 
 // Clicking an internal SPA nav link closes the mobile disclosure and navigates.
 pushStateCalls = 0;
-findingsNavLink.dispatchEvent("click", {{ target: findingsNavLink, button: 0 }});
-navLinks.dispatchEvent("click", {{ target: findingsNavLink, button: 0 }});
+homeNavLink.dispatchEvent("click", {{ target: homeNavLink, button: 0 }});
+navLinks.dispatchEvent("click", {{ target: homeNavLink, button: 0 }});
 assert.equal(nav.classList.contains("nav-open"), false);
 assert.equal(navToggle.getAttribute("aria-expanded"), "false");
 assert.equal(pushStateCalls, 1);
@@ -2308,8 +2308,8 @@ class TestHubGenerator(unittest.TestCase):
                     for lnk in parser.nav_links
                 ],
                 [
-                    ("#como-funciona", "Como funciona", None, None),
                     ("#municipios", "Municípios", None, None),
+                    ("#como-funciona", "Como funciona", None, None),
                     (
                         gen_hub.DEFAULT_REPO_URL,
                         "Código-fonte",
@@ -2319,6 +2319,34 @@ class TestHubGenerator(unittest.TestCase):
                 ],
             )
             self.assertNotIn("data-view=", html)
+
+            # Hub sections order: #municipios -> #padrao-verificacao -> #como-funciona.
+            idx_mun = html.index('id="municipios"')
+            idx_std = html.index('id="padrao-verificacao"')
+            idx_how = html.index('id="como-funciona"')
+            self.assertLess(idx_mun, idx_std)
+            self.assertLess(idx_std, idx_how)
+
+            std_match = re.search(
+                r'<section[^>]*id="padrao-verificacao"[^>]*>(.*?)</section>',
+                html,
+                flags=re.S,
+            )
+            self.assertIsNotNone(std_match)
+            assert std_match is not None
+            std_html = " ".join(std_match.group(1).split())
+            self.assertIn("Padrão legislativo e verificação formal", std_html)
+            self.assertIn('<abbr title="Lei Complementar">LC</abbr> 95/1998', std_html)
+            self.assertIn("LC 107/2001", std_html)
+            self.assertIn("LexML URN", std_html)
+            self.assertIn("decide +kernel", std_html)
+            self.assertIn("0 sorry", std_html)
+            self.assertIn("fontes oficiais municipais", std_html)
+            self.assertIn("Quando disponíveis no artefato", std_html)
+            self.assertIn("Ver provas em Lean 4.36", std_html)
+            self.assertNotIn("SAPL", std_html)
+            self.assertNotIn("↗", std_html)
+            self.assertNotIn("→", std_html)
 
             # Exactly one versioned classic script on hub: city-switcher.js only.
             script_srcs = re.findall(r'<script\s+src="([^"]+)"></script>', html)
@@ -2358,8 +2386,12 @@ class TestHubGenerator(unittest.TestCase):
                 f'<script src="/assets/city-switcher.js?v={expected_js_hash}"></script>',
                 hub_404,
             )
-            self.assertIn('href="/#como-funciona"', hub_404)
             self.assertIn('href="/#municipios"', hub_404)
+            self.assertIn('href="/#como-funciona"', hub_404)
+            self.assertLess(
+                hub_404.index('href="/#municipios"'),
+                hub_404.index('href="/#como-funciona"'),
+            )
             self.assertIn(
                 'class="city-switcher-link city-switcher-hub" href="/"', hub_404
             )
@@ -3152,9 +3184,16 @@ assert.equal(absent.docListeners.size, 0);
             self.assertFalse((out_dir / "search").exists())
             self.assertFalse((out_dir / "txt").exists())
 
-            # Pipeline example uses the city's own finding, not MCR's LO 2157/1989.
+            # City pages land directly on #view-audit (no #view-home / #home-pipeline)
+            # and keep canonical routes plus legacy compatibility alias shells in sync.
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             inicio_html = (out_dir / "inicio" / "index.html").read_text(
+                encoding="utf-8"
+            )
+            auditoria_html = (out_dir / "auditoria" / "index.html").read_text(
+                encoding="utf-8"
+            )
+            achados_html = (out_dir / "achados" / "index.html").read_text(
                 encoding="utf-8"
             )
             css = (out_dir / "assets" / "styles.css").read_text(encoding="utf-8")
@@ -3163,15 +3202,15 @@ assert.equal(absent.docListeners.size, 0);
             for route_rel, route_html, expected_prefix in (
                 ("index.html", html, "./assets/styles.css?v="),
                 ("inicio/index.html", inicio_html, "../assets/styles.css?v="),
+                ("auditoria/index.html", auditoria_html, "../assets/styles.css?v="),
+                ("achados/index.html", achados_html, "../assets/styles.css?v="),
             ):
-                section_match = re.search(
-                    r'<section\s+class="home-pipeline"\s+id="home-pipeline"[^>]*>(.*?)</section>',
-                    route_html,
-                    flags=re.S,
+                self.assertNotIn('id="view-home"', route_html)
+                self.assertNotIn('id="home-pipeline"', route_html)
+                self.assertIn('id="view-audit"', route_html)
+                self.assertIn(
+                    "<h1>Auditoria da legislação de Cidade Alternativa</h1>", route_html
                 )
-                self.assertIsNotNone(section_match, f"Missing pipeline in {route_rel}")
-                assert section_match is not None
-                assert_shared_pipeline_diagram(self, section_match.group(1))
                 self.assertIn(expected_prefix, route_html)
                 href_match = re.search(
                     r'<link[^>]+href="([^"]*assets/styles\.css\?v=[^"]+)"',
@@ -3186,22 +3225,7 @@ assert.equal(absent.docListeners.size, 0);
                 )
                 self.assertTrue(resolved_css.is_file())
 
-            self.assertIn("LO 42/2020", html)
-            self.assertIn("linha 17 do texto extraído", html)
-            self.assertIn("30 de fevereiro de 2020", html)
-            self.assertIn("fevereiro não tem dia 30.", html)
-            self.assertIn('href="https://sapl.alt.example/norma/777"', html)
             self.assertIn('href="https://sapl.alt.example/"', html)
-            html_norm = " ".join(html.split())
-            inicio_html_norm = " ".join(inicio_html.split())
-            self.assertIn(
-                'id="home-pipeline-audit-link" href="./achados?categoria=data_impossivel&amp;tipo=LO&amp;ano=2020"',
-                html_norm,
-            )
-            self.assertIn(
-                'id="home-pipeline-audit-link" href="../achados?categoria=data_impossivel&amp;tipo=LO&amp;ano=2020"',
-                inicio_html_norm,
-            )
             self.assertNotIn("sapl.alt.pr.leg.br", html)
             self.assertNotIn("LO 2157/1989", html)
             self.assertNotIn("linha 145", html)
@@ -3929,7 +3953,10 @@ assert.equal(customRoot.bodyAppended[0].src, `/${{switcherJsRel}}`);
 
             # City 404 omits Catálogo nav link when catalog_count == 0 and includes it when > 0.
             city_404_with_cat = (city_dir / "404.html").read_text(encoding="utf-8")
+            self.assertIn('data-mount-href=""', city_404_with_cat)
+            self.assertIn('data-mount-href="achados"', city_404_with_cat)
             self.assertIn('data-mount-href="catalogo"', city_404_with_cat)
+            self.assertNotIn('data-mount-href="auditoria"', city_404_with_cat)
 
             no_cat_root = root / "no_cat_repo"
             self._write_summary(
@@ -3947,7 +3974,8 @@ assert.equal(customRoot.bodyAppended[0].src, `/${{switcherJsRel}}`);
             )
             city_404_no_cat = (city_no_cat_dir / "404.html").read_text(encoding="utf-8")
             self.assertNotIn('data-mount-href="catalogo"', city_404_no_cat)
-            self.assertIn('data-mount-href="auditoria"', city_404_no_cat)
+            self.assertNotIn('data-mount-href="auditoria"', city_404_no_cat)
+            self.assertIn('data-mount-href=""', city_404_no_cat)
             self.assertIn('data-mount-href="achados"', city_404_no_cat)
 
 

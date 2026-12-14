@@ -36,7 +36,6 @@ from scripts.parse_norma import parse_norma_text
 from scripts.run_mcr import extract_corpus_texts
 from scripts.sources.sapl import NormaMeta, save_catalog
 from tests._fixtures import (
-    _extract_element_by_id,
     _load_generated_site,
     _normalize_html_ws,
 )
@@ -636,7 +635,7 @@ class TestLegislatureRankings(unittest.TestCase):
                 (1, 2, 50.0),
             )
 
-            # Audit panel placement: after .charts-grid inside #view-audit; 4-tab nav
+            # Audit panel placement: after .charts-grid inside #view-audit; 3-tab nav
             html_norm = _normalize_html_ws(html)
             charts_idx = html_norm.index('<section class="charts-grid">')
             leg_idx = html_norm.index('<section class="panel" id="legislature-panel"')
@@ -645,18 +644,9 @@ class TestLegislatureRankings(unittest.TestCase):
             )
             self.assertLess(charts_idx, leg_idx)
             self.assertLess(leg_idx, findings_idx)
-            self.assertEqual(len(re.findall(r'class="nav-link(?:\s|")', html)), 4)
-
-            # Home panel placement: between #home-stats and #home-about
-            home_stats_idx = html.index('id="home-stats"')
-            home_leg_idx = html.index('id="home-legislature-panel"')
-            home_about_idx = html.index('id="home-about"')
-            self.assertLess(home_stats_idx, home_leg_idx)
-            self.assertLess(home_leg_idx, home_about_idx)
-
-            home_section_html = _extract_element_by_id(html, "view-home")
-            self.assertIsNotNone(home_section_html)
-            assert home_section_html is not None
+            self.assertEqual(len(re.findall(r'class="nav-link(?:\s|")', html)), 3)
+            self.assertNotIn('id="view-home"', html)
+            self.assertNotIn('id="home-legislature-panel"', html)
 
             # Copy, a11y, mobile CSS, flat hairline style (no box-shadow), no arrow glyphs in links
             self.assertIn(
@@ -666,10 +656,6 @@ class TestLegislatureRankings(unittest.TestCase):
             self.assertNotIn("Achados / 100 normas", html)
             self.assertNotIn("Texto útil", html)
             self.assertNotIn("formatRatePer100", html)
-            self.assertNotIn("Achados por 100 normas", home_section_html)
-            self.assertNotIn("home-legislature-metric-total", home_section_html)
-            self.assertNotIn("home-legislature-metric-rate", home_section_html)
-            self.assertIn('id="home-legislature-chart"', home_section_html)
             self.assertIn('id="legislature-chart"', html)
             self.assertNotIn('id="legislature-toggle"', html)
             self.assertNotIn('class="legislature-table"', html)
@@ -678,7 +664,7 @@ class TestLegislatureRankings(unittest.TestCase):
             self.assertIn(".legislature-bar-meta", styles_css)
             self.assertRegex(
                 styles_css,
-                r"#legislature-panel\[hidden\],\s*#home-legislature-panel\[hidden\]\s*\{\s*display:\s*none;\s*\}",
+                r"#legislature-panel\[hidden\]\s*\{\s*display:\s*none;\s*\}",
             )
             self.assertNotIn("box-shadow", styles_css)
             self.assertIn(
@@ -691,10 +677,6 @@ class TestLegislatureRankings(unittest.TestCase):
             )
             self.assertNotIn("SAPL (legislaturas oficiais) ↗", site["app_js"])
             self.assertNotIn("Prefeitura (galeria de prefeitos) ↗", site["app_js"])
-            self.assertRegex(
-                html_norm,
-                r'id="home-legislature-audit-link" href="\./auditoria">\s*Ver detalhes na auditoria\s*</a>',
-            )
 
             # Legacy resumo.json without achados_por_legislatura and WITHOUT catalog stays hidden
             legacy_out = root / "resultados_legacy"
@@ -960,55 +942,15 @@ assert.ok(!auditItems[16].includes("href="), auditItems[16]);
 assert.ok(!auditItems[16].includes('class="legislature-bar-mayor"'), auditItems[16]);
 assert.ok(!source.innerHTML.includes("↗"));
 assert.ok(!source.innerHTML.includes("→"));
-
-// Home top 3 horizontal bar chart strictly by absolute achados desc, tiebreak numero desc:
-// 15 (2021-2024, Marcio Rauber, 2), 16 (2025-2028, Adriano Backes, 1, Em andamento), 14 (2017-2020, Marcio Rauber, 1)
-const homePanel = full.getEl("home-legislature-panel");
-const homeChart = full.getEl("home-legislature-chart");
-const homeMeta = full.getEl("home-legislature-meta");
-const homeSource = full.getEl("home-legislature-source");
-
-assert.equal(homePanel.hidden, false);
-const barItems = [...homeChart.innerHTML.matchAll(/<li class="legislature-bar-item">([\\s\\S]*?)<\\/li>/g)].map(m => m[1]);
-assert.equal(barItems.length, 3, homeChart.innerHTML);
-
-// Bar 1: 15th legislature (2021-2024, Marcio Rauber, count 2, 100.00% width)
-assert.ok(barItems[0].includes("2021-2024"), barItems[0]);
-assert.ok(barItems[0].includes("Marcio Rauber"), barItems[0]);
-assert.ok(barItems[0].includes('<span class="legislature-bar-count">2</span>'), barItems[0]);
-assert.ok(barItems[0].includes('aria-hidden="true"'), barItems[0]);
-assert.ok(barItems[0].includes('style="width:100.00%"'), barItems[0]);
-
-// Bar 2: 16th legislature (2025-2028, Adriano Backes, Em andamento, count 1, 50.00% width)
-assert.ok(barItems[1].includes("2025-2028"), barItems[1]);
-assert.ok(barItems[1].includes("Adriano Backes"), barItems[1]);
-assert.ok(barItems[1].includes("Em andamento"), barItems[1]);
-assert.ok(barItems[1].includes('<span class="legislature-bar-count">1</span>'), barItems[1]);
-assert.ok(barItems[1].includes('style="width:50.00%"'), barItems[1]);
-
-// Bar 3: 14th legislature (2017-2020, Marcio Rauber, count 1, 50.00% width)
-assert.ok(barItems[2].includes("2017-2020"), barItems[2]);
-assert.ok(barItems[2].includes("Marcio Rauber"), barItems[2]);
-assert.ok(barItems[2].includes('<span class="legislature-bar-count">1</span>'), barItems[2]);
-assert.ok(barItems[2].includes('style="width:50.00%"'), barItems[2]);
-
-assert.ok(!homeChart.innerHTML.includes("Período não identificado"));
-assert.equal(homeMeta.textContent, "Top 3 de 16 legislaturas");
-assert.ok(!homeMeta.textContent.includes("Dados até"));
-assert.ok(homeSource.innerHTML.includes("Dados até"));
 assert.ok(source.innerHTML.includes("Dados até"));
-assert.ok(homeSource.innerHTML.includes('target="_blank" rel="noopener noreferrer">SAPL (legislaturas oficiais)</a>'));
-assert.ok(homeSource.innerHTML.includes('target="_blank" rel="noopener noreferrer">Prefeitura (galeria de prefeitos)</a>'));
-assert.ok(!homeSource.innerHTML.includes("↗"));
-assert.ok(!homeSource.innerHTML.includes("→"));
-assert.ok(!full.html.includes('id="home-legislature-metric-total"'));
-assert.ok(!full.html.includes('id="home-legislature-metric-rate"'));
+assert.ok(source.innerHTML.includes('target="_blank" rel="noopener noreferrer">SAPL (legislaturas oficiais)</a>'));
+assert.ok(source.innerHTML.includes('target="_blank" rel="noopener noreferrer">Prefeitura (galeria de prefeitos)</a>'));
 
 // All-zero fixture renders 0% width bars without NaN or division errors
 const zero = runDashboard({json.dumps(str(zero_html_path))});
-const zeroChart = zero.getEl("home-legislature-chart");
-const zeroItems = [...zeroChart.innerHTML.matchAll(/<li class="legislature-bar-item">([\\s\\S]*?)<\\/li>/g)].map(m => m[1]);
-assert.equal(zeroItems.length, 3);
+const zeroChart = zero.getEl("legislature-chart");
+const zeroItems = [...zeroChart.innerHTML.matchAll(/<li class="legislature-bar-item[^"]*">([\\s\\S]*?)<\\/li>/g)].map(m => m[1]);
+assert.equal(zeroItems.length, 17);
 for (const itemHtml of zeroItems) {{
   assert.ok(itemHtml.includes('style="width:0%"'), itemHtml);
   assert.ok(itemHtml.includes('<span class="legislature-bar-count">0</span>'), itemHtml);
@@ -1016,12 +958,6 @@ for (const itemHtml of zeroItems) {{
 
 // Old persisted resumo without prefeitos backfills split mayor names and preserves persisted counts
 const oldPersisted = runDashboard({json.dumps(str(old_persisted_html_path))});
-const oldChart = oldPersisted.getEl("home-legislature-chart");
-const oldItems = [...oldChart.innerHTML.matchAll(/<li class="legislature-bar-item">([\\s\\S]*?)<\\/li>/g)].map(m => m[1]);
-assert.equal(oldItems.length, 3);
-assert.ok(oldItems[0].includes("1970-1973"), oldItems[0]);
-assert.ok(oldItems[0].includes("Werner Wanderer, Dealmo Selmiro Poersch, Almiro Bauermann"), oldItems[0]);
-assert.ok(oldItems[0].includes('<span class="legislature-bar-count">99</span>'), oldItems[0]);
 const oldAuditItems = [...oldPersisted.getEl("legislature-chart").innerHTML.matchAll(/<li class="legislature-bar-item[^"]*">([\\s\\S]*?)<\\/li>/g)].map(m => m[1]);
 assert.equal(oldAuditItems.length, 17);
 // 3rd legislature is at index 13 in reverse chronological order (16..1)
@@ -1029,17 +965,13 @@ assert.ok(oldAuditItems[13].includes("1970-1973"), oldAuditItems[13]);
 assert.ok(oldAuditItems[13].includes("Werner Wanderer, Dealmo Selmiro Poersch, Almiro Bauermann"), oldAuditItems[13]);
 assert.ok(oldAuditItems[13].includes('<span class="legislature-bar-count">99</span>'), oldAuditItems[13]);
 
-// Legacy resumo WITHOUT catalog keeps both Audit and Home legislature panels hidden cleanly
+// Legacy resumo WITHOUT catalog keeps Audit legislature panel hidden cleanly
 const legacy = runDashboard({json.dumps(str(legacy_html_path))});
 assert.equal(legacy.getEl("legislature-panel").hidden, true);
-assert.equal(legacy.getEl("home-legislature-panel").hidden, true);
 
-// Legacy resumo WITH catalog renders both Audit and Home panels via fallback with mayor names
+// Legacy resumo WITH catalog renders Audit panel via fallback with mayor names
 const fallback = runDashboard({json.dumps(str(fallback_html_path))});
 assert.equal(fallback.getEl("legislature-panel").hidden, false);
-assert.equal(fallback.getEl("home-legislature-panel").hidden, false);
-assert.ok(fallback.getEl("home-legislature-chart").innerHTML.includes("2021-2024"));
-assert.ok(fallback.getEl("home-legislature-chart").innerHTML.includes("Marcio Rauber"));
 const fallbackAuditItems = [...fallback.getEl("legislature-chart").innerHTML.matchAll(/<li class="legislature-bar-item[^"]*">([\\s\\S]*?)<\\/li>/g)].map(m => m[1]);
 assert.equal(fallbackAuditItems.length, 17);
 assert.ok(fallbackAuditItems[0].includes("2025-2028"), fallbackAuditItems[0]);
@@ -1626,7 +1558,7 @@ function runDashboard(htmlPath, initialHash = "#auditoria") {{
 {{
   const app = runDashboard({json.dumps(str(html_6))}, "#auditoria");
   assert.equal(app.evalExpr("activeView"), "audit");
-  assert.equal(app.getEl("tab-audit").getAttribute("aria-current"), "page");
+  assert.equal(app.getEl("tab-home").getAttribute("aria-current"), "page");
   assert.equal(app.getEl("tab-findings").getAttribute("aria-current"), null);
   assert.equal(app.getEl("view-audit").style.display, "");
   assert.equal(app.getEl("view-findings").style.display, "none");
@@ -1825,7 +1757,7 @@ function runDashboard(htmlPath, initialHash = "#auditoria") {{
   // Tap/click on extraction slice keeps tooltip visible without changing URL
   extTargets[2].dispatchEvent("touchstart");
   extTargets[2].dispatchEvent("click");
-  assert.equal(app.curUrl(), "/auditoria");
+  assert.equal(app.curUrl(), "/");
   assert.equal(donutTip.hidden, false);
   assert.match(donutTip.innerHTML, /PDF indisponível no SAPL/);
 

@@ -26,7 +26,7 @@ function showStartupError(message) {
     if (banner.style) banner.style.display = "";
     return;
   }
-  const fallback = document.getElementById("view-home") || document.body;
+  const fallback = document.getElementById("view-audit") || document.body;
   if (fallback) {
     fallback.textContent = message;
     fallback.hidden = false;
@@ -124,7 +124,7 @@ function resolveSiteAssetUrl(relUrl) {
 function buildRouteUrl(routeName, queryStr = "") {
   const cleanName = String(routeName || "").replace(/^\/+|\/+$/g, "");
   const path =
-    !cleanName || cleanName === "inicio"
+    !cleanName || cleanName === "inicio" || cleanName === "auditoria"
       ? BASE_PATH
       : `${BASE_PATH}${cleanName}`;
   return queryStr ? `${path}?${queryStr}` : path;
@@ -242,6 +242,9 @@ function resolveInternalRouteHref(rawHref) {
   if (parts.base !== "" && !KNOWN_ROUTE_SEGMENTS.has(parts.base)) {
     return null;
   }
+  if (parts.fromHash && parts.base === "auditoria" && parts.queryStr) {
+    return buildRouteUrl("achados", parts.queryStr);
+  }
   return buildRouteUrl(parts.base, parts.queryStr);
 }
 
@@ -249,7 +252,8 @@ function isFindingsDeepLinkHref(rawHref) {
   const parts = extractRouteParts(rawHref);
   if (!parts) return false;
   return (
-    (parts.base === "achados" || parts.base === "auditoria") &&
+    (parts.base === "achados" ||
+      (parts.fromHash && parts.base === "auditoria")) &&
     parts.queryStr.length > 0
   );
 }
@@ -990,7 +994,7 @@ function parseRoute(target) {
     parts = extractRouteParts(target);
   }
   if (!parts) {
-    return { view: "home", needsNormalize: false };
+    return { view: "audit", rawQuery: "", needsNormalize: false };
   }
   const {
     base,
@@ -1002,7 +1006,8 @@ function parseRoute(target) {
   } = parts;
   if (base === "" || base === "inicio") {
     return {
-      view: "home",
+      view: "audit",
+      rawQuery: fromHash ? "" : queryStr,
       needsNormalize:
         fromHash || base === "inicio" || hadIndexHtml || hasTrailingQuery,
     };
@@ -1037,9 +1042,8 @@ function parseRoute(target) {
     }
     return {
       view: "audit",
-      rawQuery: queryStr,
-      hasTrailingQuery,
-      needsNormalize: fromHash || hasTrailingSlash || hasTrailingQuery,
+      rawQuery: fromHash ? "" : queryStr,
+      needsNormalize: true,
     };
   }
   if (base === "achados") {
@@ -1049,7 +1053,7 @@ function parseRoute(target) {
       ...parseFindingsParams(queryStr),
     };
   }
-  return { view: "home", needsNormalize: fromHash };
+  return { view: "audit", rawQuery: "", needsNormalize: fromHash };
 }
 
 function esc(s) {
@@ -1160,163 +1164,6 @@ function formatEvidenceLoc(ev) {
   parts.push(`chars ${ev.inicio}..${ev.fim}`);
   if (ev.sha256) parts.push(`sha256:${ev.sha256.slice(0, 12)}`);
   return parts.join(" · ");
-}
-
-function buildStatTiles() {
-  const total = resumo.normas_no_catalogo || 0;
-  const comTexto = resumo.normas_com_texto || 0;
-  const pct = total ? (comTexto / total) * 100 : 0;
-  const pctClass = pct >= 85 ? "pos" : "neu";
-  const rev = resumo.normas_revogadas_detectadas || 0;
-  const ach = resumo.total_achados || rows.length;
-  const highCount = rows.filter((r) => catSev(r.categoria) === "high").length;
-
-  return [
-    ["Normas no catálogo", total, SOURCE_META.tile_label || "SAPL", "neu", ""],
-    ["Textos extraídos", comTexto, `${pct.toFixed(1)}%`, pctClass, ""],
-    [
-      "Normas revogadas",
-      rev,
-      `${comTexto ? ((rev / comTexto) * 100).toFixed(1) : "0.0"}%`,
-      "neu",
-      "",
-    ],
-    [
-      "Achados",
-      ach,
-      highCount ? `${highCount} críticos` : "0 críticos",
-      highCount ? "neg" : "pos",
-      highCount ? buildFindingsUrl({ sev: "high" }) : "",
-    ],
-  ];
-}
-
-function renderStatsInto(containerId, tiles) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  el.innerHTML = tiles
-    .map(([label, rawVal, delta, cls, deltaHref]) => {
-      const deltaHtml = deltaHref
-        ? `<a class="delta ${cls} delta-link" href="${esc(deltaHref)}" title="Filtrar achados críticos">${esc(delta)}</a>`
-        : `<span class="delta ${cls}">${esc(delta)}</span>`;
-      return `
-        <div class="stat">
-          <div class="stat-head">
-            <span class="stat-label">${esc(label)}</span>
-            ${deltaHtml}
-          </div>
-          <div class="stat-val" data-count-target="${Number(rawVal || 0)}" aria-label="${esc(fmt(rawVal))}">${esc(fmt(rawVal))}</div>
-        </div>
-      `;
-    })
-    .join("");
-}
-
-function renderStats() {
-  const tiles = buildStatTiles();
-  renderStatsInto("home-stats", tiles);
-}
-
-const activeCountUps = new Set();
-let countUpObserver = null;
-
-function cancelCountUps() {
-  if (countUpObserver && typeof countUpObserver.disconnect === "function") {
-    countUpObserver.disconnect();
-  }
-  countUpObserver = null;
-  for (const job of activeCountUps) {
-    if (typeof cancelAnimationFrame === "function" && job.rafId) {
-      cancelAnimationFrame(job.rafId);
-    }
-    job.el.textContent = fmt(job.target);
-  }
-  activeCountUps.clear();
-}
-
-function startCountUp(el) {
-  const target = Number(el.dataset && el.dataset.countTarget);
-  if (!Number.isFinite(target) || target <= 0) {
-    el.textContent = fmt(target || 0);
-    return;
-  }
-  if (prefersReducedMotion() || typeof requestAnimationFrame !== "function") {
-    el.textContent = fmt(target);
-    return;
-  }
-  const duration = 700;
-  const startTime =
-    typeof performance !== "undefined" && typeof performance.now === "function"
-      ? performance.now()
-      : Date.now();
-  el.textContent = "0";
-  const job = { el, target, rafId: 0 };
-  activeCountUps.add(job);
-  function step(now) {
-    const ts = typeof now === "number" ? now : Date.now();
-    const progress = Math.min(1, Math.max(0, (ts - startTime) / duration));
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = progress >= 1 ? target : Math.round(target * eased);
-    el.textContent = fmt(current);
-    if (progress < 1) {
-      job.rafId = requestAnimationFrame(step);
-    } else {
-      el.textContent = fmt(target);
-      activeCountUps.delete(job);
-    }
-  }
-  job.rafId = requestAnimationFrame(step);
-}
-
-function animateCountUp(container) {
-  if (!container || typeof container.querySelectorAll !== "function") return;
-  const nodes = Array.from(
-    container.querySelectorAll(".stat-val[data-count-target]"),
-  );
-  if (!nodes.length) return;
-  if (
-    prefersReducedMotion() ||
-    typeof IntersectionObserver !== "function" ||
-    typeof requestAnimationFrame !== "function"
-  ) {
-    for (const el of nodes) {
-      const target = Number(el.dataset && el.dataset.countTarget);
-      el.textContent = fmt(target || 0);
-      if (el.dataset) el.dataset.counted = "1";
-    }
-    return;
-  }
-  const pending = nodes.filter(
-    (el) => !(el.dataset && el.dataset.counted === "1"),
-  );
-  if (!pending.length) return;
-  countUpObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const el = entry.target;
-        if (
-          countUpObserver &&
-          typeof countUpObserver.unobserve === "function"
-        ) {
-          countUpObserver.unobserve(el);
-        }
-        if (el.dataset) el.dataset.counted = "1";
-        startCountUp(el);
-      }
-    },
-    { threshold: 0.1 },
-  );
-  for (const el of pending) {
-    countUpObserver.observe(el);
-  }
-}
-
-const reducedMotionMq = safeMatchMedia("(prefers-reduced-motion: reduce)");
-if (reducedMotionMq && typeof reducedMotionMq.addEventListener === "function") {
-  reducedMotionMq.addEventListener("change", () => {
-    if (prefersReducedMotion()) cancelCountUps();
-  });
 }
 
 function initAuditFilters() {
@@ -2757,64 +2604,6 @@ function renderLegislatureSourceHtml(legData) {
   return parts.join("");
 }
 
-function renderHomeLegislatures() {
-  const panel = document.getElementById("home-legislature-panel");
-  if (!panel) return;
-  const legData = resumo.achados_por_legislatura;
-  if (!hasLegislatureData(legData)) {
-    panel.hidden = true;
-    return;
-  }
-  panel.hidden = false;
-
-  const ranked = rankLegislatures(legData);
-  const topRows = ranked.slice(0, 3);
-  const maxCount = topRows.reduce(
-    (m, item) => Math.max(m, Number(item.achados || 0)),
-    0,
-  );
-
-  const metaEl = document.getElementById("home-legislature-meta");
-  if (metaEl)
-    metaEl.textContent = `Top ${topRows.length} de ${ranked.length} legislaturas`;
-
-  const chartEl = document.getElementById("home-legislature-chart");
-  if (chartEl) {
-    chartEl.innerHTML = topRows
-      .map((item) => {
-        const count = Number(item.achados || 0);
-        const widthPct =
-          maxCount > 0 && count > 0
-            ? ((count / maxCount) * 100).toFixed(2)
-            : "0";
-        const years = formatLegislatureYears(item);
-        const mayors = formatLegislatureMayors(item);
-        const badgeHtml = item.em_andamento
-          ? `<span class="badge muted">Em andamento</span>`
-          : "";
-        return `
-            <li class="legislature-bar-item">
-              <div class="legislature-bar-head">
-                <span class="legislature-bar-term">${esc(years)}</span>
-                ${mayors ? `<span class="legislature-bar-mayor">${esc(mayors)}</span>` : ""}
-                ${badgeHtml}
-              </div>
-              <span class="legislature-bar-count">${fmt(count)}</span>
-              <div class="legislature-bar-track" aria-hidden="true">
-                <div class="legislature-bar-fill" style="width:${widthPct}%"></div>
-              </div>
-            </li>
-          `;
-      })
-      .join("");
-  }
-
-  const sourceEl = document.getElementById("home-legislature-source");
-  if (sourceEl) {
-    sourceEl.innerHTML = renderLegislatureSourceHtml(legData);
-  }
-}
-
 function renderLegislatures() {
   const panel = document.getElementById("legislature-panel");
   if (!panel) return;
@@ -3246,12 +3035,10 @@ function render() {
   renderTable();
 }
 
-let activeView = "home";
+let activeView = "audit";
 let pendingFocusFindingsHeading = false;
 
-renderStats();
 initAuditFilters();
-renderHomeLegislatures();
 renderAuditCharts();
 renderGlossary();
 render();
@@ -4988,22 +4775,17 @@ function closeModalForRoute() {
 
 function setView(view) {
   closeModalForRoute();
-  cancelCountUps();
   activeView = view;
-  const isHome = view === "home";
   const isAudit = view === "audit";
   const isFindings = view === "findings";
   const isCatalog = view === "catalog";
-  const homeEl = document.getElementById("view-home");
   const auditEl = document.getElementById("view-audit");
   const findingsEl = document.getElementById("view-findings");
   const catalogEl = document.getElementById("view-catalog");
-  homeEl.style.display = isHome ? "" : "none";
   auditEl.style.display = isAudit ? "" : "none";
   findingsEl.style.display = isFindings ? "" : "none";
   catalogEl.style.display = isCatalog ? "" : "none";
-  setNavState("tab-home", isHome);
-  setNavState("tab-audit", isAudit);
+  setNavState("tab-home", isAudit);
   setNavState("tab-findings", isFindings);
   setNavState("tab-catalog", isCatalog);
   if (!isAudit) {
@@ -5015,10 +4797,7 @@ function setView(view) {
     pendingFocusFindingsHeading = false;
   }
   if (!isCatalog) setCatalogBusy(false);
-  if (isHome) {
-    triggerViewEnter(homeEl);
-    animateCountUp(document.getElementById("home-stats"));
-  } else if (isAudit) {
+  if (isAudit) {
     triggerViewEnter(auditEl);
     renderYearChart();
   } else if (isFindings) {
@@ -5055,30 +4834,6 @@ function setView(view) {
         }
       });
     }
-  }
-}
-
-function onStatPillClick(e) {
-  if (
-    e.defaultPrevented ||
-    e.button !== 0 ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.shiftKey ||
-    e.altKey
-  )
-    return;
-  const link =
-    e.target && typeof e.target.closest === "function"
-      ? e.target.closest("a.delta-link[href]")
-      : null;
-  if (!link || !e.currentTarget.contains(link)) return;
-  const href = link.getAttribute("href");
-  if (!href) return;
-  const targetUrl = resolveInternalRouteHref(href);
-  if (targetUrl) {
-    e.preventDefault();
-    navigateRoute(targetUrl);
   }
 }
 
@@ -5153,16 +4908,9 @@ function applyRoute(target) {
   const route = parseRoute(target);
   const currentUrl =
     target !== undefined ? String(target) : currentFullLocationStr();
-  if (route.view === "home") {
-    if (route.needsNormalize) {
-      replaceRouteUrl(buildRouteUrl("inicio"));
-    }
-    setView("home");
-    return;
-  }
   if (route.view === "audit") {
     if (route.needsNormalize) {
-      replaceRouteUrl(buildRouteUrl("auditoria", route.rawQuery || ""));
+      replaceRouteUrl(buildRouteUrl("", route.rawQuery || ""));
     }
     setView("audit");
     return;
@@ -5192,7 +4940,7 @@ function applyRoute(target) {
       }
       return;
     }
-    replaceRouteUrl(buildRouteUrl("auditoria"));
+    replaceRouteUrl(buildRouteUrl(""));
     setView("audit");
     return;
   }
@@ -5323,27 +5071,14 @@ function isPlainLeftClick(e) {
 
 function syncStaticNavHrefs() {
   const staticTargets = [
-    ["tab-home", buildRouteUrl("inicio")],
-    ["tab-audit", buildRouteUrl("auditoria")],
+    ["tab-home", buildRouteUrl("")],
     ["tab-findings", buildRouteUrl("achados")],
     ["tab-catalog", buildRouteUrl("catalogo")],
-    ["home-cta-findings", buildRouteUrl("achados")],
-    ["home-cta-catalog", buildRouteUrl("catalogo")],
-    ["home-legislature-audit-link", buildRouteUrl("auditoria")],
   ];
   for (const [id, url] of staticTargets) {
     const el = document.getElementById(id);
     if (el && typeof el.setAttribute === "function") {
       el.setAttribute("href", url);
-    }
-  }
-  const pipelineLink = document.getElementById("home-pipeline-audit-link");
-  if (pipelineLink && typeof pipelineLink.getAttribute === "function") {
-    const resolved = resolveInternalRouteHref(
-      pipelineLink.getAttribute("href"),
-    );
-    if (resolved && typeof pipelineLink.setAttribute === "function") {
-      pipelineLink.setAttribute("href", resolved);
     }
   }
 }
@@ -5358,17 +5093,11 @@ if (DATA.catalog_count > 0) {
   document.getElementById("tab-catalog-count").textContent = fmt(
     DATA.catalog_count,
   );
-  document.getElementById("home-cta-catalog").style.display = "";
 }
 document.getElementById("tab-home").addEventListener("click", (e) => {
   if (!isPlainLeftClick(e)) return;
   if (e && typeof e.preventDefault === "function") e.preventDefault();
-  navigateRoute(buildRouteUrl("inicio"));
-});
-document.getElementById("tab-audit").addEventListener("click", (e) => {
-  if (!isPlainLeftClick(e)) return;
-  if (e && typeof e.preventDefault === "function") e.preventDefault();
-  navigateRoute(buildRouteUrl("auditoria"));
+  navigateRoute(buildRouteUrl(""));
 });
 document.getElementById("tab-findings").addEventListener("click", (e) => {
   if (!isPlainLeftClick(e)) return;
@@ -5386,8 +5115,6 @@ document.getElementById("tab-catalog").addEventListener("click", (e) => {
       : buildRouteUrl("catalogo"),
   );
 });
-const homeStatsEl = document.getElementById("home-stats");
-if (homeStatsEl) homeStatsEl.addEventListener("click", onStatPillClick);
 
 document.getElementById("law-tema").addEventListener("change", (e) => {
   catState.tema = e.target.value;
@@ -5476,7 +5203,8 @@ document.getElementById("law-modal").addEventListener("close", () => {
     const parts = extractRouteParts(current);
     if (
       parts &&
-      (parts.base === "achados" || parts.base === "auditoria") &&
+      (parts.base === "achados" ||
+        (parts.fromHash && parts.base === "auditoria")) &&
       parts.queryStr
     ) {
       const params = new URLSearchParams(parts.queryStr);
