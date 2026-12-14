@@ -1171,7 +1171,7 @@ class TestSiteAiDraftingScores(unittest.TestCase):
                 '<section class="modal-ai" id="modal-ai" hidden></section>', html
             )
             self.assertLess(
-                html.index("Qualidade do texto</th>"), html.index('id="cat-th-ia"')
+                html.index('id="cat-th-qualidade"'), html.index('id="cat-th-ia"')
             )
             self.assertLess(
                 html.index('id="cat-th-ia"'), html.index('id="cat-th-achados"')

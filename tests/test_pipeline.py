@@ -7522,6 +7522,12 @@ function runApp(opts = {{}}) {{
                 "",
                 "achados:desc",
                 "achados:asc",
+                "ia:desc",
+                "ia:asc",
+                "qualidade:desc",
+                "qualidade:asc",
+                "status:desc",
+                "status:asc",
                 "data:desc",
                 "data:asc",
                 "norma:asc",
@@ -7532,6 +7538,9 @@ function runApp(opts = {{}}) {{
             for key, label in (
                 ("norma", "Norma"),
                 ("data", "Data"),
+                ("status", "Situação"),
+                ("qualidade", "Qualidade do texto"),
+                ("ia", "Sinais de IA"),
                 ("achados", "Achados"),
             ):
                 self.assertRegex(
@@ -7543,7 +7552,6 @@ function runApp(opts = {{}}) {{
                     rf"</button>\s*</th>",
                 )
             self.assertIn('<th scope="col">Ementa</th>', html)
-            self.assertIn('<th scope="col">Situação</th>', html)
             self.assertNotIn("↗", html)
             self.assertNotIn("→", html)
 
@@ -7558,20 +7566,21 @@ const scriptSrc = {json.dumps(site["app_js"])};
 const assetUrls = {json.dumps(site["asset_urls"])};
 const assetUrlsRaw = {json.dumps(site["asset_urls_raw"])};
 
-// 12 rows covering all comparator tie-breakers (multi-page >25 behavior is tested in block 1b).
+// 12 rows in scrambled source-ID order covering all comparator tie-breakers,
+// quality bands/scores/edge cases, and status groups (multi-page >25 behavior is tested in block 1b).
 const fixtureLaws = [
-  {{ id: 20, t: "LO",  n: "10",  y: 2021, d: "2021-06-15", e: "LO 10/2021",   c: "tributos", r: false, f: 3, x: 1, u: "https://ex/20" }},
-  {{ id: 10, t: "LO",  n: "10",  y: 2021, d: "2021-06-15", e: "LO 10/2021 b", c: "tributos", r: false, f: 3, x: 1, u: "https://ex/10" }},
-  {{ id: 15, t: "LO",  n: "10",  y: 2020, d: "2020-03-10", e: "LO 10/2020",   c: "obras",    r: false, f: 0, x: 1, u: "https://ex/15" }},
-  {{ id: 5,  t: "LO",  n: "2",   y: 2022, d: "2022-05-01", e: "LO 2/2022",    c: "obras",    r: true,  f: 1, x: 1, u: "https://ex/5"  }},
-  {{ id: 30, t: "LC",  n: "15",  y: 2022, d: "",           e: "LC sem data",  c: "tributos", r: false, f: 2, x: 1, u: "https://ex/30" }},
-  {{ id: 8,  t: "LC",  n: "3",   y: 2019, d: "2019",       e: "LC data ano",  c: "tributos", r: false, f: 0, x: 1, u: "https://ex/8"  }},
-  {{ id: 4,  t: "ELO", n: "1",   y: 2023, d: "2023-01-02", e: "ELO 1/2023",   c: "saude",    r: false, f: 4, x: 1, u: "https://ex/4"  }},
-  {{ id: 18, t: "LOM", n: "S/N", y: 1990, d: "1990-04-05", e: "LOM 1990",     c: "saude",    r: false, f: 5, x: 1, u: "https://ex/18" }},
-  {{ id: 22, t: "LO",  n: "2-A", y: 2022, d: "2022-05-01", e: "LO 2-A/2022",  c: "tributos", r: false, f: 0, x: 1, u: "https://ex/22" }},
-  {{ id: 25, t: "LC",  n: "100", y: 2024, d: null,         e: "LC null data", c: "obras",    r: false, f: 1, x: 1, u: "https://ex/25" }},
-  {{ id: 11, t: "LO",  n: "50",  y: 2025, d: "2025-12-01", e: "Mais recente", c: "tributos", r: false, f: 2, x: 1, u: "https://ex/11" }},
-  {{ id: 12, t: "LO",  n: "51",  y: 2024, d: "2024-08-20", e: "Mais achados", c: "tributos", r: false, f: 9, x: 1, u: "https://ex/12" }},
+  {{ id: 20, t: "LO",  n: "10",  y: 2021, d: "2021-06-15", e: "LO 10/2021",   c: "tributos", r: "",            f: 3, x: 1, q: {{ v: 1, s: 88,   b: "media", r: [] }},            u: "https://ex/20" }},
+  {{ id: 10, t: "LO",  n: "10",  y: 2021, d: "2021-06-15", e: "LO 10/2021 b", c: "tributos", r: false,         f: 3, x: 1, q: {{ v: 1, s: 88,   b: "media", r: [] }},            u: "https://ex/10" }},
+  {{ id: 15, t: "LO",  n: "10",  y: 2020, d: "2020-03-10", e: "LO 10/2020",   c: "obras",    r: "LO 999/2022", f: 0, x: 1, q: {{ v: 1, s: 98,   b: "alta",  r: [] }},            u: "https://ex/15" }},
+  {{ id: 5,  t: "LO",  n: "2",   y: 2022, d: "2022-05-01", e: "LO 2/2022",    c: "obras",    r: "LC 12/2023",  f: 1, x: 1, q: {{ v: 1, s: 91,   b: "alta",  r: [] }},            u: "https://ex/5"  }},
+  {{ id: 30, t: "LC",  n: "15",  y: 2022, d: "",           e: "LC sem data",  c: "tributos", r: "",            f: 2, x: 0, q: {{ v: 1, s: null, b: null,    r: ["sem_texto"] }}, u: "https://ex/30" }},
+  {{ id: 8,  t: "LC",  n: "3",   y: 2019, d: "2019",       e: "LC data ano",  c: "tributos", r: null,          f: 0, x: 1, q: {{ v: 1, s: 0,    b: "baixa", r: ["ocr_noise"] }}, u: "https://ex/8"  }},
+  {{ id: 4,  t: "ELO", n: "1",   y: 2023, d: "2023-01-02", e: "ELO 1/2023",   c: "saude",                      f: 4, x: 1, q: {{ v: 1, s: 42,   b: "baixa", r: ["ocr_noise"] }}, u: "https://ex/4"  }},
+  {{ id: 18, t: "LOM", n: "S/N", y: 1990, d: "1990-04-05", e: "LOM 1990",     c: "saude",    r: "LO 500/2020", f: 5, x: 1,                                                       u: "https://ex/18" }},
+  {{ id: 22, t: "LO",  n: "2-A", y: 2022, d: "2022-05-01", e: "LO 2-A/2022",  c: "tributos", r: "",            f: 0, x: 1, q: {{ v: 1, s: 101,  b: "alta",  r: [] }},            u: "https://ex/22" }},
+  {{ id: 25, t: "LC",  n: "100", y: 2024, d: null,         e: "LC null data", c: "obras",    r: "",            f: 1, x: 1, q: {{ v: 1, s: "85", b: "media", r: [] }},            u: "https://ex/25" }},
+  {{ id: 11, t: "LO",  n: "50",  y: 2025, d: "2025-12-01", e: "Mais recente", c: "tributos", r: "",            f: 2, x: 1, q: {{ v: 1, s: NaN,  b: "media", r: [] }},            u: "https://ex/11" }},
+  {{ id: 12, t: "LO",  n: "51",  y: 2024, d: "2024-08-20", e: "Mais achados", c: "tributos", r: "LO 600/2025", f: 9, x: 0, q: {{ v: 1, s: 95,   b: "alta",  r: [] }},            u: "https://ex/12" }},
 ];
 const originalOrder = fixtureLaws.map(l => l.id);
 
@@ -7758,7 +7767,47 @@ function runApp(opts = {{}}) {{
   assert.equal(app.getEl("law-sort").value, "");
   assert.equal(app.getEl("cat-th-norma").getAttribute("aria-sort"), "none");
   assert.equal(app.getEl("cat-th-data").getAttribute("aria-sort"), "none");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "none");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "none");
+  assert.equal(app.getEl("cat-th-ia").getAttribute("aria-sort"), "none");
   assert.equal(app.getEl("cat-th-achados").getAttribute("aria-sort"), "none");
+
+  // Clicking Qualidade do texto defaults to desc: rated scores desc (two in alta: 98, 91; equal 88 tie id asc: 10, 20; 42; valid 0),
+  // followed by Sem texto / missing / invalid quality rows LAST in id-asc order (11, 12, 18, 22, 25, 30)
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=qualidade&dir=desc");
+  assert.equal(app.evalExpr("catState.page"), 1);
+  assert.equal(lawsFetchCount, 1);
+  assert.equal(app.getViewEnterCount(), 1);
+  assert.equal(app.getEl("law-sort").value, "qualidade:desc");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "none");
+  assert.equal(app.getEl("cat-th-achados").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), [15, 5, 10, 20, 4, 8, 11, 12, 18, 22, 25, 30]);
+
+  // Clicking Qualidade do texto again toggles to asc: valid 0 first, equal scores still id-asc (10, 20), unrated STILL LAST (11..30)
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=qualidade&dir=asc");
+  assert.equal(app.getEl("law-sort").value, "qualidade:asc");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "ascending");
+  assert.deepEqual(app.allSortedIds(), [8, 4, 10, 20, 5, 15, 11, 12, 18, 22, 25, 30]);
+
+  // Clicking Situação defaults to desc: Em vigor ("", false, null, missing r) first in id-asc, then Revogada labels in id-asc
+  app.getEl("cat-sort-status").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=desc");
+  assert.equal(lawsFetchCount, 1);
+  assert.equal(app.getViewEnterCount(), 1);
+  assert.equal(app.getEl("law-sort").value, "status:desc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), [4, 8, 10, 11, 20, 22, 25, 30, 5, 12, 15, 18]);
+
+  // Clicking Situação again toggles to asc: Revogada first in id-asc, then Em vigor in id-asc
+  app.getEl("cat-sort-status").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=asc");
+  assert.equal(app.getEl("law-sort").value, "status:asc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "ascending");
+  assert.deepEqual(app.allSortedIds(), [5, 12, 15, 18, 4, 8, 10, 11, 20, 22, 25, 30]);
 
   // Clicking Achados header sorts globally, no re-fetch, no view-enter replay
   app.getEl("cat-sort-achados").dispatchEvent("click");
@@ -7811,22 +7860,76 @@ function runApp(opts = {{}}) {{
   assert.equal(app.getEl("cat-th-norma").getAttribute("aria-sort"), "descending");
   assert.deepEqual(app.allSortedIds(), [18, 12, 11, 10, 20, 15, 5, 22, 25, 30, 8, 4]);
 
-  // Select control sets explicit direction and clears back to source order
+  // Select control sets explicit direction (including qualidade & status) and clears back to source order
   const sortSel = app.getEl("law-sort");
+  sortSel.value = "qualidade:desc";
+  sortSel.dispatchEvent("change", {{ target: sortSel }});
+  assert.equal(app.curUrl(), "/catalogo?sort=qualidade&dir=desc");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-norma").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), [15, 5, 10, 20, 4, 8, 11, 12, 18, 22, 25, 30]);
+
+  sortSel.value = "qualidade:asc";
+  sortSel.dispatchEvent("change", {{ target: sortSel }});
+  assert.equal(app.curUrl(), "/catalogo?sort=qualidade&dir=asc");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "ascending");
+  assert.deepEqual(app.allSortedIds(), [8, 4, 10, 20, 5, 15, 11, 12, 18, 22, 25, 30]);
+
+  sortSel.value = "status:desc";
+  sortSel.dispatchEvent("change", {{ target: sortSel }});
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=desc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), [4, 8, 10, 11, 20, 22, 25, 30, 5, 12, 15, 18]);
+
+  sortSel.value = "status:asc";
+  sortSel.dispatchEvent("change", {{ target: sortSel }});
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=asc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "ascending");
+  assert.deepEqual(app.allSortedIds(), [5, 12, 15, 18, 4, 8, 10, 11, 20, 22, 25, 30]);
+
   sortSel.value = "data:desc";
   sortSel.dispatchEvent("change", {{ target: sortSel }});
   assert.equal(app.curUrl(), "/catalogo?sort=data&dir=desc");
   assert.equal(app.getEl("cat-th-data").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "none");
   assert.equal(app.renderedIds()[0], 11);
 
   sortSel.value = "";
   sortSel.dispatchEvent("change", {{ target: sortSel }});
   assert.equal(app.curUrl(), "/catalogo");
   assert.equal(app.getEl("cat-th-data").getAttribute("aria-sort"), "none");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "none");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "none");
   assert.deepEqual(app.allSortedIds(), originalOrder);
 
   // Underlying catState.laws array was never mutated
   assert.deepEqual(app.evalExpr("catState.laws.map(l => l.id)"), originalOrder);
+}}
+
+// 1a. Additional invalid quality edge cases (-1, Infinity, unrecognized band, sem_texto band with numeric s)
+{{
+  const edgeLaws = [
+    {{ id: 50, t: "LO", n: "50", y: 2020, d: "2020-01-01", e: "Neg",        c: "obras", r: "", f: 0, x: 1, q: {{ v: 1, s: -1,       b: "baixa",       r: [] }}, u: "https://ex/50" }},
+    {{ id: 40, t: "LO", n: "40", y: 2020, d: "2020-01-01", e: "Inf",        c: "obras", r: "", f: 0, x: 1, q: {{ v: 1, s: Infinity, b: "alta",        r: [] }}, u: "https://ex/40" }},
+    {{ id: 30, t: "LO", n: "30", y: 2020, d: "2020-01-01", e: "BadBand",    c: "obras", r: "", f: 0, x: 1, q: {{ v: 1, s: 70,       b: "desconhecida", r: [] }}, u: "https://ex/30" }},
+    {{ id: 20, t: "LO", n: "20", y: 2020, d: "2020-01-01", e: "SemTextoS",  c: "obras", r: "", f: 0, x: 1, q: {{ v: 1, s: 80,       b: "sem_texto",   r: [] }}, u: "https://ex/20" }},
+    {{ id: 10, t: "LO", n: "10", y: 2020, d: "2020-01-01", e: "ZeroValid",  c: "obras", r: "", f: 0, x: 1, q: {{ v: 1, s: 0,        b: "baixa",       r: [] }}, u: "https://ex/10" }},
+    {{ id: 60, t: "LO", n: "60", y: 2020, d: "2020-01-01", e: "Full100",    c: "obras", r: "", f: 0, x: 1, q: {{ v: 1, s: 100,      b: "alta",        r: [] }}, u: "https://ex/60" }},
+  ];
+  const app = runApp({{
+    url: "/catalogo?sort=qualidade&dir=desc",
+    fetch: async url => {{
+      if (url === assetUrls.laws.replace(/^\\./, "")) {{
+        return {{ ok: true, json: async () => structuredClone(edgeLaws) }};
+      }}
+      throw new Error(`unexpected fetch: ${{url}}`);
+    }},
+  }});
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(app.allSortedIds(), [60, 10, 20, 30, 40, 50]);
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.deepEqual(app.allSortedIds(), [10, 60, 20, 30, 40, 50]);
 }}
 
 // 1b. Multi-page (>25 rows): sorting from page 2 resets to page 1 globally, and re-clicking active Catálogo tab preserves page 2
@@ -7839,12 +7942,13 @@ function runApp(opts = {{}}) {{
     d: "2018-01-01",
     e: `Filler ${{i}}`,
     c: "obras",
-    r: false,
+    r: "",
     f: 0,
     x: 1,
+    q: {{ v: 1, s: 50, b: "baixa", r: [] }},
     u: `https://ex/${{100 + i}}`,
   }}));
-  // 27 rows: highest achados (id 12, f=9) and newest date (id 11) sit on page 2
+  // 27 rows: highest achados (id 12, f=9), highest quality (id 15, s=98), and revoked rows sit on page 2
   const laws27 = [...fillerLaws, ...fixtureLaws];
   let lawsFetchCount = 0;
   const app = runApp({{
@@ -7869,16 +7973,38 @@ function runApp(opts = {{}}) {{
   assert.equal(lawsFetchCount, 1);
   assert.equal(app.getViewEnterCount(), 1);
 
+  // Sorting by qualidade from page 2 resets to page 1 globally (id 15 has s=98)
+  app.getEl("law-next-btn").dispatchEvent("click");
+  assert.equal(app.evalExpr("catState.page"), 2);
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=qualidade&dir=desc");
+  assert.equal(app.evalExpr("catState.page"), 1);
+  assert.equal(app.renderedIds()[0], 15);
+  assert.equal(lawsFetchCount, 1);
+
+  // Sorting by status from page 2 resets to page 1 globally; toggling to asc puts Revogada (id 5) first
+  app.getEl("law-next-btn").dispatchEvent("click");
+  assert.equal(app.evalExpr("catState.page"), 2);
+  app.getEl("cat-sort-status").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=desc");
+  assert.equal(app.evalExpr("catState.page"), 1);
+  assert.equal(app.renderedIds()[0], 4);
+  app.getEl("cat-sort-status").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=asc");
+  assert.equal(app.evalExpr("catState.page"), 1);
+  assert.equal(app.renderedIds()[0], 5);
+  assert.equal(lawsFetchCount, 1);
+
   // Re-clicking active Catálogo tab on page 2 preserves URL, sort controls, page, and rows
   app.getEl("law-next-btn").dispatchEvent("click");
   assert.equal(app.evalExpr("catState.page"), 2);
   const page2Ids = app.renderedIds();
   assert.equal(page2Ids.length, 2);
   app.getEl("tab-catalog").dispatchEvent("click");
-  assert.equal(app.curUrl(), "/catalogo?sort=achados&dir=desc");
+  assert.equal(app.curUrl(), "/catalogo?sort=status&dir=asc");
   assert.equal(app.evalExpr("catState.page"), 2);
-  assert.equal(app.getEl("law-sort").value, "achados:desc");
-  assert.equal(app.getEl("cat-th-achados").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("law-sort").value, "status:asc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "ascending");
   assert.deepEqual(app.renderedIds(), page2Ids);
   assert.equal(app.getViewEnterCount(), 1);
 }}
@@ -7937,6 +8063,75 @@ function runApp(opts = {{}}) {{
   assert.equal(app.evalExpr("catState.dir"), "asc");
   assert.equal(app.getEl("law-sort").value, "norma:asc");
   assert.equal(app.renderedIds()[0], 4);
+
+  // qualidade and status deep links, default/invalid dir fallbacks, Back/Forward, and unrelated query preservation
+  app.setLoc("/catalogo?foo=bar&sort=qualidade");
+  app.firePopState();
+  assert.equal(app.evalExpr("catState.sort"), "qualidade");
+  assert.equal(app.evalExpr("catState.dir"), "desc");
+  assert.equal(app.getEl("law-sort").value, "qualidade:desc");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-norma").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), [15, 5, 10, 20, 4, 8, 11, 12, 18, 22, 25, 30]);
+
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.equal(app.curUrl(), "/catalogo?foo=bar&sort=qualidade&dir=asc");
+  assert.deepEqual(app.allSortedIds(), [8, 4, 10, 20, 5, 15, 11, 12, 18, 22, 25, 30]);
+
+  app.setLoc("/catalogo?foo=bar&sort=status&dir=invalid");
+  app.firePopState();
+  assert.equal(app.evalExpr("catState.sort"), "status");
+  assert.equal(app.evalExpr("catState.dir"), "desc");
+  assert.equal(app.getEl("law-sort").value, "status:desc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "descending");
+  assert.equal(app.getEl("cat-th-qualidade").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), [4, 8, 10, 11, 20, 22, 25, 30, 5, 12, 15, 18]);
+
+  app.setLoc("/catalogo?foo=bar&sort=status&dir=asc");
+  app.firePopState();
+  assert.equal(app.getEl("law-sort").value, "status:asc");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "ascending");
+  assert.deepEqual(app.allSortedIds(), [5, 12, 15, 18, 4, 8, 10, 11, 20, 22, 25, 30]);
+
+  app.setLoc("/catalogo?foo=bar");
+  app.firePopState();
+  assert.equal(app.evalExpr("catState.sort"), "");
+  assert.equal(app.getEl("law-sort").value, "");
+  assert.equal(app.getEl("cat-th-status").getAttribute("aria-sort"), "none");
+  assert.deepEqual(app.allSortedIds(), originalOrder);
+}}
+
+// 2b. Legacy hash deep links for qualidade and status normalize to clean URLs and sync controls/order
+{{
+  const appQ = runApp({{
+    hash: "#catalogo?foo=bar&sort=qualidade&dir=asc",
+    fetch: async url => {{
+      if (url === assetUrls.laws.replace(/^\\./, "")) {{
+        return {{ ok: true, json: async () => structuredClone(fixtureLaws) }};
+      }}
+      throw new Error(`unexpected fetch: ${{url}}`);
+    }},
+  }});
+  assert.equal(appQ.curUrl(), "/catalogo?foo=bar&sort=qualidade&dir=asc");
+  assert.equal(appQ.getEl("law-sort").value, "qualidade:asc");
+  assert.equal(appQ.getEl("cat-th-qualidade").getAttribute("aria-sort"), "ascending");
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(appQ.allSortedIds(), [8, 4, 10, 20, 5, 15, 11, 12, 18, 22, 25, 30]);
+
+  const appS = runApp({{
+    hash: "#catalogo?sort=status&dir=desc",
+    fetch: async url => {{
+      if (url === assetUrls.laws.replace(/^\\./, "")) {{
+        return {{ ok: true, json: async () => structuredClone(fixtureLaws) }};
+      }}
+      throw new Error(`unexpected fetch: ${{url}}`);
+    }},
+  }});
+  assert.equal(appS.curUrl(), "/catalogo?sort=status&dir=desc");
+  assert.equal(appS.getEl("law-sort").value, "status:desc");
+  assert.equal(appS.getEl("cat-th-status").getAttribute("aria-sort"), "descending");
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(appS.allSortedIds(), [4, 8, 10, 11, 20, 22, 25, 30, 5, 12, 15, 18]);
 }}
 
 // 3. Sorting with active filters and pending full-text search
@@ -7979,6 +8174,25 @@ function runApp(opts = {{}}) {{
   assert.equal(app.evalExpr("catState.ftBusy"), false);
   // Only LO matches rendered, in active achados:desc order: 12 (f=9), 5 (f=1), 15 (f=0)
   assert.deepEqual(app.renderedIds(), [12, 5, 15]);
+
+  // Switching to qualidade and status preserves active tipo=LO filter and search query without re-fetching
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.equal(lawsFetchCount, 1);
+  // LO matches: 15 (s=98), 5 (s=91), 12 (x=0 -> unrated last)
+  assert.deepEqual(app.renderedIds(), [15, 5, 12]);
+  app.getEl("cat-sort-qualidade").dispatchEvent("click");
+  assert.deepEqual(app.renderedIds(), [5, 15, 12]);
+
+  // Clear search while keeping tipo=LO, then sort by status
+  lawQ.value = "";
+  lawQ.dispatchEvent("input", {{ target: lawQ }});
+  app.timers[app.timers.length - 1].fn();
+  app.getEl("cat-sort-status").dispatchEvent("click");
+  assert.equal(lawsFetchCount, 1);
+  // LO Em vigor (10, 11, 20, 22) then LO Revogada (5, 12, 15)
+  assert.deepEqual(app.renderedIds(), [10, 11, 20, 22, 5, 12, 15]);
+  app.getEl("cat-sort-status").dispatchEvent("click");
+  assert.deepEqual(app.renderedIds(), [5, 12, 15, 10, 11, 20, 22]);
 }}
 
 // 4. Failed initial laws.json load retries when re-clicking active Catálogo tab and preserves active sort
@@ -8066,10 +8280,22 @@ function runApp(opts = {{}}) {{
             self.assertEqual(ementa_w, "")
             self.assertGreaterEqual(int(norma_w), 104)
             self.assertGreaterEqual(int(data_w), 96)
-            self.assertGreaterEqual(int(situacao_w), 100)
-            self.assertGreaterEqual(int(qualidade_w), 150)
+            self.assertGreaterEqual(int(situacao_w), 114)
+            self.assertGreaterEqual(int(qualidade_w), 184)
             self.assertGreaterEqual(int(ia_w), 120)
             self.assertGreaterEqual(int(achados_w), 112)
+            cat_min_match = re.search(
+                r"#catalog-results\s+table\s*\{[^}]*min-width:\s*(\d+)px;",
+                site["styles_css"],
+                re.S,
+            )
+            self.assertIsNotNone(cat_min_match)
+            assert cat_min_match is not None
+            fixed_sum = sum(
+                int(w)
+                for w in (norma_w, data_w, situacao_w, qualidade_w, ia_w, achados_w)
+            )
+            self.assertGreaterEqual(int(cat_min_match.group(1)) - fixed_sum, 160)
 
     def test_link_arrows_removed_and_catalog_norma_link_styling(self) -> None:
         node = shutil.which("node")

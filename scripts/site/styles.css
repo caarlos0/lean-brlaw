@@ -953,7 +953,7 @@ table {
   table-layout: fixed;
 }
 #catalog-results table {
-  min-width: 920px;
+  min-width: 960px;
 }
 th,
 td {
