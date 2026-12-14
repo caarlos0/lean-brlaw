@@ -1146,6 +1146,553 @@ class TestOcrPipelineUpgrade(unittest.TestCase):
             self.assertEqual(method, "reocr")
             self.assertEqual(text, restored_ocr_text)
 
+    def test_looks_like_bad_ocr_catches_adobe_mixed_case_cyrillic_controls_and_corrupted_articles(
+        self,
+    ) -> None:
+        positive_cases = {
+            "single_severe_mixed_case_word": (
+                "cAPirULO IV\n"
+                "Art. 15. Fica assegurado o pagamento integral dos vencimentos mensais."
+            ),
+            "cyrillic_article_label": (
+                "Art. 15. Disposição inicial vigente no Município.\n"
+                "Ап. 16. O servidor fará jus à progressão funcional anual.\n"
+                "Art. 17. Esta Lei entra em vigor na data de sua publicação."
+            ),
+            "corrupted_latin_ar_label": (
+                "Art. 15. Disposição inicial vigente no Município.\n"
+                "Ar. 16. O servidor fará jus à progressão funcional anual.\n"
+                "Art. 17. Esta Lei entra em vigor na data de sua publicação."
+            ),
+            "corrupted_latin_an_label": (
+                "Art. 15. Disposição inicial vigente no Município.\n"
+                "An. 16. O servidor fará jus à progressão funcional anual.\n"
+                "Art. 17. Esta Lei entra em vigor na data de sua publicação."
+            ),
+            "corrupted_comma_art_label": (
+                "Art. 15. Disposição inicial vigente no Município.\n"
+                "Art, 16. O servidor fará jus à progressão funcional anual.\n"
+                "Art. 17. Esta Lei entra em vigor na data de sua publicação."
+            ),
+            "c0_control_char": (
+                "Art. 1º Fica autorizada a criação de cargo \x1f de auxiliar administrativo."
+            ),
+            "replacement_char": (
+                "Art. 1º Fica autorizada a criação de cargo \ufffd de auxiliar administrativo."
+            ),
+        }
+        for name, text in positive_cases.items():
+            with self.subTest(positive=name):
+                self.assertTrue(looks_like_bad_ocr(text))
+
+        negative_cases = {
+            "form_feed_page_break": (
+                "Art. 1º Fica instituído o programa municipal de transparência administrativa.\f\n"
+                "Art. 2º Esta Lei entra em vigor na data de sua publicação."
+            ),
+            **{
+                f"legitimate_word_{word}": (
+                    f"Art. 1º O regulamento municipal observa o padrão técnico {word} em todas as unidades.\n"
+                    "Art. 2º Esta Lei entra em vigor na data de sua publicação."
+                )
+                for word in (
+                    "eMAG",
+                    "mRNA",
+                    "iPhone",
+                    "eSocial",
+                    "JavaScript",
+                    "CAPíTULO",
+                    "ONGs",
+                    "McDonald",
+                )
+            },
+        }
+        for name, text in negative_cases.items():
+            with self.subTest(negative=name):
+                self.assertFalse(looks_like_bad_ocr(text))
+
+    def test_bad_embedded_text_runs_tesseract_por_default_psm_and_guards_incomplete_ocr(
+        self,
+    ) -> None:
+        from scripts import extract_text
+
+        bad_embedded = (
+            "cAPirULO IV\n"
+            "Art. 15. O vencimento será pago mensalmente ao servidor.\n"
+            "Ап. 16. O servidor fará jus ao adicional por tempo de serviço.\n"
+            "Art. 17. Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        clean_ocr = (
+            "CAPÍTULO IV\n"
+            "Art. 15. O vencimento será pago mensalmente ao servidor.\n"
+            "Art. 16. O servidor fará jus ao adicional por tempo de serviço.\n"
+            "Art. 17. Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / "mer_437.pdf"
+            pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+
+            # 1) Complete OCR covering all pages replaces bad embedded text using lang=por & DEFAULT_OCR_PSM (4)
+            complete_attempt = extract_text._OcrAttempt(
+                text=clean_ocr,
+                engine="tesseract",
+                engine_version="tesseract 5.5.4",
+                settings={
+                    "lang": "por",
+                    "dpi": 220,
+                    "psm": extract_text.DEFAULT_OCR_PSM,
+                    "grayscale": False,
+                },
+                pages_total=2,
+                pages_expected=2,
+                pages_processed=2,
+                pages_with_text=2,
+                warnings=[],
+                complete=True,
+            )
+            with (
+                mock.patch.object(
+                    extract_text,
+                    "_extract_embedded_text",
+                    return_value=(
+                        bad_embedded,
+                        "pdftotext",
+                        "pdftotext 25.02.0",
+                        2,
+                        2,
+                        2,
+                        [],
+                    ),
+                ),
+                mock.patch.object(extract_text.sys, "platform", "linux"),
+                mock.patch.object(
+                    extract_text,
+                    "_tesseract_ocr_pdf",
+                    return_value=complete_attempt,
+                ) as tess_mock,
+            ):
+                res = extract_text.extract_pdf_text_with_provenance(pdf)
+            tess_mock.assert_called_once()
+            _, kwargs = tess_mock.call_args
+            self.assertEqual(kwargs["lang"], "por")
+            self.assertEqual(kwargs["psm"], extract_text.DEFAULT_OCR_PSM)
+            self.assertEqual(kwargs["psm"], 4)
+            self.assertFalse(kwargs["allow_eng_fallback"])
+            self.assertEqual(res.method, "ocr")
+            self.assertEqual(res.text, clean_ocr)
+            self.assertIn("embedded_text_looks_like_bad_ocr", res.provenance.warnings)
+
+            # 2) Incomplete OCR (page failure) must NOT silently displace full embedded text
+            incomplete_attempt = extract_text._OcrAttempt(
+                text=clean_ocr,
+                engine="tesseract",
+                engine_version="tesseract 5.5.4",
+                settings={"lang": "por", "dpi": 220, "psm": 4},
+                pages_total=2,
+                pages_expected=2,
+                pages_processed=2,
+                pages_with_text=1,
+                warnings=["tesseract_page_failed:page-2.png:exit 1"],
+                complete=False,
+            )
+            with (
+                mock.patch.object(
+                    extract_text,
+                    "_extract_embedded_text",
+                    return_value=(
+                        bad_embedded,
+                        "pdftotext",
+                        "pdftotext 25.02.0",
+                        2,
+                        2,
+                        2,
+                        [],
+                    ),
+                ),
+                mock.patch.object(
+                    extract_text,
+                    "_ocr_pdf_attempt",
+                    return_value=incomplete_attempt,
+                ),
+            ):
+                res_incomplete = extract_text.extract_pdf_text_with_provenance(pdf)
+            self.assertEqual(res_incomplete.method, "pdftotext")
+            self.assertEqual(res_incomplete.text, bad_embedded.strip())
+            self.assertIn(
+                "embedded_text_looks_like_bad_ocr", res_incomplete.provenance.warnings
+            )
+            self.assertIn(
+                "tesseract_page_failed:page-2.png:exit 1",
+                res_incomplete.provenance.warnings,
+            )
+
+            # 3) Page-capped OCR (pages_expected < pages_total) must NOT silently discard tail pages
+            capped_attempt = extract_text._OcrAttempt(
+                text=clean_ocr,
+                engine="tesseract",
+                engine_version="tesseract 5.5.4",
+                settings={"lang": "por", "dpi": 220, "psm": 4},
+                pages_total=5,
+                pages_expected=1,
+                pages_processed=1,
+                pages_with_text=1,
+                warnings=[],
+                complete=True,
+            )
+            with (
+                mock.patch.object(
+                    extract_text,
+                    "_extract_embedded_text",
+                    return_value=(
+                        bad_embedded,
+                        "pdftotext",
+                        "pdftotext 25.02.0",
+                        5,
+                        5,
+                        5,
+                        [],
+                    ),
+                ),
+                mock.patch.object(
+                    extract_text,
+                    "_ocr_pdf_attempt",
+                    return_value=capped_attempt,
+                ),
+            ):
+                res_capped = extract_text.extract_pdf_text_with_provenance(
+                    pdf, ocr_max_pages=1
+                )
+            self.assertEqual(res_capped.method, "pdftotext")
+            self.assertEqual(res_capped.text, bad_embedded.strip())
+            self.assertIn(
+                "embedded_text_looks_like_bad_ocr", res_capped.provenance.warnings
+            )
+
+            # 4) Unknown page total hitting ocr_max_pages must NOT prove full coverage
+            unknown_total_attempt = extract_text._OcrAttempt(
+                text=clean_ocr,
+                engine="tesseract",
+                engine_version="tesseract 5.5.4",
+                settings={"lang": "por", "dpi": 220, "psm": 4, "max_pages": 2},
+                pages_total=None,
+                pages_expected=None,
+                pages_processed=2,
+                pages_with_text=2,
+                warnings=[],
+                complete=True,
+            )
+            with (
+                mock.patch.object(
+                    extract_text,
+                    "_extract_embedded_text",
+                    return_value=(
+                        bad_embedded,
+                        "pdftotext",
+                        "pdftotext 25.02.0",
+                        None,
+                        2,
+                        2,
+                        [],
+                    ),
+                ),
+                mock.patch.object(
+                    extract_text,
+                    "_ocr_pdf_attempt",
+                    return_value=unknown_total_attempt,
+                ),
+            ):
+                res_unknown = extract_text.extract_pdf_text_with_provenance(
+                    pdf, ocr_max_pages=2
+                )
+            self.assertEqual(res_unknown.method, "pdftotext")
+            self.assertEqual(res_unknown.text, bad_embedded.strip())
+
+            # 5) Header-only OCR must NOT displace a much longer embedded body
+            long_bad_embedded = bad_embedded + (
+                "Art. 18. Disposição complementar detalhada do estatuto municipal dos servidores públicos. "
+                * 6
+            )
+            header_only_ocr = (
+                "CAPÍTULO IV - PREFEITURA MUNICIPAL DE MERCEDES - ESTADO DO PARANÁ"
+            )
+            truncated_attempt = extract_text._OcrAttempt(
+                text=header_only_ocr,
+                engine="tesseract",
+                engine_version="tesseract 5.5.4",
+                settings={"lang": "por", "dpi": 220, "psm": 4},
+                pages_total=1,
+                pages_expected=1,
+                pages_processed=1,
+                pages_with_text=1,
+                warnings=[],
+                complete=True,
+            )
+            with (
+                mock.patch.object(
+                    extract_text,
+                    "_extract_embedded_text",
+                    return_value=(
+                        long_bad_embedded,
+                        "pdftotext",
+                        "pdftotext 25.02.0",
+                        1,
+                        1,
+                        1,
+                        [],
+                    ),
+                ),
+                mock.patch.object(
+                    extract_text,
+                    "_ocr_pdf_attempt",
+                    return_value=truncated_attempt,
+                ),
+            ):
+                res_truncated = extract_text.extract_pdf_text_with_provenance(pdf)
+            self.assertEqual(res_truncated.method, "pdftotext")
+            self.assertEqual(res_truncated.text, long_bad_embedded.strip())
+
+    def test_warning_only_bad_ocr_sidecar_triggers_automatic_reocr_without_flag(
+        self,
+    ) -> None:
+        from scripts import run_mcr
+        from scripts.extract_text import (
+            DEFAULT_OCR_PSM,
+            ExtractionProvenance,
+            ExtractionResult,
+            has_pending_ocr_retry,
+            write_provenance,
+        )
+
+        cached_bad = (
+            "cAPirULO IV\n"
+            "Art. 15. Fica assegurado o pagamento de R$ 100,00 mensais ao servidor.\n"
+            "Art. 16. О adicional será concedido conforme regulamentação própria.\n"
+            "Art. 17. Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+        clean_ocr = (
+            "CAPÍTULO IV\n"
+            "Art. 15. Fica assegurado o pagamento de R$ 100,00 mensais ao servidor.\n"
+            "Art. 16. O adicional será concedido conforme regulamentação própria.\n"
+            "Art. 17. Esta Lei entra em vigor na data de sua publicação.\n"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_dir = root / "pdfs"
+            txt_dir = root / "txt"
+            pdf_dir.mkdir()
+            txt_dir.mkdir()
+
+            pdf_path = pdf_dir / "437.pdf"
+            txt_path = txt_dir / "437.txt"
+            pdf_path.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            txt_path.write_text(cached_bad, encoding="utf-8")
+            write_provenance(
+                txt_path,
+                ExtractionProvenance(
+                    source_pdf_sha256="abc123",
+                    method="pdftotext",
+                    engine="pdftotext",
+                    engine_version="pdftotext 25.02.0",
+                    settings={"layout": True, "encoding": "UTF-8"},
+                    pages_total=1,
+                    pages_expected=1,
+                    pages_processed=1,
+                    pages_with_text=1,
+                    warnings=["embedded_text_looks_like_bad_ocr"],
+                ),
+            )
+            meta = NormaMeta(
+                source_id=437,
+                urn="urn:mer:lo:437:2005",
+                tipo_id=1,
+                tipo_sigla="LO",
+                tipo_descricao="Lei Ordinária",
+                numero="437",
+                ano=2005,
+                data="2005-06-01",
+                data_publicacao="2005-06-01",
+                ementa="Estatuto dos servidores",
+                url_norma="https://example.invalid/norma/437",
+                url_pdf="https://example.invalid/media/437.pdf",
+            )
+
+            self.assertTrue(has_pending_ocr_retry(txt_path))
+
+            # Engine error leaves pending retry armed
+            failed_result = ExtractionResult(
+                text=None,
+                method="none",
+                provenance=ExtractionProvenance(
+                    source_pdf_sha256="abc123",
+                    method="none",
+                    engine="tesseract",
+                    engine_version="tesseract 5.5.4",
+                    settings={"lang": "por", "dpi": 220, "psm": DEFAULT_OCR_PSM},
+                    pages_total=1,
+                    pages_expected=1,
+                    pages_processed=1,
+                    pages_with_text=0,
+                    warnings=["tesseract_unavailable"],
+                ),
+            )
+            with mock.patch.object(
+                run_mcr,
+                "extract_pdf_text_with_provenance",
+                return_value=failed_result,
+            ) as fail_mock:
+                _urn, text, method = run_mcr._process_one(
+                    meta,
+                    pdf_dir,
+                    txt_dir,
+                    skip_download=True,
+                    ocr=True,
+                    ocr_max_pages=30,
+                    reocr_bad=False,
+                )
+            fail_mock.assert_called_once()
+            self.assertEqual(method, "reocr_rejected")
+            self.assertEqual(text, cached_bad)
+            self.assertTrue(has_pending_ocr_retry(txt_path))
+
+            # Clean OCR replaces cached bad text automatically (reocr_bad=False) with DEFAULT_OCR_PSM
+            good_result = ExtractionResult(
+                text=clean_ocr,
+                method="ocr",
+                provenance=ExtractionProvenance(
+                    source_pdf_sha256="abc123",
+                    method="ocr",
+                    engine="tesseract",
+                    engine_version="tesseract 5.5.4",
+                    settings={"lang": "por", "dpi": 220, "psm": DEFAULT_OCR_PSM},
+                    pages_total=1,
+                    pages_expected=1,
+                    pages_processed=1,
+                    pages_with_text=1,
+                    warnings=["embedded_text_looks_like_bad_ocr"],
+                ),
+            )
+            with mock.patch.object(
+                run_mcr,
+                "extract_pdf_text_with_provenance",
+                return_value=good_result,
+            ) as ok_mock:
+                _urn, text, method = run_mcr._process_one(
+                    meta,
+                    pdf_dir,
+                    txt_dir,
+                    skip_download=True,
+                    ocr=True,
+                    ocr_max_pages=30,
+                    reocr_bad=False,
+                )
+            ok_mock.assert_called_once()
+            _, ok_kwargs = ok_mock.call_args
+            self.assertTrue(ok_kwargs["force_ocr"])
+            self.assertEqual(ok_kwargs["ocr_psm"], DEFAULT_OCR_PSM)
+            self.assertEqual(method, "reocr")
+            self.assertEqual(text, clean_ocr)
+            self.assertEqual(txt_path.read_text(encoding="utf-8"), clean_ocr)
+            # Sidecar now has method="ocr"; even with the warning preserved, retry is no longer pending
+            self.assertFalse(has_pending_ocr_retry(txt_path))
+
+            # Next ordinary run hits cache
+            with mock.patch.object(
+                run_mcr,
+                "extract_pdf_text_with_provenance",
+                side_effect=AssertionError("should use cache"),
+            ):
+                _urn, text, method = run_mcr._process_one(
+                    meta,
+                    pdf_dir,
+                    txt_dir,
+                    skip_download=True,
+                    ocr=True,
+                    ocr_max_pages=30,
+                    reocr_bad=False,
+                )
+            self.assertEqual(method, "cached")
+            self.assertEqual(text, clean_ocr)
+
+            # Page-capped retry (30 of 31 pages, short final page) must NOT overwrite cache or clear pending retry
+            capped_txt = txt_dir / "438.txt"
+            capped_pdf = pdf_dir / "438.pdf"
+            capped_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            long_cached_bad = cached_bad + ("Parágrafo único. Texto da página 31.\n")
+            capped_txt.write_text(long_cached_bad, encoding="utf-8")
+            write_provenance(
+                capped_txt,
+                ExtractionProvenance(
+                    source_pdf_sha256="def456",
+                    method="pdftotext",
+                    engine="pdftotext",
+                    engine_version="pdftotext 25.02.0",
+                    settings={"layout": True, "encoding": "UTF-8"},
+                    pages_total=31,
+                    pages_expected=31,
+                    pages_processed=31,
+                    pages_with_text=31,
+                    warnings=["embedded_text_looks_like_bad_ocr"],
+                ),
+            )
+            capped_meta = NormaMeta(
+                source_id=438,
+                urn="urn:mer:lo:438:2005",
+                tipo_id=1,
+                tipo_sigla="LO",
+                tipo_descricao="Lei Ordinária",
+                numero="438",
+                ano=2005,
+                data="2005-06-01",
+                data_publicacao="2005-06-01",
+                ementa="Estatuto longo",
+                url_norma="https://example.invalid/norma/438",
+                url_pdf="https://example.invalid/media/438.pdf",
+            )
+            capped_retry_result = ExtractionResult(
+                text=clean_ocr,
+                method="ocr",
+                provenance=ExtractionProvenance(
+                    source_pdf_sha256="def456",
+                    method="ocr",
+                    engine="tesseract",
+                    engine_version="tesseract 5.5.4",
+                    settings={
+                        "lang": "por",
+                        "dpi": 220,
+                        "psm": DEFAULT_OCR_PSM,
+                        "max_pages": 30,
+                    },
+                    pages_total=31,
+                    pages_expected=30,
+                    pages_processed=30,
+                    pages_with_text=30,
+                    warnings=[],
+                ),
+            )
+            capped_report: list[dict[str, object]] = []
+            with mock.patch.object(
+                run_mcr,
+                "extract_pdf_text_with_provenance",
+                return_value=capped_retry_result,
+            ):
+                _urn, text, method = run_mcr._process_one(
+                    capped_meta,
+                    pdf_dir,
+                    txt_dir,
+                    skip_download=True,
+                    ocr=True,
+                    ocr_max_pages=30,
+                    reocr_bad=False,
+                    report_out=capped_report,
+                )
+            self.assertEqual(method, "reocr_rejected")
+            self.assertEqual(capped_report[0]["reason"], "incomplete_page_coverage")
+            self.assertEqual(text, long_cached_bad)
+            self.assertEqual(capped_txt.read_text(encoding="utf-8"), long_cached_bad)
+            self.assertTrue(has_pending_ocr_retry(capped_txt))
+
 
 if __name__ == "__main__":
     unittest.main()

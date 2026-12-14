@@ -34,6 +34,7 @@ from scripts.city_config import (
     select_city,
 )
 from scripts.extract_text import (
+    DEFAULT_OCR_PSM,
     ExtractionProvenance,
     extract_pdf_text_with_provenance,
     has_pending_ocr_retry,
@@ -120,7 +121,7 @@ def _process_one(
     dry_run: bool = False,
     force_reocr: bool = False,
     ocr_dpi: int = 220,
-    ocr_psm: int = 6,
+    ocr_psm: int = DEFAULT_OCR_PSM,
     ocr_engine: str = "auto",
     ocr_grayscale: bool = False,
     allow_eng_fallback: bool = False,
@@ -353,7 +354,7 @@ def extract_corpus_texts(
     target_source_ids: set[int] | None = None,
     dry_run: bool = False,
     ocr_dpi: int = 220,
-    ocr_psm: int = 6,
+    ocr_psm: int = DEFAULT_OCR_PSM,
     ocr_engine: str = "auto",
     ocr_grayscale: bool = False,
     allow_eng_fallback: bool = False,
@@ -697,7 +698,10 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         "--ocr-dpi", type=int, default=220, help="OCR render DPI (default: 220)."
     )
     parser.add_argument(
-        "--ocr-psm", type=int, default=6, help="Tesseract PSM mode (default: 6)."
+        "--ocr-psm",
+        type=int,
+        default=DEFAULT_OCR_PSM,
+        help=f"Tesseract PSM mode (default: {DEFAULT_OCR_PSM}).",
     )
     parser.add_argument(
         "--ocr-grayscale",

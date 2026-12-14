@@ -31,6 +31,7 @@ from scripts.desig import (
     decode_paragrafo,
     roman_to_int,
 )
+from scripts.extract_text import RE_CORRUPTED_ART_HEAD
 from scripts.parse_norma import (
     _INCISO_AMBIGUOUS_PROSE,
     RE_ALINEA_HEAD,
@@ -146,6 +147,32 @@ def _has_paragraph_candidate(
             if _RE_PAR_REF_TAIL.match(chunk[m.end() : m.end() + 24]):
                 continue
             return True
+    return False
+
+
+def _has_ocr_corrupted_article_label_in_gap(
+    text: str,
+    a_span: TextSpan | None,
+    b_span: TextSpan | None,
+    a_desig: int,
+    b_desig: int,
+) -> bool:
+    """Return True if a line-start OCR-corrupted article label (e.g. Ап. 16, Ar. 16) occupies the gap."""
+    na, nb = a_desig // 100, b_desig // 100
+    if nb <= na + 1:
+        return False
+    lines_slice, _ = _gap_interval_slices(
+        text, "artigo", a_span, b_span.inicio if b_span is not None else None
+    )
+    if not lines_slice:
+        return False
+    for m in RE_CORRUPTED_ART_HEAD.finditer(lines_slice):
+        n = int(m.group(1))
+        if not (na < n < nb):
+            continue
+        if _RE_ART_INLINE_REF_TAIL.match(lines_slice[m.end() : m.end() + 48]):
+            continue
+        return True
     return False
 
 
@@ -824,6 +851,14 @@ def analyze_norma_estrutura(
             if (prev_n and na < prev_n) or (next_n and next_n < nb):
                 continue
             if na >= 1 and nb > na + 1 and (nb - na) <= 20:
+                if _has_ocr_corrupted_article_label_in_gap(
+                    parsed._source_text,
+                    a_occ.span,
+                    b_occ.span,
+                    a_occ.desig,
+                    b_occ.desig,
+                ):
+                    continue
                 gap_art_evs = [
                     ev
                     for ev in (
