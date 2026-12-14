@@ -1,5 +1,89 @@
 [
   {
+    "id": "df5d18a840683221",
+    "categoria": "anterioridade_e_irretroatividade_tributaria",
+    "grau": "certo",
+    "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+    "norma_origem": "LC 86/2026",
+    "url_origem": "https://sapl.entreriosdooeste.pr.leg.br/norma/941",
+    "urn_alvo": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+    "norma_alvo": "LC 86/2026",
+    "url_alvo": "https://sapl.entreriosdooeste.pr.leg.br/norma/941",
+    "artigo": 0,
+    "paragrafo": 0,
+    "detalhe": "Violação tributária (anterioridade_anual, noventena; espécie=contribuicao): publicação 2026-08-19, efeitos 2026-08-19 (CF/88 art. 150, III)",
+    "trecho": "Art. 194. Fica instituída no Município de Entre Rios do Oeste a Contribuição para o Custeio, a\nExpansão e a Melhoria do Serviço de Iluminação Pública e de Sistemas de Monitoramento para\nSegurança e Preservação de Logradouros Públicos — COSIP, nos termos do art. 149-A da Constituição | Esta Lei entra em vigor na data de sua publicação.",
+    "teorema": "ant_trib_df5d18a840683221",
+    "payload": {
+      "especie": "contribuicao",
+      "publicacao": [
+        2026,
+        8,
+        19
+      ],
+      "efeitos": [
+        2026,
+        8,
+        19
+      ],
+      "onera_contribuinte": true,
+      "violacoes": [
+        "anterioridade_anual",
+        "noventena"
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "clausula_tributaria",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+        "source_id": 941,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/941",
+        "snapshot": "txt/941.txt",
+        "sha256": "362944aa4c7add72cc44072733631ffa5e9d15b0f26cd835ef78024e13b70848",
+        "trecho_exato": "Art. 194. Fica instituída no Município de Entre Rios do Oeste a Contribuição para o Custeio, a\nExpansão e a Melhoria do Serviço de Iluminação Pública e de Sistemas de Monitoramento para\nSegurança e Preservação de Logradouros Públicos — COSIP, nos termos do art. 149-A da Constituição",
+        "inicio": 1053,
+        "fim": 1336,
+        "linha_inicio": 23,
+        "linha_fim": 25,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "clausula_vigencia",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+        "source_id": 941,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/941",
+        "snapshot": "txt/941.txt",
+        "sha256": "362944aa4c7add72cc44072733631ffa5e9d15b0f26cd835ef78024e13b70848",
+        "trecho_exato": "Esta Lei entra em vigor na data de sua publicação.",
+        "inicio": 5161,
+        "fim": 5211,
+        "linha_inicio": 84,
+        "linha_fim": 84,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "data_publicacao",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+        "source_id": 941,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/941",
+        "snapshot": "catalog.json?source_id=941",
+        "sha256": "b449846d7aca95582187b1ab926e36b06d897e1cd51c9dc92b5a198072aef956",
+        "trecho_exato": "\"data_publicacao\":\"2026-08-19\"",
+        "inicio": 32,
+        "fim": 62,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/data_publicacao"
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
     "id": "6537e02eedc1c96e",
     "categoria": "anterioridade_e_irretroatividade_tributaria",
     "grau": "certo",
@@ -1415,94 +1499,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "ef4630a1234bc35a",
-    "categoria": "paragrafo_unico_com_numerado",
-    "grau": "certo",
-    "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
-    "norma_origem": "LC 43/2013",
-    "url_origem": "https://sapl.entreriosdooeste.pr.leg.br/norma/1012",
-    "urn_alvo": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
-    "norma_alvo": "LC 43/2013",
-    "url_alvo": "https://sapl.entreriosdooeste.pr.leg.br/norma/1012",
-    "artigo": 32600,
-    "paragrafo": 1,
-    "detalhe": "Art. 326 declara Parágrafo único e parágrafo numerado (LC 95/1998, art. 10, II)",
-    "trecho": "Art. 326. Verificando-se omissão não dolosa de pagamento de tributo ou qualquer | Parágrafo único. Aplicam-se a este artigo as disposições constantes dos §§ 1º ao 4º, | § 1º Esgotado o prazo de que trata este artigo, sem que o infrator tenha regularizado a",
-    "teorema": "par_conf_ef4630a1234bc35a",
-    "payload": {
-      "paragrafos": [
-        1,
-        100,
-        200
-      ]
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "artigo_conflitante",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
-        "source_id": 1012,
-        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/1012",
-        "snapshot": "txt/1012.txt",
-        "sha256": "3b8ec462d6b64376404c62ffa7b030469d797ecf4cce2233c2c6a2064833c5db",
-        "trecho_exato": "Art. 326. Verificando-se omissão não dolosa de pagamento de tributo ou qualquer",
-        "inicio": 230060,
-        "fim": 230139,
-        "linha_inicio": 3675,
-        "linha_fim": 3675,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_unico",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
-        "source_id": 1012,
-        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/1012",
-        "snapshot": "txt/1012.txt",
-        "sha256": "3b8ec462d6b64376404c62ffa7b030469d797ecf4cce2233c2c6a2064833c5db",
-        "trecho_exato": "Parágrafo único. Aplicam-se a este artigo as disposições constantes dos §§ 1º ao 4º,",
-        "inicio": 231557,
-        "fim": 231641,
-        "linha_inicio": 3699,
-        "linha_fim": 3699,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
-        "source_id": 1012,
-        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/1012",
-        "snapshot": "txt/1012.txt",
-        "sha256": "3b8ec462d6b64376404c62ffa7b030469d797ecf4cce2233c2c6a2064833c5db",
-        "trecho_exato": "§ 1º Esgotado o prazo de que trata este artigo, sem que o infrator tenha regularizado a",
-        "inicio": 230340,
-        "fim": 230427,
-        "linha_inicio": 3678,
-        "linha_fim": 3678,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_numerado",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
-        "source_id": 1012,
-        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/1012",
-        "snapshot": "txt/1012.txt",
-        "sha256": "3b8ec462d6b64376404c62ffa7b030469d797ecf4cce2233c2c6a2064833c5db",
-        "trecho_exato": "§ 2º Lavrar-se-á, igualmente, auto de infração, quando o contribuinte se recusar a",
-        "inicio": 230878,
-        "fim": 230960,
-        "linha_inicio": 3688,
-        "linha_fim": 3688,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   },
   {
@@ -2974,6 +2970,60 @@
     "extracao_motivo": ""
   },
   {
+    "id": "f515dfffc2505cad",
+    "categoria": "clausula_revogacao_generica",
+    "grau": "certo",
+    "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+    "norma_origem": "LO 3640/2026",
+    "url_origem": "https://sapl.entreriosdooeste.pr.leg.br/norma/917",
+    "urn_alvo": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+    "norma_alvo": "LO 3640/2026",
+    "url_alvo": "https://sapl.entreriosdooeste.pr.leg.br/norma/917",
+    "artigo": 0,
+    "paragrafo": 0,
+    "detalhe": "Cláusula genérica de revogação vedada após LC 107/2001 (20260616)",
+    "trecho": "e CMDCA. (re cet ) Art.3º - Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oestg, Estado do Paraná, em 16 de Junho de 2026. (4 A R BOKORN",
+    "teorema": "rev_gen_f515dfffc2505cad",
+    "payload": {
+      "data_norma": 20260616
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "clausula_revogacao_generica",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+        "source_id": 917,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/917",
+        "snapshot": "txt/917.txt",
+        "sha256": "ff53dc8691c1ab3597760cbd6c24d6def7f17c3e229897f6245d8577e82ba0ee",
+        "trecho_exato": "revogadas as\ndisposições em contrário",
+        "inicio": 5060,
+        "fim": 5097,
+        "linha_inicio": 117,
+        "linha_fim": 118,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "data_norma",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+        "source_id": 917,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/917",
+        "snapshot": "catalog.json?source_id=917",
+        "sha256": "76c7847e63e73ff4b09b8a8131ad3d213ff1071a159f1c7d1f474ee33049dfa4",
+        "trecho_exato": "\"data\":\"2026-06-16\"",
+        "inicio": 12,
+        "fim": 31,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/data"
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
     "id": "f7f9a655016ed671",
     "categoria": "formatacao_artigo_lc95",
     "grau": "provavel",
@@ -3660,6 +3710,60 @@
         "snapshot": "catalog.json?source_id=895",
         "sha256": "4faa2587be5bd4bc852a26219bc692190f59bbec0f8e90da97fd3e7625e25fa9",
         "trecho_exato": "\"data\":\"2026-04-28\"",
+        "inicio": 12,
+        "fim": 31,
+        "linha_inicio": 1,
+        "linha_fim": 1,
+        "ponteiro_json": "/data"
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "27c8bff298b76ae0",
+    "categoria": "clausula_revogacao_generica",
+    "grau": "certo",
+    "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-24;3610",
+    "norma_origem": "LO 3610/2026",
+    "url_origem": "https://sapl.entreriosdooeste.pr.leg.br/norma/881",
+    "urn_alvo": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-24;3610",
+    "norma_alvo": "LO 3610/2026",
+    "url_alvo": "https://sapl.entreriosdooeste.pr.leg.br/norma/881",
+    "artigo": 0,
+    "paragrafo": 0,
+    "detalhe": "Cláusula genérica de revogação vedada após LC 107/2001 (20260324)",
+    "trecho": "Nível Médio Magistério. Art. 2º, Esta Lei entra em na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 24 de Março de 2026. JAIR Assinado",
+    "teorema": "rev_gen_27c8bff298b76ae0",
+    "payload": {
+      "data_norma": 20260324
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "clausula_revogacao_generica",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-24;3610",
+        "source_id": 881,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/881",
+        "snapshot": "txt/881.txt",
+        "sha256": "53e26ba005d0f2d00d90c25eb72066eef0e23010ce0e9fa215e96a802c2ad963",
+        "trecho_exato": "revogadas as disposições\nem contrário",
+        "inicio": 991,
+        "fim": 1028,
+        "linha_inicio": 30,
+        "linha_fim": 31,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "data_norma",
+        "tipo_fonte": "catalogo_sapl",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-24;3610",
+        "source_id": 881,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/881",
+        "snapshot": "catalog.json?source_id=881",
+        "sha256": "82eb046f0cdb3e241cacae9d7e16326f75424eb5428df71ed63f224c88b9aa50",
+        "trecho_exato": "\"data\":\"2026-03-24\"",
         "inicio": 12,
         "fim": 31,
         "linha_inicio": 1,
@@ -4439,7 +4543,7 @@
     "extracao_motivo": ""
   },
   {
-    "id": "6e19ffe5f98f3aba",
+    "id": "927486a8a0a469eb",
     "categoria": "clausula_revogacao_generica",
     "grau": "certo",
     "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-11-04;3555",
@@ -4451,8 +4555,8 @@
     "artigo": 0,
     "paragrafo": 0,
     "detalhe": "Cláusula genérica de revogação vedada após LC 107/2001 (20251104)",
-    "trecho": "sta Lei entra em vigor no dia primeiro do mês subseqüente ao de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 04 de Novembro d",
-    "teorema": "rev_gen_6e19ffe5f98f3aba",
+    "trecho": "sta Lei entra em vigor no dia primeiro do mês subsequente ao de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 04 de Novembro de 2025. JAI R Assi",
+    "teorema": "rev_gen_927486a8a0a469eb",
     "payload": {
       "data_norma": 20251104
     },
@@ -4465,12 +4569,12 @@
         "source_id": 815,
         "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/815",
         "snapshot": "txt/815.txt",
-        "sha256": "7cd7e2023e1fd9fb7b3efe013c865d1047d21c5956ab9d7ed0d730ed5d5fff01",
+        "sha256": "f46bc80de2ec7ae934fd4f2ab45f9219c0d8aa70f60c60f8ae6aca888f29447b",
         "trecho_exato": "revogadas as disposições em contrário",
-        "inicio": 5056,
-        "fim": 5093,
-        "linha_inicio": 81,
-        "linha_fim": 81,
+        "inicio": 4909,
+        "fim": 4946,
+        "linha_inicio": 114,
+        "linha_fim": 114,
         "ponteiro_json": ""
       },
       {
@@ -6910,6 +7014,94 @@
         "linha_inicio": 1,
         "linha_fim": 1,
         "ponteiro_json": "/data"
+      }
+    ],
+    "extracao": "verificada_no_kernel",
+    "extracao_motivo": ""
+  },
+  {
+    "id": "e67d4d2dc2f6e652",
+    "categoria": "inciso_duplicado",
+    "grau": "provavel",
+    "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3486",
+    "norma_origem": "LO 3486/2025",
+    "url_origem": "https://sapl.entreriosdooeste.pr.leg.br/norma/745",
+    "urn_alvo": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3486",
+    "norma_alvo": "LO 3486/2025",
+    "url_alvo": "https://sapl.entreriosdooeste.pr.leg.br/norma/745",
+    "artigo": 200,
+    "paragrafo": 300,
+    "detalhe": "Inciso duplicado em Art. 2, § 3º: X",
+    "trecho": "cultura. § 3o. Compete ao Diretor do Departamento de Meio Ambiente e Agricultura, além das funções descritas no artigo 26, desta lei: .4 üf",
+    "teorema": "inc_dup_e67d4d2dc2f6e652",
+    "payload": {
+      "sequencia": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1200,
+        1300,
+        1400,
+        1500,
+        1600,
+        1000
+      ],
+      "duplicados": [
+        1000
+      ]
+    },
+    "evidencia": "kernel_verified",
+    "evidencias": [
+      {
+        "papel": "inciso_duplicado_1",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3486",
+        "source_id": 745,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/745",
+        "snapshot": "txt/745.txt",
+        "sha256": "4a4c20a2afb7fe9878ad44776bf9edd135f8e1b5a31ce759a4fabd6e15f72d27",
+        "trecho_exato": "X - Apoiar a Inspeção Ante-Mortem: Auxiliar na identifícação de anomalias nos",
+        "inicio": 5334,
+        "fim": 5411,
+        "linha_inicio": 74,
+        "linha_fim": 74,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "inciso_duplicado_2",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3486",
+        "source_id": 745,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/745",
+        "snapshot": "txt/745.txt",
+        "sha256": "4a4c20a2afb7fe9878ad44776bf9edd135f8e1b5a31ce759a4fabd6e15f72d27",
+        "trecho_exato": "X - desempenhar outras atividades correlatas ou que lhe forem atribuídas, visando",
+        "inicio": 6410,
+        "fim": 6491,
+        "linha_inicio": 88,
+        "linha_fim": 88,
+        "ponteiro_json": ""
+      },
+      {
+        "papel": "recorte_estrutural",
+        "tipo_fonte": "texto_extraido",
+        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3486",
+        "source_id": 745,
+        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/745",
+        "snapshot": "txt/745.txt",
+        "sha256": "4a4c20a2afb7fe9878ad44776bf9edd135f8e1b5a31ce759a4fabd6e15f72d27",
+        "trecho_exato": "X - Apoiar a Inspeção Ante-Mortem: Auxiliar na identifícação de anomalias nos\n      animais vivos, sob supervisão do médico veterinário.\n      XI       Colaborar na verificação da documentação sanitária, preenchendo\n      documentação necessária, sob supervisão do médico veterinário responsável;\n      XII - Apoiar a Inspeção Post-Mortem: Auxiliar na identifícação de alterações e\n      tesões em carcaças e vísceras;\n      XIII - Realizar cortes complementares em iinfonodos, órgãos e tecidos, conforme\n      instruções do médico veterinário responsável;\n      XIV - Preencher as planilhas destinadas para controle interno do SIM/POA e na\n      organização de certificados sanitários, fichas de inspeção e laudos laboratoriais.\n      XV - Auxiliar na emissão de relatórios parciais para o serviço de inspeção.\n      XVI - Atuar conforme as diretrizes do Serviço de Inspeção Municipal (SIM); Seguir\n      normas específicas como o RIISPOA (Regulamento da Inspeção Industriai e\n      Sanitária            de         Produtos          de          Origem          Animai)\n      X - desempenhar outras atividades correlatas ou que lhe forem atribuídas, visando",
+        "inicio": 5334,
+        "fim": 6491,
+        "linha_inicio": 74,
+        "linha_fim": 88,
+        "ponteiro_json": ""
       }
     ],
     "extracao": "verificada_no_kernel",
@@ -10277,68 +10469,6 @@
       }
     ],
     "extracao": "verificada_no_kernel",
-    "extracao_motivo": ""
-  },
-  {
-    "id": "84e093f11a07b521",
-    "categoria": "salto_numeracao_paragrafo",
-    "grau": "provavel",
-    "urn_origem": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444",
-    "norma_origem": "LO 3444/2025",
-    "url_origem": "https://sapl.entreriosdooeste.pr.leg.br/norma/698",
-    "urn_alvo": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444",
-    "norma_alvo": "LO 3444/2025",
-    "url_alvo": "https://sapl.entreriosdooeste.pr.leg.br/norma/698",
-    "artigo": 3100,
-    "paragrafo": 500,
-    "detalhe": "Salto na numeração de parágrafos em Art. 31: § 3º seguido de § 5º",
-    "trecho": "UNÇÕES GRATIFICADAS Art. 31. Função Gratificada é a vantagem acessória ao vencimento do servidor e não constitui emprego, sendo atribuída pelo exercício t",
-    "teorema": "salto_par_84e093f11a07b521",
-    "payload": {
-      "sequencia": [
-        101,
-        200,
-        300,
-        500,
-        600
-      ],
-      "anterior": 300,
-      "posterior": 500
-    },
-    "evidencia": "kernel_verified",
-    "evidencias": [
-      {
-        "papel": "paragrafo_anterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444",
-        "source_id": 698,
-        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/698",
-        "snapshot": "txt/698.txt",
-        "sha256": "d76d941de8938c8c5620f8ca2a92d32a85f3e946b3f2dc4e2362c89896563796",
-        "trecho_exato": "§ 3º. O servidor público nomeado para ocupar função gratificada, quando da sua",
-        "inicio": 77246,
-        "fim": 77324,
-        "linha_inicio": 1262,
-        "linha_fim": 1262,
-        "ponteiro_json": ""
-      },
-      {
-        "papel": "paragrafo_posterior",
-        "tipo_fonte": "texto_extraido",
-        "urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444",
-        "source_id": 698,
-        "url": "https://sapl.entreriosdooeste.pr.leg.br/norma/698",
-        "snapshot": "txt/698.txt",
-        "sha256": "d76d941de8938c8c5620f8ca2a92d32a85f3e946b3f2dc4e2362c89896563796",
-        "trecho_exato": "§ 5º - Ficam revogadas todas as disposições que se encontrarem em leis,",
-        "inicio": 77675,
-        "fim": 77746,
-        "linha_inicio": 1268,
-        "linha_fim": 1268,
-        "ponteiro_json": ""
-      }
-    ],
-    "extracao": "nao_verificada",
     "extracao_motivo": ""
   }
 ]

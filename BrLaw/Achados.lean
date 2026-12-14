@@ -42,7 +42,8 @@ import BrLaw.Achados.Ero_credito_adicional_sem_fonte_ou_ilimitado
 import BrLaw.Achados.Ero_delegacao_decreto_reserva_legal
 import BrLaw.Achados.Ero_formatacao_artigo_lc95
 import BrLaw.Achados.Ero_inciso_duplicado0
-import BrLaw.Achados.Ero_inciso_duplicado10
+import BrLaw.Achados.Ero_inciso_duplicado100
+import BrLaw.Achados.Ero_inciso_duplicado101
 import BrLaw.Achados.Ero_inciso_duplicado1100
 import BrLaw.Achados.Ero_inciso_duplicado11010
 import BrLaw.Achados.Ero_inciso_duplicado110110

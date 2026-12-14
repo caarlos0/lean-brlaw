@@ -6,7 +6,7 @@
   "model": "jev-1.14.0",
   "prompt_version": "v3",
   "max_chars": 24000,
-  "generated_at": "2026-12-14T13:01:50Z",
+  "generated_at": "2026-12-14T16:53:40Z",
   "years": [
     2022,
     2023,
@@ -18,20 +18,20 @@
   "calibration": null,
   "summary": {
     "total": 290,
-    "scored": 260,
-    "cached": 260,
-    "skipped": 30,
+    "scored": 268,
+    "cached": 259,
+    "skipped": 22,
     "skipped_by_reason": {
-      "missing_text": 15,
+      "missing_text": 7,
       "oversized": 15
     },
     "errors": 0,
-    "flagged": 69,
-    "total_state_chars": 1013966,
-    "total_input_tokens": 503975,
-    "total_output_tokens": 26260,
-    "uncached_input_tokens": 0,
-    "estimated_cost_usd": 0.0
+    "flagged": 75,
+    "total_state_chars": 1038595,
+    "total_input_tokens": 519411,
+    "total_output_tokens": 27068,
+    "uncached_input_tokens": 18638,
+    "estimated_cost_usd": 0.000783
   },
   "items": [
     {
@@ -3538,22 +3538,22 @@
       "ementa": "Altera dispositivos da Lei n° 3.444, de 16 de janeiro de 2025, que  Dispõe sobre Reestruturação Administrativa do município.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/815",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2025/815/lei_3555.25_altera_lei_3.444_cargo_de_diretor.pdf",
-      "text_chars": 10233,
-      "text_sha256": "7cd7e2023e1fd9fb7b3efe013c865d1047d21c5956ab9d7ed0d730ed5d5fff01",
-      "cache_key": "a4c475dadd7896e7d775846a586c585e0250f5a79b8575ae08bac838374ba794",
-      "estimated_input_tokens": 2979,
+      "text_chars": 7825,
+      "text_sha256": "f46bc80de2ec7ae934fd4f2ab45f9219c0d8aa70f60c60f8ae6aca888f29447b",
+      "cache_key": "ff80b07ef4868b061f8473e0e868a50dabefa8b4707e2d1ff0c3464c95b32e4a",
+      "estimated_input_tokens": 2377,
       "status": "ok",
-      "cached": true,
+      "cached": false,
       "scores": {
-        "ai_drafted": 0.73,
+        "ai_drafted": 0.74,
         "ai_likelihood": 2.75,
-        "llm_prose_style": 0.81,
-        "federal_or_model_template": 0.62,
-        "ocr_artifacts": 0.82
+        "llm_prose_style": 0.76,
+        "federal_or_model_template": 0.67,
+        "ocr_artifacts": 0.95
       },
       "flagged": true,
       "usage": {
-        "input_tokens": 3202,
+        "input_tokens": 3362,
         "output_tokens": 101
       }
     },
@@ -5278,8 +5278,24 @@
       "ementa": "Projeto de Lei n° 019/2026, que Abre crédito adicional suplementar.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/879",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/879/lei_3608.26_suplementar_assistencia.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1600,
+      "text_sha256": "c14890b9d44f21fa1b437007b1998960ae3bc283edaa3e9142562d33bf68fae8",
+      "cache_key": "70d78e1afe813faf298ef793d7423c6b128dffa17a6df6f6e9713a350f844920",
+      "estimated_input_tokens": 820,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.43,
+        "ai_likelihood": 0.54,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.91,
+        "ocr_artifacts": 0.93
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1441,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5293,8 +5309,24 @@
       "ementa": "Projeto de Lei n° 020/2026, que Abre crédito adicional especial.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/880",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/880/lei_3609.26_especial_assistencia..pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1689,
+      "text_sha256": "a19af1ee0d54e3495001669a1a92d4bf44a04149a8e3384cbd56f33206f441cf",
+      "cache_key": "cf781591fa69832db840c1403a17aae3ca2f30122d9949275c42fef63396ec41",
+      "estimated_input_tokens": 843,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.39,
+        "ai_likelihood": 0.53,
+        "llm_prose_style": 0.06,
+        "federal_or_model_template": 0.9,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": false,
+      "usage": {
+        "input_tokens": 1463,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -5308,8 +5340,24 @@
       "ementa": "Projeto de Lei n° 021/2026, que Altera Anexo I, da Lei n° 3.550/25, de 21 de outubro de 2025, que Dispõe Plano de Cargos, Carreira e Remuneração do Magistério Público Municipal de Entre Rios do Oeste.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/881",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/881/lei_3610.26_vagas_professor.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1235,
+      "text_sha256": "53e26ba005d0f2d00d90c25eb72066eef0e23010ce0e9fa215e96a802c2ad963",
+      "cache_key": "4ced07892f3b22bf5fad8dbfb06c9ad78bec083ea7ed28ea23a8e2a5bd0148fb",
+      "estimated_input_tokens": 729,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.63,
+        "ai_likelihood": 0.73,
+        "llm_prose_style": 0.08,
+        "federal_or_model_template": 0.69,
+        "ocr_artifacts": 0.95
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1295,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6209,8 +6257,24 @@
       "ementa": "Projeto de Lei N.º 056/2026 - Altera Dispositivos da Lei N.º 3.477 de 16 de abril de 2025",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/917",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/917/lei_3640.26_alteracao_lei_municipal_cmdca.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5187,
+      "text_sha256": "ff53dc8691c1ab3597760cbd6c24d6def7f17c3e229897f6245d8577e82ba0ee",
+      "cache_key": "7f9e74dfb3d4bc61d2956df6cccc0aa38c92f739583366e23c5a9f427ddf5fdb",
+      "estimated_input_tokens": 1717,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.71,
+        "ai_likelihood": 1.25,
+        "llm_prose_style": 0.31,
+        "federal_or_model_template": 0.76,
+        "ocr_artifacts": 0.96
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2504,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6428,8 +6492,24 @@
       "ementa": "Projeto de Lei n° 059/2026, que Ratifica a alteração do contrato de consórcio do Consórcio Intremunicipal Multifinalitário Vale do Piquiri - CIMVAP, na forma em que especifica, aprovando seu funcionamento e dá outras providências.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/929",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/929/lei_3648.26_consorcio_cimvap.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 7176,
+      "text_sha256": "6931af01a59c2c92ef932b98afa9f9e54ac8bf8c0b8b0e0cfb06a916fe61fe32",
+      "cache_key": "e4f93ed05ba107cb2db67aa8b07fac8132ceeba9c83c10cf7f2c328a2679c8f6",
+      "estimated_input_tokens": 2214,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.53,
+        "ai_likelihood": 1.52,
+        "llm_prose_style": 0.39,
+        "federal_or_model_template": 0.85,
+        "ocr_artifacts": 0.92
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2919,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -6693,8 +6773,24 @@
       "ementa": "Projeto de Lei Complementar n° 001/2026, que Altera dispositivos da Lei Complementar nº 043, de 18 de dezembro de 2013 – Código Tributário do Município de Entre Rios do Oeste –, para adequar a disciplina da Contribuição para o Custeio, a Expansão e a Melhoria do Serviço de Iluminação Pública e de Sistemas de Monitoramento para Segurança e Preservação de Logradouros Públicos – COSIP ao disposto no art. 149-A da Constituição Federal.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/941",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/941/lei_complementar_n_086-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 5299,
+      "text_sha256": "362944aa4c7add72cc44072733631ffa5e9d15b0f26cd835ef78024e13b70848",
+      "cache_key": "45a2f6242a8053351acba67e661e9875240b5e9ae55af77015d3be22139fdcbc",
+      "estimated_input_tokens": 1745,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.62,
+        "ai_likelihood": 1.77,
+        "llm_prose_style": 0.52,
+        "federal_or_model_template": 0.87,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 2366,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7002,8 +7098,24 @@
       "ementa": "Projeto de Lei n° 080/2026, que Abre crédito adicional suplementar.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/953",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/953/lei_ordinaria_n_3.667-2026.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 1510,
+      "text_sha256": "e5ff03355b48d9debe35eb50b1316d2dbb3a62793cb020856bb77f759c890fa7",
+      "cache_key": "03ea4021026448e7aec9691f8f497e5728340a8bc038929730e047977eea624c",
+      "estimated_input_tokens": 798,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.57,
+        "ai_likelihood": 0.62,
+        "llm_prose_style": 0.1,
+        "federal_or_model_template": 0.9,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1364,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",
@@ -7110,8 +7222,24 @@
       "ementa": "Projeto de Lei n° 084/2026, que Autoriza o Poder Executivo Municipal de Entre Rios do Oeste, Estado do Paraná, a realizar concessão administrativa de bem público e dá outras providências.",
       "url_norma": "https://sapl.entreriosdooeste.pr.leg.br/norma/957",
       "url_pdf": "https://sapl.entreriosdooeste.pr.leg.br/media/sapl/public/normajuridica/2026/957/lei_3671.26_concessao_chacareiros.pdf",
-      "status": "skipped",
-      "error": "missing_text"
+      "text_chars": 3341,
+      "text_sha256": "98ec6790b8f9e1889aef38a986a0b8f8cd4f0d2494b7fc977835e91066376bc5",
+      "cache_key": "77970992055b1157e3c2d4d5a071893b6f517e82afaf814bbf0d783d0fcdf478",
+      "estimated_input_tokens": 1256,
+      "status": "ok",
+      "cached": false,
+      "scores": {
+        "ai_drafted": 0.54,
+        "ai_likelihood": 0.89,
+        "llm_prose_style": 0.15,
+        "federal_or_model_template": 0.83,
+        "ocr_artifacts": 0.94
+      },
+      "flagged": true,
+      "usage": {
+        "input_tokens": 1924,
+        "output_tokens": 101
+      }
     },
     {
       "evidencia": "heuristic_unverified",

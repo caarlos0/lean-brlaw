@@ -11,10 +11,6 @@ regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos
 -/
 namespace BrLaw.Achados.Ero
 
--- LO 3444/2025 | nao_verificada | Salto na numeração de parágrafos em Art. 31: § 3º seguido de § 5º
-def salto_par_84e093f11a07b521_evidencias : List BrLaw.Evidencia.FonteTrecho := [{ papel := "paragrafo_anterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444", sourceId := 698, snapshot := "txt/698.txt", sha256 := "d76d941de8938c8c5620f8ca2a92d32a85f3e946b3f2dc4e2362c89896563796", trechoExato := "§ 3º. O servidor público nomeado para ocupar função gratificada, quando da sua", inicio := 77246, fim := 77324, linhaInicio := 1262, linhaFim := 1262, ponteiroJson := "" }, { papel := "paragrafo_posterior", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444", sourceId := 698, snapshot := "txt/698.txt", sha256 := "d76d941de8938c8c5620f8ca2a92d32a85f3e946b3f2dc4e2362c89896563796", trechoExato := "§ 5º - Ficam revogadas todas as disposições que se encontrarem em leis,", inicio := 77675, fim := 77746, linhaInicio := 1268, linhaFim := 1268, ponteiroJson := "" }]
-theorem salto_par_84e093f11a07b521 : BrLaw.Evidencia.RegraSobreDadosExtraidos salto_par_84e093f11a07b521_evidencias ((BrLaw.saltos [101, 200, 300, 500, 600]).contains (300, 500) = true) := by decide +kernel
-
 -- LC 83/2025 | verificada_no_kernel | Salto na numeração de parágrafos em Art. 95: § 1º seguido de § 3º
 private def salto_par_bc5498b67c7b0853_c0 : String := "§1º. Com relação ao risco ambiental, as atividades são consideradas de grande,\nmédio e baixo risco.\n  I. As atividades que apresentam risco ambiental alto são classificadas com índice\n"
 private def salto_par_bc5498b67c7b0853_c1 : String := "      de 2,5 a 3,0 (dois vírgula cinco a três) e caracterizam-se por: Periculosidade\n      de grau médio, provocando grandes efeitos não minimizáveis, mesmo depois\n"
