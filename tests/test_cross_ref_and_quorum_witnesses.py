@@ -203,9 +203,13 @@ class TestCrossRefAndQuorumKernelWitnesses(unittest.TestCase):
             self.assertIn('src="./assets/city-switcher.js?v=', root_html)
             self.assertIn('src="./assets/data.js?v=', root_html)
             self.assertIn('src="./assets/app.js?v=', root_html)
-            self.assertIn('href="./auditoria"', root_html)
-            self.assertIn('href="./achados"', root_html)
-            self.assertIn('href="./catalogo"', root_html)
+            self.assertEqual(len(re.findall(r'class="nav-link(?:\s|")', root_html)), 3)
+            self.assertIn('id="tab-home" href="./"', root_html)
+            self.assertIn('id="tab-findings" href="./achados"', root_html)
+            self.assertIn('id="tab-catalog" href="./catalogo"', root_html)
+            self.assertNotIn('id="tab-audit"', root_html)
+            self.assertNotIn('href="./auditoria"', root_html)
+            self.assertNotIn('id="view-home"', root_html)
             self.assertNotIn("<script>", root_html)
 
             for route in ("inicio", "auditoria", "achados", "catalogo"):
@@ -219,8 +223,11 @@ class TestCrossRefAndQuorumKernelWitnesses(unittest.TestCase):
                 self.assertIn('src="../assets/city-switcher.js?v=', route_html)
                 self.assertIn('src="../assets/data.js?v=', route_html)
                 self.assertIn('src="../assets/app.js?v=', route_html)
+                self.assertEqual(
+                    len(re.findall(r'class="nav-link(?:\s|")', route_html)), 3
+                )
                 self.assertIn('href="../"', route_html)
-                self.assertIn('href="../auditoria"', route_html)
+                self.assertNotIn('href="../auditoria"', route_html)
                 self.assertIn('href="../achados"', route_html)
                 self.assertIn('href="../catalogo"', route_html)
                 self.assertNotIn("<script>", route_html)
@@ -447,7 +454,6 @@ const sub = makeApp({{
 assert.equal(vm.runInContext("BASE_PATH", sub.ctx), "/mcr-law-lean/");
 assert.equal(sub.curUrl(), "/mcr-law-lean/catalogo?sort=norma&dir=desc");
 assert.equal(sub.getEl("tab-home").getAttribute("href"), "/mcr-law-lean/");
-assert.equal(sub.getEl("tab-audit").getAttribute("href"), "/mcr-law-lean/auditoria");
 assert.equal(sub.getEl("tab-findings").getAttribute("href"), "/mcr-law-lean/achados");
 assert.equal(sub.getEl("tab-catalog").getAttribute("href"), "/mcr-law-lean/catalogo");
 await new Promise(r => setTimeout(r, 20));
@@ -461,6 +467,8 @@ assert.equal(fallback.curUrl(), "/mcr-law-lean/achados");
 // 3. Delegated SPA click interception: plain click prevents default & pushes state; modified/middle click passes through.
 const nav = makeApp({{ initialUrl: "/" }});
 assert.equal(nav.curUrl(), "/");
+assert.equal(nav.getEl("view-audit").style.display, "");
+assert.equal(nav.getEl("tab-home").getAttribute("aria-current"), "page");
 
 let plainPrevented = false;
 nav.fireDoc("click", {{
@@ -475,7 +483,7 @@ assert.equal(nav.getEl("view-findings").style.display, "");
 let ctrlPrevented = false;
 nav.fireDoc("click", {{
   button: 0, ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, defaultPrevented: false,
-  target: nav.getEl("tab-audit"),
+  target: nav.getEl("tab-catalog"),
   preventDefault() {{ ctrlPrevented = true; }},
 }});
 assert.equal(ctrlPrevented, false);
@@ -484,7 +492,7 @@ assert.equal(nav.curUrl(), "/achados");
 let middlePrevented = false;
 nav.fireDoc("click", {{
   button: 1, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, defaultPrevented: false,
-  target: nav.getEl("tab-audit"),
+  target: nav.getEl("tab-catalog"),
   preventDefault() {{ middlePrevented = true; }},
 }});
 assert.equal(middlePrevented, false);
@@ -493,11 +501,11 @@ assert.equal(nav.curUrl(), "/achados");
 // 4. popstate back/forward restores views and query params cleanly.
 nav.fireDoc("click", {{
   button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, defaultPrevented: false,
-  target: nav.getEl("tab-audit"),
+  target: nav.getEl("tab-catalog"),
   preventDefault() {{}},
 }});
-assert.equal(nav.curUrl(), "/auditoria");
-assert.equal(nav.getEl("view-audit").style.display, "");
+assert.equal(nav.curUrl(), "/catalogo");
+assert.equal(nav.getEl("view-catalog").style.display, "");
 
 nav.historyObj.back();
 assert.equal(nav.curUrl(), "/achados");
@@ -505,36 +513,52 @@ assert.equal(nav.getEl("view-findings").style.display, "");
 
 nav.historyObj.back();
 assert.equal(nav.curUrl(), "/");
-assert.equal(nav.getEl("view-home").style.display, "");
+assert.equal(nav.getEl("view-audit").style.display, "");
+assert.equal(nav.getEl("tab-home").getAttribute("aria-current"), "page");
 
 nav.historyObj.forward();
 assert.equal(nav.curUrl(), "/achados");
 
 // 5. Legacy hash URLs migrate via replaceState to clean paths without #.
-for (const [legacy, expected] of [
-  ["/#achados?sev=high", "/achados?sev=high"],
-  ["/#auditoria", "/auditoria"],
-  ["/#catalogo?sort=data&dir=desc", "/catalogo?sort=data&dir=desc"],
-  ["/#inicio", "/"],
-  ["/#auditoria?sev=high", "/achados?sev=high"],
+for (const [legacy, expected, expectedView] of [
+  ["/#achados?sev=high", "/achados?sev=high", "findings"],
+  ["/#auditoria", "/", "audit"],
+  ["/#catalogo?sort=data&dir=desc", "/catalogo?sort=data&dir=desc", "catalog"],
+  ["/#inicio", "/", "audit"],
+  ["/#auditoria?sev=high", "/achados?sev=high", "findings"],
 ]) {{
   const migrated = makeApp({{ initialUrl: legacy }});
   assert.equal(migrated.curUrl(), expected, `legacy ${{legacy}} should migrate to ${{expected}}`);
+  assert.equal(vm.runInContext("activeView", migrated.ctx), expectedView);
 }}
 
-// 6. Tracked Audit path URLs stay on Audit and preserve query params; legacy #auditoria?... under subpath still redirects to Findings.
-const trackedAuditSub = makeApp({{
-  initialUrl: "/mcr-law-lean/auditoria/?utm_source=email",
-  scriptSrc: "https://example.github.io/mcr-law-lean/assets/app.js?v=deadbeef",
-}});
-assert.equal(trackedAuditSub.curUrl(), "/mcr-law-lean/auditoria?utm_source=email");
-assert.equal(trackedAuditSub.getEl("view-audit").style.display, "");
-assert.equal(trackedAuditSub.getEl("view-findings").style.display, "none");
-
-const trackedAuditRoot = makeApp({{ initialUrl: "/auditoria?utm_source=email" }});
-assert.equal(trackedAuditRoot.curUrl(), "/auditoria?utm_source=email");
-assert.equal(trackedAuditRoot.getEl("view-audit").style.display, "");
-assert.equal(trackedAuditRoot.getEl("view-findings").style.display, "none");
+// 6. Compatibility path aliases normalize to root Início (#view-audit) while preserving tracking queries; legacy #auditoria?... under subpath still redirects to Findings.
+for (const [initial, expected, scriptSrc] of [
+  ["/inicio", "/", null],
+  ["/inicio/", "/", null],
+  ["/inicio/index.html", "/", null],
+  ["/auditoria", "/", null],
+  ["/auditoria/", "/", null],
+  ["/auditoria/index.html", "/", null],
+  ["/auditoria?utm_source=email", "/?utm_source=email", null],
+  ["/?utm_source=email", "/?utm_source=email", null],
+  [
+    "/mcr-law-lean/auditoria/?utm_source=email",
+    "/mcr-law-lean/?utm_source=email",
+    "https://example.github.io/mcr-law-lean/assets/app.js?v=deadbeef",
+  ],
+  [
+    "/mcr-law-lean/inicio/index.html?utm_source=email",
+    "/mcr-law-lean/?utm_source=email",
+    "https://example.github.io/mcr-law-lean/assets/app.js?v=deadbeef",
+  ],
+]) {{
+  const aliasApp = makeApp({{ initialUrl: initial, scriptSrc }});
+  assert.equal(aliasApp.curUrl(), expected, `${{initial}} should normalize to ${{expected}}`);
+  assert.equal(aliasApp.getEl("view-audit").style.display, "");
+  assert.equal(aliasApp.getEl("view-findings").style.display, "none");
+  assert.equal(aliasApp.getEl("tab-home").getAttribute("aria-current"), "page");
+}}
 
 const legacyAuditSub = makeApp({{
   initialUrl: "/mcr-law-lean/#auditoria?sev=high",
@@ -543,6 +567,16 @@ const legacyAuditSub = makeApp({{
 assert.equal(legacyAuditSub.curUrl(), "/mcr-law-lean/achados?sev=high");
 assert.equal(legacyAuditSub.getEl("view-findings").style.display, "");
 assert.equal(legacyAuditSub.getEl("view-audit").style.display, "none");
+
+// 6b. Missing catalog redirects /catalogo cleanly to root Início (#view-audit).
+const noCatApp = makeApp({{
+  initialUrl: "/catalogo",
+  scriptSrc: null,
+}});
+vm.runInContext("DATA.catalog_count = 0; applyRoute();", noCatApp.ctx);
+assert.equal(noCatApp.curUrl(), "/");
+assert.equal(noCatApp.getEl("view-audit").style.display, "");
+assert.equal(noCatApp.getEl("tab-home").getAttribute("aria-current"), "page");
 
 // 7. GitHub Pages 404.html fallback redirects unmatched paths to the project prefix or root without relative asset loads.
 for (const [hostname, pathname, expectedTarget] of [

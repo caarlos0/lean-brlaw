@@ -1170,10 +1170,6 @@ class TestSiteAiDraftingScores(unittest.TestCase):
             self.assertIn(
                 '<section class="modal-ai" id="modal-ai" hidden></section>', html
             )
-            self.assertIn(
-                "O TypeSafe Jev recebe o texto extraído das normas publicadas.", html
-            )
-            self.assertNotIn("justificativas de matérias", html)
             self.assertLess(
                 html.index("Qualidade do texto</th>"), html.index('id="cat-th-ia"')
             )

@@ -425,50 +425,12 @@ function runApp(opts = {{}}) {{
   }};
 }}
 
-// 1. Home renders 4 KPI tiles (with passive spans + clickable '36 críticos' linking to #achados?sev=high); Auditoria has no #stats; no .stat-sub subtitles
+// 1. Root landing renders Audit (#view-audit) directly without retired #home-stats tiles
 {{
-  const droppedSubtitles = [
-    "stat-sub",
-    "LO, LC, LOM e Emendas",
-    "Extração nativa + cache",
-    "via OCR",
-    "Revogação expressa",
-    "checados pelo analisador",
-    "proposições verificadas pelo Lean",
-    "dados extraídos",
-  ];
   const app = runApp({{ url: "/" }});
-  const homeHtml = app.getEl("home-stats").innerHTML;
-  assert.equal([...homeHtml.matchAll(/class="stat"/g)].length, 4);
-  assert.match(homeHtml, /<span class="delta neu">SAPL<\\/span>/);
-  assert.match(homeHtml, /<a class="delta neg delta-link" href="\\/achados\\?sev=high"[^>]*>36 críticos<\\/a>/);
-  assert.doesNotMatch(homeHtml, /[↗→]/);
-  for (const s of droppedSubtitles) {{
-    assert.equal(homeHtml.includes(s), false, `home-stats must not render ${{s}}`);
-  }}
-
-  // OCR extraction + structurally_checked payload also renders without .stat-sub or OCR subtitle
-  const parsedPayload = JSON.parse(PAYLOAD);
-  const ocrPayload = JSON.stringify({{
-    ...parsedPayload,
-    resumo: {{ ...parsedPayload.resumo, extracao: {{ ocr: 12 }} }},
-    rows: parsedPayload.rows.map(r => ({{ ...r, evidencia: "structurally_checked" }})),
-  }});
-  const ocrApp = runApp({{ hash: "#inicio", payload: ocrPayload }});
-  const ocrHtml = ocrApp.getEl("home-stats").innerHTML;
-  for (const s of droppedSubtitles) {{
-    assert.equal(ocrHtml.includes(s), false, `home-stats (OCR) must not render ${{s}}`);
-  }}
-
-  // 0 críticos stays a passive span in Home (4 tiles)
-  const zeroApp = runApp({{ hash: "#inicio", payload: ZERO_PAYLOAD }});
-  const zeroHtml = zeroApp.getEl("home-stats").innerHTML;
-  assert.equal([...zeroHtml.matchAll(/class="stat"/g)].length, 4);
-  assert.match(zeroHtml, /<span class="delta pos">0 críticos<\\/span>/);
-  assert.doesNotMatch(zeroHtml, /delta-link/);
-  for (const s of droppedSubtitles) {{
-    assert.equal(zeroHtml.includes(s), false, `home-stats (zero) must not render ${{s}}`);
-  }}
+  assert.equal(app.evalExpr("activeView"), "audit");
+  assert.equal(app.getEl("view-audit").style.display, "");
+  assert.equal(app.getEl("tab-home").getAttribute("aria-current"), "page");
 }}
 
 // 2. Severity dropdown options, card severity labels, page-2 reset, URL creation from bare /achados, and facet composition
@@ -549,7 +511,7 @@ function runApp(opts = {{}}) {{
   assert.equal(reloadedUrl(), "/achados");
 }}
 
-// 3. Home KPI link navigation, transient search clearing, legacy #auditoria?... redirect, Back/Forward, and invalid sev cleanup
+// 3. Findings severity route navigation, transient search clearing, legacy #auditoria?... redirect, Back/Forward, and invalid sev cleanup
 {{
   const app = runApp({{ url: "/achados" }});
   const curUrl = () => app.sandbox.location.pathname + app.sandbox.location.search + app.sandbox.location.hash;
@@ -557,28 +519,12 @@ function runApp(opts = {{}}) {{
   app.getEl("q").dispatchEvent("input", {{ target: app.getEl("q") }});
   assert.equal(app.evalExpr("state.q"), "transient-search");
 
-  // Navigate to /achados?sev=high (as Home KPI pill does)
+  // Navigate to /achados?sev=high clears stale transient search
   app.sandbox.navigateRoute("/achados?sev=high");
   assert.equal(app.evalExpr("activeView"), "findings");
   assert.equal(app.evalExpr("state.sev"), "high");
   assert.equal(app.evalExpr("state.q"), "");
   assert.equal(app.getEl("q").value, "");
-
-  // Clicking KPI pill while already on /achados?sev=high re-applies route
-  let prevented = false;
-  const homeStatsEl = app.getEl("home-stats");
-  const fakeLink = {{
-    _parent: homeStatsEl,
-    closest(sel) {{ return sel.includes("a.delta-link") ? fakeLink : null; }},
-    getAttribute(k) {{ return k === "href" ? "/achados?sev=high" : null; }},
-  }};
-  homeStatsEl.dispatchEvent("click", {{
-    button: 0,
-    target: fakeLink,
-    currentTarget: homeStatsEl,
-    preventDefault() {{ prevented = true; }},
-  }});
-  assert.equal(prevented, true);
 
   // Back/Forward to bare /achados from a combined facet route clears all serialized facets and restores all rows
   app.sandbox.location.hash = "#auditoria?sev=high&categoria=data_impossivel&tipo=LO&ano=2020";

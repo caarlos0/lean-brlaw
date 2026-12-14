@@ -1536,7 +1536,6 @@ def render_city_switcher(
 def _render_city_nav_links(
     *,
     home_href: str,
-    audit_href: str,
     findings_href: str,
     catalog_href: str,
     is_spa_shell: bool = True,
@@ -1544,7 +1543,6 @@ def _render_city_nav_links(
     mount_relative: bool = False,
 ) -> str:
     escaped_home = html_escape(home_href, quote=True)
-    escaped_audit = html_escape(audit_href, quote=True)
     escaped_findings = html_escape(findings_href, quote=True)
     escaped_catalog = html_escape(catalog_href, quote=True)
     if is_spa_shell:
@@ -1554,10 +1552,6 @@ def _render_city_nav_links(
                     '<a class="nav-link active" id="tab-home" '
                     f'href="{escaped_home}" aria-current="page">'
                     "<span>Início</span></a>"
-                ),
-                (
-                    f'<a class="nav-link" id="tab-audit" href="{escaped_audit}">'
-                    "<span>Auditoria</span></a>"
                 ),
                 (
                     f'<a class="nav-link" id="tab-findings" href="{escaped_findings}">'
@@ -1577,7 +1571,6 @@ def _render_city_nav_links(
 
     items = [
         f'<a class="nav-link" href="{escaped_home}"{_mount_attr("")}><span>Início</span></a>',
-        f'<a class="nav-link" href="{escaped_audit}"{_mount_attr("auditoria")}><span>Auditoria</span></a>',
         f'<a class="nav-link" href="{escaped_findings}"{_mount_attr("achados")}><span>Achados</span></a>',
     ]
     if include_catalog_tab:
@@ -1755,7 +1748,12 @@ def append_pipeline_styles(base_styles_bytes: bytes) -> bytes:
     return base_styles_bytes + pipeline_bytes
 
 
-SITE_ROUTE_ENTRYPOINTS = ("inicio", "auditoria", "achados", "catalogo")
+SITE_CANONICAL_ROUTE_ENTRYPOINTS = ("achados", "catalogo")
+SITE_LEGACY_ROUTE_ALIASES = ("inicio", "auditoria")
+SITE_ROUTE_ENTRYPOINTS = (
+    *SITE_CANONICAL_ROUTE_ENTRYPOINTS,
+    *SITE_LEGACY_ROUTE_ALIASES,
+)
 
 
 def _render_404_fallback(
@@ -1858,7 +1856,6 @@ def _render_404_fallback(
     )
     nav_links_html = _render_city_nav_links(
         home_href=canonical_site_url,
-        audit_href=f"{canonical_site_url}auditoria",
         findings_href=f"{canonical_site_url}achados",
         catalog_href=f"{canonical_site_url}catalogo",
         is_spa_shell=False,
@@ -2419,7 +2416,6 @@ def generate_site(
     app_js_bytes = SITE_APP_JS_PATH.read_bytes()
 
     theme_color_light, theme_color_dark = _extract_theme_bg_colors(styles_css)
-    pipeline_diagram_html = render_pipeline_diagram(SITE_PIPELINE_CAPTION_HTML)
 
     assets_dir = out_path.parent / "assets"
     styles_hash = _write_versioned_bytes(assets_dir / "styles.css", styles_bytes)
@@ -2453,12 +2449,7 @@ def generate_site(
         image_height=SITE_SOCIAL_IMAGE_HEIGHT,
         image_alt=social_image_alt,
     )
-    example_row = _find_pipeline_example_row(rows)
-    pipeline_example = _pipeline_example_meta(example_row, city)
     sapl_url = f"{city.sapl.base_url}/" if city.sapl is not None else None
-    source_href = sapl_url if sapl_url is not None else city.source_url
-    escaped_source_href = html_escape(source_href, quote=True)
-    escaped_source_label = html_escape(city.source_label, quote=True)
     feedback_mailto = feedback_mailto_url(city.name)
     site_footer_html = render_site_footer(
         repo_url=city.repo_url,
@@ -2472,44 +2463,8 @@ def generate_site(
             is_sapl_only=city.is_sapl_only,
         ),
     )
-    home_lead = (
-        "Pesquise as leis públicas da Câmara Municipal e consulte "
-        "inconsistências objetivas verificadas automaticamente nos textos "
-        "oficiais."
-        if city.is_sapl_only
-        else city.site_description
-    )
-    if sapl_url is not None:
-        source_intro_html = (
-            f'do <a href="{escaped_source_href}" target="_blank" '
-            'rel="noopener noreferrer"><abbr title="Sistema de Apoio ao Processo '
-            'Legislativo">SAPL</abbr></a> da Câmara'
-        )
-    else:
-        source_intro_html = (
-            f'do portal oficial da <a href="{escaped_source_href}" target="_blank" '
-            f'rel="noopener noreferrer">{escaped_source_label}</a>'
-        )
-    common_content_ctx = dict(
+    main_html = content_template.substitute(
         city_name=html_escape(city.name, quote=True),
-        home_lead=html_escape(home_lead, quote=True),
-        sapl_url=escaped_source_href,
-        source_intro_html=source_intro_html,
-        lean_url=html_escape(LEAN_URL, quote=True),
-        repo_url=html_escape(city.repo_url, quote=True),
-        pipeline_diagram_html=pipeline_diagram_html,
-        pipeline_example_label=html_escape(pipeline_example["label"], quote=True),
-        pipeline_example_citation=html_escape(pipeline_example["citation"], quote=True),
-        pipeline_example_excerpt=html_escape(pipeline_example["excerpt"], quote=True),
-        pipeline_example_proposition=html_escape(
-            pipeline_example["proposition"], quote=True
-        ),
-        pipeline_example_source_href=html_escape(
-            pipeline_example["source_href"], quote=True
-        ),
-        pipeline_example_source_label=html_escape(
-            pipeline_example["source_label"], quote=True
-        ),
     )
 
     def _render_shell(root_prefix: str) -> str:
@@ -2526,27 +2481,13 @@ def generate_site(
             current_slug=city.slug,
             flag_urls=flag_urls,
         )
-        audit_href = f"{root_prefix}auditoria"
         findings_href = f"{root_prefix}achados"
         catalog_href = f"{root_prefix}catalogo"
         nav_links_html = _render_city_nav_links(
             home_href=root_prefix,
-            audit_href=audit_href,
             findings_href=findings_href,
             catalog_href=catalog_href,
             is_spa_shell=True,
-        )
-        main_html = content_template.substitute(
-            **common_content_ctx,
-            audit_href=html_escape(audit_href, quote=True),
-            findings_href=html_escape(findings_href, quote=True),
-            catalog_href=html_escape(catalog_href, quote=True),
-            pipeline_example_audit_href=html_escape(
-                _pipeline_example_audit_href(
-                    rows, root_prefix=root_prefix, example_row=example_row
-                ),
-                quote=True,
-            ),
         )
         switcher_js_url = html_escape(
             f"{root_prefix}assets/city-switcher.js?v={switcher_hash}", quote=True

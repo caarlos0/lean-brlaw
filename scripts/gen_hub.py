@@ -238,8 +238,8 @@ def _render_hub_nav_links(*, section_prefix: str, repo_url: str) -> str:
     escaped_repo = html_escape(repo_url, quote=True)
     return "\n".join(
         [
-            f'<a class="nav-link" href="{escaped_prefix}#como-funciona">Como funciona</a>',
             f'<a class="nav-link" href="{escaped_prefix}#municipios">Municípios</a>',
+            f'<a class="nav-link" href="{escaped_prefix}#como-funciona">Como funciona</a>',
             (
                 f'<a class="nav-link" href="{escaped_repo}" '
                 'target="_blank" rel="noopener noreferrer">Código-fonte</a>'
