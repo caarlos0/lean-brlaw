@@ -70,6 +70,9 @@ _DECL_MODIFIERS = (
 _THEOREM_START_RE = re.compile(
     rf"^{_DECL_MODIFIERS}theorem\s+([A-Za-z_][A-Za-z0-9_']*)\b"
 )
+_PUBLIC_THEOREM_RE = re.compile(
+    r"^theorem\s+([A-Za-z_][A-Za-z0-9_]*)(?=\s|:)", re.MULTILINE
+)
 _TOPLEVEL_DECL_RE = re.compile(
     rf"^{_DECL_MODIFIERS}"
     r"(?:theorem|lemma|def|abbrev|structure|inductive|class|instance|axiom|example|namespace|end|section|import|open|variable|set_option)\b"
@@ -308,6 +311,19 @@ def _is_valid_achados_proof(
     return False
 
 
+def _city_public_theorems(achados_dir: Path, module_prefix: str) -> set[str]:
+    """Return column-zero public theorem names in a city's non-faixas Lean shards."""
+    theorems: set[str] = set()
+    for shard in sorted(achados_dir.glob("*.lean")):
+        if not is_city_lean_module(shard.stem, module_prefix):
+            continue
+        if is_city_faixas_module(shard.stem, module_prefix):
+            continue
+        stripped = _strip_lean_comments_and_strings(shard.read_text(encoding="utf-8"))
+        theorems.update(_PUBLIC_THEOREM_RE.findall(stripped))
+    return theorems
+
+
 def _readme_has_brlaw_branding(text: str) -> list[str]:
     without_fences = _FENCED_CODE_RE.sub("", text)
     without_code_refs = _INLINE_BRLAW_CODE_RE.sub("", without_fences)
@@ -527,6 +543,212 @@ end BrLaw.Achados.Mcr
         )
         self.assertTrue(_is_valid_achados_proof(protected_extracted[0][2]))
         self.assertFalse(_is_valid_achados_proof(protected_extracted[1][2]))
+
+    def _assert_city_results_match_lean_theorems(
+        self,
+        city_slug: str,
+        module_prefix: str,
+        resultados_dir: Path,
+        achados_dir: Path,
+    ) -> None:
+        resumo = json.loads(
+            (resultados_dir / "resumo.json").read_text(encoding="utf-8")
+        )
+        achados = json.loads(
+            (resultados_dir / "achados.json").read_text(encoding="utf-8")
+        )
+        self.assertIsInstance(
+            resumo, dict, f"{city_slug}: resumo.json must be a JSON object"
+        )
+        self.assertIsInstance(
+            achados, list, f"{city_slug}: achados.json must be a JSON list"
+        )
+        total_achados = resumo.get("total_achados")
+        self.assertTrue(
+            isinstance(total_achados, int) and not isinstance(total_achados, bool),
+            f"{city_slug}: resumo.json total_achados must be an int, got {total_achados!r}",
+        )
+        self.assertEqual(
+            len(achados),
+            total_achados,
+            f"{city_slug}: len(achados.json)={len(achados)} != resumo.json total_achados={total_achados}",
+        )
+
+        city_theorems = _city_public_theorems(achados_dir, module_prefix)
+        violations: list[str] = []
+        for idx, row in enumerate(achados):
+            if not isinstance(row, dict):
+                violations.append(
+                    f"{city_slug}[{idx}]: finding must be a JSON object, got {type(row).__name__}"
+                )
+                continue
+            finding_id = row.get("id")
+            label = (
+                f"{city_slug}[{idx}] (id={finding_id!r})"
+                if finding_id is not None
+                else f"{city_slug}[{idx}]"
+            )
+            teorema = row.get("teorema")
+            evidencia = row.get("evidencia")
+            if not isinstance(teorema, str) or not teorema.strip():
+                violations.append(
+                    f"{label}: invalid teorema={teorema!r} (evidencia={evidencia!r})"
+                )
+            elif teorema not in city_theorems:
+                violations.append(
+                    f"{label}: teorema={teorema!r} not declared as a public theorem in "
+                    f"{module_prefix} Lean shards (evidencia={evidencia!r})"
+                )
+            if evidencia != "kernel_verified":
+                violations.append(
+                    f"{label}: evidencia={evidencia!r} != 'kernel_verified' "
+                    f"(teorema={teorema!r})"
+                )
+        if violations:
+            preview = "\n".join(violations[:20])
+            if len(violations) > 20:
+                preview += f"\n... and {len(violations) - 20} more"
+            self.fail(preview)
+
+    def test_active_city_results_match_lean_theorems(self) -> None:
+        active_cities = load_active_cities()
+        self.assertGreater(len(active_cities), 0)
+        achados_dir = BRLAW_DIR / "Achados"
+        for city in active_cities:
+            with self.subTest(city=city.slug):
+                self._assert_city_results_match_lean_theorems(
+                    city.slug,
+                    city.lean_module_prefix,
+                    city.resultados_dir(REPO_ROOT),
+                    achados_dir,
+                )
+
+    def test_city_results_lean_parity_helper_rejects_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultados_dir = root / "resultados" / "mcr"
+            achados_dir = root / "BrLaw" / "Achados"
+            resultados_dir.mkdir(parents=True)
+            achados_dir.mkdir(parents=True)
+
+            (achados_dir / "Mcr_sample.lean").write_text(
+                "\n".join(
+                    [
+                        "namespace BrLaw.Achados.Mcr",
+                        "-- theorem comment_thm : True := by decide +kernel",
+                        "/-",
+                        "theorem block_comment_thm : True := by decide +kernel",
+                        "-/",
+                        'def s : String := "\ntheorem string_thm : True := by decide +kernel\n"',
+                        "private theorem priv_thm : True := by decide +kernel",
+                        "protected theorem prot_thm : True := by decide +kernel",
+                        "  theorem indent_thm : True := by decide +kernel",
+                        "theorem thm_prefix_extra : True := by decide +kernel",
+                        "theorem thm_ok : True := by decide +kernel",
+                        "end BrLaw.Achados.Mcr",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            (achados_dir / "McrFaixas.lean").write_text(
+                "theorem faixa_only : True := by decide +kernel\n",
+                encoding="utf-8",
+            )
+            (achados_dir / "Gua_sample.lean").write_text(
+                "theorem other_city_thm : True := by decide +kernel\n",
+                encoding="utf-8",
+            )
+
+            def write_results(resumo_obj: object, achados_obj: object) -> None:
+                (resultados_dir / "resumo.json").write_text(
+                    json.dumps(resumo_obj), encoding="utf-8"
+                )
+                (resultados_dir / "achados.json").write_text(
+                    json.dumps(achados_obj), encoding="utf-8"
+                )
+
+            valid_row = {
+                "id": "f-001",
+                "teorema": "thm_ok",
+                "evidencia": "kernel_verified",
+            }
+            write_results({"total_achados": 1}, [valid_row])
+            self._assert_city_results_match_lean_theorems(
+                "mcr", "Mcr", resultados_dir, achados_dir
+            )
+
+            with self.subTest("wrong_count"):
+                write_results({"total_achados": 2}, [valid_row])
+                with self.assertRaises(AssertionError) as ctx:
+                    self._assert_city_results_match_lean_theorems(
+                        "mcr", "Mcr", resultados_dir, achados_dir
+                    )
+                msg = str(ctx.exception)
+                self.assertIn("mcr", msg)
+                self.assertIn("len(achados.json)=1", msg)
+                self.assertIn("total_achados=2", msg)
+
+            with self.subTest("bool_total_achados"):
+                write_results({"total_achados": True}, [valid_row])
+                with self.assertRaises(AssertionError) as ctx:
+                    self._assert_city_results_match_lean_theorems(
+                        "mcr", "Mcr", resultados_dir, achados_dir
+                    )
+                self.assertIn("total_achados must be an int", str(ctx.exception))
+
+            for bad_case, bad_teorema in (
+                ("missing_theorem", "thm_missing"),
+                ("other_city_theorem", "other_city_thm"),
+                ("faixas_theorem", "faixa_only"),
+                ("private_theorem", "priv_thm"),
+                ("protected_theorem", "prot_thm"),
+                ("indented_theorem", "indent_thm"),
+                ("line_comment_theorem", "comment_thm"),
+                ("block_comment_theorem", "block_comment_thm"),
+                ("string_theorem", "string_thm"),
+                ("prefix_only_theorem", "thm_prefix"),
+                ("empty_theorem", ""),
+                ("none_theorem", None),
+            ):
+                with self.subTest(bad_case=bad_case):
+                    row = {
+                        "id": f"id-{bad_case}",
+                        "teorema": bad_teorema,
+                        "evidencia": "kernel_verified",
+                    }
+                    write_results({"total_achados": 1}, [row])
+                    with self.assertRaises(AssertionError) as ctx:
+                        self._assert_city_results_match_lean_theorems(
+                            "mcr", "Mcr", resultados_dir, achados_dir
+                        )
+                    msg = str(ctx.exception)
+                    self.assertIn("mcr[0]", msg)
+                    self.assertIn(f"id-{bad_case}", msg)
+                    self.assertIn(repr(bad_teorema), msg)
+                    self.assertIn("kernel_verified", msg)
+
+            for bad_case, bad_evidencia in (
+                ("structurally_checked", "structurally_checked"),
+                ("missing_evidencia", None),
+            ):
+                with self.subTest(bad_case=bad_case):
+                    row = {
+                        "id": f"id-{bad_case}",
+                        "teorema": "thm_ok",
+                    }
+                    if bad_evidencia is not None:
+                        row["evidencia"] = bad_evidencia
+                    write_results({"total_achados": 1}, [row])
+                    with self.assertRaises(AssertionError) as ctx:
+                        self._assert_city_results_match_lean_theorems(
+                            "mcr", "Mcr", resultados_dir, achados_dir
+                        )
+                    msg = str(ctx.exception)
+                    self.assertIn("mcr[0]", msg)
+                    self.assertIn(f"id-{bad_case}", msg)
+                    self.assertIn("thm_ok", msg)
+                    self.assertIn(repr(bad_evidencia), msg)
 
 
 def _extract_analyzer_categories(
