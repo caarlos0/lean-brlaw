@@ -50,7 +50,7 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
             [c.slug for c in load_active_cities()],
-            ["mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis"],
+            ["mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis", "foz"],
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -185,6 +185,26 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(mis.organic_law_amendment_ids, ())
         self.assertEqual(len(mis.legislaturas), 11)
         self.assertEqual(len(mis.prefeitos), 9)
+
+        foz = load_city("foz")
+        self.assertEqual(foz.slug, "foz")
+        self.assertEqual(foz.lean_module_prefix, "Foz")
+        self.assertEqual(foz.ibge, 4108304)
+        self.assertEqual(foz.adapter, "sapl")
+        self.assertTrue(foz.is_sapl_only)
+        self.assertEqual(foz.source_label, "SAPL")
+        self.assertEqual(foz.source_url, "https://sapl.fozdoiguacu.pr.leg.br/")
+        self.assertEqual(foz.hostname, "foz.lean.caarlos0.dev")
+        self.assertEqual(foz.sapl.base_url, "https://sapl.fozdoiguacu.pr.leg.br")
+        self.assertEqual(foz.sapl.municipio, "Foz do Iguaçu")
+        self.assertEqual(dict(foz.sapl.tipo_sigla_aliases), {"LEI": "LO", "DE": "DEC"})
+        self.assertEqual(dict(foz.sapl.tipo_id_sigla_aliases), {4: "ELO", 12: "LOM"})
+        self.assertEqual(foz.act_type_ids, (1, 2, 3, 4, 5, 6, 11, 12))
+        self.assertEqual(foz.default_act_type_id, 2)
+        self.assertEqual(foz.organic_law_source_id, 2306)
+        self.assertEqual(len(foz.organic_law_amendment_ids), 63)
+        self.assertEqual(len(foz.legislaturas), 19)
+        self.assertEqual(len(foz.prefeitos), 24)
 
         self.assertEqual(dict(registry.planned), {})
         with tempfile.TemporaryDirectory() as tmp:
@@ -339,6 +359,21 @@ class TestCityConfig(unittest.TestCase):
                 "[cities.cac]",
                 '[cities.foo-root]\nstatus = "planned"\nname = "Foo Root"\nuf = "PR"\nibge = 4190001\nsource_label = "Portal"\nsource_url = "https://foo-root.example/"\n\n[cities.foo]\nstatus = "planned"\nname = "Foo"\nuf = "PR"\nibge = 4190002\nsource_label = "Portal"\nsource_url = "https://foo.example/"\n\n[cities.cac]',
                 "collides with 'foo-root'",
+            ),
+            (
+                'tipo_id_sigla_aliases = { "4" = "ELO", "12" = "LOM" }',
+                'tipo_id_sigla_aliases = { "04" = "ELO" }',
+                "SAPL tipo_id_sigla_aliases must map positive integer strings",
+            ),
+            (
+                'tipo_id_sigla_aliases = { "4" = "ELO", "12" = "LOM" }',
+                'tipo_id_sigla_aliases = { "4" = "   " }',
+                "SAPL tipo_id_sigla_aliases must map positive integer strings",
+            ),
+            (
+                'tipo_id_sigla_aliases = { "4" = "ELO", "12" = "LOM" }',
+                'tipo_id_sigla_aliases = { "99" = "ELO" }',
+                "SAPL tipo_id_sigla_aliases key 99 must be in act_type_ids",
             ),
         )
         base_registry = REGISTRY + "\n" + SYNTHETIC_PLANNED_TOML
@@ -615,6 +650,116 @@ class TestCityConfig(unittest.TestCase):
             mis_normas[0].urn,
             "urn:lex:br;parana;missal:municipal:decreto.legislativo:2026-12-03;149",
         )
+
+        foz_cfg = load_city("foz").sapl
+        assert foz_cfg is not None
+        foz_tipos = {
+            2: ("LEI", "Lei Ordinária"),
+            4: ("LOM", "Emenda à Lei Orgânica Municipal"),
+            11: ("DE", "Decreto Executivo"),
+            12: ("LOM", "Lei Orgânica do Município"),
+        }
+        foz_pages = {
+            "tipo=2": {
+                "results": [
+                    {
+                        "id": 100,
+                        "tipo": 2,
+                        "numero": "5000",
+                        "ano": 2024,
+                        "data": "2024-03-15",
+                        "data_publicacao": "2024-03-16",
+                        "ementa": "Lei ordinária.",
+                        "texto_integral": None,
+                    }
+                ],
+                "pagination": {"next_page": None},
+            },
+            "tipo=4": {
+                "results": [
+                    {
+                        "id": 3270,
+                        "tipo": 4,
+                        "numero": "1",
+                        "ano": 1990,
+                        "data": "1990-04-06",
+                        "data_publicacao": "1990-04-06",
+                        "ementa": "Emenda à Lei Orgânica.",
+                        "texto_integral": None,
+                    }
+                ],
+                "pagination": {"next_page": None},
+            },
+            "tipo=11": {
+                "results": [
+                    {
+                        "id": 200,
+                        "tipo": 11,
+                        "numero": "10",
+                        "ano": 2024,
+                        "data": "2024-04-01",
+                        "data_publicacao": "2024-04-02",
+                        "ementa": "Decreto Executivo.",
+                        "texto_integral": None,
+                    }
+                ],
+                "pagination": {"next_page": None},
+            },
+            "tipo=12": {
+                "results": [
+                    {
+                        "id": 2306,
+                        "tipo": 12,
+                        "numero": "1",
+                        "ano": 1990,
+                        "data": "1990-04-06",
+                        "data_publicacao": "1990-04-06",
+                        "ementa": "Lei Orgânica do Município.",
+                        "texto_integral": None,
+                    }
+                ],
+                "pagination": {"next_page": None},
+            },
+        }
+
+        def _foz_get_json(url: str) -> dict[str, object]:
+            for key, page in foz_pages.items():
+                if key in url:
+                    return page
+            raise AssertionError(f"Unexpected URL {url}")
+
+        with (
+            mock.patch("scripts.sources.sapl.fetch_tipos", return_value=foz_tipos),
+            mock.patch("scripts.sources.sapl._get_json", side_effect=_foz_get_json),
+        ):
+            foz_normas = list(iter_normas(foz_cfg, tipo_ids=[2, 4, 11, 12]))
+        self.assertEqual(
+            [n.tipo_sigla for n in foz_normas], ["LO", "ELO", "DEC", "LOM"]
+        )
+        self.assertEqual(
+            [n.urn for n in foz_normas],
+            [
+                "urn:lex:br;parana;foz.do.iguacu:municipal:lei:2024-03-15;5000",
+                "urn:lex:br;parana;foz.do.iguacu:municipal:emenda.lei.organica:1990-04-06;1",
+                "urn:lex:br;parana;foz.do.iguacu:municipal:decreto:2024-04-01;10",
+                "urn:lex:br;parana;foz.do.iguacu:municipal:lei.organica:1990-04-06;1",
+            ],
+        )
+        self.assertNotEqual(foz_normas[1].urn, foz_normas[3].urn)
+
+        precedence_cfg = SaplConfig(
+            base_url="https://sapl.fozdoiguacu.pr.leg.br",
+            municipio="Foz do Iguaçu",
+            estado="Paraná",
+            tipo_sigla_aliases={"LOM": "WRONG"},
+            tipo_id_sigla_aliases={4: "ELO"},
+        )
+        with (
+            mock.patch("scripts.sources.sapl.fetch_tipos", return_value=foz_tipos),
+            mock.patch("scripts.sources.sapl._get_json", side_effect=_foz_get_json),
+        ):
+            prec_normas = list(iter_normas(precedence_cfg, tipo_ids=[4, 12]))
+        self.assertEqual([n.tipo_sigla for n in prec_normas], ["ELO", "WRONG"])
 
         ta_html = """
         <div class="cp">

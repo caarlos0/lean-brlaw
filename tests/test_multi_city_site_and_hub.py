@@ -583,7 +583,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
         self.assertEqual(registry.default_city, "mcr")
         self.assertEqual(
             tuple(registry.active.keys()),
-            ("mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis"),
+            ("mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis", "foz"),
         )
         self.assertEqual(
             tuple(registry.planned.keys()),
@@ -591,7 +591,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
         )
         self.assertEqual(
             registry.order,
-            ("mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis"),
+            ("mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis", "foz"),
         )
         self.assertEqual(
             [
@@ -670,6 +670,14 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     4116059,
                     "SAPL da Câmara (cobertura parcial)",
                     "https://sapl.missal.pr.leg.br/",
+                ),
+                (
+                    "foz",
+                    "Foz do Iguaçu",
+                    "PR",
+                    4108304,
+                    "SAPL",
+                    "https://sapl.fozdoiguacu.pr.leg.br/",
                 ),
             ],
         )
@@ -1037,6 +1045,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             expected_files = [
                 "cac.svg",
                 "ero.png",
+                "foz.svg",
                 "gua.png",
                 "mcr.png",
                 "mer.png",
@@ -1081,7 +1090,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         switcher.summary_imgs[0],
                         f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
                     )
-                    self.assertEqual(len(switcher.items), 10)
+                    self.assertEqual(len(switcher.items), 11)
 
                     # 0: hub link
                     hub_item = switcher.items[0]
@@ -1225,6 +1234,21 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     self._assert_flag_img(
                         mis_item["imgs"][0],
                         f"{asset_prefix}assets/flags/mis.png?v={flag_hashes['mis.png']}",
+                    )
+
+                    # 10: other active city (foz)
+                    foz_item = switcher.items[10]
+                    self.assertEqual(foz_item["text"], "Foz do Iguaçu")
+                    self.assertEqual(len(foz_item["links"]), 1)
+                    self.assertEqual(
+                        foz_item["links"][0].get("href"),
+                        "https://foz.lean.caarlos0.dev/",
+                    )
+                    self.assertNotIn("aria-current", foz_item["links"][0])
+                    self.assertEqual(len(foz_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        foz_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/foz.svg?v={flag_hashes['foz.svg']}",
                     )
             fallback_404 = (out_dir / "404.html").read_text(encoding="utf-8")
             self.assertIn('<details class="city-switcher">', fallback_404)
@@ -1447,6 +1471,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 [
                     "cac.svg",
                     "ero.png",
+                    "foz.svg",
                     "gua.png",
                     "mcr.png",
                     "mer.png",
@@ -1516,6 +1541,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 [
                     "cac.svg",
                     "ero.png",
+                    "foz.svg",
                     "gua.png",
                     "mcr.png",
                     "mer.png",
@@ -1999,6 +2025,16 @@ class TestHubGenerator(unittest.TestCase):
                 dados_ate="2026-12-03",
                 achados=[{"id": "1", "evidencia": "kernel_verified"}],
             )
+            # Active city foz: all kernel_verified.
+            self._write_summary(
+                root,
+                "foz",
+                normas=200,
+                com_texto=190,
+                total_achados=1,
+                dados_ate="2026-12-03",
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
             # Active city alt: 1 of 2 kernel_verified -> partial badge, not full.
             self._write_summary(
                 root,
@@ -2029,10 +2065,10 @@ class TestHubGenerator(unittest.TestCase):
                 registry_path=reg_path,
                 flags_dir=flags_dir,
             )
-            self.assertEqual(summary.active_count, 10)
+            self.assertEqual(summary.active_count, 11)
             self.assertEqual(summary.planned_count, 1)
-            self.assertEqual(summary.total_norms, 2400)
-            self.assertEqual(summary.total_findings, 12)
+            self.assertEqual(summary.total_norms, 2600)
+            self.assertEqual(summary.total_findings, 13)
 
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             head = _HeadParser()
@@ -2115,12 +2151,17 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertIn('href="https://mis.lean.caarlos0.dev/"', html)
             self.assertIn("SAPL da Câmara (cobertura parcial)", html)
+            self.assertIn(
+                'href="https://sapl.fozdoiguacu.pr.leg.br/"',
+                html,
+            )
+            self.assertIn('href="https://foz.lean.caarlos0.dev/"', html)
             self.assertIn('href="https://sapl.pln.example/"', html)
             self.assertIn("Prefeitura de Nova Santa Rosa", html)
 
             # All city flags are self-hosted local assets under ./assets/flags/.
             flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
-            self.assertEqual(len(flag_srcs), 11)
+            self.assertEqual(len(flag_srcs), 12)
             for src in flag_srcs:
                 self.assertTrue(src.startswith("./assets/flags/"), src)
                 rel_path = src.split("?", 1)[0].removeprefix("./")
@@ -2133,6 +2174,7 @@ class TestHubGenerator(unittest.TestCase):
             self.assertIn('data-city="tol"', html)
             self.assertIn('data-city="cac"', html)
             self.assertIn('data-city="mis"', html)
+            self.assertIn('data-city="foz"', html)
             self.assertIn('data-city="pln"', html)
             self.assertNotIn("7.777", html)
 
@@ -2204,8 +2246,8 @@ class TestHubGenerator(unittest.TestCase):
             assert parser.list_attrs is not None
             self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
 
-            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac/mis, 0 planned.
-            self.assertEqual(len(parser.items), 10)
+            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac/mis/foz, 0 planned.
+            self.assertEqual(len(parser.items), 11)
             hub_row = parser.items[0]
             self.assertEqual(hub_row["text"], gen_site.HUB_SWITCHER_LABEL)
             self.assertEqual(len(hub_row["links"]), 1)
@@ -2284,6 +2326,14 @@ class TestHubGenerator(unittest.TestCase):
                 mis_row["links"][0].get("href"), "https://mis.lean.caarlos0.dev/"
             )
             self.assertNotIn("aria-current", mis_row["links"][0])
+
+            foz_row = parser.items[10]
+            self.assertEqual(foz_row["text"], "Foz do Iguaçu")
+            self.assertEqual(len(foz_row["links"]), 1)
+            self.assertEqual(
+                foz_row["links"][0].get("href"), "https://foz.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", foz_row["links"][0])
             # Switcher flag URLs match the exact versioned flag URLs in the hub city cards.
             card_flags = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
             switcher_flags = [item["imgs"][0].get("src") for item in parser.items[1:]]

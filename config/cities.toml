@@ -767,3 +767,103 @@ camara_historia = "https://www.missal.pr.leg.br/institucional/historia"
 prefeitura_historia = "https://www.missal.pr.gov.br/pagina/historia/"
 prefeito_atual = "https://www.missal.pr.gov.br/governo/gestor/1/"
 tse_arquivo_do_voto = "https://arquivodovoto.com.br/municipios/pr/missal/"
+
+[cities.foz]
+status = "active"
+name = "Foz do Iguaçu"
+uf = "PR"
+ibge = 4108304
+source_label = "SAPL"
+source_url = "https://sapl.fozdoiguacu.pr.leg.br/"
+adapter = "sapl"
+act_type_ids = [1, 2, 3, 4, 5, 6, 11, 12]
+default_act_type_id = 2
+organic_law_source_id = 2306
+organic_law_amendment_ids = [4706, 4151, 4084, 3616, 3377, 3342, 1643, 1637, 1635, 1503, 1473, 1453, 1422, 1389, 1256, 148, 236, 235, 3856, 3855, 3854, 3853, 3852, 3850, 3849, 3848, 3847, 3846, 2480, 3845, 3844, 3843, 3842, 3841, 3840, 3839, 3838, 3837, 3836, 3835, 3834, 3833, 3375, 3374, 3373, 3372, 3371, 3367, 3366, 3365, 3364, 3361, 3360, 3359, 3358, 3357, 3356, 3355, 3354, 3353, 3350, 3283, 3270]
+hostname = "foz.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Foz do Iguaçu"
+site_description = "Pesquise os atos normativos públicos da Câmara Municipal de Foz do Iguaçu (PR) e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "foz", "iguacu"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "No SAPL de Foz do Iguaçu, os tipos 4 (Emenda à Lei Orgânica Municipal) e 12 (Lei Orgânica do Município) compartilham a sigla bruta LOM; o pipeline normaliza o tipo 4 como ELO e o tipo 12 como LOM por identificador de tipo, além de mapear LEI para LO e DE para DEC.",
+    "Foz do Iguaçu foi criado pela Lei Estadual nº 1.383/1914 e instalado em 1914-06-10 (IBGE). A API do SAPL lista uma entrada pré-1948 com numero = 0 (1914–1937), cujas normas aparecem em 'Período não identificado'; as legislaturas numeradas vão da 1ª (1948–1951) à 19ª (2025–2028), ajustando-se o fim da 5ª Legislatura para 1968-12-31 (o SAPL registra 1966-12-31, mas atos de 1968 foram sancionados ainda na gestão de Ozires Santos antes do início da 6ª Legislatura em 1969-01-01).",
+    "Entre 1968 e 1985, Foz do Iguaçu foi declarada Área de Segurança Nacional (Lei Federal nº 5.449/1968), com prefeitos nomeados ou interinos pela Presidência da Câmara; a Galeria de Prefeitos do Município registra anos de mandato para o período pré-1986, e as eleições diretas foram retomadas a partir de 1986-01-01.",
+    "2016–2017: após o afastamento de Reni Clóvis de Souza Pereira em 2016-07-14, a vice-prefeita Ivone Barofaldi da Silva assumiu interinamente até 2016-12-31; de 2017-01-01 a 2017-04-30 a presidente da Câmara Inês Weizemann dos Santos exerceu a interinidade até a posse de Francisco Lacerda Brasileiro em 2017-05-01 (eleição suplementar de 2017-04-02).",
+    "Substituições breves em licenças (ex.: vice-prefeito ou presidente da Câmara em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1948-01-01", data_fim = "1951-12-31" },
+    { numero = 2, data_inicio = "1952-01-01", data_fim = "1955-12-31" },
+    { numero = 3, data_inicio = "1956-01-01", data_fim = "1959-12-31" },
+    { numero = 4, data_inicio = "1960-01-01", data_fim = "1963-12-31" },
+    { numero = 5, data_inicio = "1964-01-01", data_fim = "1968-12-31" },
+    { numero = 6, data_inicio = "1969-01-01", data_fim = "1972-12-31" },
+    { numero = 7, data_inicio = "1973-01-01", data_fim = "1976-12-31" },
+    { numero = 8, data_inicio = "1977-01-01", data_fim = "1982-12-31" },
+    { numero = 9, data_inicio = "1983-01-01", data_fim = "1988-12-31" },
+    { numero = 10, data_inicio = "1989-01-01", data_fim = "1992-12-31" },
+    { numero = 11, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 12, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 13, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 14, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 15, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 16, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 17, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 18, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 19, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Júlio Pasa", data_inicio = "1948-01-01", data_fim = "1950-06-30", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Jacob A. Beck", data_inicio = "1950-07-01", data_fim = "1951-12-31", tipo = "interino", fontes = ["prefeitura_galeria"] },
+    { nome = "Francisco Guaraná de Menezes", data_inicio = "1952-01-01", data_fim = "1955-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Dirceu Lopes", data_inicio = "1956-01-01", data_fim = "1959-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Emílio Henrique Gomes", data_inicio = "1960-01-01", data_fim = "1963-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Ozires Santos", data_inicio = "1964-01-01", data_fim = "1968-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Júlio Werner Hackradt", data_inicio = "1969-01-01", data_fim = "1970-06-30", tipo = "nomeado", fontes = ["prefeitura_galeria"] },
+    { nome = "José Carlos Toledo", data_inicio = "1970-07-01", data_fim = "1972-06-30", tipo = "nomeado", fontes = ["prefeitura_galeria"] },
+    { nome = "Sabino Neves Vieira", data_inicio = "1972-07-01", data_fim = "1973-06-30", tipo = "nomeado", fontes = ["prefeitura_galeria"] },
+    { nome = "Caetano Pinto Rocha", data_inicio = "1973-07-01", data_fim = "1974-06-30", tipo = "nomeado", fontes = ["prefeitura_galeria"] },
+    { nome = "Clóvis Cunha Viana", data_inicio = "1974-07-01", data_fim = "1984-06-30", tipo = "nomeado", fontes = ["prefeitura_galeria"] },
+    { nome = "Wádis Vitório Benvenutti", data_inicio = "1984-07-01", data_fim = "1985-06-30", tipo = "nomeado", fontes = ["prefeitura_galeria"] },
+    { nome = "Perci Lima", data_inicio = "1985-07-01", data_fim = "1985-12-31", tipo = "interino", fontes = ["prefeitura_galeria"] },
+    { nome = "Dobrandino Gustavo da Silva", data_inicio = "1986-01-01", data_fim = "1988-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Álvaro Apolloni Neumann", data_inicio = "1989-01-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Dobrandino Gustavo da Silva", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura_galeria"] },
+    { nome = "Harry Daijó", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["prefeitura_galeria", "tse"] },
+    { nome = "Celso Samis da Silva", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["prefeitura_galeria", "tse"] },
+    { nome = "Paulo Mac Donald Ghisi", data_inicio = "2005-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["prefeitura_galeria", "tse"] },
+    { nome = "Reni Clóvis de Souza Pereira", data_inicio = "2013-01-01", data_fim = "2016-07-13", tipo = "eleito", fontes = ["prefeitura_galeria", "tse", "transicao_2016"] },
+    { nome = "Ivone Barofaldi da Silva", data_inicio = "2016-07-14", data_fim = "2016-12-31", tipo = "vice_ou_interino", fontes = ["prefeitura_galeria", "transicao_2016"] },
+    { nome = "Inês Weizemann dos Santos", data_inicio = "2017-01-01", data_fim = "2017-04-30", tipo = "vice_ou_interino", fontes = ["prefeitura_galeria", "transicao_2017"] },
+    { nome = "Francisco Lacerda Brasileiro", data_inicio = "2017-05-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura_galeria", "tse", "transicao_2017"] },
+    { nome = "Joaquim Silva e Luna", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeitura_galeria", "tse"] },
+]
+
+[cities.foz.sapl]
+base_url = "https://sapl.fozdoiguacu.pr.leg.br"
+estado = "Paraná"
+municipio = "Foz do Iguaçu"
+esfera = "M"
+delay_seconds = 0.2
+tipo_sigla_aliases = { LEI = "LO", DE = "DEC" }
+tipo_id_sigla_aliases = { "4" = "ELO", "12" = "LOM" }
+
+[cities.foz.legislature_source]
+name = "SAPL Câmara Municipal de Foz do Iguaçu"
+url = "https://sapl.fozdoiguacu.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100"
+captured_at = "2026-12-14"
+
+[cities.foz.mayor_source]
+name = "Prefeitura Municipal de Foz do Iguaçu (Galeria de Prefeitos) / TSE"
+url = "https://www.foz.pr.gov.br/galeria-prefeitos/"
+captured_at = "2026-12-14"
+
+[cities.foz.prefeito_sources]
+prefeitura_galeria = "https://www.foz.pr.gov.br/galeria-prefeitos/"
+tse = "https://www.tse.jus.br/eleicoes/eleicoes-anteriores"
+transicao_2016 = "https://foz.portaldacidade.com/noticias/cidade/contas-do-ex-prefeito-reni-pereira-sao-reprovadas-pela-camara-municipal-5725"
+transicao_2017 = "https://g1.globo.com/pr/oeste-sudoeste/noticia/chico-brasileiro-e-empossado-prefeito-de-foz-do-iguacu-nesta-segunda-feira.ghtml"

@@ -59,6 +59,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
+            _touch(sites_dir / "foz" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
             # Planned city and stale directory with complete files must be ignored.
@@ -162,6 +163,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "foz"),
+                        "--project-name=foz-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "alt"),
                         "--project-name=alt-law-lean",
                     ],
@@ -237,6 +246,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
+            _touch(sites_dir / "foz" / "laws.json")
             # alt has index.html but is missing laws.json.
             _touch(sites_dir / "alt" / "index.html", "<html></html>")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -268,6 +278,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
+            _touch(sites_dir / "foz" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
 
             stderr = io.StringIO()
@@ -306,6 +317,7 @@ class TestDeploySites(unittest.TestCase):
             self.assertIn("Missing catalog bundle for tol", err)
             self.assertIn("Missing catalog bundle for cac", err)
             self.assertIn("Missing catalog bundle for mis", err)
+            self.assertIn("Missing catalog bundle for foz", err)
             self.assertIn("Missing catalog bundle for alt", err)
             self.assertIn("Missing hub bundle", err)
 
@@ -368,6 +380,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
+            _touch(sites_dir / "foz" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -412,6 +425,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "tol" / "laws.json")
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
+            _touch(sites_dir / "foz" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
