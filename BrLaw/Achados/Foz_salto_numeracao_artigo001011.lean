@@ -1,0 +1,56 @@
+import BrLaw.Evidencia.Base
+import BrLaw.Evidencia.Estrutura
+
+/-!
+# BrLaw.Achados.Foz
+
+Arquivo gerado automaticamente por `scripts/gen_lean.py`.
+Cada achado gera uma proposição para checagem pelo kernel (`decide +kernel`),
+distinguindo decodificação verificada no kernel (testemunhas em `BrLaw.Evidencia`) de
+regras sobre dados extraídos sem prova da extração (`RegraSobreDadosExtraidos`).
+-/
+namespace BrLaw.Achados.Foz
+
+-- LO 2916/2004 | verificada_no_kernel | Salto na numeração de artigos: Art. 1 seguido de Art. 3
+private def salto_art_9eddbc163bf240cd_c0 : String := "Art. 1º Fica o Chefe do Poder Executivo Municipal autorizado a proceder à outorga,\npara permissão de uso, dos Lotes nºs (06.05.31.18) 0052, 0105, 0122 e 0348, de propriedade do\n"
+private def salto_art_9eddbc163bf240cd_c1 : String := "Município, para a Associação de Proprietários e Moradores do Jardim Santa Rosa.\n\nParágrafo único. Os imóveis de que trata este artigo compreende os Lotes nºs\n"
+private def salto_art_9eddbc163bf240cd_c2 : String := "(06.05.31.18) 0052, 0105, 0122 e 0348, situados no Loteamento denominado Jardim Santa\nRosa, no Quadro Urbano desta cidade, Município e Comarca de Foz do Iguaçu, Estado do\n"
+private def salto_art_9eddbc163bf240cd_c3 : String := "Paraná, com superfície total de 1.633,18m? (um mil, seiscentos e trinta e três metros e dezoito\ndecímetros quadrados), de acordo com as plantas e memoriais descritivos, devidamente\n"
+private def salto_art_9eddbc163bf240cd_c4 : String := "arquivados, com as dimensões e confrontações abaixo especificadas:\n\n- Lote nº (06.05.31.18) 0052, do Loteamento Jardim Santa Rosa, com superfície de 374,37m?\n"
+private def salto_art_9eddbc163bf240cd_c5 : String := "(trezentos e setenta e quatro metros e trinta e sete decímetros quadrados), conforme\nMatrícula nº 40.580, do Livro 02, do 1º Ofício, do Cartório de Registro de Imóveis desta\nComarca;\n\n"
+private def salto_art_9eddbc163bf240cd_c6 : String := "- Lote nº (06.05.31.18) 0105, do Loteamento Jardim Santa Rosa, com superfície de 374,37m?\n(trezentos e setenta e quatro metros e trinta e sete decímetros quadrados), conforme\n"
+private def salto_art_9eddbc163bf240cd_c7 : String := "Matrícula nº 40.581, do Livro 02, do 1º Ofício, do Cartório de Registro de Imóveis desta\nComarca;\n\n"
+private def salto_art_9eddbc163bf240cd_c8 : String := "- Lote nº (06.05.31.18) 0122, do Loteamento Jardim Santa Rosa, com superfície de 442,22m?\n(quatrocentos e quarenta e dois metros e vinte e dois decímetros quadrados), conforme\n"
+private def salto_art_9eddbc163bf240cd_c9 : String := "Matrícula nº 40.582, do Livro 02, do 1º Ofício, do Cartório de Registro de Imóveis desta\nComarca; e\n\nLPfuitara do Minicípio de Hop do Tquaça\n\nESTADO DO PARANÁ\n\n"
+private def salto_art_9eddbc163bf240cd_c10 : String := "Lei nº 2.916 — fls. 02\n\nArt. 3º As condições de uso e as obrigações da permissionária serão baixadas por"
+def salto_art_9eddbc163bf240cd_evidencia : BrLaw.Evidencia.FonteTrecho := { papel := "recorte_estrutural", tipoFonte := .textoExtraido, urn := "urn:lex:br;parana;foz.do.iguacu:municipal:lei:2004-05-17;2916", sourceId := 4708, snapshot := "txt/4708.txt", sha256 := "59ded7422f9c34fe9b231a67ec840c96862df0d9d467489f11d5405c61e3b384", trechoExato := "", inicio := 451, fim := 2194, linhaInicio := 25, linhaFim := 57, ponteiroJson := "", trechoPartes := [salto_art_9eddbc163bf240cd_c0, salto_art_9eddbc163bf240cd_c1, salto_art_9eddbc163bf240cd_c2, salto_art_9eddbc163bf240cd_c3, salto_art_9eddbc163bf240cd_c4, salto_art_9eddbc163bf240cd_c5, salto_art_9eddbc163bf240cd_c6, salto_art_9eddbc163bf240cd_c7, salto_art_9eddbc163bf240cd_c8, salto_art_9eddbc163bf240cd_c9, salto_art_9eddbc163bf240cd_c10] }
+private def salto_art_9eddbc163bf240cd_s0 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 177, lineCount := 2, prevRefArt := true, prevRefSub := true }
+private theorem salto_art_9eddbc163bf240cd_p0 : BrLaw.Evidencia.escanearParte BrLaw.Evidencia.cursorScanInicial salto_art_9eddbc163bf240cd_c0 = some (salto_art_9eddbc163bf240cd_s0, [(.cabecalho .artigo 100 false, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s1 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 335, lineCount := 5, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p1 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s0 salto_art_9eddbc163bf240cd_c1 = some (salto_art_9eddbc163bf240cd_s1, [(.texto, false), (.texto, false), (.cabecalho .paragrafo 1 false, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s2 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 506, lineCount := 7, prevRefArt := true, prevRefSub := true }
+private theorem salto_art_9eddbc163bf240cd_p2 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s1 salto_art_9eddbc163bf240cd_c2 = some (salto_art_9eddbc163bf240cd_s2, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s3 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 687, lineCount := 9, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p3 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s2 salto_art_9eddbc163bf240cd_c3 = some (salto_art_9eddbc163bf240cd_s3, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s4 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 845, lineCount := 12, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p4 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s3 salto_art_9eddbc163bf240cd_c4 = some (salto_art_9eddbc163bf240cd_s4, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s5 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1029, lineCount := 16, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p5 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s4 salto_art_9eddbc163bf240cd_c5 = some (salto_art_9eddbc163bf240cd_s5, [(.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s6 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1204, lineCount := 18, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p6 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s5 salto_art_9eddbc163bf240cd_c6 = some (salto_art_9eddbc163bf240cd_s6, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s7 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1303, lineCount := 21, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p7 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s6 salto_art_9eddbc163bf240cd_c7 = some (salto_art_9eddbc163bf240cd_s7, [(.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s8 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1479, lineCount := 23, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p8 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s7 salto_art_9eddbc163bf240cd_c8 = some (salto_art_9eddbc163bf240cd_s8, [(.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s9 : BrLaw.Evidencia.CursorScan := { curFragsRev := [], charCount := 1639, lineCount := 30, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p9 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s8 salto_art_9eddbc163bf240cd_c9 = some (salto_art_9eddbc163bf240cd_s9, [(.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false), (.texto, false)]) := by decide +kernel
+private def salto_art_9eddbc163bf240cd_s10 : BrLaw.Evidencia.CursorScan := { curFragsRev := [[Char.ofNat 114, Char.ofNat 111, Char.ofNat 112, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 100, Char.ofNat 97, Char.ofNat 120, Char.ofNat 105, Char.ofNat 97, Char.ofNat 98, Char.ofNat 32, Char.ofNat 111, Char.ofNat 227, Char.ofNat 114, Char.ofNat 101, Char.ofNat 115, Char.ofNat 32, Char.ofNat 97, Char.ofNat 105, Char.ofNat 114, Char.ofNat 225, Char.ofNat 110, Char.ofNat 111, Char.ofNat 105, Char.ofNat 115, Char.ofNat 115, Char.ofNat 105, Char.ofNat 109, Char.ofNat 114, Char.ofNat 101, Char.ofNat 112, Char.ofNat 32, Char.ofNat 97, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 231, Char.ofNat 97, Char.ofNat 103, Char.ofNat 105, Char.ofNat 114, Char.ofNat 98, Char.ofNat 111, Char.ofNat 32, Char.ofNat 115, Char.ofNat 97, Char.ofNat 32, Char.ofNat 101, Char.ofNat 32, Char.ofNat 111, Char.ofNat 115, Char.ofNat 117, Char.ofNat 32, Char.ofNat 101, Char.ofNat 100, Char.ofNat 32, Char.ofNat 115, Char.ofNat 101, Char.ofNat 245, Char.ofNat 231, Char.ofNat 105, Char.ofNat 100, Char.ofNat 110, Char.ofNat 111, Char.ofNat 99, Char.ofNat 32, Char.ofNat 115, Char.ofNat 65, Char.ofNat 32, Char.ofNat 186, Char.ofNat 51, Char.ofNat 32, Char.ofNat 46, Char.ofNat 116, Char.ofNat 114, Char.ofNat 65]], charCount := 1743, lineCount := 32, prevRefArt := false, prevRefSub := false }
+private theorem salto_art_9eddbc163bf240cd_p10 : BrLaw.Evidencia.escanearParte salto_art_9eddbc163bf240cd_s9 salto_art_9eddbc163bf240cd_c10 = some (salto_art_9eddbc163bf240cd_s10, [(.texto, false), (.texto, false)]) := by decide +kernel
+private theorem salto_art_9eddbc163bf240cd_fim : BrLaw.Evidencia.finalizarScan salto_art_9eddbc163bf240cd_s10 = some (.cabecalho .artigo 300 false, false) := by decide +kernel
+theorem salto_art_9eddbc163bf240cd : BrLaw.Evidencia.SaltoExtraidoConfere salto_art_9eddbc163bf240cd_evidencia .artigo 100 300 := by
+  have hScan := (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p0 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p1 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p2 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p3 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p4 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p5 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p6 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p7 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p8 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p9 (by decide) (BrLaw.Evidencia.escanearPartes_cons_nonempty salto_art_9eddbc163bf240cd_p10 (by decide) (BrLaw.Evidencia.escanearPartes_nil_nonempty salto_art_9eddbc163bf240cd_s10))))))))))))
+  exact BrLaw.Evidencia.saltoExtraidoConfere_of_partes
+    (BrLaw.Evidencia.FonteTrecho.partesTexto_of_nonempty rfl rfl hScan.2)
+    hScan.1 salto_art_9eddbc163bf240cd_fim (by decide +kernel)
+
+end BrLaw.Achados.Foz

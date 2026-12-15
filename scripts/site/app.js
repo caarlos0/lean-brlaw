@@ -282,6 +282,7 @@ const TIPO_LABELS = {
   RI: "Regimento Interno",
   RES: "Resolução",
   DL: "Decreto Legislativo",
+  DEC: "Decreto",
 };
 function populateTipoSelect(selectEl, tipoCounts, selectedValue = "") {
   if (!selectEl) return;

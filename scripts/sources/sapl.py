@@ -38,6 +38,9 @@ class SaplConfig:
     tipo_sigla_aliases: Mapping[str, str] = field(
         default_factory=lambda: MappingProxyType({})
     )
+    tipo_id_sigla_aliases: Mapping[int, str] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 @dataclass
@@ -127,7 +130,9 @@ def iter_normas(
     out: list[NormaMeta] = []
     for tipo_id in tipo_ids:
         raw_sigla, desc = tipos.get(tipo_id, (f"T{tipo_id}", f"Tipo {tipo_id}"))
-        sigla = cfg.tipo_sigla_aliases.get(raw_sigla.strip(), raw_sigla)
+        sigla = cfg.tipo_id_sigla_aliases.get(
+            tipo_id, cfg.tipo_sigla_aliases.get(raw_sigla.strip(), raw_sigla)
+        )
         params = urllib.parse.urlencode(
             {"format": "json", "tipo": tipo_id, "page_size": 100}
         )

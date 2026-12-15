@@ -442,7 +442,7 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
                 "esfera": str,
                 "delay_seconds": float,
             },
-            {"tipo_sigla_aliases": dict},
+            {"tipo_sigla_aliases": dict, "tipo_id_sigla_aliases": dict},
         ).copy()
         _url(sapl["base_url"], "SAPL base_url", base=True)
         if (
@@ -463,6 +463,25 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
                 raise ValueError("SAPL tipo_sigla_aliases must map non-empty strings")
             aliases[src_sigla.strip()] = dst_sigla.strip()
         sapl["tipo_sigla_aliases"] = MappingProxyType(aliases)
+        raw_id_aliases = sapl.get("tipo_id_sigla_aliases") or {}
+        id_aliases: dict[int, str] = {}
+        for src_id, dst_sigla in raw_id_aliases.items():
+            if (
+                not isinstance(src_id, str)
+                or not re.fullmatch(r"[1-9][0-9]*", src_id)
+                or not isinstance(dst_sigla, str)
+                or not dst_sigla.strip()
+            ):
+                raise ValueError(
+                    "SAPL tipo_id_sigla_aliases must map positive integer strings to non-empty strings"
+                )
+            tid = int(src_id)
+            if tid not in act_types:
+                raise ValueError(
+                    f"SAPL tipo_id_sigla_aliases key {tid} must be in act_type_ids"
+                )
+            id_aliases[tid] = dst_sigla.strip()
+        sapl["tipo_id_sigla_aliases"] = MappingProxyType(id_aliases)
         row["sapl"] = SaplConfig(**sapl)
         row["prefeitura_html"] = None
         if adapter == "prefeitura_sapl":

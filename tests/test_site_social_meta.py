@@ -184,6 +184,24 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             root_el = ET.fromstring(svg_text)
             self.assertTrue(root_el.tag.endswith("}svg") or root_el.tag == "svg")
 
+            foz_dir = Path(tmp) / "foz"
+            write_site_static_assets(
+                foz_dir,
+                aria_label="Legislação Municipal de Foz do Iguaçu",
+                slug="foz",
+            )
+            foz_raw = (foz_dir / "social-card.png").read_bytes()
+            self.assertEqual(foz_raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", foz_raw[16:24]), (1200, 630))
+            foz_asset = (
+                Path(__file__).resolve().parent.parent
+                / "scripts"
+                / "assets"
+                / "social-cards"
+                / "foz.png"
+            )
+            self.assertEqual(foz_raw, foz_asset.read_bytes())
+
     def test_hub_head_social_icons_and_manifest_assets(self) -> None:
         from scripts import city_config, gen_hub
 

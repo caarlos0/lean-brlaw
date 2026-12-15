@@ -1006,7 +1006,7 @@ private def flushTokMode (mode : TokMode) (acc : List Tok) : List Tok :=
   | .inNum cur => .num (String.ofList cur.reverse) :: acc
   | .inNumDot cur => .sym '.' :: .num (String.ofList cur.reverse) :: acc
 
-def tokenizarTexto (s : String) : List Tok :=
+def tokenizarChars (cs : List Char) : List Tok :=
   let rec go (cs : List Char) (mode : TokMode) (acc : List Tok) : List Tok :=
     match cs with
     | [] => (flushTokMode mode acc).reverse
@@ -1043,7 +1043,10 @@ def tokenizarTexto (s : String) : List Tok :=
         else if ehDigitoAscii c then go rest (.inNum [c]) acc
         else if ehLetraPt c then go rest (.inWord [charAsciiMinuscula c]) acc
         else go rest .idle (.sym c :: acc)
-  go (BrLaw.Texto.stringToChars s) .idle []
+  go cs .idle []
+
+def tokenizarTexto (s : String) : List Tok :=
+  tokenizarChars (BrLaw.Texto.stringToChars s)
 
 /-! ## Comando alterador divergente (LC 95/1998, art. 12, III) -/
 
@@ -1208,8 +1211,7 @@ def decodificarComandoAlteradorSingular (s : String) : Option (Desig × Desig) :
   match consumirCabecalhoArtigoComResto (BrLaw.Texto.stringToChars s) with
   | none => none
   | some (artLei, resto) =>
-    let restoStr := String.ofList resto
-    let ts := tokenizarTexto restoStr
+    let ts := tokenizarChars resto
     if !terminaComComandoRedacao ts then none
     else if ts.any (fun t => match t with | .word w => ehGuardiaoPluralOuEstrutura w | _ => false) then none
     else
