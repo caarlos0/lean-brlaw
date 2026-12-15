@@ -1094,7 +1094,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
 
                     # 0: hub link
                     hub_item = switcher.items[0]
-                    self.assertEqual(hub_item["text"], "Portal / Todas as cidades")
+                    self.assertEqual(hub_item["text"], "Portal")
                     self.assertEqual(len(hub_item["links"]), 1)
                     self.assertEqual(
                         hub_item["links"][0].get("href"), "https://lean.caarlos0.dev/"
@@ -1396,10 +1396,10 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             self.assertIn(f'<link rel="canonical" href="{custom_hub}" />', hub_html)
             self.assertIn(f'content="{custom_hub}social-card.png"', hub_html)
             hub_switcher = self._parse_city_switcher(hub_html)
-            self.assertEqual(hub_switcher.summary_text, gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(hub_switcher.summary_text, "Portal")
             self.assertEqual(hub_switcher.summary_imgs, [])
-            self.assertEqual(len(hub_switcher.items), 4)
-            self.assertEqual(hub_switcher.items[0]["text"], gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(len(hub_switcher.items), 3)
+            self.assertEqual(hub_switcher.items[0]["text"], "Portal")
             self.assertEqual(hub_switcher.items[0]["links"][0].get("href"), "./")
             self.assertEqual(
                 hub_switcher.items[0]["links"][0].get("aria-current"), "page"
@@ -1416,7 +1416,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
             self.assertEqual(
                 hub_switcher.items[2]["text"], "Cidade <Alternativa> & Cia"
             )
-            self.assertEqual(hub_switcher.items[3]["text"], "Toledo & <Oeste> Em breve")
+            self.assertNotIn("Toledo", hub_html)
 
             # Explicit registry missing city.slug fails fast without emitting output.
             default_registry = load_registry()
@@ -1910,7 +1910,7 @@ class TestHubGenerator(unittest.TestCase):
         if achados is not None:
             (res_dir / "achados.json").write_text(json.dumps(achados), encoding="utf-8")
 
-    def test_generate_hub_joins_active_and_planned_cities_and_escapes_html(
+    def test_generate_hub_lists_only_active_cities_and_escapes_html(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -2066,7 +2066,7 @@ class TestHubGenerator(unittest.TestCase):
                 flags_dir=flags_dir,
             )
             self.assertEqual(summary.active_count, 11)
-            self.assertEqual(summary.planned_count, 1)
+            self.assertFalse(hasattr(summary, "planned_count"))
             self.assertEqual(summary.total_norms, 2600)
             self.assertEqual(summary.total_findings, 13)
 
@@ -2111,21 +2111,17 @@ class TestHubGenerator(unittest.TestCase):
 
             # HTML escaping for untrusted/special characters in config (no state suffix).
             self.assertIn(
+                '<h3 class="city-name">'
                 '<a class="city-card-link" href="https://alt.lean.caarlos0.dev/">'
-                "Cidade &lt;Segura&gt; &amp; Cia</a>",
-                html,
-            )
-            self.assertIn(
-                '<h4 class="city-name">Planejada &amp; &lt;Oeste&gt;</h4>',
+                "Cidade &lt;Segura&gt; &amp; Cia</a></h3>",
                 html,
             )
             self.assertNotIn("(PR)", html)
-            self.assertIn("SAPL &lt;Legado&gt; &amp; Portal", html)
             self.assertNotIn("<Segura>", html)
             self.assertNotIn("<Oeste>", html)
             self.assertNotIn("<Legado>", html)
 
-            # Per-city source links rendered for active and planned cards.
+            # Per-city source links rendered for active cards only.
             self.assertIn('href="https://sapl.marechalcandidorondon.pr.leg.br/"', html)
             self.assertIn(
                 'href="https://www.mercedes.pr.gov.br/legislacao.php"',
@@ -2156,27 +2152,48 @@ class TestHubGenerator(unittest.TestCase):
                 html,
             )
             self.assertIn('href="https://foz.lean.caarlos0.dev/"', html)
-            self.assertIn('href="https://sapl.pln.example/"', html)
             self.assertIn("Prefeitura de Nova Santa Rosa", html)
 
-            # All city flags are self-hosted local assets under ./assets/flags/.
+            # Active city flags are self-hosted local assets under ./assets/flags/; planned cities are excluded.
             flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
-            self.assertEqual(len(flag_srcs), 12)
+            self.assertEqual(len(flag_srcs), 11)
             for src in flag_srcs:
                 self.assertTrue(src.startswith("./assets/flags/"), src)
                 rel_path = src.split("?", 1)[0].removeprefix("./")
                 self.assertTrue((out_dir / rel_path).is_file(), rel_path)
+            self.assertFalse(
+                any(p.stem == "pln" for p in (out_dir / "assets" / "flags").iterdir())
+            )
 
-            # Planned cities have no panel links and stay planned even with stray summary.
+            # Planned cities and planned UI are completely omitted from the hub, even with stray summaries.
             self.assertIn("nsr.lean.caarlos0.dev", html)
             self.assertIn("tol.lean.caarlos0.dev", html)
-            self.assertNotIn("pln.lean.caarlos0.dev", html)
             self.assertIn('data-city="tol"', html)
             self.assertIn('data-city="cac"', html)
             self.assertIn('data-city="mis"', html)
             self.assertIn('data-city="foz"', html)
-            self.assertIn('data-city="pln"', html)
-            self.assertNotIn("7.777", html)
+            for omitted in (
+                "Municípios planejados",
+                "Planejados",
+                "planned-cities",
+                "city-grid-planned",
+                "city-card-planned",
+                "Planejada",
+                'data-city="pln"',
+                "pln.lean.caarlos0.dev",
+                "https://sapl.pln.example/",
+                "SAPL &lt;Legado&gt;",
+                "7.777",
+            ):
+                self.assertNotIn(omitted, html)
+            hub_switcher = _CitySwitcherParser()
+            hub_switcher.feed(html)
+            self.assertEqual(len(hub_switcher.items), 12)
+            self.assertEqual(hub_switcher.summary_text, "Portal")
+            self.assertEqual(hub_switcher.items[0]["text"], "Portal")
+            self.assertFalse(
+                any("Planejada" in str(item["text"]) for item in hub_switcher.items)
+            )
 
             repo_url = "https://github.com/caarlos0/lean-brlaw"
             self.assertIn(f'href="{repo_url}"', html)
@@ -2235,21 +2252,22 @@ class TestHubGenerator(unittest.TestCase):
                 self.assertNotIn(f".{removed}", styles_css)
 
             # Shared city switcher inside .nav-pill before .nav-links.
+            self.assertEqual(gen_site.HUB_SWITCHER_LABEL, "Portal")
             parser = _CitySwitcherParser()
             parser.feed(html)
             self.assertEqual(parser.switcher_count, 1)
             self.assertTrue(parser.switcher_before_nav_links)
-            self.assertEqual(parser.summary_text, gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(parser.summary_text, "Portal")
             self.assertEqual(parser.summary_imgs, [])
             self.assertEqual(parser.summary_interactive_tags, [])
             self.assertIsNotNone(parser.list_attrs)
             assert parser.list_attrs is not None
             self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
 
-            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac/mis/foz, 0 planned.
+            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac/mis/foz.
             self.assertEqual(len(parser.items), 11)
             hub_row = parser.items[0]
-            self.assertEqual(hub_row["text"], gen_site.HUB_SWITCHER_LABEL)
+            self.assertEqual(hub_row["text"], "Portal")
             self.assertEqual(len(hub_row["links"]), 1)
             self.assertEqual(hub_row["links"][0].get("href"), "./")
             self.assertEqual(hub_row["links"][0].get("aria-current"), "page")
@@ -2955,7 +2973,6 @@ assert.equal(absent.docListeners.size, 0);
                         "links": [],
                         "badges": 0,
                         "footers": 0,
-                        "planned_notes": 0,
                         "name": "",
                         "meta": "",
                         "metric_labels": [],
@@ -2970,8 +2987,6 @@ assert.equal(absent.docListeners.size, 0);
                     self._card["badges"] = int(self._card["badges"]) + 1
                 if "city-card-footer" in classes:
                     self._card["footers"] = int(self._card["footers"]) + 1
-                if "city-planned-note" in classes:
-                    self._card["planned_notes"] = int(self._card["planned_notes"]) + 1
                 if tag == "a":
                     self._card["links"].append(
                         {
@@ -2981,7 +2996,7 @@ assert.equal(absent.docListeners.size, 0);
                             "rel": attr_map.get("rel"),
                         }
                     )
-                if tag == "h4" and "city-name" in classes:
+                if tag == "h3" and "city-name" in classes:
                     self._capture = "name"
                     self._capture_buf = []
                 elif tag == "p" and "city-meta" in classes:
@@ -3000,7 +3015,7 @@ assert.equal(absent.docListeners.size, 0);
                     self.anchor_depth -= 1
 
                 if self._card is not None:
-                    if self._capture == "name" and tag == "h4":
+                    if self._capture == "name" and tag == "h3":
                         self._card["name"] = "".join(self._capture_buf).strip()
                         self._capture = None
                     elif self._capture == "meta" and tag == "p":
@@ -3054,7 +3069,7 @@ assert.equal(absent.docListeners.size, 0);
             self.assertEqual(parser.municipios_head_notes, 0)
 
             cards_by_slug = {card["slug"]: card for card in parser.cards}
-            self.assertEqual(len(cards_by_slug), len(registry.order))
+            self.assertEqual(len(cards_by_slug), len(registry.active_cities()))
 
             for city in registry.active_cities():
                 card = cards_by_slug[city.slug]
@@ -3083,20 +3098,7 @@ assert.equal(absent.docListeners.size, 0);
                 self.assertEqual(links[1]["target"], "_blank")
                 self.assertEqual(links[1]["rel"], "noopener noreferrer")
 
-            for city in registry.planned_cities():
-                card = cards_by_slug[city.slug]
-                self.assertIn("city-card-planned", card["classes"])
-                self.assertEqual(card["badges"], 0)
-                self.assertEqual(card["planned_notes"], 0)
-                self.assertEqual(card["name"], city.name)
-                self.assertNotIn(f"({city.uf})", card["name"])
-                self.assertEqual(card["meta"], f"IBGE {city.ibge}")
-                links = card["links"]
-                self.assertEqual(len(links), 1)
-                self.assertIn("city-source-link", links[0]["classes"])
-                self.assertEqual(links[0]["href"], city.source_url)
-
-            # Stretched-link overlay CSS and elevated source link, with dead card CSS removed.
+            # Stretched-link overlay CSS and elevated source link, with dead card and planned CSS removed.
             self.assertIn(".city-card-link::after", css)
             self.assertIn(".city-source-link", css)
             self.assertIn("z-index: 2;", css)
@@ -3110,6 +3112,9 @@ assert.equal(absent.docListeners.size, 0);
                 ".city-card-footer",
                 ".city-planned-note",
                 ".city-link",
+                ".group-title",
+                ".city-grid-planned",
+                ".city-card-planned",
             ):
                 self.assertNotIn(removed_selector, css)
 
