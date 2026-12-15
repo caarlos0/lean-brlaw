@@ -515,6 +515,27 @@ class TestLeanKernelFixtures(unittest.TestCase):
                 f"Expected chunked duplicate-inciso theorem with accented '(revogådo)' marker to compile under -M 2048:\n{ok_acc.stdout}\n{ok_acc.stderr}",
             )
 
+    def test_brlaw_relationships_module_verifies_in_kernel(self) -> None:
+        lake = _require_lean_fixture_lake(
+            self, "verify BrLaw.Relationships decide +kernel fixtures"
+        )
+        rel_lean = REPO_ROOT / "BrLaw" / "Relationships.lean"
+        source = rel_lean.read_text(encoding="utf-8")
+        self.assertIn("decide +kernel", source)
+        for forbidden in ("sorry", "axiom", "native_decide"):
+            self.assertNotRegex(source, rf"\b{forbidden}\b")
+        proc = subprocess.run(
+            [lake, "env", "lean", "-M", "2048", str(rel_lean)],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            f"BrLaw/Relationships.lean failed Lean kernel check:\n{proc.stdout}\n{proc.stderr}",
+        )
+
     def test_corpus_active_rows_verify_under_lean(self) -> None:
         lake = _require_lean_fixture_lake(self, "verify real corpus rows under Lean")
         if not (REPO_ROOT / "data" / "mcr").is_dir():

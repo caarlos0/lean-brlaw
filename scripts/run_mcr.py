@@ -55,6 +55,7 @@ from scripts.quorum import (
     load_quorum_config,
     select_materia_ids_for_quorum,
 )
+from scripts.relationships import build_relationships, write_relationships
 from scripts.sources.mercedes_prefeitura import (
     fetch_mercedes_catalog,
     finalize_mercedes_catalog,
@@ -68,13 +69,16 @@ from scripts.sources.sapl import (
 from scripts.sources.sapl import (
     NormaMeta,
     download_pdf,
+    fetch_normas_relacionadas,
     fetch_texto_articulado_norma_ids,
     fetch_texto_articulado_text,
     fetch_votacoes_materias,
     iter_normas,
     load_catalog,
+    load_relacionadas_cache_data,
     load_votacoes_cache_data,
     save_catalog,
+    save_relacionadas_cache,
     save_votacoes_cache,
 )
 
@@ -533,6 +537,7 @@ def emit_and_verify_outputs(
     verify_lean: bool = False,
     module_name: str | None = None,
     quorum_report: dict | None = None,
+    relationships_report: dict | None = None,
     city: CityConfig | None = None,
     lean_builder: Callable[[Path], int] | None = None,
     generate_lean_fn: Callable[[Path, Path, str], int] | None = None,
@@ -568,6 +573,8 @@ def emit_and_verify_outputs(
             if item.evidencia == "kernel_verified":
                 item.evidencia = "structurally_checked"
         write_results(achados, summary, out_dir, quorum_report=quorum_report)
+        if relationships_report is not None:
+            write_relationships(relationships_report, out_dir)
         print("      Summary:", json.dumps(summary, ensure_ascii=False), flush=True)
 
         print("[4/5] Generating Lean 4 theorem candidates...", flush=True)
@@ -750,6 +757,16 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         "--fetch-votacoes",
         action="store_true",
         help="Opt-in: fetch SAPL sessao/registrovotacao/ records for matters selected by --quorum-config.",
+    )
+    parser.add_argument(
+        "--relacionadas",
+        default=None,
+        help="Path to cached SAPL normarelacionada snapshot JSON (default: data/<city>/relacionadas.json).",
+    )
+    parser.add_argument(
+        "--fetch-relacionadas",
+        action="store_true",
+        help="Opt-in: fetch SAPL norma/tipovinculonormajuridica/ and norma/normarelacionada/ snapshots.",
     )
     args = parser.parse_args(argv)
     city = select_city(parser, args.city)
@@ -943,6 +960,32 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
             catalog, quorum_config=quorum_config, votacoes=votacoes_bundle
         )
 
+    relacionadas_path = (
+        Path(args.relacionadas)
+        if args.relacionadas
+        else (data_dir / "relacionadas.json")
+    )
+    relacionadas_bundle: dict | None = None
+    if args.fetch_relacionadas:
+        if city.sapl is None:
+            parser.error("--fetch-relacionadas requires a SAPL source adapter")
+        print(
+            "      Fetching SAPL tipovinculonormajuridica and normarelacionada snapshots...",
+            flush=True,
+        )
+        relacionadas_bundle = fetch_normas_relacionadas(city.sapl)
+        save_relacionadas_cache(relacionadas_bundle, relacionadas_path)
+    elif city.sapl is not None:
+        relacionadas_bundle = load_relacionadas_cache_data(relacionadas_path)
+
+    relationships_report = build_relationships(
+        catalog,
+        parsed_by_urn,
+        city=city,
+        usable_text_source_ids=usable_text_source_ids,
+        relacionadas=relacionadas_bundle,
+    )
+
     achados, summary = analyze_corpus(
         catalog,
         parsed_by_urn,
@@ -967,6 +1010,7 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         verify_lean=args.verify_lean,
         module_name=city.lean_module_prefix,
         quorum_report=quorum_report,
+        relationships_report=relationships_report,
         city=city,
     )
     if rc != 0:

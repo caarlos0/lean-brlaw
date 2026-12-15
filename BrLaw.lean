@@ -4,3 +4,4 @@ import BrLaw.Historico
 import BrLaw.Regras
 import BrLaw.Evidencia
 import BrLaw.Quorum
+import BrLaw.Relationships

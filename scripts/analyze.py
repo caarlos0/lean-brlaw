@@ -6251,6 +6251,7 @@ def write_results(
     summary: dict,
     out_dir: Path,
     quorum_report: dict | None = None,
+    relationships_report: dict | None = None,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "achados.json").write_text(
@@ -6273,6 +6274,10 @@ def write_results(
     )
     if quorum_report is not None:
         write_quorum_report(quorum_report, out_dir)
+    if relationships_report is not None:
+        from scripts.relationships import write_relationships
+
+        write_relationships(relationships_report, out_dir)
     csv_fields = [
         "id",
         "categoria",

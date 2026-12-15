@@ -1,0 +1,3025 @@
+{
+  "schema_version": 1,
+  "city": "mis",
+  "sources": {
+    "explicit_text": {
+      "status": "evaluated",
+      "norms_with_usable_text": 882,
+      "relations": 0,
+      "generic_revocations": 186
+    },
+    "sapl_normarelacionada": {
+      "status": "not_fetched",
+      "base_url": "https://sapl.missal.pr.leg.br",
+      "fetched_at": null,
+      "completo": null,
+      "tipos_vinculo_count": 0,
+      "raw_rows": 0,
+      "relations": 0,
+      "skipped_rows": 0
+    }
+  },
+  "summary": {
+    "total_relationships": 0,
+    "by_source": {
+      "explicit_text": 0,
+      "sapl_normarelacionada": 0
+    },
+    "by_kind": {
+      "revoga_integral": 0,
+      "revoga_parcial": 0,
+      "altera": 0,
+      "acrescenta": 0,
+      "regulamenta": 0,
+      "outro": 0
+    },
+    "by_scope": {
+      "norma": 0,
+      "dispositivo": 0
+    },
+    "resolved_targets": 0,
+    "unresolved_targets": 0,
+    "generic_revocations": 186,
+    "generic_revocations_with_candidates": 0,
+    "candidate_conflicts": 0
+  },
+  "relationships": [],
+  "generic_revocations": [
+    {
+      "id": "gen_24da01bb9774",
+      "source_urn": "urn:lex:br;parana;missal:municipal:decreto.legislativo:2012-11-21;6",
+      "source_label": "DL 6/2012",
+      "source_id": 207,
+      "clause": "mesmo índice aplicado para reposição inflacionária dos Subsídios e Vencimentos. Art. 6º - Este Decreto Legislativo entrará em vigor na data de sua publicação, com efeitos a partir de 01 de janeiro de 2013, ficando revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Missal, em 21 de nove",
+      "span": {
+        "inicio": 1836,
+        "fim": 2016,
+        "linha_inicio": 38,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7360d32155e9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:decreto.legislativo:2017-02-14;1",
+      "source_label": "DL 1/2017",
+      "source_id": 128,
+      "clause": "ício anterior medida pelo INPC ou outro índice oficial que vier a substituí-lo. Art. 6º - Este Decreto Legislativo entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 14 de feve",
+      "span": {
+        "inicio": 2136,
+        "fim": 2270,
+        "linha_inicio": 41,
+        "linha_fim": 42
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_927720e2df23",
+      "source_urn": "urn:lex:br;parana;missal:municipal:decreto.legislativo:2017-04-11;3",
+      "source_label": "DL 3/2017",
+      "source_id": 130,
+      "clause": "s Municipais nº. 949 de 17 de setembro de 2010 e nº. 1.175 de novembro de 2013. Art. 2º - Este Decreto Legislativo entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário Gabinete da Presidência da Câmara Municipal de Missal, em 11 de abril de 2017. José Schneiders",
+      "span": {
+        "inicio": 993,
+        "fim": 1224,
+        "linha_inicio": 21,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_38b60b582e87",
+      "source_urn": "urn:lex:br;parana;missal:municipal:lei.organica:2007-07-20;1",
+      "source_label": "LOM 1/2007",
+      "source_id": 890,
+      "clause": "a realização de trabalhos conjuntos de conservação de vias, estradas e pontes. Art. 274. Esta Lei Orgânica, aprovada e assinada pelos integrantes da Câmara Municipal, será promulgada e publicada pela Mesa Diretiva e entra em vigor na data de sua promulgação, revogadas as disposições em contrário. MISSAL PR. 20 DE SETEMBRO DE 2007 MARIO",
+      "span": {
+        "inicio": 176616,
+        "fim": 176834,
+        "linha_inicio": 2744,
+        "linha_fim": 2746
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_be0348ec8315",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2014-01-03;1",
+      "source_label": "PRT 1/2014",
+      "source_id": 590,
+      "clause": "ra ser adequada às alterações orçamentárias decorrentes de créditos adicionais. Art. 2º - Esta Portaria entra em vigor na data de sua publicação, aplicando-se seus efeitos no Orçamento do Legislativo para o Exercício Financeiro de 2014, revogadas as disposições em contrário. r Gabinete da Presidência da Câmara Mugicipal de Missal, em 03 de Janeiro de 2",
+      "span": {
+        "inicio": 1248,
+        "fim": 1444,
+        "linha_inicio": 23,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_26b883f329b2",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2014-02-20;12",
+      "source_label": "PRT 12/2014",
+      "source_id": 602,
+      "clause": "ito, nos termos do Decreto Legislativo n°. 006/2012, de 21 de novembro de 2012. Art. 3° - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara M issal, 20 de fever",
+      "span": {
+        "inicio": 1285,
+        "fim": 1408,
+        "linha_inicio": 30,
+        "linha_fim": 33
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f1549e81016e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-01-26;5",
+      "source_label": "PRT 5/2015",
+      "source_id": 489,
+      "clause": "às 12h00min TARDE 13h30min às 17h30min Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 26 de Jane",
+      "span": {
+        "inicio": 898,
+        "fim": 1013,
+        "linha_inicio": 22,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7dbd54594921",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-02-06;6",
+      "source_label": "PRT 6/2015",
+      "source_id": 490,
+      "clause": "idores da Câmara, nos termos da Resolução nº 008/12, de 21 de novembro de 2012. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 06 de fevereiro",
+      "span": {
+        "inicio": 853,
+        "fim": 966,
+        "linha_inicio": 19,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_91af3d691408",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-02-19;10",
+      "source_label": "PRT 10/2015",
+      "source_id": 494,
+      "clause": "dência Privada”, promovido pela NS Treinamento e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 19 de Fevereiro d",
+      "span": {
+        "inicio": 742,
+        "fim": 855,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_bb95b3ade0be",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-02-19;11",
+      "source_label": "PRT 11/2015",
+      "source_id": 495,
+      "clause": "dência Privada”, promovido pela NS Treinamento e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 19 de Fevereiro d",
+      "span": {
+        "inicio": 741,
+        "fim": 854,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d5c7931ff0f9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-02-19;8",
+      "source_label": "PRT 8/2015",
+      "source_id": 492,
+      "clause": "dência Privada”, promovido pela NS Treinamento e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 19 de Fevereiro d",
+      "span": {
+        "inicio": 753,
+        "fim": 866,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f4b31ea33e64",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-02-19;9",
+      "source_label": "PRT 9/2015",
+      "source_id": 493,
+      "clause": "dência Privada”, promovido pela NS Treinamento e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 19 de Fevereiro d",
+      "span": {
+        "inicio": 751,
+        "fim": 864,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f251c4e3f71c",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-06;12",
+      "source_label": "PRT 12/2015",
+      "source_id": 496,
+      "clause": "Câmaras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda. EPP Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Março de",
+      "span": {
+        "inicio": 701,
+        "fim": 814,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b169dde250b3",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-06;13",
+      "source_label": "PRT 13/2015",
+      "source_id": 497,
+      "clause": "Câmaras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda. EPP Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Março de",
+      "span": {
+        "inicio": 706,
+        "fim": 819,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5c9323c6526d",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-06;14",
+      "source_label": "PRT 14/2015",
+      "source_id": 498,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Março de",
+      "span": {
+        "inicio": 760,
+        "fim": 873,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8cd6154d4d49",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-06;15",
+      "source_label": "PRT 15/2015",
+      "source_id": 499,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Março de",
+      "span": {
+        "inicio": 776,
+        "fim": 889,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_97a92a8284af",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-10;16",
+      "source_label": "PRT 16/2015",
+      "source_id": 500,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Março de",
+      "span": {
+        "inicio": 847,
+        "fim": 960,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b3c48739c05d",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-10;17",
+      "source_label": "PRT 17/2015",
+      "source_id": 501,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Março de",
+      "span": {
+        "inicio": 817,
+        "fim": 930,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e6acf816d73a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-10;18",
+      "source_label": "PRT 18/2015",
+      "source_id": 502,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Março de",
+      "span": {
+        "inicio": 815,
+        "fim": 928,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_22c4cc43cd7d",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-10;19",
+      "source_label": "PRT 19/2015",
+      "source_id": 503,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Março de",
+      "span": {
+        "inicio": 823,
+        "fim": 936,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6a714f26f936",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-10;20",
+      "source_label": "PRT 20/2015",
+      "source_id": 504,
+      "clause": "a participar de Audiência com o Secretário Chefe da Casa Civil Eduardo Sciarra. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Março de",
+      "span": {
+        "inicio": 632,
+        "fim": 745,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3dd67c2391d0",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-17;21",
+      "source_label": "PRT 21/2015",
+      "source_id": 505,
+      "clause": "lemas & Soluções”, promovido pelo TCE – Tribunal de Contas do Estado do Paraná. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 17 de Março de",
+      "span": {
+        "inicio": 715,
+        "fim": 828,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9f5e05b70619",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-20;22",
+      "source_label": "PRT 22/2015",
+      "source_id": 506,
+      "clause": "e Reforma Política), promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Março de",
+      "span": {
+        "inicio": 722,
+        "fim": 835,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0b782b27b657",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-20;23",
+      "source_label": "PRT 23/2015",
+      "source_id": 507,
+      "clause": "e Reforma Política), promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Março de",
+      "span": {
+        "inicio": 718,
+        "fim": 831,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6006a73d2712",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-20;24",
+      "source_label": "PRT 24/2015",
+      "source_id": 508,
+      "clause": "e Reforma Política), promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Março de",
+      "span": {
+        "inicio": 723,
+        "fim": 836,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_851e578d9fd2",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-20;25",
+      "source_label": "PRT 25/2015",
+      "source_id": 509,
+      "clause": "e Reforma Política), promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Março d",
+      "span": {
+        "inicio": 710,
+        "fim": 824,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_331f61dbd2bf",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-03-24;26",
+      "source_label": "PRT 26/2015",
+      "source_id": 510,
+      "clause": "- Revogar as Portarias de nº. 022, 023, 024 e 025/2015 de 20 de Março de 2015. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 24 de Março de",
+      "span": {
+        "inicio": 443,
+        "fim": 557,
+        "linha_inicio": 13,
+        "linha_fim": 14
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ada7bfd2ac68",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-04-10;27",
+      "source_label": "PRT 27/2015",
+      "source_id": 511,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Abril de",
+      "span": {
+        "inicio": 784,
+        "fim": 897,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_14043da39ee0",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-04-10;28",
+      "source_label": "PRT 28/2015",
+      "source_id": 512,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 10 de Abril de",
+      "span": {
+        "inicio": 773,
+        "fim": 886,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_961db27840b4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-04-29;30",
+      "source_label": "PRT 30/2015",
+      "source_id": 514,
+      "clause": "das Licitações)”, promovido pela Pontual Capacitação e Treinamento Ltda - EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 29 de Abril d",
+      "span": {
+        "inicio": 727,
+        "fim": 840,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_83b5964df8a6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-04-29;31",
+      "source_label": "PRT 31/2015",
+      "source_id": 515,
+      "clause": "das Licitações)”, promovido pela Pontual Capacitação e Treinamento Ltda - EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 29 de Abril d",
+      "span": {
+        "inicio": 721,
+        "fim": 834,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0006a4c8ac90",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-04-29;32",
+      "source_label": "PRT 32/2015",
+      "source_id": 516,
+      "clause": "AR - Associação de Câmaras, Vereadores e Gestores Públicos do Estado Do Paraná. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 29 de Abril d",
+      "span": {
+        "inicio": 732,
+        "fim": 845,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4dc05d669041",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-04-29;33",
+      "source_label": "PRT 33/2015",
+      "source_id": 517,
+      "clause": "AR - Associação de Câmaras, Vereadores e Gestores Públicos do Estado Do Paraná. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 29 de Abril d",
+      "span": {
+        "inicio": 738,
+        "fim": 851,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_67fedb624faf",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-11;34",
+      "source_label": "PRT 34/2015",
+      "source_id": 518,
+      "clause": "avaliação referente ao Segundo e Terceiro Semestres do seu Estágio Probatório. Art. 4º Esta Portaria entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, 11 de maio de 2015.",
+      "span": {
+        "inicio": 1431,
+        "fim": 1534,
+        "linha_inicio": 43,
+        "linha_fim": 44
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6444663ff0d6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-11;35",
+      "source_label": "PRT 35/2015",
+      "source_id": 519,
+      "clause": "pendência Química”, promovido pela Secretaria Municipal Antidrogas de Cascavel. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 11 de Maio de",
+      "span": {
+        "inicio": 812,
+        "fim": 925,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7562266e124b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-13;36",
+      "source_label": "PRT 36/2015",
+      "source_id": 520,
+      "clause": "promovido pela ACAMOP – Associação de Câmaras e Vereadores do Oeste do Paraná. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de Maio de",
+      "span": {
+        "inicio": 700,
+        "fim": 813,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_605ecf9954d6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-13;37",
+      "source_label": "PRT 37/2015",
+      "source_id": 521,
+      "clause": "promovido pela ACAMOP – Associação de Câmaras e Vereadores do Oeste do Paraná. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de Maio de",
+      "span": {
+        "inicio": 696,
+        "fim": 809,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6841215fc406",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-13;38",
+      "source_label": "PRT 38/2015",
+      "source_id": 522,
+      "clause": "promovido pela ACAMOP – Associação de Câmaras e Vereadores do Oeste do Paraná. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de Maio de",
+      "span": {
+        "inicio": 684,
+        "fim": 797,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9c855f3ca79f",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-13;39",
+      "source_label": "PRT 39/2015",
+      "source_id": 523,
+      "clause": "la FG – Instituto Brasileiro de Assessoria, Treinamento e Pesquisa EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de Maio de",
+      "span": {
+        "inicio": 896,
+        "fim": 1009,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_349457cad204",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-13;40",
+      "source_label": "PRT 40/2015",
+      "source_id": 524,
+      "clause": "la FG – Instituto Brasileiro de Assessoria, Treinamento e Pesquisa EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de Maio de",
+      "span": {
+        "inicio": 888,
+        "fim": 1001,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c4ec20a59e3e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-13;41",
+      "source_label": "PRT 41/2015",
+      "source_id": 525,
+      "clause": "la FG – Instituto Brasileiro de Assessoria, Treinamento e Pesquisa EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de Maio de",
+      "span": {
+        "inicio": 899,
+        "fim": 1012,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c335ceb1f96b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-18;42",
+      "source_label": "PRT 42/2015",
+      "source_id": 526,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 18 de Maio de",
+      "span": {
+        "inicio": 836,
+        "fim": 949,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9f664a8621d5",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-18;43",
+      "source_label": "PRT 43/2015",
+      "source_id": 527,
+      "clause": "o pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Ltda. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 18 de Maio de",
+      "span": {
+        "inicio": 846,
+        "fim": 959,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4bd17cd8b496",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-18;44",
+      "source_label": "PRT 44/2015",
+      "source_id": 528,
+      "clause": "Fórum de Vereadores, promovido pela Confederação Nacional dos Municípios – CNM. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 18 de Maio de",
+      "span": {
+        "inicio": 724,
+        "fim": 837,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3cb725bb7f24",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-19;45",
+      "source_label": "PRT 45/2015",
+      "source_id": 529,
+      "clause": "iculo Corolla XEI 2015/2016 0 Km, adquirido pela da Câmara Municipal de Missal. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 19 de Maio de",
+      "span": {
+        "inicio": 726,
+        "fim": 839,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8ac38ebfb813",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-05-21;46",
+      "source_label": "PRT 46/2015",
+      "source_id": 530,
+      "clause": "nais 2015”, promovido pelo Conselho dos Municípios Lindeiros ao Lago de Itaipu. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 21 de Maio de",
+      "span": {
+        "inicio": 796,
+        "fim": 909,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ad66a9aeff72",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-01;47",
+      "source_label": "PRT 47/2015",
+      "source_id": 531,
+      "clause": "Plano Diretor”, promovido pela Unicursos Capacitação e Treinamentos Ltda. - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 01 de Junho de",
+      "span": {
+        "inicio": 753,
+        "fim": 866,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_da59bc35782f",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-01;48",
+      "source_label": "PRT 48/2015",
+      "source_id": 532,
+      "clause": "Plano Diretor”, promovido pela Unicursos Capacitação e Treinamentos Ltda. - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 01 de Junho de",
+      "span": {
+        "inicio": 749,
+        "fim": 862,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4f287f051b55",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-01;49",
+      "source_label": "PRT 49/2015",
+      "source_id": 533,
+      "clause": "Plano Diretor”, promovido pela Unicursos Capacitação e Treinamentos Ltda. - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 01 de Junho de",
+      "span": {
+        "inicio": 755,
+        "fim": 868,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7826c9b3c47a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-01;50",
+      "source_label": "PRT 50/2015",
+      "source_id": 534,
+      "clause": "Plano Diretor”, promovido pela Unicursos Capacitação e Treinamentos Ltda. - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 01 de Junho de",
+      "span": {
+        "inicio": 743,
+        "fim": 856,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3350c5e11227",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-08;52",
+      "source_label": "PRT 52/2015",
+      "source_id": 536,
+      "clause": "Câmaras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 08 de Junho de",
+      "span": {
+        "inicio": 716,
+        "fim": 829,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ae19e95e1ff7",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-08;53",
+      "source_label": "PRT 53/2015",
+      "source_id": 537,
+      "clause": "Câmaras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 08 de Junho de",
+      "span": {
+        "inicio": 715,
+        "fim": 828,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_14e6ba761de9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-08;54",
+      "source_label": "PRT 54/2015",
+      "source_id": 538,
+      "clause": "Câmaras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 08 de Junho de",
+      "span": {
+        "inicio": 721,
+        "fim": 834,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_dee8ea95ba89",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-08;55",
+      "source_label": "PRT 55/2015",
+      "source_id": 539,
+      "clause": "ização do Sistema)”, promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 08 de Junho d",
+      "span": {
+        "inicio": 709,
+        "fim": 823,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d0ba9497228a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-15;57",
+      "source_label": "PRT 57/2015",
+      "source_id": 541,
+      "clause": "Contas - TCEs”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Junho de",
+      "span": {
+        "inicio": 827,
+        "fim": 940,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_659c217c808e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-15;58",
+      "source_label": "PRT 58/2015",
+      "source_id": 542,
+      "clause": "Contas - TCEs”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Junho de",
+      "span": {
+        "inicio": 835,
+        "fim": 948,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8abd1bf63a76",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-15;59",
+      "source_label": "PRT 59/2015",
+      "source_id": 543,
+      "clause": "Contas - TCEs”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Junho de",
+      "span": {
+        "inicio": 819,
+        "fim": 932,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_11f428bbe1b2",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-06-15;60",
+      "source_label": "PRT 60/2015",
+      "source_id": 544,
+      "clause": "Contas - TCEs”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Junho de",
+      "span": {
+        "inicio": 820,
+        "fim": 933,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_01c017970f19",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-07-03;62",
+      "source_label": "PRT 62/2015",
+      "source_id": 546,
+      "clause": "rência”, promovido pela Associação de Câmaras e Vereadores do Paraná - ACAMPAR. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 03 de Julho de",
+      "span": {
+        "inicio": 736,
+        "fim": 849,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e1ef1a764e09",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-07-27;64",
+      "source_label": "PRT 64/2015",
+      "source_id": 548,
+      "clause": "nto ao Tribuna de Contas do Estado do Paraná – TCE-PR e Assembleia Legislativa. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 27 de Julho de",
+      "span": {
+        "inicio": 679,
+        "fim": 792,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6aaeb931cd85",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-03;67",
+      "source_label": "PRT 67/2015",
+      "source_id": 551,
+      "clause": "deração Nacional dos Municípios, e visita aos gabinetes dos Deputados Federais. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 03 de Agosto de",
+      "span": {
+        "inicio": 714,
+        "fim": 827,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4692ee6c4fe1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-06;68",
+      "source_label": "PRT 68/2015",
+      "source_id": 552,
+      "clause": "stro de Preço”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Agosto de",
+      "span": {
+        "inicio": 828,
+        "fim": 941,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7087357f3009",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-06;69",
+      "source_label": "PRT 69/2015",
+      "source_id": 553,
+      "clause": "do Projeto de Lei)”, promovido pela Pontual Capacitação e Treinamento Ltda EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Agosto de",
+      "span": {
+        "inicio": 776,
+        "fim": 889,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_11db07a918d1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-06;70",
+      "source_label": "PRT 70/2015",
+      "source_id": 554,
+      "clause": "stro de Preço”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Agosto de",
+      "span": {
+        "inicio": 822,
+        "fim": 935,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_94c0ed60b962",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-06;71",
+      "source_label": "PRT 71/2015",
+      "source_id": 555,
+      "clause": "stro de Preço”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 06 de Agosto de",
+      "span": {
+        "inicio": 828,
+        "fim": 941,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8fbf4e6e717b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-17;72",
+      "source_label": "PRT 72/2015",
+      "source_id": 556,
+      "clause": "o Legislativa”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 17 de Agosto de",
+      "span": {
+        "inicio": 869,
+        "fim": 982,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_54a911d53fcd",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-17;73",
+      "source_label": "PRT 73/2015",
+      "source_id": 557,
+      "clause": "o Legislativa”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 17 de Agosto de",
+      "span": {
+        "inicio": 864,
+        "fim": 977,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cc4c1a781c57",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-17;74",
+      "source_label": "PRT 74/2015",
+      "source_id": 558,
+      "clause": "o Legislativa”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 17 de Agosto de",
+      "span": {
+        "inicio": 866,
+        "fim": 979,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7f87014d8934",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-17;75",
+      "source_label": "PRT 75/2015",
+      "source_id": 559,
+      "clause": "o Legislativa”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 17 de Agosto de",
+      "span": {
+        "inicio": 880,
+        "fim": 993,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cd56eb1d84fa",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-20;76",
+      "source_label": "PRT 76/2015",
+      "source_id": 560,
+      "clause": "Sua Concessão”, promovido pela NS Treinamentos e Capacitação em Gestão Pública. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Agosto de",
+      "span": {
+        "inicio": 817,
+        "fim": 930,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cb5f0b8b24f4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-26;77",
+      "source_label": "PRT 77/2015",
+      "source_id": 561,
+      "clause": "diência com o Chefe da Casa Civil do Estado do Paraná e Assembleia Legislativa. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 26 de Agosto de",
+      "span": {
+        "inicio": 647,
+        "fim": 760,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1499c7172ff8",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-08-26;78",
+      "source_label": "PRT 78/2015",
+      "source_id": 562,
+      "clause": "promovido pela Associação de Câmara de Vereadores do Oeste do Paraná - ACAMOP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 26 de Agosto de",
+      "span": {
+        "inicio": 742,
+        "fim": 855,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_23fc6e130812",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-09-15;79",
+      "source_label": "PRT 79/2015",
+      "source_id": 563,
+      "clause": "promovido pela Associação de Câmara de Vereadores do Oeste do Paraná - ACAMOP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Setembro de",
+      "span": {
+        "inicio": 705,
+        "fim": 818,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b4ebf1232e8b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-09-28;80",
+      "source_label": "PRT 80/2015",
+      "source_id": 564,
+      "clause": "ela Associação das Câmaras, Vereadores e Gestores Públicos do Paraná - ACAMPAR. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 28 de Setembro de",
+      "span": {
+        "inicio": 745,
+        "fim": 860,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_89e3fc6f7966",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-09-28;81",
+      "source_label": "PRT 81/2015",
+      "source_id": 565,
+      "clause": "ela Associação das Câmaras, Vereadores e Gestores Públicos do Paraná - ACAMPAR. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 28 de Setembro de",
+      "span": {
+        "inicio": 733,
+        "fim": 848,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_834859a69192",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-09-28;82",
+      "source_label": "PRT 82/2015",
+      "source_id": 566,
+      "clause": "ela Associação das Câmaras, Vereadores e Gestores Públicos do Paraná - ACAMPAR. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 28 de Setembro de",
+      "span": {
+        "inicio": 748,
+        "fim": 863,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_41b46bfc3944",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-05;83",
+      "source_label": "PRT 83/2015",
+      "source_id": 567,
+      "clause": "Horário TURNO ÚNICO 07h30min às 13h30min Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 05 de Outubr",
+      "span": {
+        "inicio": 1046,
+        "fim": 1161,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_df2c58207fbf",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-05;84",
+      "source_label": "PRT 84/2015",
+      "source_id": 568,
+      "clause": "r uma Lei”, promovido pela LG Assessoria, Treinamentos e Pesquisas EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 05 de Outubro de",
+      "span": {
+        "inicio": 770,
+        "fim": 885,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_83dc688d6e86",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-05;85",
+      "source_label": "PRT 85/2015",
+      "source_id": 569,
+      "clause": "r uma Lei”, promovido pela LG Assessoria, Treinamentos e Pesquisas EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 05 de Outubro de",
+      "span": {
+        "inicio": 775,
+        "fim": 890,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_fd1b6fb5fc14",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-05;86",
+      "source_label": "PRT 86/2015",
+      "source_id": 570,
+      "clause": "r uma Lei”, promovido pela LG Assessoria, Treinamentos e Pesquisas EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 05 de Outubro de",
+      "span": {
+        "inicio": 769,
+        "fim": 884,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1447051bf747",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-05;87",
+      "source_label": "PRT 87/2015",
+      "source_id": 571,
+      "clause": "r uma Lei”, promovido pela LG Assessoria, Treinamentos e Pesquisas EIRELI - ME. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 05 de Outubro de",
+      "span": {
+        "inicio": 769,
+        "fim": 884,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_35c3c95dc2f4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-07;88",
+      "source_label": "PRT 88/2015",
+      "source_id": 572,
+      "clause": "Paraná – CRC-PR em parceria com o Tribunal de Contas do Estado do Paraná - TCE. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 07 de Outubro de",
+      "span": {
+        "inicio": 821,
+        "fim": 934,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_11d17377bf35",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-07;89",
+      "source_label": "PRT 89/2015",
+      "source_id": 573,
+      "clause": "Paraná – CRC-PR em parceria com o Tribunal de Contas do Estado do Paraná - TCE. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 07 de Outubro de",
+      "span": {
+        "inicio": 815,
+        "fim": 928,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ea90fd41ba3b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-20;90",
+      "source_label": "PRT 90/2015",
+      "source_id": 574,
+      "clause": "á – TCE-PR, para tratar de assuntos de interesse da Câmara Municipal de Missal. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Outubro de",
+      "span": {
+        "inicio": 702,
+        "fim": 818,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_015054b229e7",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-20;91",
+      "source_label": "PRT 91/2015",
+      "source_id": 575,
+      "clause": "á – TCE-PR, para tratar de assuntos de interesse da Câmara Municipal de Missal. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 20 de Outubro de",
+      "span": {
+        "inicio": 694,
+        "fim": 807,
+        "linha_inicio": 15,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4312201c8555",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-27;92",
+      "source_label": "PRT 92/2015",
+      "source_id": 576,
+      "clause": "A OPPERMANN ODY Zeladora 19.09.2013 GPE A-I Piso Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 27 de Outubro d",
+      "span": {
+        "inicio": 1211,
+        "fim": 1326,
+        "linha_inicio": 24,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_53bcc51a592c",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-27;93",
+      "source_label": "PRT 93/2015",
+      "source_id": 577,
+      "clause": "s da Câmara Municipal de Missal, com efeito a partir de 01 de Novembro de 2015. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 27 de Outubro d",
+      "span": {
+        "inicio": 1024,
+        "fim": 1139,
+        "linha_inicio": 21,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3c170158ebb9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-27;94",
+      "source_label": "PRT 94/2015",
+      "source_id": 578,
+      "clause": "al da Transparência, na empresa Ingá Pública Soluções Em Informática Ltda – Me. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 27 de Outubro de",
+      "span": {
+        "inicio": 735,
+        "fim": 850,
+        "linha_inicio": 16,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_849c3d8cf135",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-27;95",
+      "source_label": "PRT 95/2015",
+      "source_id": 579,
+      "clause": "al da Transparência, na empresa Ingá Pública Soluções Em Informática Ltda – Me. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 27 de Outubro de",
+      "span": {
+        "inicio": 743,
+        "fim": 856,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_649927da1b4a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-10-27;96",
+      "source_label": "PRT 96/2015",
+      "source_id": 580,
+      "clause": "al da Transparência, na empresa Ingá Pública Soluções Em Informática Ltda – Me. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 27 de Outubro de",
+      "span": {
+        "inicio": 744,
+        "fim": 857,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c7715f71bbb6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-11-16;97",
+      "source_label": "PRT 97/2015",
+      "source_id": 581,
+      "clause": "ela Associação das Câmaras, Vereadores e Gestores Públicos do Paraná – ACAMPAR. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 16 de Novembro de",
+      "span": {
+        "inicio": 894,
+        "fim": 1007,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9a893d7ba7d1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-11-27;98",
+      "source_label": "PRT 98/2015",
+      "source_id": 582,
+      "clause": "cio nos Municípios”, promovido pela Pontual Capacitação e Treinamento Ltda. EPP Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 27 de Novembro de",
+      "span": {
+        "inicio": 901,
+        "fim": 1014,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e443eb41b330",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-11-27;99",
+      "source_label": "PRT 99/2015",
+      "source_id": 583,
+      "clause": "rnos, Secretários e Assessores Municipais, promovido pelo Instituto Tiradentes. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 27 de Novembro de",
+      "span": {
+        "inicio": 759,
+        "fim": 872,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b10d1d8a6c56",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-12-15;101",
+      "source_label": "PRT 101/2015",
+      "source_id": 585,
+      "clause": "omovido pela Schneider Treinamento e Capacitação Profissional em Gestão Pública Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Dezembro de",
+      "span": {
+        "inicio": 996,
+        "fim": 1109,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9690996962be",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-12-21;104",
+      "source_label": "PRT 104/2015",
+      "source_id": 588,
+      "clause": "neste período para qualquer informação os telefones (45) 9153- 4467/9115-7989. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 21 de Dezemb",
+      "span": {
+        "inicio": 778,
+        "fim": 891,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0bcd6bf528d7",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2015-12-23;105",
+      "source_label": "PRT 105/2015",
+      "source_id": 589,
+      "clause": "ra ser adequada as alterações orçamentárias decorrentes de créditos adicionais. Art. 2º - Esta Portaria entra em vigor na data de sua publicação, aplicando-se seus efeitos no Orçamento do Legislativo para o Exercício Financeiro de 2016, revogadas as disposições em contrário. Câmara Municipal de Missal, em 23 de Dezembro de",
+      "span": {
+        "inicio": 1477,
+        "fim": 1692,
+        "linha_inicio": 29,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7fbba552f853",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-01-25;1",
+      "source_label": "PRT 1/2016",
+      "source_id": 445,
+      "clause": "nfraestrutura e Logística, Assembleia Legislativa do Estado do Paraná e TCE-PR. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 25 de Janeiro d",
+      "span": {
+        "inicio": 761,
+        "fim": 874,
+        "linha_inicio": 16,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_bcd1057b762e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-02-03;6",
+      "source_label": "PRT 6/2016",
+      "source_id": 450,
+      "clause": "às 12h00min TARDE 13h30min às 17h30min Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 03 de Fever",
+      "span": {
+        "inicio": 874,
+        "fim": 989,
+        "linha_inicio": 23,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_34ab36aae223",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-02-15;7",
+      "source_label": "PRT 7/2016",
+      "source_id": 451,
+      "clause": "aras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda. – EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Fevereiro d",
+      "span": {
+        "inicio": 888,
+        "fim": 1001,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_20b707adce33",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-02-15;8",
+      "source_label": "PRT 8/2016",
+      "source_id": 452,
+      "clause": "idores da Câmara, nos termos da Resolução nº 008/12, de 21 de novembro de 2012. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 15 de fevereiro",
+      "span": {
+        "inicio": 859,
+        "fim": 972,
+        "linha_inicio": 19,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cfbe6fadadef",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-02-26;10",
+      "source_label": "PRT 10/2016",
+      "source_id": 454,
+      "clause": "aras Municipais”, promovido pela Pontual Capacitação e Treinamento Ltda. – EPP. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 26 de Fevereiro d",
+      "span": {
+        "inicio": 923,
+        "fim": 1036,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_519540401ca1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-03-21;12",
+      "source_label": "PRT 12/2016",
+      "source_id": 456,
+      "clause": "l, parceria com o Governo do Estado, através da COHAPAR e o Município de Missal Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 21 de Março de",
+      "span": {
+        "inicio": 826,
+        "fim": 939,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6f562a176acf",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-03-21;13",
+      "source_label": "PRT 13/2016",
+      "source_id": 457,
+      "clause": "l, parceria com o Governo do Estado, através da COHAPAR e o Município de Missal Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 21 de Março de",
+      "span": {
+        "inicio": 803,
+        "fim": 916,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_358646eb8c04",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-03-30;14",
+      "source_label": "PRT 14/2016",
+      "source_id": 458,
+      "clause": "- A Servidora utilizará transporte aéreo como meio de transporte até Curitiba. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 30 de Março",
+      "span": {
+        "inicio": 912,
+        "fim": 1025,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_120e587578c3",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-04-12;15",
+      "source_label": "PRT 15/2016",
+      "source_id": 459,
+      "clause": "cipal utilizarão o veículo oficial da Câmara Municipal como meio de transporte. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 12 de Abril",
+      "span": {
+        "inicio": 995,
+        "fim": 1109,
+        "linha_inicio": 20,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_46ada03d7620",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-05-09;16",
+      "source_label": "PRT 16/2016",
+      "source_id": 460,
+      "clause": "ara Municipal de Missal - PR, porém sem ônus ao erário público; Art. 4º. Esta Portaria entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Missal, em 09 de Maio d",
+      "span": {
+        "inicio": 1464,
+        "fim": 1558,
+        "linha_inicio": 34,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f560cef92eb9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-05-11;17",
+      "source_label": "PRT 17/2016",
+      "source_id": 461,
+      "clause": "vidor utilizarão o veículo oficial da Câmara Municipal como meio de transporte. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 11 de maio",
+      "span": {
+        "inicio": 949,
+        "fim": 1063,
+        "linha_inicio": 20,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_db412b6d1c27",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-06-02;18",
+      "source_label": "PRT 18/2016",
+      "source_id": 462,
+      "clause": "dores utilizarão o veículo oficial da Câmara Municipal como meio de transporte. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de junho",
+      "span": {
+        "inicio": 1051,
+        "fim": 1165,
+        "linha_inicio": 21,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b829e16fc526",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-06-13;19",
+      "source_label": "PRT 19/2016",
+      "source_id": 463,
+      "clause": "dores utilizarão o veículo oficial da Câmara Municipal como meio de transporte. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de junho",
+      "span": {
+        "inicio": 1526,
+        "fim": 1640,
+        "linha_inicio": 27,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_db92fccf3c73",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-06-13;21",
+      "source_label": "PRT 21/2016",
+      "source_id": 465,
+      "clause": "vor do vereador Eugênio Schwendler, permanecendo em vigor referente aos demais. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de junho",
+      "span": {
+        "inicio": 774,
+        "fim": 888,
+        "linha_inicio": 18,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e0fd2d7e9b73",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-06-14;20",
+      "source_label": "PRT 20/2016",
+      "source_id": 464,
+      "clause": "dores utilizarão o veículo oficial da Câmara Municipal como meio de transporte. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 14 de junho",
+      "span": {
+        "inicio": 1079,
+        "fim": 1193,
+        "linha_inicio": 21,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c7c4da23a252",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-08-11;25",
+      "source_label": "PRT 25/2016",
+      "source_id": 469,
+      "clause": "alienações, e ainda a emissão do seu parecer ao Presidente da Câmara Municipal. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 11 de agosto de 2016 a 31 de Dezembro de 2016, revogadas as disposições em contrário, em especial a Portaria 002/2016. Gabinete do Presidente da Câmara Municipal de Missal, em 11 de agosto",
+      "span": {
+        "inicio": 1422,
+        "fim": 1645,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_48b089cc5a8a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-08-11;26",
+      "source_label": "PRT 26/2016",
+      "source_id": 470,
+      "clause": "elatório e Procedimento com a finalidade do tramite do processo administrativo. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 11 de agosto de 2016 a 31 de Dezembro de 2016, revogadas as disposições em contrário, em especial a Portaria 003/2016. Gabinete do Presidente da Câmara Municipal de Missal, em 11 de Agosto",
+      "span": {
+        "inicio": 1502,
+        "fim": 1725,
+        "linha_inicio": 28,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c5990f06829e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-08-11;27",
+      "source_label": "PRT 27/2016",
+      "source_id": 471,
+      "clause": "omissão de Recebimento de Bens adquiridos pela Câmara Municipal de Missal – PR. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 11 de agosto de 2016 a 31 de Dezembro de 2016, revogadas as disposições em contrário, em especial a Portaria 005/2016. Gabinete do Presidente da Câmara Municipal de Missal, em 11 de Agosto",
+      "span": {
+        "inicio": 938,
+        "fim": 1161,
+        "linha_inicio": 21,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_86654681705c",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-10-03;33",
+      "source_label": "PRT 33/2016",
+      "source_id": 477,
+      "clause": "ncerram-se os trabalhos da Comissão ficando a mesma automaticamente destituída. Art. 8º Esta Portaria entra em vigor na data de sua publicação, ficando revogada a Portaria nº. 043/2010, de 10 de junho de 2010, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 03 de outu",
+      "span": {
+        "inicio": 4169,
+        "fim": 4337,
+        "linha_inicio": 61,
+        "linha_fim": 62
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_10c70b6799e6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-10-14;35",
+      "source_label": "PRT 35/2016",
+      "source_id": 479,
+      "clause": "guinte tendo concluído seu Estágio Probatório sendo declara-se a mesma ESTÁVEL. Art. 4º Esta Portaria entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 14 de outu",
+      "span": {
+        "inicio": 1830,
+        "fim": 1932,
+        "linha_inicio": 33,
+        "linha_fim": 34
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_928c421b8364",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-10-28;38",
+      "source_label": "PRT 38/2016",
+      "source_id": 482,
+      "clause": "IA OPPERMANN ODY Zeladora 19.09.2013 GPE A-I 3 Art. 2º - Esta portaria entrará em vigor na data de sua emissão, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 28 de Outubro",
+      "span": {
+        "inicio": 1042,
+        "fim": 1156,
+        "linha_inicio": 22,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0edfd964587a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2016-12-23;40",
+      "source_label": "PRT 40/2016",
+      "source_id": 484,
+      "clause": "Horário TURNO ÚNICO 07h30min às 13h30min Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 23 de dezemb",
+      "span": {
+        "inicio": 828,
+        "fim": 943,
+        "linha_inicio": 23,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b5d8732ff760",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-01-02;1",
+      "source_label": "PRT 1/2017",
+      "source_id": 405,
+      "clause": "to um telefone de Plantão para atendimento de situações de urgência/emergência. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de janei",
+      "span": {
+        "inicio": 951,
+        "fim": 1065,
+        "linha_inicio": 22,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_72c95f085639",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-01-02;2",
+      "source_label": "PRT 2/2017",
+      "source_id": 406,
+      "clause": "alienações, e ainda a emissão do seu parecer ao Presidente da Câmara Municipal. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2017 a 31 de Dezembro de 2017, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jan",
+      "span": {
+        "inicio": 1421,
+        "fim": 1612,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_be0335ef561b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-01-02;4",
+      "source_label": "PRT 4/2017",
+      "source_id": 408,
+      "clause": "elatório e Procedimento com a finalidade do tramite do processo administrativo. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2017 a 31 de Dezembro de 2017, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jane",
+      "span": {
+        "inicio": 1511,
+        "fim": 1702,
+        "linha_inicio": 28,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_11cfd71a9409",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-01-02;5",
+      "source_label": "PRT 5/2017",
+      "source_id": 409,
+      "clause": "omissão de Recebimento de Bens adquiridos pela Câmara Municipal de Missal – PR. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2017 a 31 de Dezembro de 2017, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jane",
+      "span": {
+        "inicio": 949,
+        "fim": 1140,
+        "linha_inicio": 22,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_52503c8e6b8c",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-01-02;8",
+      "source_label": "PRT 8/2017",
+      "source_id": 412,
+      "clause": "tigo 65 da Lei 1.285 de 27 de julho de 2015, a partir de 1º de janeiro de 2017. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de janeir",
+      "span": {
+        "inicio": 713,
+        "fim": 829,
+        "linha_inicio": 17,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f54e86c96ee6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-01-03;9",
+      "source_label": "PRT 9/2017",
+      "source_id": 413,
+      "clause": "ra ser adequada as alterações orçamentárias decorrentes de créditos adicionais. Art. 2º - Esta Portaria entra em vigor na data de sua publicação, aplicando-se seus efeitos no Orçamento do Legislativo para o Exercício Financeiro de 2017, revogadas as disposições em contrário. Câmara Municipal de Missal, em 03 de Janeiro de 2.017. José Schneiders Preside",
+      "span": {
+        "inicio": 1154,
+        "fim": 1350,
+        "linha_inicio": 23,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2d3fd7c43e66",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-02-02;11",
+      "source_label": "PRT 11/2017",
+      "source_id": 415,
+      "clause": "ções complementares necessárias para o fiel cumprimento desta Portaria. Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de fevere",
+      "span": {
+        "inicio": 5074,
+        "fim": 5170,
+        "linha_inicio": 91,
+        "linha_fim": 92
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f55866e56d44",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-02-08;12",
+      "source_label": "PRT 12/2017",
+      "source_id": 416,
+      "clause": "às 11h30min TARDE 13h30min às 17h30min Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 08 de fevere",
+      "span": {
+        "inicio": 986,
+        "fim": 1101,
+        "linha_inicio": 23,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b4cfb4f5eb74",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-07-03;26",
+      "source_label": "PRT 26/2017",
+      "source_id": 430,
+      "clause": "vor do vereador Eugênio Schwendler, permanecendo em vigor referente aos demais. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 03 de julho",
+      "span": {
+        "inicio": 770,
+        "fim": 884,
+        "linha_inicio": 17,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_90e5a3694996",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-07-11;27",
+      "source_label": "PRT 27/2017",
+      "source_id": 431,
+      "clause": "ncerram-se os trabalhos da Comissão ficando a mesma automaticamente destituída. Art. 8º Esta Portaria entra em vigor na data de sua publicação, ficando revogada a Portaria nº. 033/2016, de 03 de outubro de 2016, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 11 de julho",
+      "span": {
+        "inicio": 4197,
+        "fim": 4367,
+        "linha_inicio": 68,
+        "linha_fim": 69
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9f569157ab8c",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-11-13;37",
+      "source_label": "PRT 37/2017",
+      "source_id": 441,
+      "clause": "vor do vereador Eugênio Schwendler, permanecendo em vigor referente aos demais. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 13 de novembro",
+      "span": {
+        "inicio": 773,
+        "fim": 887,
+        "linha_inicio": 17,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_78df7f929ef1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2017-12-15;40",
+      "source_label": "PRT 40/2017",
+      "source_id": 444,
+      "clause": "neste período para qualquer informação os telefones (45) 99153-4467/99115-7989. Art. 3º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 15 de Dezemb",
+      "span": {
+        "inicio": 946,
+        "fim": 1059,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2c0910d762c1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2018-01-02;1",
+      "source_label": "PRT 1/2018",
+      "source_id": 364,
+      "clause": "ra ser adequada as alterações orçamentárias decorrentes de créditos adicionais. Art. 2º - Esta Portaria entra em vigor na data de sua publicação, aplicando-se seus efeitos no Orçamento do Legislativo para o Exercício Financeiro de 2018, revogadas as disposições em contrário. Câmara Municipal de Missal, em 02 de Janeiro de 2.018. Jeane Maria Rauber Baum",
+      "span": {
+        "inicio": 1163,
+        "fim": 1359,
+        "linha_inicio": 24,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6ca7d9913701",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2018-01-02;2",
+      "source_label": "PRT 2/2018",
+      "source_id": 365,
+      "clause": "alienações, e ainda a emissão do seu parecer ao Presidente da Câmara Municipal. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2018 a 31 de dezembro de 2018, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jan",
+      "span": {
+        "inicio": 1413,
+        "fim": 1604,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6463ebf0dcc3",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2018-01-02;3",
+      "source_label": "PRT 3/2018",
+      "source_id": 366,
+      "clause": "elatório e Procedimento com a finalidade do tramite do processo administrativo. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2018 a 31 de dezembro de 2018, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jan",
+      "span": {
+        "inicio": 1509,
+        "fim": 1700,
+        "linha_inicio": 28,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_84e331d3c3a9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2018-01-02;5",
+      "source_label": "PRT 5/2018",
+      "source_id": 368,
+      "clause": "missão de Recebimentos de Bens adquiridos pela Câmara Municipal de Missal – PR. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2018 a 31 de dezembro de 2018, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de ja",
+      "span": {
+        "inicio": 958,
+        "fim": 1149,
+        "linha_inicio": 25,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f379489e0c9b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2018-02-15;9",
+      "source_label": "PRT 9/2018",
+      "source_id": 372,
+      "clause": "reposição inflacionária do período de 02 de fevereiro a 31 de dezembro de 2017. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 15 de fevereiro",
+      "span": {
+        "inicio": 948,
+        "fim": 1061,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9cd163d1a52e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2018-12-28;41",
+      "source_label": "PRT 41/2018",
+      "source_id": 404,
+      "clause": "ra ser adequada as alterações orçamentárias decorrentes de créditos adicionais. Art. 2º - Esta Portaria entra em vigor na data de sua publicação, aplicando-se seus efeitos no Orçamento do Legislativo para o Exercício Financeiro de 2019, revogadas as disposições em contrário. Câmara Municipal de Missal, em 28 de Dezembro de 2.018. Jeane Maria Rauber Bau",
+      "span": {
+        "inicio": 1163,
+        "fim": 1359,
+        "linha_inicio": 23,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_355ee978b555",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2019-01-02;3",
+      "source_label": "PRT 3/2019",
+      "source_id": 331,
+      "clause": "alienações, e ainda a emissão do seu parecer ao Presidente da Câmara Municipal. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2019 a 31 de dezembro de 2019, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jan",
+      "span": {
+        "inicio": 1416,
+        "fim": 1607,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_56326fd71bbb",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2019-01-02;4",
+      "source_label": "PRT 4/2019",
+      "source_id": 332,
+      "clause": "elatório e Procedimento com a finalidade do tramite do processo administrativo. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2019 a 31 de dezembro de 2019, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jane",
+      "span": {
+        "inicio": 1506,
+        "fim": 1697,
+        "linha_inicio": 28,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9b48585e93a9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2019-01-02;6",
+      "source_label": "PRT 6/2019",
+      "source_id": 334,
+      "clause": "missão de Recebimentos de Bens adquiridos pela Câmara Municipal de Missal – PR. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2019 a 31 de dezembro de 2019, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jane",
+      "span": {
+        "inicio": 953,
+        "fim": 1144,
+        "linha_inicio": 22,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a3850717222b",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2019-02-21;8",
+      "source_label": "PRT 8/2019",
+      "source_id": 336,
+      "clause": "e 2017, referente à reposição inflacionária do relativo ao ano de 2018. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 21 de fevereir",
+      "span": {
+        "inicio": 937,
+        "fim": 1038,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1223ede8cea9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2019-12-26;35",
+      "source_label": "PRT 35/2019",
+      "source_id": 363,
+      "clause": "ra ser adequada as alterações orçamentárias decorrentes de créditos adicionais. Art. 2º - Esta Portaria entra em vigor na data de sua publicação, aplicando-se seus efeitos no Orçamento do Legislativo para o Exercício Financeiro de 2020, revogadas as disposições em contrário. Câmara Municipal de Missal, em 26 de dezembro de 2019. Valentin Kniphoff Presi",
+      "span": {
+        "inicio": 1154,
+        "fim": 1350,
+        "linha_inicio": 21,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_bd7f1ec01966",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2020-01-02;3",
+      "source_label": "PRT 3/2020",
+      "source_id": 306,
+      "clause": "alienações, e ainda a emissão do seu parecer ao Presidente da Câmara Municipal. Art. 2º Esta Portaria entra em vigor na data de sua publicação, terá sua vigência no período de 02 de janeiro de 2020 a 31 de dezembro de 2020, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 02 de jan",
+      "span": {
+        "inicio": 1416,
+        "fim": 1607,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9b1d2647a29a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2020-01-21;8",
+      "source_label": "PRT 8/2020",
+      "source_id": 311,
+      "clause": "1º - Revogar, a Portaria da Presidência nº. 001/2020, de 02 de janeiro de 2020. Art. 2º - Esta portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 21 de jane",
+      "span": {
+        "inicio": 444,
+        "fim": 559,
+        "linha_inicio": 12,
+        "linha_fim": 15
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4e11b451e98e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2020-12-30;25",
+      "source_label": "PRT 25/2020",
+      "source_id": 328,
+      "clause": "ta e a compatibilização da despesa oriundas da abertura de créditos adicionais. Art. 4º – Esta Portaria entra em vigor na data de sua publicação revogadas as disposições em contrário. Gabinete do Presidente do Legislativo de Missal, 30 de dezem",
+      "span": {
+        "inicio": 1376,
+        "fim": 1496,
+        "linha_inicio": 25,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_100ae13c5028",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2021-12-01;46",
+      "source_label": "PRT 46/2021",
+      "source_id": 155,
+      "clause": "2021. Art. 4º - Esta portaria entra em vigor na data de sua publicação. Art. 5º - Revogam-se as disposições em contrário. Registre-se, publique-se e cumpra-se. Gabinete da Presidência da Câmara Muni",
+      "span": {
+        "inicio": 1719,
+        "fim": 1775,
+        "linha_inicio": 36,
+        "linha_fim": 37
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5a39bdf2a28f",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2021-12-17;49",
+      "source_label": "PRT 49/2021",
+      "source_id": 158,
+      "clause": "ta e a compatibilização da despesa oriundas da abertura de créditos adicionais. Art. 4º — Esta Portaria entra em vigor na data de sua publicação revogadas as disposições em contrário. Gabinete do Presidente do Legislativo de Missal, 17 de dezembro de 2021 Elmo",
+      "span": {
+        "inicio": 1150,
+        "fim": 1254,
+        "linha_inicio": 24,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f154b46888c1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2022-12-15;37",
+      "source_label": "PRT 37/2022",
+      "source_id": 249,
+      "clause": "ta e a compatibilização da despesa oriundas da abertura de créditos adicionais. Art. 4º – Esta Portaria entra em vigor na data de sua publicação revogadas as disposições em contrário. Gabinete do Presidente do Legislativo de Missal, 15 de dezem",
+      "span": {
+        "inicio": 1391,
+        "fim": 1511,
+        "linha_inicio": 25,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_619cad0ce568",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2023-07-19;33",
+      "source_label": "PRT 33/2023",
+      "source_id": 284,
+      "clause": "áveis pela abertura da licitação, de que trata esta Resolução. Art. 9º. Esta Resolução entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 19 de julho d",
+      "span": {
+        "inicio": 12160,
+        "fim": 12257,
+        "linha_inicio": 195,
+        "linha_fim": 196
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_291718270313",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2023-12-27;73",
+      "source_label": "PRT 73/2023",
+      "source_id": 630,
+      "clause": "ta e a compatibilização da despesa oriundas da abertura de créditos adicionais. Art. 4º – Esta Portaria entra em vigor na data de sua publicação revogadas as disposições em contrário. Gabinete do Presidente do Legislativo de Missal, 28 de dezem",
+      "span": {
+        "inicio": 1390,
+        "fim": 1510,
+        "linha_inicio": 25,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4fca1fc544e6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:prt:2025-12-30;74",
+      "source_label": "PRT 74/2025",
+      "source_id": 802,
+      "clause": "ta e a compatibilização da despesa oriundas da abertura de créditos adicionais. Art. 4º – Esta Portaria entra em vigor na data de sua publicação revogadas as disposições em contrário. Gabinete do Presidente do Legislativo de Missal, 30 de dezem",
+      "span": {
+        "inicio": 1391,
+        "fim": 1511,
+        "linha_inicio": 25,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_18a2e16a573e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:regimento.interno:2007-11-13;9",
+      "source_label": "RI 9/2007",
+      "source_id": 891,
+      "clause": "rno serão apreciados em forma de Projetos de Resolução, conforme este dispuser. Art. 203. Este Regimento entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, 13 de novembro de 2007.",
+      "span": {
+        "inicio": 124507,
+        "fim": 124615,
+        "linha_inicio": 2240,
+        "linha_fim": 2242
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_049a34f8a886",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2007-11-13;9",
+      "source_label": "RES 9/2007",
+      "source_id": 709,
+      "clause": "rno serão apreciados em forma de Projetos de Resolução, conforme este dispuser. Art. 203. Este Regimento entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, 13 de novembro de 2007.",
+      "span": {
+        "inicio": 124507,
+        "fim": 124615,
+        "linha_inicio": 2240,
+        "linha_fim": 2242
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1d2bef0ea2d6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2010-11-24;5",
+      "source_label": "RES 5/2010",
+      "source_id": 714,
+      "clause": "– Outros Serviços de Terceiros – Pessoa Jurídica...................R$ 4.500,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Mis",
+      "span": {
+        "inicio": 1547,
+        "fim": 1673,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_573516bc92a4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2010-12-15;6",
+      "source_label": "RES 6/2010",
+      "source_id": 715,
+      "clause": "entos e Material Permanente.........................................R$ 3.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de",
+      "span": {
+        "inicio": 1414,
+        "fim": 1540,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c066d1326aba",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2010-12-16;7",
+      "source_label": "RES 7/2010",
+      "source_id": 716,
+      "clause": "ra Municipal, instituído pela Resolução nº 009/2007, de 13 de novembro de 2007. Art. 2º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, 16 de dezembro de 2",
+      "span": {
+        "inicio": 449,
+        "fim": 572,
+        "linha_inicio": 15,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d5d7247becd5",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2011-06-16;4",
+      "source_label": "RES 4/2011",
+      "source_id": 79,
+      "clause": "os Serviços de Terceiros – Pessoa Jurídica.........................R$ 12.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal",
+      "span": {
+        "inicio": 1381,
+        "fim": 1506,
+        "linha_inicio": 27,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_960825353b41",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2011-11-07;6",
+      "source_label": "RES 6/2011",
+      "source_id": 81,
+      "clause": "1 – Outros Serviços de Terceiros – Pessoa Jurídica..................R$ 6.700,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, em",
+      "span": {
+        "inicio": 1558,
+        "fim": 1682,
+        "linha_inicio": 33,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ee7ab6bffca4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2011-12-16;7",
+      "source_label": "RES 7/2011",
+      "source_id": 82,
+      "clause": "001 – Outros Serviços de Terceiros – Pessoa Jurídica...............R$ 10.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, em 16",
+      "span": {
+        "inicio": 1411,
+        "fim": 1535,
+        "linha_inicio": 32,
+        "linha_fim": 34
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8d9ecbd87061",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2011-12-27;8",
+      "source_label": "RES 8/2011",
+      "source_id": 83,
+      "clause": "01 – Outros Serviços de Terceiros – Pessoa Jurídica.................R$ 1.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Sala da Presidência da Câmara Municipal de Missal, em 2",
+      "span": {
+        "inicio": 1431,
+        "fim": 1555,
+        "linha_inicio": 32,
+        "linha_fim": 34
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_242ac98c4261",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2012-06-13;5",
+      "source_label": "RES 5/2012",
+      "source_id": 71,
+      "clause": "Serviços de Terceiros – Pessoa Física .............................R$ 5.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 04 de setemb",
+      "span": {
+        "inicio": 1734,
+        "fim": 1861,
+        "linha_inicio": 38,
+        "linha_fim": 42
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7c4eff825aaa",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2012-11-21;8",
+      "source_label": "RES 8/2012",
+      "source_id": 74,
+      "clause": "mesmo índice aplicado para reposição inflacionária dos Subsídios e Vencimentos. Art. 7º - Esta resolução entrará em vigor na data de sua publicação, com efeitos a partir de 01 de janeiro de 2013, ficando revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Missal, em 21 de nove",
+      "span": {
+        "inicio": 1962,
+        "fim": 2135,
+        "linha_inicio": 38,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_36e5f2659d09",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2013-12-16;4",
+      "source_label": "RES 4/2013",
+      "source_id": 66,
+      "clause": "Serviços de Terceiros — Pessoa Jurídica... eeeeeeereeecreereerresooo R$ 800,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em/16/de VA embro de 2013. ud Nel Lda des dos Santo",
+      "span": {
+        "inicio": 1365,
+        "fim": 1470,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7f948f5c6a8d",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2014-02-19;2",
+      "source_label": "RES 2/2014",
+      "source_id": 62,
+      "clause": "01 de fevereiro, pelo índice do INPC acumulado relativo ao exercício anterior.” Art. 2º - Esta resolução entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete da Presidência da Câmara MunicipaJ/de Missal, em 19 de fevereiro de 2",
+      "span": {
+        "inicio": 541,
+        "fim": 658,
+        "linha_inicio": 22,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1ba16b0aab06",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2014-10-17;3",
+      "source_label": "RES 3/2014",
+      "source_id": 63,
+      "clause": "Serviços de Terceiros – Pessoa Física .............................R$ 5.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 17 de outubr",
+      "span": {
+        "inicio": 1738,
+        "fim": 1863,
+        "linha_inicio": 38,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ef310ec0e9a9",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2016-04-16;2",
+      "source_label": "RES 2/2016",
+      "source_id": 53,
+      "clause": "artigo 4º, ficará sobrestada e, caso devido, será computada no mês subsequente. Art. 6º - Esta resolução entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Missal, em 19 de abr",
+      "span": {
+        "inicio": 2455,
+        "fim": 2581,
+        "linha_inicio": 45,
+        "linha_fim": 46
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_84716afca794",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2016-12-22;7",
+      "source_label": "RES 7/2016",
+      "source_id": 57,
+      "clause": "- Vencimentos e Vantagens Fixas - Pessoal Civil R$ 20.000,00 Art. 3° - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 22 de dezembro de",
+      "span": {
+        "inicio": 1571,
+        "fim": 1696,
+        "linha_inicio": 39,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f9991558a3b5",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2017-02-14;1",
+      "source_label": "RES 1/2017",
+      "source_id": 50,
+      "clause": "ício anterior medida pelo INPC ou outro índice oficial que vier a substituí-lo. Art. 6º - Esta resolução entrará em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, em 14 de fe",
+      "span": {
+        "inicio": 2214,
+        "fim": 2341,
+        "linha_inicio": 40,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3b8d7c73bed4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2018-07-04;2",
+      "source_label": "RES 2/2018",
+      "source_id": 48,
+      "clause": "01 – Outros Serviços de Terceiros – Pessoa Jurídica................R$ 15.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 04 de julho de",
+      "span": {
+        "inicio": 1589,
+        "fim": 1715,
+        "linha_inicio": 37,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1471f8c98dd5",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2018-08-20;3",
+      "source_label": "RES 3/2018",
+      "source_id": 49,
+      "clause": "Pessoal Civil......................................................R$ 5.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 20 de a",
+      "span": {
+        "inicio": 1516,
+        "fim": 1642,
+        "linha_inicio": 36,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_171cb0c19493",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2019-12-06;2",
+      "source_label": "RES 2/2019",
+      "source_id": 46,
+      "clause": "001 – Outros Serviços de Terceiros Pessoa jurídica.................R$ 5.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal,",
+      "span": {
+        "inicio": 1671,
+        "fim": 1797,
+        "linha_inicio": 37,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_019f4cfbba6e",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2022-06-22;1",
+      "source_label": "RES 1/2022",
+      "source_id": 37,
+      "clause": "pamentos e Material Permanente ................................... R$ 30.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de M",
+      "span": {
+        "inicio": 1590,
+        "fim": 1716,
+        "linha_inicio": 38,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c91c91dd3c8a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2022-08-01;2",
+      "source_label": "RES 2/2022",
+      "source_id": 38,
+      "clause": "pamentos e Material Permanente ................................... R$ 10.925,02 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municip",
+      "span": {
+        "inicio": 1771,
+        "fim": 1897,
+        "linha_inicio": 37,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1d075b8cc6e6",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2022-09-26;3",
+      "source_label": "RES 3/2022",
+      "source_id": 39,
+      "clause": "blicação de atos oficiais de publicação obrigatória e meio de imprensa escrita. Art. 2º - Esta Resolução entra em vigor na data de sua publicação, com efeitos retroativos a 15 de agosto de 2022, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 26 de setembro",
+      "span": {
+        "inicio": 639,
+        "fim": 800,
+        "linha_inicio": 24,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d1bf8fecb0e3",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2022-12-05;4",
+      "source_label": "RES 4/2022",
+      "source_id": 40,
+      "clause": "matéria do dia, nas previsões constantes do Regime Interno desta casa de leis. Art. 2º - Esta Resolução entrará em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete da Presidência da Câmara Municipal de Missal, 05 de dezembro",
+      "span": {
+        "inicio": 4494,
+        "fim": 4613,
+        "linha_inicio": 76,
+        "linha_fim": 79
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f26df8f54e8a",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2023-11-01;5",
+      "source_label": "RES 5/2023",
+      "source_id": 617,
+      "clause": "00 – 001 Serviços de Tecnologia da Informação e Comunic. PF........R$ 21.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Miss",
+      "span": {
+        "inicio": 1866,
+        "fim": 1993,
+        "linha_inicio": 38,
+        "linha_fim": 42
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ca72b472a0c8",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2023-12-05;6",
+      "source_label": "RES 6/2023",
+      "source_id": 624,
+      "clause": "s de Consultora....................................................R$ 10.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Miss",
+      "span": {
+        "inicio": 1615,
+        "fim": 1742,
+        "linha_inicio": 37,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a208a2410d52",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2023-12-13;7",
+      "source_label": "RES 7/2023",
+      "source_id": 625,
+      "clause": "erial de Consumo...................................................R$ 10.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal,",
+      "span": {
+        "inicio": 1565,
+        "fim": 1692,
+        "linha_inicio": 36,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3471e636cdbc",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2024-12-10;5",
+      "source_label": "RES 5/2024",
+      "source_id": 706,
+      "clause": "de Consultoria.....................................................R$ 1.500,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal,",
+      "span": {
+        "inicio": 1574,
+        "fim": 1701,
+        "linha_inicio": 36,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_48f77809cddc",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2025-09-24;1",
+      "source_label": "RES 1/2025",
+      "source_id": 784,
+      "clause": "733.040,00 Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Missal, 18 de s",
+      "span": {
+        "inicio": 2003,
+        "fim": 2110,
+        "linha_inicio": 35,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b3951900c2c4",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2025-10-08;2",
+      "source_label": "RES 2/2025",
+      "source_id": 785,
+      "clause": "– 001 Serviços de Tecnologia da Inform. e Comunic. – PJ............R$10.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Miss",
+      "span": {
+        "inicio": 1813,
+        "fim": 1938,
+        "linha_inicio": 38,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_20564c3cd3c1",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2025-12-17;5",
+      "source_label": "RES 5/2025",
+      "source_id": 799,
+      "clause": "– 001 Serviços de Tecnologia da Inform. e Comunic. – PJ...........R$ 20.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em",
+      "span": {
+        "inicio": 1544,
+        "fim": 1669,
+        "linha_inicio": 36,
+        "linha_fim": 38
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_21e76fedc2f8",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-06-22;2",
+      "source_label": "RES 2/2026",
+      "source_id": 840,
+      "clause": "lações.............................................................R$ 90.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 22 de junho d",
+      "span": {
+        "inicio": 1708,
+        "fim": 1833,
+        "linha_inicio": 37,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2012c8293631",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-07-17;3",
+      "source_label": "RES 3/2026",
+      "source_id": 847,
+      "clause": "utros Serviços de Terceiros – Pessoa Jurídica......................R$ 12.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 17 de julho de 20",
+      "span": {
+        "inicio": 1538,
+        "fim": 1663,
+        "linha_inicio": 37,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_463f975e8670",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-08-20;4",
+      "source_label": "RES 4/2026",
+      "source_id": 859,
+      "clause": "$ 889.053,00 Oitocentos e oitenta e nove mil e cinquenta e três reais Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Missal, 20 de agosto de 2026. Elias Xavier de Andrade Presidente do Legislativo",
+      "span": {
+        "inicio": 1042,
+        "fim": 1138,
+        "linha_inicio": 34,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_066a02ce39ec",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-08-26;5",
+      "source_label": "RES 5/2026",
+      "source_id": 860,
+      "clause": "lações.............................................................R$ 70.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 26 de agosto",
+      "span": {
+        "inicio": 1601,
+        "fim": 1726,
+        "linha_inicio": 36,
+        "linha_fim": 38
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d478a4e7ac8c",
+      "source_urn": "urn:lex:br;parana;missal:municipal:resolucao:2026-11-12;10",
+      "source_label": "RES 10/2026",
+      "source_id": 885,
+      "clause": "..................................................................R$ 180.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Câmara Municipal de Missal, em 12 de novembr",
+      "span": {
+        "inicio": 1760,
+        "fim": 1885,
+        "linha_inicio": 34,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    }
+  ]
+}

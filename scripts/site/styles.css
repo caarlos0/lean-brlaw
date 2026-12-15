@@ -1459,6 +1459,109 @@ dialog.law-modal::backdrop {
   flex-direction: column;
   gap: 10px;
 }
+.modal-relationships {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-rel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.modal-rel-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.modal-rel-subtitle {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.modal-rel-group {
+  display: flex;
+  flex-direction: column;
+}
+.modal-rel-list,
+.modal-rel-cand-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.modal-rel-item,
+.modal-rel-cand {
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.modal-rel-row {
+  line-height: 1.35;
+  color: var(--text);
+}
+.modal-rel-kind {
+  color: var(--text-secondary);
+}
+.modal-rel-peer {
+  font-weight: 600;
+  color: var(--text);
+}
+.modal-rel-disp {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.modal-rel-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.modal-rel-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.modal-rel-badge.is-text {
+  color: var(--text);
+}
+.modal-rel-badge.is-sapl {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.modal-rel-badge.is-candidate {
+  color: var(--chart-4);
+  border-color: var(--chart-4);
+}
+.modal-rel-note {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+.modal-rel-empty,
+.modal-rel-status {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
 .modal-findings-head {
   display: flex;
   flex-direction: column;

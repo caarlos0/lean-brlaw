@@ -43,7 +43,7 @@ if (!DATA) {
 }
 
 function readSiteAssets() {
-  const empty = { laws: "", search: {}, txt: {} };
+  const empty = { laws: "", search: {}, txt: {}, relationships: "" };
   const el = document.getElementById("site-assets");
   if (!el || typeof el.textContent !== "string" || !el.textContent.trim()) {
     return empty;
@@ -57,6 +57,8 @@ function readSiteAssets() {
       laws: typeof parsed.laws === "string" ? parsed.laws : "",
       search: isPlainObject(parsed.search) ? parsed.search : {},
       txt: isPlainObject(parsed.txt) ? parsed.txt : {},
+      relationships:
+        typeof parsed.relationships === "string" ? parsed.relationships : "",
     };
   } catch (_err) {
     return empty;
@@ -561,14 +563,306 @@ function syncModalSidebarVisibility() {
   const layout = document.getElementById("modal-layout");
   const qualityEl = document.getElementById("modal-quality");
   const aiEl = document.getElementById("modal-ai");
+  const relEl = document.getElementById("modal-relationships");
   const findingsEl = document.getElementById("modal-findings");
   const show = Boolean(
     (qualityEl && !qualityEl.hidden) ||
     (aiEl && !aiEl.hidden) ||
+    (relEl && !relEl.hidden) ||
     (findingsEl && !findingsEl.hidden),
   );
   if (sidebar) sidebar.hidden = !show;
   if (layout && layout.classList) layout.classList.toggle("has-sidebar", show);
+}
+
+const RELATIONSHIP_PROVENANCE_LABELS = {
+  explicit_text: "Texto expresso",
+  sapl_normarelacionada: "Registrado no SAPL",
+  candidate_conflict: "Possível conflito (não verificado)",
+};
+
+const RELATIONSHIP_KIND_LABELS_OUT = {
+  revoga_integral: "Revoga integralmente",
+  revoga_parcial: "Revoga parcialmente",
+  altera: "Altera",
+  acrescenta: "Acrescenta dispositivo em",
+  regulamenta: "Regulamenta",
+  outro: "Vincula",
+};
+
+const RELATIONSHIP_KIND_LABELS_IN = {
+  revoga_integral: "Revogada integralmente por",
+  revoga_parcial: "Revogada parcialmente por",
+  altera: "Alterada por",
+  acrescenta: "Recebe acréscimo por",
+  regulamenta: "Regulamentada por",
+  outro: "Vinculada por",
+};
+
+let relationshipsLoadPromise = null;
+
+function loadRelationshipsIndex() {
+  if (!SITE_ASSETS.relationships) return Promise.resolve(null);
+  if (relationshipsLoadPromise) return relationshipsLoadPromise;
+  const relUrl = resolveSiteAssetUrl(SITE_ASSETS.relationships);
+  if (!relUrl) return Promise.resolve(null);
+  relationshipsLoadPromise = fetch(relUrl)
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .catch((err) => {
+      relationshipsLoadPromise = null;
+      throw err;
+    });
+  return relationshipsLoadPromise;
+}
+
+function resetModalRelationships() {
+  const el = document.getElementById("modal-relationships");
+  if (!el) return;
+  el.hidden = true;
+  el.innerHTML = "";
+  syncModalSidebarVisibility();
+}
+
+function groupRelationshipsForDisplay(entries, idKey, labelKey) {
+  const byKey = new Map();
+  const grouped = [];
+  for (const item of entries || []) {
+    if (!item || typeof item !== "object") continue;
+    const peerId =
+      typeof item[idKey] === "number" && item[idKey] > 0 ? item[idKey] : null;
+    const peerLabel = String(item[labelKey] || "").trim();
+    const kind = String(item.k || "outro");
+    const scope = String(item.s || "norma");
+    const disp = String(item.d || "");
+    const prov = String(item.p || "");
+    const key = `${peerId ?? ""}\u001f${peerLabel}\u001f${kind}\u001f${scope}\u001f${disp}`;
+    let existing = byKey.get(key);
+    if (!existing) {
+      existing = {
+        peerId,
+        peerLabel,
+        kind,
+        scope,
+        disp,
+        provenances: [],
+        trecho: "",
+        saplDesc: "",
+        fromMixed: false,
+      };
+      byKey.set(key, existing);
+      grouped.push(existing);
+    }
+    if (prov && !existing.provenances.includes(prov)) {
+      existing.provenances.push(prov);
+    }
+    if (!existing.trecho && typeof item.t === "string" && item.t) {
+      existing.trecho = item.t;
+    }
+    const rawSaplDesc =
+      typeof item.sa === "string"
+        ? item.sa
+        : typeof item.sp === "string"
+          ? item.sp
+          : "";
+    if (!existing.saplDesc && rawSaplDesc) {
+      existing.saplDesc = rawSaplDesc;
+    }
+    if (item.m) existing.fromMixed = true;
+  }
+  return grouped;
+}
+
+function renderRelationshipPeerHtml(peerId, peerLabel) {
+  const label = esc(peerLabel || "Norma relacionada");
+  if (typeof peerId === "number" && peerId > 0) {
+    const known = (catState.laws || []).some((l) => l.id === peerId);
+    if (known) {
+      return `<a class="law-link modal-rel-link" href="${esc(auditNormHref(peerId))}" data-open-id="${peerId}">${label}</a>`;
+    }
+  }
+  return `<span class="modal-rel-peer">${label}</span>`;
+}
+
+function renderProvenanceBadgesHtml(provenances) {
+  return (provenances || [])
+    .map((p) => {
+      const text = RELATIONSHIP_PROVENANCE_LABELS[p] || p;
+      const cls =
+        p === "explicit_text"
+          ? "is-text"
+          : p === "sapl_normarelacionada"
+            ? "is-sapl"
+            : "is-candidate";
+      return `<span class="modal-rel-badge ${cls}">${esc(text)}</span>`;
+    })
+    .join("");
+}
+
+function renderModalRelationships(entry, opts = {}) {
+  const el = document.getElementById("modal-relationships");
+  if (!el) return;
+  if (opts.errorMessage) {
+    el.innerHTML =
+      `<div class="modal-rel-head"><h3 class="modal-rel-title">Relações normativas</h3></div>` +
+      `<p class="modal-rel-status">${esc(opts.errorMessage)}</p>`;
+    el.hidden = false;
+    syncModalSidebarVisibility();
+    return;
+  }
+  const outGrouped = groupRelationshipsForDisplay(
+    entry && entry.out,
+    "tid",
+    "tl",
+  );
+  const inGrouped = groupRelationshipsForDisplay(
+    entry && entry.in,
+    "sid",
+    "sl",
+  );
+  const gens = Array.isArray(entry && entry.gen) ? entry.gen : [];
+  if (!outGrouped.length && !inGrouped.length && !gens.length) {
+    el.hidden = true;
+    el.innerHTML = "";
+    syncModalSidebarVisibility();
+    return;
+  }
+
+  const sections = [];
+  if (outGrouped.length) {
+    const itemsHtml = outGrouped
+      .map((item) => {
+        const kindLabel =
+          RELATIONSHIP_KIND_LABELS_OUT[item.kind] ||
+          RELATIONSHIP_KIND_LABELS_OUT.outro;
+        const dispHtml = item.disp
+          ? ` <span class="modal-rel-disp">${esc(item.disp)}</span>`
+          : "";
+        const noteText = item.trecho || item.saplDesc || "";
+        const noteHtml = noteText
+          ? `<div class="modal-rel-note">${esc(noteText)}</div>`
+          : "";
+        return (
+          `<li class="modal-rel-item">` +
+          `<div class="modal-rel-row">` +
+          `<span class="modal-rel-kind">${esc(kindLabel)}</span> ` +
+          `${renderRelationshipPeerHtml(item.peerId, item.peerLabel)}${dispHtml}` +
+          `</div>` +
+          `<div class="modal-rel-badges">${renderProvenanceBadgesHtml(item.provenances)}</div>` +
+          `${noteHtml}` +
+          `</li>`
+        );
+      })
+      .join("");
+    sections.push(
+      `<div class="modal-rel-group">` +
+        `<h4 class="modal-rel-subtitle">Altera ou revoga (${outGrouped.length})</h4>` +
+        `<ul class="modal-rel-list">${itemsHtml}</ul>` +
+        `</div>`,
+    );
+  }
+
+  if (inGrouped.length) {
+    const itemsHtml = inGrouped
+      .map((item) => {
+        const kindLabel =
+          RELATIONSHIP_KIND_LABELS_IN[item.kind] ||
+          RELATIONSHIP_KIND_LABELS_IN.outro;
+        const dispHtml = item.disp
+          ? ` <span class="modal-rel-disp">${esc(item.disp)}</span>`
+          : "";
+        const noteText = item.trecho || item.saplDesc || "";
+        const noteHtml = noteText
+          ? `<div class="modal-rel-note">${esc(noteText)}</div>`
+          : "";
+        return (
+          `<li class="modal-rel-item">` +
+          `<div class="modal-rel-row">` +
+          `<span class="modal-rel-kind">${esc(kindLabel)}</span> ` +
+          `${renderRelationshipPeerHtml(item.peerId, item.peerLabel)}${dispHtml}` +
+          `</div>` +
+          `<div class="modal-rel-badges">${renderProvenanceBadgesHtml(item.provenances)}</div>` +
+          `${noteHtml}` +
+          `</li>`
+        );
+      })
+      .join("");
+    sections.push(
+      `<div class="modal-rel-group">` +
+        `<h4 class="modal-rel-subtitle">Alterada ou revogada por (${inGrouped.length})</h4>` +
+        `<ul class="modal-rel-list">${itemsHtml}</ul>` +
+        `</div>`,
+    );
+  }
+
+  if (gens.length) {
+    const genHtml = gens
+      .map((g) => {
+        const cands = Array.isArray(g && g.cand) ? g.cand : [];
+        let candsHtml;
+        if (cands.length) {
+          candsHtml =
+            `<ul class="modal-rel-cand-list">` +
+            cands
+              .map(
+                (c) =>
+                  `<li class="modal-rel-cand">` +
+                  `${renderRelationshipPeerHtml(c.tid, c.tl)}` +
+                  `<div class="modal-rel-badges">${renderProvenanceBadgesHtml(["candidate_conflict"])}</div>` +
+                  (c.r ? `<div class="modal-rel-note">${esc(c.r)}</div>` : "") +
+                  `</li>`,
+              )
+              .join("") +
+            `</ul>`;
+        } else if (g && g.m) {
+          candsHtml = `<div class="modal-rel-empty">Alvos nomeados listados acima; sem conflitos adicionais identificados</div>`;
+        } else {
+          candsHtml = `<div class="modal-rel-empty">Sem alvo identificado nas fontes consultadas</div>`;
+        }
+        return (
+          `<li class="modal-rel-item">` +
+          `<div class="modal-rel-badges">${renderProvenanceBadgesHtml(["explicit_text"])}</div>` +
+          (g && g.c ? `<div class="modal-rel-note">${esc(g.c)}</div>` : "") +
+          `${candsHtml}` +
+          `</li>`
+        );
+      })
+      .join("");
+    sections.push(
+      `<div class="modal-rel-group">` +
+        `<h4 class="modal-rel-subtitle">Revogação genérica (${gens.length})</h4>` +
+        `<ul class="modal-rel-list">${genHtml}</ul>` +
+        `</div>`,
+    );
+  }
+
+  el.innerHTML =
+    `<div class="modal-rel-head"><h3 class="modal-rel-title">Relações normativas</h3></div>` +
+    sections.join("");
+  el.hidden = false;
+  syncModalSidebarVisibility();
+}
+
+function loadModalRelationships(law, seq, modal) {
+  if (!law || !SITE_ASSETS.relationships) return;
+  loadRelationshipsIndex()
+    .then((data) => {
+      if (seq !== modalReqSeq || !modal.open) return;
+      const byId =
+        data && typeof data.by_id === "object" && data.by_id !== null
+          ? data.by_id
+          : null;
+      const entry = byId ? byId[String(law.id)] : null;
+      renderModalRelationships(entry || null);
+    })
+    .catch(() => {
+      if (seq !== modalReqSeq || !modal.open) return;
+      renderModalRelationships(null, {
+        errorMessage: "Não foi possível carregar as relações normativas.",
+      });
+    });
 }
 function renderModalAi(law) {
   const el = document.getElementById("modal-ai");
@@ -4458,6 +4752,7 @@ function openFindingOnlyModal(row, opts = {}) {
 
   if (!modal.open) captureModalOpener(opts.opener || null);
   resetModalFindings();
+  resetModalRelationships();
   renderModalQuality(null);
   renderModalAi(null);
 
@@ -4518,6 +4813,7 @@ async function openLawModal(id, opts = {}) {
     captureModalOpener(opts.opener || null);
   }
   resetModalFindings();
+  resetModalRelationships();
   renderModalQuality(null);
   renderModalAi(null);
 
@@ -4599,6 +4895,7 @@ async function openLawModal(id, opts = {}) {
     achadosLink.style.display = "";
   }
   if (!modal.open) modal.showModal();
+  loadModalRelationships(law, seq, modal);
   if (!law.x) {
     body.setAttribute("aria-busy", "false");
     body.textContent = isSaplUrl(law.u)

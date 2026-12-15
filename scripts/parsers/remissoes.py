@@ -15,7 +15,13 @@ from scripts.desig import (
 from scripts.text_utils import normalize_ascii as _strip_accents
 
 if TYPE_CHECKING:
-    from scripts.parse_norma import ParsedAcaoDispositivo, ParsedNorma, TextSpan
+    from scripts.parse_norma import (
+        ParsedAcaoDispositivo,
+        ParsedClausulaGenericaRelacao,
+        ParsedNorma,
+        ParsedRelacaoTexto,
+        TextSpan,
+    )
 
 _ACAO_TARGET_LAW_RE = re.compile(
     r"\b(Emenda\s+[àa]\s+Lei\s+Org[âa]nica(?:\s+Municipal)?|"
@@ -692,3 +698,720 @@ def _harvest_remissoes_dispositivo(
                         clause_end=c_end,
                     )
                 )
+
+
+_REL_ENACTING_INTRO_RE = re.compile(
+    r"\b(?:sancion[ao]|promulg[ao]|decret[ao]|resolv[eo])\s+a\s+seguinte\b[^\n]{0,80}?:|"
+    r"\b(?:A\s+C[ÂA]MARA\s+MUNICIPAL|O\s+PREFEITO)\b[^\n]{0,200}?\bLEI\s*:",
+    re.IGNORECASE | re.DOTALL,
+)
+_REL_ART_HEAD_RE = re.compile(
+    r"(?m)^\s*(?:[Il|]{1,2}\s+)?(?:Art|Ar)\.?\s*\d{1,4}\s*(?:[º°o.]|\s+[º°o])?",
+    re.IGNORECASE,
+)
+_REL_GENERIC_REVOG_RE = re.compile(
+    r"\b(?:ficam\s+revogadas|revogam-se|revogadas)[|\s]+as\s+disposi[çc][õo]es\s+em\s+contr[áa]rio\b",
+    re.IGNORECASE,
+)
+_REL_MIXED_LIST_INTRO_RE = re.compile(
+    r"^\s*[,;:]?\s*(?:especialmente|em\s+especial|nomeadamente|notadamente|"
+    r"inclusive|particularmente|bem\s+como|"
+    r"e\s+(?:a|as|o|os)\s+(?:lei|emenda|art|§|par[áa]grafo|inciso|al[íi]nea))\b",
+    re.IGNORECASE,
+)
+_REL_VERB_RE = re.compile(
+    r"(?P<revoga>\b(?:ficam?\s+(?:revogad[oa]s?|suprimid[oa]s?)|revogam?-se|revogando-se|"
+    r"revoga(?:m)?|suprimem?-se|suprime(?:m)?)\b(?!\s+pel[oa]\b))"
+    r"|(?P<acrescenta>\b(?:ficam?\s+(?:acresc(?:id[oa]s?|entad[oa]s?)|inclu[íi]d[oa]s?)|"
+    r"acrescentam?-se|acrescentando-se|acrescem?-se|incluem?-se|inclui-se|"
+    r"acrescenta(?:m)?|acresce(?:m)?|inclu(?:i|em))\b(?!\s+pel[oa]\b))"
+    r"|(?P<altera>\b(?:ficam?\s+(?:alterad[oa]s?|modificad[oa]s?)|"
+    r"alteram?-se|alterando-se|modificam?-se|modificando-se|"
+    r"altera(?:m)?|modifica(?:m)?|d[áa]o?\s+nova\s+reda[çc][ãa]o\s+a(?:o|s)?)\b(?!\s+pel[oa]\b))"
+    r"|(?P<regulamenta>\b(?:regulamenta(?:m)?(?:-se)?)\b(?!\s+pel[oa]\b))",
+    re.IGNORECASE,
+)
+_REL_NEG_OR_COND_PRE_RE = re.compile(
+    r"\b(?:n[ãa]o|sem|caso|se|quando|exceto|salvo|ressalvad[oa]s?|desde\s+que|que)\s+"
+    r"(?:se\s+|a\s+|o\s+|fique\s+)?$",
+    re.IGNORECASE,
+)
+_REL_EDITORIAL_ATTR_RE = re.compile(
+    r"\b(?:inclus[ãa]o|altera[çc][ãa]o|reda[çc][ãa]o|revoga[çc][ãa]o|supress[ãa]o|"
+    r"acr[ée]scimo|modifica[çc][ãa]o)\s+(?:feit[oa]|dad[oa]|promovid[oa]|acrescid[oa]|"
+    r"inserid[oa]|inclu[íi]d[oa])\s+pel[oa]\b",
+    re.IGNORECASE,
+)
+_REL_PASSIVE_PRE_RE = re.compile(
+    r"(?:pel[oa]s?|conforme|nos\s+termos\s+d[oa]|previst[oa]s?\s+n[oa]|constante\s+d[oa]|"
+    r"estabelecid[oa]s?\s+n[oa]|dispost[oa]s?\s+n[oa]|de\s+que\s+trata(?:\s+[oa])?|"
+    r"institu[íi]d[oa]s?\s+pel[oa]|criad[oa]s?\s+pel[oa]|mencionad[oa]s?\s+n[oa]|"
+    r"referid[oa]s?\s+n[oa]|a\s+que\s+se\s+refere(?:\s+[oa])?|"
+    r"com\s+(?:a\s+)?reda[çc][ãa]o\s+dada\s+pel[oa]|"
+    r"nos\s+moldes\s+d[oa]|na\s+forma\s+d[oa]|"
+    r"que\s+(?:disp[õo]e|criou|institui|altera|revoga))\s*(?:[oa]s?\s+)?$",
+    re.IGNORECASE,
+)
+_REL_DEVICE_CUE_RE = re.compile(
+    r"\b(?:art(?:igo)?s?\.?|par[áa]grafos?|incisos?|al[íi]neas?|itens?|item|"
+    r"caput|dispositivos?|anexos?|tabelas?|livros?|t[íi]tulos?|cap[íi]tulos?|"
+    r"se[çc][õo]es|se[çc][ãa]o|subse[çc][õo]es|subse[çc][ãa]o)\b|§",
+    re.IGNORECASE,
+)
+_REL_PAR_ORDINAL_RE = re.compile(
+    r"\bpar[áa]grafo\s+(primeiro|segundo|terceiro|quarto|quinto|sexto|"
+    r"s[eé]timo|oitavo|nono|d[eé]cimo)\b",
+    re.IGNORECASE,
+)
+_REL_CLEAN_WHOLE_TOKENS = frozenset(
+    {
+        "especialmente",
+        "em",
+        "especial",
+        "nomeadamente",
+        "notadamente",
+        "inclusive",
+        "particularmente",
+        "bem",
+        "como",
+        "integralmente",
+        "totalmente",
+        "no",
+        "todo",
+        "sua",
+        "totalidade",
+        "inteiro",
+        "teor",
+        "integra",
+        "e",
+        "o",
+        "os",
+        "a",
+        "as",
+        "ao",
+        "aos",
+        "do",
+        "da",
+        "dos",
+        "das",
+        "na",
+        "nos",
+        "nas",
+    }
+)
+_REL_TOKEN_RE = re.compile(r"[a-zA-ZÀ-ÿ0-9]+")
+
+
+def _is_clean_whole_pre(text: str) -> bool:
+    """Return True when `text` contains only whole-norm revocation glue words/punctuation."""
+    if not text or not text.strip():
+        return True
+    if len(text) > 160:
+        return False
+    for m in _REL_TOKEN_RE.finditer(text):
+        tok = _strip_accents(m.group(0)).lower()
+        if tok in _REL_CLEAN_WHOLE_TOKENS or (len(tok) <= 2 and tok.isalpha()):
+            continue
+        return False
+    return True
+
+
+_REL_PLURAL_LEIS_HEAD_RE = re.compile(
+    r"\b(Leis\s+Complementares(?:\s+Municipais)?|Leis\s+Municipais|Leis\s+Ordin[áa]rias|Leis)\s+"
+    r"(?:n[º°o\.]*s?\s*)?",
+    re.IGNORECASE,
+)
+_REL_PLURAL_NUM_YEAR_RE = re.compile(
+    r"(\d{1,5}(?:\.\d{3})?)"
+    r"(?:\s*/\s*(\d{2,4})|\s*,?\s*de\s+(?:\d{1,2}\s*[º°o]?\s+de\s+[a-zçáéíóúâêôãõ]+\s+de\s+)?(\d{4}))",
+    re.IGNORECASE,
+)
+_REL_INCLUSAO_POST_RE = re.compile(
+    r"\b(?:com\s+a\s+inclus[ãa]o|acresc(?:id[oa]|entad[oa]))\b",
+    re.IGNORECASE,
+)
+_REL_EXT_JURIS_RE = re.compile(
+    r"\b(?:federal|federais|estadual|estaduais|nacional|nacionais|constitui[çc][ãa]o)\b",
+    re.IGNORECASE,
+)
+_REL_SENT_BREAK_RE = re.compile(r"\.(?:\s+|$)")
+_REL_YEAR_END_RE = re.compile(r"(?:^|\D)(?:19|20)\d{2}$")
+_REL_CITED_DATE_RE = re.compile(
+    r"\bde\s+(\d{1,2})\s*[º°o]?\s+de\s+([a-zçáéíóúâêôãõ]+)\s+de\s+(\d{4})\b",
+    re.IGNORECASE,
+)
+_REL_MONTHS_PT = {
+    "janeiro": 1,
+    "fevereiro": 2,
+    "marco": 3,
+    "abril": 4,
+    "maio": 5,
+    "junho": 6,
+    "julho": 7,
+    "agosto": 8,
+    "setembro": 9,
+    "outubro": 10,
+    "novembro": 11,
+    "dezembro": 12,
+}
+
+
+def _parse_cited_iso_date(match_text: str) -> str:
+    """Return ISO YYYY-MM-DD when a full calendar date is present in a law citation."""
+    m = _REL_CITED_DATE_RE.search(match_text)
+    if m is None:
+        return ""
+    month = _REL_MONTHS_PT.get(_strip_accents(m.group(2)).lower())
+    if month is None:
+        return ""
+    try:
+        return date(int(m.group(3)), month, int(m.group(1))).isoformat()
+    except ValueError:
+        return ""
+
+
+def _find_quoted_ranges(text: str) -> list[tuple[int, int]]:
+    """Find balanced quoted spans without letting a stray OCR quote swallow enacting articles."""
+    ranges: list[tuple[int, int]] = []
+    n = len(text)
+    i = 0
+    while i < n:
+        ch = text[i]
+        if ch in {'"', "“"}:
+            # Skip short alínea letter quotes like: alínea "a"
+            al_m = _RE_ALINEA_QUOTE.match(text, max(0, i - 10))
+            if al_m and al_m.start() <= i < al_m.end():
+                i = al_m.end()
+                continue
+            close_chars = {"”", '"'} if ch == "“" else {'"'}
+            limit = min(n, i + 4000)
+            j = i + 1
+            found_end: int | None = None
+            while j < limit:
+                if text[j] in close_chars:
+                    found_end = j + 1
+                    break
+                # Abort unclosed stray quote before a new unindented enacting article
+                if text[j] == "\n":
+                    line_m = _REL_ART_HEAD_RE.match(text, j + 1)
+                    if line_m and not text[j + 1 : line_m.start()].lstrip(
+                        " \t"
+                    ).startswith(('"', "“")):
+                        # Only abort if the quote didn't open right before an article quote
+                        if j - i > 60:
+                            break
+                j += 1
+            if found_end is not None and (found_end - i) >= 4:
+                ranges.append((i, found_end))
+                i = found_end
+                continue
+        i += 1
+    return ranges
+
+
+def _in_ranges(pos: int, ranges: list[tuple[int, int]]) -> bool:
+    return any(s <= pos < e for s, e in ranges)
+
+
+def _parse_rel_dispositivo(dev_text: str) -> str:
+    """Parse canonical device string, normalizing ordinal paragraph words (e.g. Parágrafo Sexto)."""
+    normalized = _REL_PAR_ORDINAL_RE.sub(
+        lambda m: f"parágrafo {_ORDINAL_DIV_MAP[_strip_accents(m.group(1)).lower()]}",
+        dev_text,
+    )
+    parsed = _parse_dispositivo_canonico(normalized)
+    return parsed[0] if parsed is not None else ""
+
+
+def _is_rel_abbrev_dot(before: str) -> bool:
+    if (
+        before.endswith("art")
+        or before.endswith("arts")
+        or before.endswith("ar")
+        or before.endswith("n")
+        or before.endswith("no")
+        or before.endswith("nos")
+        or before.endswith("nº")
+        or before.endswith("n°")
+        or before.endswith("inc")
+        or before.endswith("par")
+    ):
+        return True
+    if before and before[-1].isdigit() and not _REL_YEAR_END_RE.search(before):
+        return True
+    return False
+
+
+def _rel_sentence_bounds(seg: str, pos: int) -> tuple[int, int]:
+    """Find sentence bounds around `pos` inside an article segment, preserving legal abbreviations."""
+    s_start = 0
+    for m in _REL_SENT_BREAK_RE.finditer(seg, 0, pos):
+        dot = m.start()
+        before = seg[max(0, dot - 6) : dot].lower()
+        if _is_rel_abbrev_dot(before):
+            continue
+        s_start = m.end()
+    s_end = len(seg)
+    for m in _REL_SENT_BREAK_RE.finditer(seg, pos):
+        dot = m.start()
+        before = seg[max(0, dot - 6) : dot].lower()
+        if _is_rel_abbrev_dot(before):
+            continue
+        s_end = dot + 1
+        break
+    return s_start, s_end
+
+
+def _is_in_open_editorial_paren(text_before: str) -> bool:
+    lp = text_before.rfind("(")
+    if lp == -1:
+        return False
+    tail = text_before[lp:]
+    if ")" in tail:
+        return False
+    return True
+
+
+def _extract_relacoes_texto(
+    body_text: str,
+    full_text: str,
+    line_starts: list[int],
+    *,
+    fallback_enacting_start: int = 0,
+    closing_end: int | None = None,
+) -> tuple[list[ParsedRelacaoTexto], list[ParsedClausulaGenericaRelacao]]:
+    """Extract explicit-text operative norm relationships and generic revocation clauses.
+
+    Independent of LC 95 finding detectors so existing findings and Lean parity stay unchanged.
+    """
+    from scripts.parse_norma import (
+        ParsedClausulaGenericaRelacao,
+        ParsedRelacaoTexto,
+        _make_span,
+        _norm_num,
+        _norm_tipo,
+        _norm_year,
+        _snippet,
+    )
+
+    rel_end = (
+        len(body_text) if closing_end is None else min(len(body_text), closing_end)
+    )
+    scope = body_text[:rel_end]
+
+    intro_m = _REL_ENACTING_INTRO_RE.search(scope)
+    art_heads_all = list(_REL_ART_HEAD_RE.finditer(scope))
+    if intro_m is not None:
+        rel_start = intro_m.end()
+    elif art_heads_all:
+        rel_start = art_heads_all[0].start()
+        if 0 < fallback_enacting_start < rel_start:
+            rel_start = fallback_enacting_start
+    else:
+        rel_start = min(fallback_enacting_start, rel_end)
+
+    if rel_start >= rel_end:
+        return [], []
+
+    enacting = scope[rel_start:rel_end]
+    quoted_ranges = _find_quoted_ranges(enacting)
+
+    # Split enacting text into article windows (keeping offsets relative to `enacting`).
+    art_starts = [
+        m.start()
+        for m in _REL_ART_HEAD_RE.finditer(enacting)
+        if not _in_ranges(m.start(), quoted_ranges)
+    ]
+    windows: list[tuple[int, int]] = []
+    if not art_starts:
+        windows.append((0, len(enacting)))
+    else:
+        if art_starts[0] > 0:
+            windows.append((0, art_starts[0]))
+        for idx, st in enumerate(art_starts):
+            en = art_starts[idx + 1] if idx + 1 < len(art_starts) else len(enacting)
+            windows.append((st, en))
+
+    relacoes: list[ParsedRelacaoTexto] = []
+    rel_index_by_key: dict[tuple[str, str, str, str, int, str], int] = {}
+    genericas: list[ParsedClausulaGenericaRelacao] = []
+    generic_by_span: dict[tuple[int, int], ParsedClausulaGenericaRelacao] = {}
+    mixed_covered_law_positions: set[int] = set()
+
+    def _add_relacao(
+        *,
+        acao: str,
+        escopo: str,
+        target_tipo: str,
+        target_numero: str,
+        target_ano: int,
+        target_data: str = "",
+        dispositivo: str,
+        abs_start: int,
+        abs_end: int,
+        from_mixed: bool,
+    ) -> None:
+        key = (acao, escopo, target_tipo, target_numero, target_ano, dispositivo)
+        existing_idx = rel_index_by_key.get(key)
+        if existing_idx is not None:
+            if from_mixed and not relacoes[existing_idx].from_mixed_generic_clause:
+                relacoes[existing_idx].from_mixed_generic_clause = True
+            if target_data and not relacoes[existing_idx].target_data:
+                relacoes[existing_idx].target_data = target_data
+            return
+        rel_index_by_key[key] = len(relacoes)
+        relacoes.append(
+            ParsedRelacaoTexto(
+                acao=acao,
+                escopo=escopo,
+                target_tipo=target_tipo,
+                target_numero=target_numero,
+                target_ano=target_ano,
+                target_data=target_data,
+                dispositivo=dispositivo,
+                trecho=_snippet(body_text, abs_start, abs_end),
+                span=_make_span(full_text, line_starts, abs_start, abs_end),
+                from_mixed_generic_clause=from_mixed,
+            )
+        )
+
+    def _check_ext_or_passive(local_pre: str, local_post: str) -> bool:
+        if _REL_EXT_JURIS_RE.search(local_pre[-40:]) or _REL_EXT_JURIS_RE.search(
+            local_post[:30]
+        ):
+            return True
+        if _REL_PASSIVE_PRE_RE.search(local_pre[-60:]):
+            return True
+        if _REL_EDITORIAL_ATTR_RE.search(local_pre[-120:]):
+            return True
+        if _is_in_open_editorial_paren(local_pre):
+            return True
+        return False
+
+    def _parse_plural_leis_list(
+        seg: str,
+        seg_abs_off: int,
+        verb_kind: str,
+        list_start: int,
+        list_end: int,
+        clause_abs_start: int,
+        clause_abs_end: int,
+        *,
+        from_mixed: bool,
+    ) -> int:
+        chunk = seg[list_start:list_end]
+        added = 0
+        for hm in _REL_PLURAL_LEIS_HEAD_RE.finditer(chunk):
+            pre_chunk = chunk[: hm.start()]
+            if _REL_DEVICE_CUE_RE.search(pre_chunk):
+                continue
+            if _REL_EXT_JURIS_RE.search(pre_chunk[-40:]):
+                continue
+            if _REL_PASSIVE_PRE_RE.search(pre_chunk[-50:]):
+                continue
+            if _REL_EDITORIAL_ATTR_RE.search(pre_chunk[-120:]):
+                continue
+            head_label = hm.group(1)
+            singular_tipo = _norm_tipo(
+                re.sub(r"\bLeis\b", "Lei", head_label, flags=re.IGNORECASE)
+                .replace("Complementares", "Complementar")
+                .replace("Municipais", "Municipal")
+                .replace("Ordinárias", "Ordinária")
+                .replace("Ordinarias", "Ordinária")
+            )
+            tail = chunk[hm.end() :]
+            if _REL_EXT_JURIS_RE.search(tail[:40]):
+                continue
+            # Stop at a new verb or explanatory clause
+            stop_m = _REL_VERB_RE.search(tail)
+            if stop_m:
+                tail = tail[: stop_m.start()]
+            cursor = 0
+            for nm in _REL_PLURAL_NUM_YEAR_RE.finditer(tail):
+                gap = tail[cursor : nm.start()]
+                if not re.fullmatch(r"[\s,;:|eE/nº°o.\-]*", gap):
+                    break
+                ano = _norm_year(nm.group(2), nm.group(3))
+                if ano is not None:
+                    acao = "revoga_integral" if verb_kind == "revoga" else verb_kind
+                    _add_relacao(
+                        acao=acao,
+                        escopo="norma",
+                        target_tipo=singular_tipo,
+                        target_numero=_norm_num(nm.group(1)),
+                        target_ano=ano,
+                        target_data=_parse_cited_iso_date(nm.group(0)),
+                        dispositivo="",
+                        abs_start=clause_abs_start,
+                        abs_end=clause_abs_end,
+                        from_mixed=from_mixed,
+                    )
+                    mixed_covered_law_positions.add(
+                        seg_abs_off + list_start + hm.end() + nm.start()
+                    )
+                    added += 1
+                cursor = nm.end()
+        return added
+
+    for win_start, win_end in windows:
+        seg = enacting[win_start:win_end]
+        if not seg.strip():
+            continue
+        seg_abs_off = rel_start + win_start
+        head_m = _REL_ART_HEAD_RE.match(seg)
+        body_off = head_m.end() if head_m is not None else 0
+        while body_off < len(seg) and seg[body_off] in " \t-–—.":
+            body_off += 1
+
+        # Pass A: generic revocation clauses + mixed named revocation lists
+        for gm in _REL_GENERIC_REVOG_RE.finditer(seg):
+            if _in_ranges(win_start + gm.start(), quoted_ranges):
+                continue
+            pre_gm = seg[max(0, gm.start() - 30) : gm.start()]
+            if _REL_NEG_OR_COND_PRE_RE.search(pre_gm):
+                continue
+            s_start, s_end = _rel_sentence_bounds(seg, gm.start())
+            # Also extend across ';' inside the same article if followed by named list
+            clause_end = s_end
+            clause_abs_start = seg_abs_off + s_start
+            clause_abs_end = seg_abs_off + clause_end
+            g_key = (clause_abs_start, clause_abs_end)
+            gen_obj = generic_by_span.get(g_key)
+            if gen_obj is None:
+                gen_obj = ParsedClausulaGenericaRelacao(
+                    trecho=_snippet(body_text, clause_abs_start, clause_abs_end),
+                    span=_make_span(
+                        full_text, line_starts, clause_abs_start, clause_abs_end
+                    ),
+                )
+                generic_by_span[g_key] = gen_obj
+                genericas.append(gen_obj)
+
+            tail_start = gm.end()
+            tail_raw = seg[tail_start:clause_end]
+            intro_match = _REL_MIXED_LIST_INTRO_RE.match(tail_raw)
+            if intro_match is None:
+                continue
+
+            # Split mixed list items on ';' (stopping before any separate non-repeal verb)
+            clause_named_targets = 0
+            item_cursor = tail_start
+            for semi_part in tail_raw.split(";"):
+                part_start = item_cursor
+                part_end = part_start + len(semi_part)
+                item_cursor = part_end + 1
+                if not semi_part.strip():
+                    continue
+                other_v = _REL_VERB_RE.search(semi_part)
+                if other_v and not other_v.group("revoga"):
+                    break
+
+                law_matches = list(_ACAO_TARGET_LAW_RE.finditer(semi_part))
+                if not law_matches:
+                    clause_named_targets += _parse_plural_leis_list(
+                        seg,
+                        seg_abs_off,
+                        "revoga",
+                        part_start,
+                        part_end,
+                        clause_abs_start,
+                        clause_abs_end,
+                        from_mixed=True,
+                    )
+                    continue
+
+                prev_law_end = 0
+                for lm in law_matches:
+                    abs_lm_pos = seg_abs_off + part_start + lm.start()
+                    if _in_ranges(win_start + part_start + lm.start(), quoted_ranges):
+                        prev_law_end = lm.end()
+                        continue
+                    local_pre = semi_part[prev_law_end : lm.start()]
+                    local_post = semi_part[lm.end() : lm.end() + 40]
+                    prev_law_end = lm.end()
+                    if _check_ext_or_passive(local_pre, local_post):
+                        continue
+                    ano = _norm_year(lm.group(3), lm.group(4))
+                    if ano is None:
+                        continue
+                    target_tipo = _norm_tipo(lm.group(1))
+                    target_numero = _norm_num(lm.group(2))
+                    target_data = _parse_cited_iso_date(lm.group(0))
+                    mixed_covered_law_positions.add(abs_lm_pos)
+                    if _REL_DEVICE_CUE_RE.search(local_pre):
+                        dispositivo = _parse_rel_dispositivo(local_pre)
+                        _add_relacao(
+                            acao="revoga_parcial",
+                            escopo="dispositivo",
+                            target_tipo=target_tipo,
+                            target_numero=target_numero,
+                            target_ano=ano,
+                            target_data=target_data,
+                            dispositivo=dispositivo,
+                            abs_start=clause_abs_start,
+                            abs_end=clause_abs_end,
+                            from_mixed=True,
+                        )
+                        clause_named_targets += 1
+                    elif _is_clean_whole_pre(local_pre):
+                        _add_relacao(
+                            acao="revoga_integral",
+                            escopo="norma",
+                            target_tipo=target_tipo,
+                            target_numero=target_numero,
+                            target_ano=ano,
+                            target_data=target_data,
+                            dispositivo="",
+                            abs_start=clause_abs_start,
+                            abs_end=clause_abs_end,
+                            from_mixed=True,
+                        )
+                        clause_named_targets += 1
+            if clause_named_targets > 0:
+                gen_obj.has_explicit_named_targets = True
+
+        # Pass B: standalone operative relationship clauses within the article window
+        prev_sentence_key: tuple[int, int] | None = None
+        prev_law_end_in_seg = -1
+        for lm in _ACAO_TARGET_LAW_RE.finditer(seg):
+            if _in_ranges(win_start + lm.start(), quoted_ranges):
+                continue
+            s_start, s_end = _rel_sentence_bounds(seg, lm.start())
+            eff_s_start = max(s_start, body_off) if lm.start() >= body_off else s_start
+            sent_key = (eff_s_start, s_end)
+            prior_end = prev_law_end_in_seg if prev_sentence_key == sent_key else -1
+            prev_sentence_key = sent_key
+            prev_law_end_in_seg = lm.end()
+
+            abs_lm_pos = seg_abs_off + lm.start()
+            if abs_lm_pos in mixed_covered_law_positions:
+                continue
+            ano = _norm_year(lm.group(3), lm.group(4))
+            if ano is None:
+                continue
+
+            sent_pre = seg[eff_s_start : lm.start()]
+            sent_post = seg[lm.end() : s_end]
+            if _check_ext_or_passive(sent_pre, sent_post):
+                continue
+
+            # Check local segment after last ';' first; fall back to governing verb earlier in sentence
+            semi_idx = sent_pre.rfind(";")
+            local_base = eff_s_start + semi_idx + 1 if semi_idx != -1 else eff_s_start
+            local_pre = seg[local_base : lm.start()]
+            verbs_local = list(_REL_VERB_RE.finditer(local_pre))
+            verbs_sent = list(_REL_VERB_RE.finditer(sent_pre))
+
+            verb_kind: str | None = None
+            dev_text = ""
+            if verbs_local:
+                last_v = verbs_local[-1]
+                pre_v = local_pre[max(0, last_v.start() - 25) : last_v.start()]
+                if _REL_NEG_OR_COND_PRE_RE.search(pre_v):
+                    continue
+                verb_kind = last_v.lastgroup
+                abs_v_end = local_base + last_v.end()
+                if prior_end > abs_v_end:
+                    dev_text = seg[prior_end : lm.start()]
+                else:
+                    dev_text = local_pre[last_v.end() :]
+            elif verbs_sent:
+                last_v = verbs_sent[-1]
+                pre_v = sent_pre[max(0, last_v.start() - 25) : last_v.start()]
+                if _REL_NEG_OR_COND_PRE_RE.search(pre_v):
+                    continue
+                # Only carry verb across ';' if the clause after ';' has no explanatory intro
+                if re.search(
+                    r"\b(?:a\s+qual|o\s+qual|que\s+criou|que\s+disp[õo]e|que\s+institui)\b",
+                    sent_pre[last_v.end() :],
+                    re.IGNORECASE,
+                ):
+                    continue
+                verb_kind = last_v.lastgroup
+                if prior_end > local_base:
+                    dev_text = seg[prior_end : lm.start()]
+                else:
+                    dev_text = local_pre
+            elif _ACAO_PASSA_VIGORAR_RE.search(sent_post[:100]):
+                if _REL_NEG_OR_COND_PRE_RE.search(sent_post[:40]):
+                    continue
+                pm = _ACAO_PASSA_VIGORAR_RE.search(sent_post[:100])
+                post_after_pv = sent_post[pm.end() : pm.end() + 80] if pm else ""
+                verb_kind = (
+                    "acrescenta"
+                    if _REL_INCLUSAO_POST_RE.search(post_after_pv)
+                    else "altera"
+                )
+                dev_text = (
+                    seg[prior_end : lm.start()] if prior_end > local_base else local_pre
+                )
+            else:
+                continue
+
+            if verb_kind is None:
+                continue
+
+            # Do not treat "revogadas as disposições em contrário" as governing a non-list target
+            if verb_kind == "revoga" and _REL_GENERIC_REVOG_RE.search(sent_pre):
+                continue
+
+            target_tipo = _norm_tipo(lm.group(1))
+            target_numero = _norm_num(lm.group(2))
+            target_data = _parse_cited_iso_date(lm.group(0))
+            clause_abs_start = seg_abs_off + s_start
+            clause_abs_end = seg_abs_off + s_end
+
+            if _REL_DEVICE_CUE_RE.search(dev_text):
+                dispositivo = _parse_rel_dispositivo(dev_text)
+                acao = "revoga_parcial" if verb_kind == "revoga" else verb_kind
+                _add_relacao(
+                    acao=acao,
+                    escopo="dispositivo",
+                    target_tipo=target_tipo,
+                    target_numero=target_numero,
+                    target_ano=ano,
+                    target_data=target_data,
+                    dispositivo=dispositivo,
+                    abs_start=clause_abs_start,
+                    abs_end=clause_abs_end,
+                    from_mixed=False,
+                )
+            elif _is_clean_whole_pre(dev_text):
+                acao = "revoga_integral" if verb_kind == "revoga" else verb_kind
+                _add_relacao(
+                    acao=acao,
+                    escopo="norma",
+                    target_tipo=target_tipo,
+                    target_numero=target_numero,
+                    target_ano=ano,
+                    target_data=target_data,
+                    dispositivo="",
+                    abs_start=clause_abs_start,
+                    abs_end=clause_abs_end,
+                    from_mixed=False,
+                )
+
+        # Pass C: plural "Leis nº X/YYYY, Y/YYYY e Z/YYYY" under an explicit verb
+        for vm in _REL_VERB_RE.finditer(seg):
+            if _in_ranges(win_start + vm.start(), quoted_ranges):
+                continue
+            pre_v = seg[max(0, vm.start() - 25) : vm.start()]
+            if _REL_NEG_OR_COND_PRE_RE.search(pre_v):
+                continue
+            s_start, s_end = _rel_sentence_bounds(seg, vm.start())
+            if vm.lastgroup == "revoga" and _REL_GENERIC_REVOG_RE.search(
+                seg[s_start:s_end]
+            ):
+                continue
+            _parse_plural_leis_list(
+                seg,
+                seg_abs_off,
+                vm.lastgroup or "altera",
+                vm.end(),
+                s_end,
+                seg_abs_off + s_start,
+                seg_abs_off + s_end,
+                from_mixed=False,
+            )
+
+    return relacoes, genericas

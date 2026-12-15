@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from types import MappingProxyType
@@ -747,3 +748,237 @@ def load_votacoes_cache_data(path: Path) -> dict:
 def load_votacoes_cache(path: Path) -> list[dict]:
     """Load cached SAPL vote records offline. Returns [] if cache file is missing."""
     return load_votacoes_cache_data(path)["records"]
+
+
+RELACIONADAS_SCHEMA_VERSION = 1
+
+
+def _normalize_tipo_vinculo(item: dict[str, Any]) -> dict[str, object] | None:
+    vid = _parse_optional_int_id(item.get("id"))
+    if vid is None or vid <= 0:
+        return None
+    return {
+        "id": vid,
+        "sigla": str(item.get("sigla") or "").strip(),
+        "descricao_ativa": str(item.get("descricao_ativa") or "").strip(),
+        "descricao_passiva": str(item.get("descricao_passiva") or "").strip(),
+        "revoga_integralmente": item.get("revoga_integralmente") is True,
+        "devolve_vigencia": item.get("devolve_vigencia") is True,
+    }
+
+
+def _normalize_norma_relacionada(item: dict[str, Any]) -> dict[str, object] | None:
+    rid = _parse_optional_int_id(item.get("id"))
+    principal = _parse_optional_int_id(item.get("norma_principal"))
+    relacionada = _parse_optional_int_id(item.get("norma_relacionada"))
+    tipo_vinculo = _parse_optional_int_id(item.get("tipo_vinculo"))
+    if (
+        rid is None
+        or rid <= 0
+        or principal is None
+        or principal <= 0
+        or relacionada is None
+        or relacionada <= 0
+        or tipo_vinculo is None
+        or tipo_vinculo <= 0
+    ):
+        return None
+    return {
+        "id": rid,
+        "norma_principal": principal,
+        "norma_relacionada": relacionada,
+        "tipo_vinculo": tipo_vinculo,
+        "resumo": str(item.get("resumo") or "").strip(),
+    }
+
+
+def fetch_tipos_vinculo(
+    cfg: SaplConfig,
+    *,
+    timeout: int = 30,
+    errors_out: list[dict[str, str]] | None = None,
+) -> list[dict[str, object]]:
+    """Fetch all SAPL TipoVinculoNormaJuridica records, paginated."""
+    url: str | None = (
+        f"{cfg.base_url.rstrip('/')}/api/norma/tipovinculonormajuridica/"
+        "?format=json&page_size=100"
+    )
+    by_id: dict[int, dict[str, object]] = {}
+    seen_urls: set[str] = set()
+    while url and url not in seen_urls:
+        seen_urls.add(url)
+        try:
+            data = _get_json(url, timeout=timeout)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            if errors_out is not None:
+                errors_out.append(
+                    {
+                        "endpoint": "tipovinculonormajuridica",
+                        "url": url,
+                        "error": str(exc),
+                    }
+                )
+            break
+        for item in data.get("results", []):
+            if not isinstance(item, dict):
+                continue
+            normalized = _normalize_tipo_vinculo(item)
+            if normalized is not None:
+                by_id[int(normalized["id"])] = normalized
+        next_url = data.get("pagination", {}).get("links", {}).get("next")
+        url = _normalize_https(next_url, cfg.base_url)
+        if url:
+            time.sleep(cfg.delay_seconds)
+    return [by_id[k] for k in sorted(by_id)]
+
+
+def fetch_normas_relacionadas(
+    cfg: SaplConfig,
+    *,
+    timeout: int = 30,
+) -> dict[str, object]:
+    """Fetch SAPL tipovinculonormajuridica + normarelacionada snapshot bundle.
+
+    In Interlegis SAPL, ``norma_principal`` is the acting/source norm
+    (``descricao_ativa``) and ``norma_relacionada`` is the affected/target norm
+    (``descricao_passiva``).
+    """
+    errors: list[dict[str, str]] = []
+    tipos_vinculo = fetch_tipos_vinculo(cfg, timeout=timeout, errors_out=errors)
+
+    url: str | None = (
+        f"{cfg.base_url.rstrip('/')}/api/norma/normarelacionada/"
+        "?format=json&page_size=100"
+    )
+    by_id: dict[int, dict[str, object]] = {}
+    seen_urls: set[str] = set()
+    while url and url not in seen_urls:
+        seen_urls.add(url)
+        try:
+            data = _get_json(url, timeout=timeout)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            errors.append(
+                {
+                    "endpoint": "normarelacionada",
+                    "url": url,
+                    "error": str(exc),
+                }
+            )
+            break
+        for item in data.get("results", []):
+            if not isinstance(item, dict):
+                continue
+            normalized = _normalize_norma_relacionada(item)
+            if normalized is not None:
+                by_id[int(normalized["id"])] = normalized
+        next_url = data.get("pagination", {}).get("links", {}).get("next")
+        url = _normalize_https(next_url, cfg.base_url)
+        if url:
+            time.sleep(cfg.delay_seconds)
+
+    ordered_records = [by_id[k] for k in sorted(by_id)]
+    return {
+        "schema_version": RELACIONADAS_SCHEMA_VERSION,
+        "fonte": "sapl_normarelacionada",
+        "base_url": cfg.base_url.rstrip("/"),
+        "capturado_em": datetime.now(UTC).isoformat(timespec="seconds"),
+        "completo": len(errors) == 0,
+        "tipos_vinculo": tipos_vinculo,
+        "normas_relacionadas": ordered_records,
+        "errors": errors,
+    }
+
+
+def save_relacionadas_cache(cache_data: dict[str, object], path: Path) -> None:
+    """Persist a SAPL relationship snapshot bundle atomically."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw_tipos = cache_data.get("tipos_vinculo")
+    raw_recs = cache_data.get("normas_relacionadas")
+    raw_errors = cache_data.get("errors")
+    tipos = [
+        norm
+        for item in (raw_tipos if isinstance(raw_tipos, list) else [])
+        if isinstance(item, dict)
+        and (norm := _normalize_tipo_vinculo(item)) is not None
+    ]
+    recs = [
+        norm
+        for item in (raw_recs if isinstance(raw_recs, list) else [])
+        if isinstance(item, dict)
+        and (norm := _normalize_norma_relacionada(item)) is not None
+    ]
+    errors = [
+        dict(e)
+        for e in (raw_errors if isinstance(raw_errors, list) else [])
+        if isinstance(e, dict)
+    ]
+    tipos.sort(key=lambda t: int(t["id"]))
+    recs.sort(key=lambda r: int(r["id"]))
+    payload = {
+        "schema_version": RELACIONADAS_SCHEMA_VERSION,
+        "fonte": "sapl_normarelacionada",
+        "base_url": str(cache_data.get("base_url") or "").rstrip("/"),
+        "capturado_em": str(cache_data.get("capturado_em") or "").strip() or None,
+        "completo": bool(cache_data.get("completo", len(errors) == 0))
+        and len(errors) == 0,
+        "tipos_vinculo": tipos,
+        "normas_relacionadas": recs,
+        "errors": errors,
+    }
+    tmp_fd, tmp_name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    try:
+        with os.fdopen(tmp_fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        os.replace(tmp_name, path)
+    except Exception:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+
+
+def load_relacionadas_cache_data(path: Path) -> dict[str, object] | None:
+    """Load cached SAPL relationship snapshot offline; returns None if missing or invalid."""
+    if not path.is_file():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    if raw.get("schema_version") != RELACIONADAS_SCHEMA_VERSION:
+        return None
+    raw_tipos = raw.get("tipos_vinculo")
+    raw_recs = raw.get("normas_relacionadas")
+    if not isinstance(raw_tipos, list) or not isinstance(raw_recs, list):
+        return None
+    raw_errors = raw.get("errors")
+    errors = [
+        dict(e)
+        for e in (raw_errors if isinstance(raw_errors, list) else [])
+        if isinstance(e, dict)
+    ]
+    tipos = [
+        norm
+        for item in raw_tipos
+        if isinstance(item, dict)
+        and (norm := _normalize_tipo_vinculo(item)) is not None
+    ]
+    recs = [
+        norm
+        for item in raw_recs
+        if isinstance(item, dict)
+        and (norm := _normalize_norma_relacionada(item)) is not None
+    ]
+    tipos.sort(key=lambda t: int(t["id"]))
+    recs.sort(key=lambda r: int(r["id"]))
+    return {
+        "schema_version": RELACIONADAS_SCHEMA_VERSION,
+        "fonte": str(raw.get("fonte") or "sapl_normarelacionada"),
+        "base_url": str(raw.get("base_url") or "").rstrip("/"),
+        "capturado_em": str(raw.get("capturado_em") or "").strip() or None,
+        "completo": (raw.get("completo") is True) and len(errors) == 0,
+        "tipos_vinculo": tipos,
+        "normas_relacionadas": recs,
+        "errors": errors,
+    }

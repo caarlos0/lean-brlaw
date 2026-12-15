@@ -1,0 +1,1542 @@
+{
+  "schema_version": 1,
+  "city": "cac",
+  "sources": {
+    "explicit_text": {
+      "status": "evaluated",
+      "norms_with_usable_text": 628,
+      "relations": 20,
+      "generic_revocations": 62
+    },
+    "sapl_normarelacionada": {
+      "status": "not_fetched",
+      "base_url": "https://sapl.cascavel.pr.leg.br",
+      "fetched_at": null,
+      "completo": null,
+      "tipos_vinculo_count": 0,
+      "raw_rows": 0,
+      "relations": 0,
+      "skipped_rows": 0
+    }
+  },
+  "summary": {
+    "total_relationships": 20,
+    "by_source": {
+      "explicit_text": 20,
+      "sapl_normarelacionada": 0
+    },
+    "by_kind": {
+      "revoga_integral": 2,
+      "revoga_parcial": 0,
+      "altera": 15,
+      "acrescenta": 3,
+      "regulamenta": 0,
+      "outro": 0
+    },
+    "by_scope": {
+      "norma": 5,
+      "dispositivo": 15
+    },
+    "resolved_targets": 0,
+    "unresolved_targets": 20,
+    "generic_revocations": 62,
+    "generic_revocations_with_candidates": 0,
+    "candidate_conflicts": 0
+  },
+  "relationships": [
+    {
+      "id": "rel_c98f3e456a3b",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+      "source_label": "LC 139/2026",
+      "source_id": 528,
+      "target_urn": null,
+      "target_label": "LC 1/2001",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": ", Estado do Paraná, aprovou, e eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º Alteram-se os incisos |, Il e Ill, bem como o parágrafo único do art. 247 da Lei Complementar nº 1, de 28 de dezembro de 2001, que passam a vigorar com a seguinte redação: | AV q 872 4 ARRRIDDDRRDD | - a transmissão da propriedade ou do domínio útil de bem imóvel, por natureza ou por acessão física, mediante registro do respectivo título no Cartório de Registro de Imóveis; Il - a transmissão de direitos reais sobre imóveis que impliquem transferência da titularidade, excluídos os direitos reais de garantia; e Ill - a cessão onerosa de direitos que confiram ao cessionário a possibilidade de registrar, em seu nome, a propriedade ou o direito real referidos nos incisos anteriores. Parágrafo único. O fato gerador considera-se ocorrido no momento do registro, n",
+        "span": {
+          "inicio": 487,
+          "fim": 1183,
+          "linha_inicio": 28,
+          "linha_fim": 41
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2001-12-28"
+      }
+    },
+    {
+      "id": "rel_1af5dec20144",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+      "source_label": "LC 139/2026",
+      "source_id": 528,
+      "target_urn": null,
+      "target_label": "LC 1/2001",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.252-A",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "com base em critérios unilaterais, sem instauração de processo regular.” (NR) Art. 3º Altera-se o art. 252-A da Lei Complementar nº 1, de 28 de dezembro de 2001, que passa a vigorar com a seguinte redação: “Art. 252-A. Constatada a incompatibilidade entre o valor declarado pelo | contribuinte e o",
+        "span": {
+          "inicio": 2370,
+          "fim": 2511,
+          "linha_inicio": 71,
+          "linha_fim": 74
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2001-12-28"
+      }
+    },
+    {
+      "id": "rel_4a3292ae493e",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+      "source_label": "LC 139/2026",
+      "source_id": 528,
+      "target_urn": null,
+      "target_label": "LC 1/2001",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.252:caput",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "do título que formalize a transmissão da propriedade ou do direito real.” (NR) Art. 2º Alteram-se o caput e os 88 1º, 2º e 3º do art. 252 da Lei Complementar nº 1, de 28 de dezembro de 2001, que passam a vigorar com a seguinte redação: “Art. 252. A base de cálculo do ITBI é o valor do bem ou direito transmitido em condições normais de mercado. Rua Paraná, 5000 - Caixa Postal 115 - CEP 85807-900 - CNPJ 76.208.867/0001-07",
+        "span": {
+          "inicio": 1378,
+          "fim": 1646,
+          "linha_inicio": 46,
+          "linha_fim": 51
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2001-12-28"
+      }
+    },
+    {
+      "id": "rel_7a2de27924f5",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei.complementar:2026-02-25;139",
+      "source_label": "LC 139/2026",
+      "source_id": 528,
+      "target_urn": null,
+      "target_label": "LC 1/2001",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.260",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "razo sem o recolhimento do imposto, deverá ser realizada nova avaliação.” (NR) Art. 4º O art. 260 da Lei Complementar nº 1, de 28 de dezembro de 2001, passa a vigorar com a seguinte redação: “Art. 260. O adquirente de bem imóvel ou de direito a ele relativo que deixar de apresentar a declaração do ITBI e os documentos exigidos no prazo legal estará sujeito à multa de 20% (vinte por cento) do valor do imposto.” (NR) Art. 5º Esta Lei Complementar entra em vigor na data de sua publicação. Art. 6",
+        "span": {
+          "inicio": 4241,
+          "fim": 4585,
+          "linha_inicio": 109,
+          "linha_fim": 117
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2001-12-28"
+      }
+    },
+    {
+      "id": "rel_e1ac4ce32f99",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-01-21;7881",
+      "source_label": "LO 7881/2026",
+      "source_id": 540,
+      "target_urn": null,
+      "target_label": "LO 7421/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "capitulo.VIII",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "reador Serginho Ribeiro/PSD, e Eu, Prefeito Municipal, sanciono a seguinte Lei; Art. 1° Esta Lei acrescenta o Capítulo VIII à Lei Municipal n° 7.421, de 29 de setembro de 2022, com a seguinte redação; CAPÍTULO VIII CESSÃO FUNCIONAL Art.78-A Para os fins desta Lei, considera-se cessã",
+        "span": {
+          "inicio": 1186,
+          "fim": 1433,
+          "linha_inicio": 27,
+          "linha_fim": 32
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-09-29"
+      }
+    },
+    {
+      "id": "rel_165eee219533",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-01-21;7881",
+      "source_label": "LO 7881/2026",
+      "source_id": 540,
+      "target_urn": null,
+      "target_label": "LO 7421/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "a manifestação do órgão cedente e do cessionário.” Art. 2° Altera o Anexo I da Lei n° 7.421, de 29 de setembro de 2022, no que se refere aos requisitos dos cargos de “Assessor de Comissão Permanente de Viação, Obras Públicas e Urbanismo’ Assistente de Áudio e Vídeo” e “Assistente de Informática”; passando a vigor com a seguinte redação: Atribuições: I - Prestar Assessoria e Consultoria de ordem técnica, procedimental e regimental, de forma ampla, à Comissão Permanente de Viação, Obras Públicas e I [; Assessor da Comissão Urbanismo da Câmara Municipal de Cascavel; Permanente de Viação, Obras Públicas e II - Elaborar pareceres ás proposições encaminhadas para a Urbanismo Comissão Permanente de Viação, Obras Públicas e i Urbanismo da Câmara Municipal por meio de fundamentação; III - Desempenhar atividades correlatas em consonância ás Rua Paraná, 5000 - Caixa Postal 115 - CEP 85807-900 - CNPJ 76.208.867/0001-07 mm MUNICÍPIO DE CASCAVEL * Estado do Paraná competências do Departamento e da Diretoria. Requisitos para provimento: Ensino",
+        "span": {
+          "inicio": 4337,
+          "fim": 6030,
+          "linha_inicio": 84,
+          "linha_fim": 114
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-09-29"
+      }
+    },
+    {
+      "id": "rel_f812f0876a45",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-03-10;7887",
+      "source_label": "LO 7887/2026",
+      "source_id": 520,
+      "target_urn": null,
+      "target_label": "LO 7859/2025",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "de Habitação PRAMORAR, com o objetivo de: Habitação de Interesse Social - HIS.” Art. 2º Altera-se o inciso | do art. 3º da Lei Municipal nº 7.859, de 18 de dezembro de 2025, que passa a vigorar com a seguinte redação: IV - estabelecer condições urbanísticas diferenciadas para empreendimentos de PUBLICADO | Órgão Oficial Eletrônico: Nº 4ÃsZ Em: 11/03/26 | | Órgão Impresso: L—=—— Em — /— /— nato Silva Prefeito Municipal Rua Paraná, 5000 - Caixa Postal 115 - CEP 85807-900 - CNPJ 76.208.867/0001-07",
+        "span": {
+          "inicio": 584,
+          "fim": 1010,
+          "linha_inicio": 23,
+          "linha_fim": 40
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-12-18"
+      }
+    },
+    {
+      "id": "rel_72f4f36e8e29",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-03-10;7887",
+      "source_label": "LO 7887/2026",
+      "source_id": 520,
+      "target_urn": null,
+      "target_label": "LO 7859/2025",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.1:caput:inc.IV",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "l, Estado do Paraná, aprovou, e Eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º Altera-se o inciso IV e o caput do art. 1º da Lei Municipal nº 7.859, de 18 de dezembro de 2025, que passam a vigorar com a seguinte redação: “Art. 1º Fica criado o Programa Municipal de Habitação PRAMORAR, com o objetivo de: Habitação de Interesse Social - HIS.” Art. 2º Altera-se o inciso | do art. 3º da Lei Municipal nº 7.859, de 18 de dez",
+        "span": {
+          "inicio": 309,
+          "fim": 584,
+          "linha_inicio": 15,
+          "linha_fim": 22
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-12-18"
+      }
+    },
+    {
+      "id": "rel_b57e4e6566dd",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-03-25;7903",
+      "source_label": "LO 7903/2026",
+      "source_id": 564,
+      "target_urn": null,
+      "target_label": "LO 7401/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "art.3-A",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "r Cidão da Telepar/Pode, e Eu, Prefeito Municipal, sanciono a ||| seguinte Lei: Art. 1º Esta Lei acrescenta o art. 3º-A à Lei Municipal nº 7.401, de 23 de agosto de 2022, que passa a vigorar acrescida dos seguintes dispositivos: ||| “Art. 3º- À No âmbito do Programa de Separação de Resíduos nas Instituições | de Ensino, fica criada a figura do Embaixador Mirim do Meio Ambiente, || || destinada a incentivar o protagonismo dos estudantes na conscientização e na HI mobilização sobre a correta separação de resíduos e práticas de reciclagem. | 81º O Embaixador Mirim do Meio Ambiente será escolhido entre os alunos da | e",
+        "span": {
+          "inicio": 434,
+          "fim": 897,
+          "linha_inicio": 20,
+          "linha_fim": 26
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-08-23"
+      }
+    },
+    {
+      "id": "rel_a6f46ae42d02",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-02;7905",
+      "source_label": "LO 7905/2026",
+      "source_id": 527,
+      "target_urn": null,
+      "target_label": "LO 6445/2014",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": ", Estado do Paraná, aprovou, e Eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º Fica alterado o Anexo Il - Quadro de Cargos e Vagas da Lei Municipal nº 6.445, de 29 de dezembro de 2014, no que se refere ao número de vagas dos seguintes cargos:",
+        "span": {
+          "inicio": 601,
+          "fim": 775,
+          "linha_inicio": 26,
+          "linha_fim": 30
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2014-12-29"
+      }
+    },
+    {
+      "id": "rel_18620fb44cd5",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-08;7906",
+      "source_label": "LO 7906/2026",
+      "source_id": 519,
+      "target_urn": null,
+      "target_label": "LO 5598/2010",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "art.7:inc.V",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "e Rondinelle | Batista/NOVO, e Eu, Prefeito Municipal, sanciono a seguinte Lei: | | Art. 1º Esta Lei acrescenta o inciso V ao 81º do art. 7º da Lei Municipal nº 5.598, de 15 de setembro de 2010, com a seguinte redação: | | V- aos candidatos que comprovadamente doarem cabelo a instituições sem fins lucrativos que confeccionam perucas destinadas a pessoas em tratamento de câncer, devendo ser observado o seguinte: a) a comprovação da doação de cabelo deverá ser feita por meio de declaração | | emitida pela instituição recebedora, contendo obrigatoriamente: | | | - nome completo do doador; | | || Il - número do documento de identificação (RG ou CPF); IH Ill — data da doação; Rua Paraná, 5000 - Caixa Postal 115 - CEP 85807-900 - CNPJ 76.208.867/0001-07 MUNICÍPIO DE CASCAVEL Estado do Paraná IV — carimbo e assinatura do responsável pela instituição. b) a isenção do pagamento da taxa de inscrição fica condicionada à comprovação",
+        "span": {
+          "inicio": 651,
+          "fim": 1438,
+          "linha_inicio": 27,
+          "linha_fim": 53
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2010-09-15"
+      }
+    },
+    {
+      "id": "rel_dd5dc6903cc6",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-22;7911",
+      "source_label": "LO 7911/2026",
+      "source_id": 558,
+      "target_urn": null,
+      "target_label": "LO 3091/2000",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.1",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "dor João Diego/Republicanos, e Eu, Prefeito Municipal, sanciono a seguinte Lei: | | Art. 1º Esta Lei altera a redação do art. 1º da Lei Municipal nº 3.091, de 8 de agosto de 2000, que passa a vigorar com a seguinte redação: HH |||] “Art.1º Fica instituída a Festa de São João no Calendário Oficial de Eventos do Município de Cascavel, evento este promovido pela Paróquia São João Batista de HI , || Cascavel, a ser realizada anualmente na segunda |quinzena do mês de junho.” | | Art. 2º Esta Lei entra em vigor na data de sua hublicação oficial. ||| | Gabine",
+        "span": {
+          "inicio": 512,
+          "fim": 917,
+          "linha_inicio": 17,
+          "linha_fim": 29
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2000-08-08"
+      }
+    },
+    {
+      "id": "rel_1f40bb467052",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-04-29;7923",
+      "source_label": "LO 7923/2026",
+      "source_id": 551,
+      "target_urn": null,
+      "target_label": "LO 2215/1991",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.136:caput",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "l, Estado do Paraná, aprovou, e eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º Altera-se o caput do art. 136 da Lei Municipal nº 2.215, de 27 de junho de 1991, que passa a vigorar com a seguinte redação: “Art. 136. Para fins de aquisição do direito à licença-prêmio, consideram-se como de efetivo exercício os afastamentos previstos no art. 82 desta Lei, exceto a licença para serviço militar.” (NR) Art. 2º Esta Lei entra em vigor na data de suapublicação. Gabinete do Prefeito M",
+        "span": {
+          "inicio": 353,
+          "fim": 686,
+          "linha_inicio": 13,
+          "linha_fim": 21
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "1991-06-27"
+      }
+    },
+    {
+      "id": "rel_c217cc4346d2",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-22;7972",
+      "source_label": "LO 7972/2026",
+      "source_id": 616,
+      "target_urn": null,
+      "target_label": "LO 6973/2019",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.9",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "l, Estado do Paraná, aprovou, e eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º Esta Lei altera o art. 9º da Lei Municipal nº 6.973, de 11 de abril de 2019, passando a vigorar nos seguintes termos: “Art. 9º Para o desempenho de suas atribuições, o COMSEA contará com uma Secretaria-Executiva, com estrutura específica, sob responsabilidade da Secretaria Municipal de Saúde, nos termos estabelecidos em Decreto, a qual deverá ser composta por técnicos da administração municipal.” Art. 2º Esta Lei entra em vigor na data de sua publicação. Gabinete do Prefeito",
+        "span": {
+          "inicio": 661,
+          "fim": 1070,
+          "linha_inicio": 17,
+          "linha_fim": 21
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2019-04-11"
+      }
+    },
+    {
+      "id": "rel_573db54202f4",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-22;7973",
+      "source_label": "LO 7973/2026",
+      "source_id": 615,
+      "target_urn": null,
+      "target_label": "LO 5335/2009",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "l, Estado do Paraná, aprovou, e eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º Fica revogada a Lei Municipal nº 5.335, de 8 de outubro de 2009, que autoriza o Chefe do Poder Executivo Municipal a contratar prestação de serviços pelo método do Credenciamento, visto que a nova Lei de Licitações nº 14.133, de 1º de abril de 2021, jé o prevê como um procedimento auxiliar para as contratações públicas. Art. 2º Esta Lei entra em vigor na data de sua publicação. Gabinete do Prefeit",
+        "span": {
+          "inicio": 535,
+          "fim": 865,
+          "linha_inicio": 12,
+          "linha_fim": 15
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2009-10-08"
+      }
+    },
+    {
+      "id": "rel_f05226c122e0",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7978",
+      "source_label": "LO 7978/2026",
+      "source_id": 621,
+      "target_urn": null,
+      "target_label": "LO 6745/2017",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.14:inc.IX",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "l, Estado do Paraná, aprovou, e eu, Prefeito Municipal, sanciono a seguinte Lei: Art, 1º Fica alterado o inciso IX do art. 14 da Lei Municipal nº 6.745, de 23 de agosto de 2017, que passa a vigorar com a seguinte redação: “Art. 14. IX-1 (um) representante da Secretaria responsável pela Politica Municipal da Mulher e da Cidadania.” (NR) Art. 2º Esta Lei entra em vigor na data de sua publicação. Gabinete do Prefeito",
+        "span": {
+          "inicio": 785,
+          "fim": 1045,
+          "linha_inicio": 16,
+          "linha_fim": 22
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2017-08-23"
+      }
+    },
+    {
+      "id": "rel_2ebaa63828f9",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7979",
+      "source_label": "LO 7979/2026",
+      "source_id": 620,
+      "target_urn": null,
+      "target_label": "LO 2179/1990",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "Desenvolvimento Econômico de Cascavel — Fumdec, e dá outras providências.” (NR) Art. 2º A Lei Municipal nº 2.179, de 17 de dezembro de 1990, passa a vigorar com as seguintes alterações: \"Art. 1º Fica instituído o Fundo Municipal de Desenvolvimento Econômico de Cascavel — Fumdec, de natureza financeira e contábil, com prazo indeterminado de duração, destinado à captação é à aplicação de recursos, como instrumento de apoio e fomento ao desenvolvimento econômico sustentável do Município de Cascavel, objetivando, prioritariamente: |= financiamento de implantação de áreas industriais, comerciais e de serviços no município; Il - desenvolvimento de políticas públicas de geração de emprego e renda, com a expansão do mercado de trabalho; Ill — custeio de projetos técnicos e de viabilidade econômico-financeira; Iv - realização de estudos e pesquisas que orientem programas setoriais de desenvolvimento econômico para expansão de oportunidades de investimentos; e V - custeio de outras despesas, projetos ou programas não previstos nos incisos anteriores, voltados ao interesse social e g econômico sustentável do Município. q Art. 2º O Fumdec, dotado de autonomia financeira, será gerido pela Secretaria",
+        "span": {
+          "inicio": 854,
+          "fim": 1906,
+          "linha_inicio": 18,
+          "linha_fim": 35
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "1990-12-17"
+      }
+    },
+    {
+      "id": "rel_f54145926d9e",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7980",
+      "source_label": "LO 7980/2026",
+      "source_id": 619,
+      "target_urn": null,
+      "target_label": "LO 2215/1991",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "l, Estado do Paraná, aprovou, e eu, Prefeito Municipal, sanciono a seguinte Lei: Art. 1º A Lei Municipal nº 2.215, de 27 de junho de 1991, passa a vigorar com a seguinte alteração: “Art. 188. Os diretores das instituições de ensino da Rede Pública Municipal de Ensino serão escolhidos mediante processo regulamentado em legislação específica, para mandato de 3 (três) anos, sendo permitida a recondução, na forma da Lei.” (NR) Art. 2º A Lei Municipal nº 7.410, de 9 de setembro de 2022, passa a vigorar com",
+        "span": {
+          "inicio": 616,
+          "fim": 965,
+          "linha_inicio": 15,
+          "linha_fim": 20
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "1991-06-27"
+      }
+    },
+    {
+      "id": "rel_23f8e8cbe0eb",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7980",
+      "source_label": "LO 7980/2026",
+      "source_id": 619,
+      "target_urn": null,
+      "target_label": "LO 7410/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "mandato de 3 (três) anos, sendo permitida a recondução, na forma da Lei.” (NR) Art. 2º A Lei Municipal nº 7.410, de 9 de setembro de 2022, passa a vigorar com as seguintes alterações: “Art. 1º Esta Lei dispõe sobre o processo de escolha dos Diretores das Escolas Municipais e dos Centros Municipais de Educação Infantil, mediante processo de avaliação por mérito e desempenho, seguido dao processo de escolha pela comunidade escolar, que deverá ocorrer simultaneamente em todas as Instituições de ensino para a gestão de três anos, com regime de tempo organizado na forma desta Lei e Portaria Complementar expedida pela Secretaria Municipal de Educação. ] Art. 23. A gestão do Diretor terá início no dia 1º de janeiro do ano seguint",
+        "span": {
+          "inicio": 965,
+          "fim": 1541,
+          "linha_inicio": 21,
+          "linha_fim": 27
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-09-09"
+      }
+    },
+    {
+      "id": "rel_0be906c2ed1f",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:lei:2026-07-23;7980",
+      "source_label": "LO 7980/2026",
+      "source_id": 619,
+      "target_urn": null,
+      "target_label": "LO 3121/2000",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "respectivo processo de escolha, mantendo-se os prazos originalmente fixados. Su Art. 4º Revoga-se a Lei Municipal nº 3.121, de 13 de setembro de 2000. & Art. 5º Esta Lei entra em vigor a partir da sua publicação. g Gabinete do Pre",
+        "span": {
+          "inicio": 1917,
+          "fim": 1987,
+          "linha_inicio": 35,
+          "linha_fim": 35
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2000-09-13"
+      }
+    }
+  ],
+  "generic_revocations": [
+    {
+      "id": "gen_704cf4df89c3",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2005-12-09;6",
+      "source_label": "RES 6/2005",
+      "source_id": 57,
+      "clause": "erial Permanente ..................... R$ 58.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel",
+      "span": {
+        "inicio": 2048,
+        "fim": 2143,
+        "linha_inicio": 36,
+        "linha_fim": 37
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_00291358f6d5",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2005-12-09;7",
+      "source_label": "RES 7/2005",
+      "source_id": 58,
+      "clause": "rnar as atividades normais no dia 18 de janeiro de 2006. Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel Em 09 de deze",
+      "span": {
+        "inicio": 1000,
+        "fim": 1095,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2d55bab67162",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2005-12-15;8",
+      "source_label": "RES 8/2005",
+      "source_id": 59,
+      "clause": "TOTAL R$ 48.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel",
+      "span": {
+        "inicio": 2384,
+        "fim": 2479,
+        "linha_inicio": 39,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4ee3f2773be7",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-03-14;3",
+      "source_label": "RES 3/2006",
+      "source_id": 60,
+      "clause": "Resolução nº. 003/2006 – fls. 03 Art. 6º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel. Em 1",
+      "span": {
+        "inicio": 4182,
+        "fim": 4277,
+        "linha_inicio": 92,
+        "linha_fim": 93
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_81baba031ba0",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-03-27;4",
+      "source_label": "RES 4/2006",
+      "source_id": 61,
+      "clause": "one móvel (celular), o Presidente e o 1º. Secretário. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel Em 27 d",
+      "span": {
+        "inicio": 1515,
+        "fim": 1610,
+        "linha_inicio": 32,
+        "linha_fim": 33
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_75dd3197711f",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-03-30;5",
+      "source_label": "RES 5/2006",
+      "source_id": 62,
+      "clause": "l de 4,24% (quatro vírgula vinte e quatro por cento). Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel Em 30 d",
+      "span": {
+        "inicio": 1110,
+        "fim": 1205,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_340262bbdc00",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-06-23;9",
+      "source_label": "RES 9/2006",
+      "source_id": 64,
+      "clause": ", nos termos do Art. 41 da Lei Orgânica Municipal. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel.",
+      "span": {
+        "inicio": 1095,
+        "fim": 1190,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_05344150334e",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-07-14;10",
+      "source_label": "RES 10/2006",
+      "source_id": 65,
+      "clause": "do Legislativo Municipal, e de prestação de serviços. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel. Em 14",
+      "span": {
+        "inicio": 922,
+        "fim": 1017,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a0885eddfee6",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-07-14;11",
+      "source_label": "RES 11/2006",
+      "source_id": 66,
+      "clause": "o correrão por conta de Dotações Orçamentárias próprias. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel Em 14 de ju",
+      "span": {
+        "inicio": 1279,
+        "fim": 1374,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f678e32fa2f3",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-11-13;15",
+      "source_label": "RES 15/2006",
+      "source_id": 70,
+      "clause": "Executivo Municipal para tomada de medidas cabíveis. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel. Em 1",
+      "span": {
+        "inicio": 1404,
+        "fim": 1499,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_529e1d99e7a4",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-12-15;17",
+      "source_label": "RES 17/2006",
+      "source_id": 72,
+      "clause": "2006 – fls. 02 mesmo período de sessões legislativa.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel, Em 15",
+      "span": {
+        "inicio": 2017,
+        "fim": 2112,
+        "linha_inicio": 45,
+        "linha_fim": 46
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5a33e163a1bf",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-12-15;18",
+      "source_label": "RES 18/2006",
+      "source_id": 73,
+      "clause": "r as atividades normais no dia 1º. de fevereiro de 2007. Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel Em 15 de deze",
+      "span": {
+        "inicio": 815,
+        "fim": 910,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1d874c556cec",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2006-12-22;20",
+      "source_label": "RES 20/2006",
+      "source_id": 75,
+      "clause": "ma não será inferior a R$ 500,00 (quinhentos reais).” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício da Câmara Municipal de Cascavel Em 22 d",
+      "span": {
+        "inicio": 1157,
+        "fim": 1252,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4fea4fa70845",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-03-02;1",
+      "source_label": "RES 1/2006",
+      "source_id": 76,
+      "clause": "ntária da Câmara Municipal, suplementadas se necessário. Art. 8º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Muni",
+      "span": {
+        "inicio": 3461,
+        "fim": 3556,
+        "linha_inicio": 84,
+        "linha_fim": 85
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3ec53d5bd969",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-03-16;2",
+      "source_label": "RES 2/2007",
+      "source_id": 77,
+      "clause": "onta de dotações próprias consignadas no orçamento vigente da Câmara Municipal. Art. 13. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 5597,
+        "fim": 5719,
+        "linha_inicio": 105,
+        "linha_fim": 107
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5849aa52c9a7",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-03-30;7",
+      "source_label": "RES 7/2006",
+      "source_id": 83,
+      "clause": "uinze mil reais), destinados a atender as despesas decorrentes desta Resolução. Art. 10. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 3622,
+        "fim": 3744,
+        "linha_inicio": 73,
+        "linha_fim": 75
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8be764af0cd3",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-04-12;8",
+      "source_label": "RES 8/2007",
+      "source_id": 86,
+      "clause": "sessões ordinárias serão realizadas às 14:30 horas.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 892,
+        "fim": 987,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_52709711abb2",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-05-02;6",
+      "source_label": "RES 6/2007",
+      "source_id": 82,
+      "clause": "precisa antes assumir e estar no exercício do cargo. Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 2248,
+        "fim": 2343,
+        "linha_inicio": 48,
+        "linha_fim": 49
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ae2b877d22ad",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-05-31;10",
+      "source_label": "RES 10/2007",
+      "source_id": 85,
+      "clause": "sição poderá receber apenas dois pedidos de vistas.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício",
+      "span": {
+        "inicio": 1197,
+        "fim": 1292,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_82ed8ebefa06",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-06-28;16",
+      "source_label": "RES 16/2007",
+      "source_id": 91,
+      "clause": "Resolução nº. 016/2007 – fls. 02 Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 1610,
+        "fim": 1705,
+        "linha_inicio": 39,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_46802f8a771c",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-07-23;17",
+      "source_label": "RES 17/2007",
+      "source_id": 92,
+      "clause": "ões orçamentárias próprias fixadas anualmente no Orçamento da Câmara Municipal. Art. 12. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 8396,
+        "fim": 8518,
+        "linha_inicio": 177,
+        "linha_fim": 179
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2a7f0999fcd0",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-08-09;20",
+      "source_label": "RES 20/2007",
+      "source_id": 95,
+      "clause": "ça o cargo de Diretor de Jornalismo – Símbolo GCC-5. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 965,
+        "fim": 1060,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d01d3f61c3f6",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-08-20;19",
+      "source_label": "RES 19/2007",
+      "source_id": 94,
+      "clause": "espondente que estabelecerá o prazo do afastamento.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 1265,
+        "fim": 1360,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_66a75fdc8b64",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-09-04;14",
+      "source_label": "RES 14/2007",
+      "source_id": 89,
+      "clause": "e a execução do Plano de Desenvolvimento do Município.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação oficial, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmar",
+      "span": {
+        "inicio": 1042,
+        "fim": 1145,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_543e67d6f76b",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-09-24;22",
+      "source_label": "RES 22/2007",
+      "source_id": 97,
+      "clause": "Art. 2º. Convoque-se o suplente para tomar posse. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 880,
+        "fim": 975,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b7ab63f001e3",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-10-15;7",
+      "source_label": "RES 7/2007",
+      "source_id": 84,
+      "clause": "que trata o Art. 4º, III, do mencionado Decreto Lei. Art. 6º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 4988,
+        "fim": 5083,
+        "linha_inicio": 96,
+        "linha_fim": 97
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8a6d6a742e51",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-10-31;26",
+      "source_label": "RES 26/2007",
+      "source_id": 101,
+      "clause": "Art. 2º. Convoque-se o suplente para tomar posse. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 927,
+        "fim": 1022,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_023d38186a97",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-11-14;28",
+      "source_label": "RES 28/2007",
+      "source_id": 100,
+      "clause": "Resolução nº. 028/2007 – fls. 02 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 2241,
+        "fim": 2336,
+        "linha_inicio": 42,
+        "linha_fim": 43
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0bc73e61a687",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-11-20;27",
+      "source_label": "RES 27/2007",
+      "source_id": 99,
+      "clause": "e Resolução nº. 027/2007 – fls. 02 sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 1437,
+        "fim": 1494,
+        "linha_inicio": 39,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cd517b2af9e3",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-12;31",
+      "source_label": "RES 31/2007",
+      "source_id": 103,
+      "clause": "o mês de janeiro do primeiro ano da nova legislatura. Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 1029,
+        "fim": 1124,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_860a50e90d22",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-12;32",
+      "source_label": "RES 32/2007",
+      "source_id": 104,
+      "clause": "ormada. Art. 44. Integram a presente Resolução os Anexos I e II. Art. 45. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 48928,
+        "fim": 49048,
+        "linha_inicio": 1127,
+        "linha_fim": 1129
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_80c90e51e613",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-12;33",
+      "source_label": "RES 33/2007",
+      "source_id": 105,
+      "clause": "alário do servidor em desconto na folha de pagamento. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 1067,
+        "fim": 1162,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5bb7fc979eaa",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-12;34",
+      "source_label": "RES 34/2007",
+      "source_id": 106,
+      "clause": "falta, pelo índice que venha substituí-lo ou outro.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da",
+      "span": {
+        "inicio": 1203,
+        "fim": 1298,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_945f1fb3f11f",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-12;35",
+      "source_label": "RES 35/2007",
+      "source_id": 108,
+      "clause": "........................................ R$ 60.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edi",
+      "span": {
+        "inicio": 1447,
+        "fim": 1542,
+        "linha_inicio": 32,
+        "linha_fim": 33
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5d00e38c98a7",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-21;36",
+      "source_label": "RES 36/2007",
+      "source_id": 109,
+      "clause": "renrerare R$ 9.500,00 R$ 236.328,00 Resolução nº. 036/2007 — fls. 02 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Municipal de Cascavel, Em 21",
+      "span": {
+        "inicio": 1702,
+        "fim": 1797,
+        "linha_inicio": 48,
+        "linha_fim": 49
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3e5e8b4f07dc",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-21;37",
+      "source_label": "RES 37/2007",
+      "source_id": 110,
+      "clause": "a publicação, exceto o Anexo II, que entra em vigor em 1º de fevereiro de 2008. Art. 46. Revogadas as disposições em contrário.” Art. 2º. Esta Resolução entra em vigor na data de sua publicaçã",
+      "span": {
+        "inicio": 822,
+        "fim": 879,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_737ba6065d67",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-21;37",
+      "source_label": "RES 37/2007",
+      "source_id": 110,
+      "clause": "Art. 46. Revogadas as disposições em contrário.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 905,
+        "fim": 1000,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_13d4286d8d00",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2007-12-27;38",
+      "source_label": "RES 38/2007",
+      "source_id": 111,
+      "clause": "ontábeis ou Nível Médio na área de Técnico Contábil.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifíci",
+      "span": {
+        "inicio": 1146,
+        "fim": 1241,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d26c17f17058",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-02-12;1",
+      "source_label": "RES 1/2008",
+      "source_id": 112,
+      "clause": "Art. 2º. Convoque-se o suplente para tomar posse. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 923,
+        "fim": 1018,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9c6f2d775c20",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-02-12;2",
+      "source_label": "RES 2/2008",
+      "source_id": 113,
+      "clause": "Art. 2º. Convoque-se o suplente para tomar posse. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 921,
+        "fim": 1016,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e8d9049114cb",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-07-11;16",
+      "source_label": "RES 16/2008",
+      "source_id": 122,
+      "clause": "terial Permanente -...............................................R$ 108.000,00 Art. 3º - Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri",
+      "span": {
+        "inicio": 1334,
+        "fim": 1481,
+        "linha_inicio": 30,
+        "linha_fim": 33
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9588b2c6602d",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-08-14;14",
+      "source_label": "RES 14/2008",
+      "source_id": 121,
+      "clause": "ção das prestações decorrentes em folha de pagamento. Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício José Neves Formighieri Câmara Municipal",
+      "span": {
+        "inicio": 1148,
+        "fim": 1243,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b90ce93f5f20",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-09-26;20",
+      "source_label": "RES 20/2008",
+      "source_id": 126,
+      "clause": "segurada no art. 37, X e XI da Constituição Federal. Art. 4º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da C",
+      "span": {
+        "inicio": 1482,
+        "fim": 1577,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_dd1bd4e3115e",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-10-16;22",
+      "source_label": "RES 22/2008",
+      "source_id": 127,
+      "clause": ".................................... R$ 300.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri",
+      "span": {
+        "inicio": 1720,
+        "fim": 1815,
+        "linha_inicio": 35,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_dc39a0c8ec33",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-11-10;23",
+      "source_label": "RES 23/2008",
+      "source_id": 128,
+      "clause": "rio baixado pelo Presidente da Câmara Municipal.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício José Neves Formighieri",
+      "span": {
+        "inicio": 1152,
+        "fim": 1247,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4bc3473f3417",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-11-10;24",
+      "source_label": "RES 24/2008",
+      "source_id": 129,
+      "clause": "lementar no Orçamento da Câmara Municipal de Cascavel Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Edifício José Neves Formighieri Câmara Municipal",
+      "span": {
+        "inicio": 848,
+        "fim": 943,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_810cad040ba5",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-12-19;27",
+      "source_label": "RES 27/2008",
+      "source_id": 132,
+      "clause": "mara Municipal regulamentará a presente Resolução. Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifí",
+      "span": {
+        "inicio": 1564,
+        "fim": 1659,
+        "linha_inicio": 35,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0f0af595d3ff",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2008-12-27;5",
+      "source_label": "RES 5/2008",
+      "source_id": 116,
+      "clause": "Art. 2º. Convoque-se o suplente para tomar posse. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Mu",
+      "span": {
+        "inicio": 927,
+        "fim": 1022,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_679a9a7031e9",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2009-03-11;1",
+      "source_label": "RES 1/2009",
+      "source_id": 133,
+      "clause": "to para as 9 (nove) horas. § 1º. REVOGADO.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação oficial, revogadas as disposições em contrário. Edifício José Neves Formighieri",
+      "span": {
+        "inicio": 1052,
+        "fim": 1155,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cc42ae870e75",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2009-05-14;8",
+      "source_label": "RES 8/2009",
+      "source_id": 144,
+      "clause": "o representativo da classe e curso de Controle Interno.” Art. 2º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário, produzindo seus efeitos a partir de 01.04.2009. Palácio José Neves Formighieri Câmara Municipal de C",
+      "span": {
+        "inicio": 1185,
+        "fim": 1328,
+        "linha_inicio": 29,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9646d6e272aa",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2010-04-16;4",
+      "source_label": "RES 4/2010",
+      "source_id": 185,
+      "clause": "fluxos de caixa e procederá à avaliação do ••>•&•& seu cumprimento. Art. 10. Esta Resolução entra em vigor na data de sua publicação, tendo seus efeitos a partir de Io de janeiro de 2010, revogadas as disposições em contrário. Palácio José Neves Formighieri",
+      "span": {
+        "inicio": 9097,
+        "fim": 9310,
+        "linha_inicio": 173,
+        "linha_fim": 176
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ef278d2022a1",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2010-05-29;5",
+      "source_label": "RES 5/2010",
+      "source_id": 152,
+      "clause": "solução nº 26, de 2008, passa a integrar o Símbolo GCC-1. Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Câmara Municipal de C",
+      "span": {
+        "inicio": 1311,
+        "fim": 1406,
+        "linha_inicio": 32,
+        "linha_fim": 33
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_673c0748beaa",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2010-09-29;10",
+      "source_label": "RES 10/2010",
+      "source_id": 183,
+      "clause": "R$ 117.000,00 Art. 3o. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri",
+      "span": {
+        "inicio": 2077,
+        "fim": 2183,
+        "linha_inicio": 40,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4d0179869233",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2010-11-11;11",
+      "source_label": "RES 11/2010",
+      "source_id": 182,
+      "clause": "nto da Câmara Municipal de Cascavel. A Câmara Municipal de Cascavel, Estado do Paraná 23&E'da Mesa Diretora'e eu- Preside-te- £5^ ror _de R$^^^^^^^r^TZz^ dotações do orçamento vigente: seguintes 1 - Legislativo 01.01 - Câmara Municipal de Cascavel Total0'52'00 \"Equipamentos eMaterial Permanente R$ 70.000,00 R$70.000,00 0 i - - •Aít* 2° Pára dar cobertura ao crédito aberto no art. Io desta Resolução e indicado como fonte de recursos, na forma do art 43 6 Io III, da Lei n°. 4.320/64, o cancelamento parcial do saldo da dotação orçamentaria a seguir, totalizando o valor de R$ 70.000,00 (setenta mil reais): 1 - Legislativo 01.01 - Câmara Municipal de Cascavel 3.3.90.30.00 - Material de Consumo r$ 70.000,00 fí\" T°tal • R$7o!oOo!oo s Art. 3o Esta Resolução entra em vigor na data de sua í publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri",
+      "span": {
+        "inicio": 423,
+        "fim": 1903,
+        "linha_inicio": 7,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2dfe77d003c9",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2010-12-29;13",
+      "source_label": "RES 13/2010",
+      "source_id": 156,
+      "clause": "..................................... R$ 17.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri",
+      "span": {
+        "inicio": 1741,
+        "fim": 1836,
+        "linha_inicio": 32,
+        "linha_fim": 33
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c5e33e46bee5",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2011-12-01;11",
+      "source_label": "RES 11/2011",
+      "source_id": 168,
+      "clause": "ela Presidência, a Diretoria Administrativa e o Recursos Humanos. Art. 13. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Câmara Municipal de Cascavel,",
+      "span": {
+        "inicio": 6673,
+        "fim": 6788,
+        "linha_inicio": 163,
+        "linha_fim": 165
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6dbdaebebc1f",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2011-12-22;14",
+      "source_label": "RES 14/2011",
+      "source_id": 172,
+      "clause": "rvados pelo ordenador de despesas que poderá adequá-las para cumprimento legal. Art. 6º Esta Resolução entra em vigor em 1º de janeiro de 2013, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara Munici",
+      "span": {
+        "inicio": 1459,
+        "fim": 1573,
+        "linha_inicio": 33,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6600b8da104d",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2012-10-10;5",
+      "source_label": "RES 5/2012",
+      "source_id": 175,
+      "clause": ".............................................. R$ 60.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câm",
+      "span": {
+        "inicio": 1481,
+        "fim": 1576,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ee0b14473d2d",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2012-11-27;6",
+      "source_label": "RES 6/2012",
+      "source_id": 176,
+      "clause": "- .......................................... R$ 255.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmara",
+      "span": {
+        "inicio": 1460,
+        "fim": 1555,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ded12e24fff4",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2012-12-19;9",
+      "source_label": "RES 9/2012",
+      "source_id": 178,
+      "clause": "............................................ R$ 98.000,00 Art. 3º. Esta Resolução entra em vigor na data de sua publicação, revogadas as disposições em contrário. Palácio José Neves Formighieri Edifício da Câmar",
+      "span": {
+        "inicio": 1726,
+        "fim": 1821,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8784ee9abe1d",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2015-02-05;1",
+      "source_label": "RES 1/2015",
+      "source_id": 37,
+      "clause": "omo base de cálculo toda a parte permanente da remuneração a que tiver direito. Art. 75. Ficam revogadas as disposições em contrário, especialmente as Resoluções nº 12/2011,004/2012,001/2013,005/2014. Art. 76. Esta Resolução entra em vigor na data de sua publicação.",
+      "span": {
+        "inicio": 54568,
+        "fim": 54689,
+        "linha_inicio": 1040,
+        "linha_fim": 1042
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2b116e92eafc",
+      "source_urn": "urn:lex:br;parana;cascavel:municipal:resolucao:2015-04-29;6",
+      "source_label": "RES 6/2015",
+      "source_id": 43,
+      "clause": "Resolução n° 6 -/te. 12 Art. 77. Esta Resolução entra em vigor na data de sua publicação oficial, revogadas as disposições em contrário, e expressamente as Resoluções n° 32, de 2007, 12, de 2011, 1, de 2013, 5 de 2014 e 16, de 2013, e demais disposições em contrário\". Art. 17. Altera a carga horária dos cargos de Jornalista",
+      "span": {
+        "inicio": 24787,
+        "fim": 25065,
+        "linha_inicio": 525,
+        "linha_fim": 529
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    }
+  ]
+}
