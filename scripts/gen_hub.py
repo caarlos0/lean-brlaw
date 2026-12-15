@@ -12,7 +12,6 @@ from string import Template
 from scripts.city_config import (
     DEFAULT_REPO_URL,
     CityConfig,
-    PlannedCity,
     load_registry,
 )
 from scripts.gen_site import (
@@ -89,7 +88,6 @@ class ActiveCitySummary:
 class HubBuildSummary:
     out_dir: Path
     active_count: int
-    planned_count: int
     total_norms: int
     total_findings: int
 
@@ -188,9 +186,9 @@ def _render_active_card(summary: ActiveCitySummary, flag_url: str) -> str:
         '<div class="city-identity">'
         f"{_render_flag_img(flag_url)}"
         '<div class="city-heading">'
-        '<h4 class="city-name">'
+        '<h3 class="city-name">'
         f'<a class="city-card-link" href="{site_url}">{name}</a>'
-        "</h4>"
+        "</h3>"
         f'<p class="city-meta">IBGE {city.ibge}</p>'
         "</div>"
         "</div>"
@@ -213,22 +211,6 @@ def _render_active_card(summary: ActiveCitySummary, flag_url: str) -> str:
         f"<dd>{html_escape(dados_ate, quote=True)}</dd>"
         "</div>"
         "</dl>"
-        "</article>"
-    )
-
-
-def _render_planned_card(city: PlannedCity, flag_url: str) -> str:
-    name = html_escape(city.name, quote=True)
-    return (
-        f'<article class="city-card city-card-planned" data-city="{html_escape(city.slug, quote=True)}">'
-        '<div class="city-identity">'
-        f"{_render_flag_img(flag_url)}"
-        '<div class="city-heading">'
-        f'<h4 class="city-name">{name}</h4>'
-        f'<p class="city-meta">IBGE {city.ibge}</p>'
-        "</div>"
-        "</div>"
-        f"{_render_source_line(city.source_label, city.source_url)}"
         "</article>"
     )
 
@@ -291,14 +273,14 @@ def generate_hub(
     )
     resolved_flags_dir = flags_dir if flags_dir is not None else HUB_FLAGS_DIR
     registry = load_registry(path=registry_path)
+    active_cities = registry.active_cities()
     active_summaries = [
-        _load_active_city_summary(city, repo_root) for city in registry.active_cities()
+        _load_active_city_summary(city, repo_root) for city in active_cities
     ]
-    planned_cities = registry.planned_cities()
 
     flag_paths = {
-        slug: resolve_flag_asset(slug, resolved_flags_dir, required=True)
-        for slug in registry.order
+        city.slug: resolve_flag_asset(city.slug, resolved_flags_dir, required=True)
+        for city in active_cities
     }
     static_root_bytes: dict[str, bytes] = {}
     for filename in HUB_STATIC_ROOT_FILES:
@@ -332,13 +314,12 @@ def generate_hub(
         flag_urls[slug] = f"./assets/flags/{src_flag.name}?v={flag_hash}"
         root_flag_urls[slug] = f"/assets/flags/{src_flag.name}?v={flag_hash}"
 
-    switcher_entries = (*registry.active_cities(), *planned_cities)
     city_switcher_html = render_city_switcher(
         trigger_label=HUB_SWITCHER_LABEL,
         trigger_flag_url=None,
         hub_url="./",
         hub_is_current=True,
-        entries=switcher_entries,
+        entries=active_cities,
         current_slug=None,
         flag_urls=flag_urls,
     )
@@ -347,7 +328,7 @@ def generate_hub(
         trigger_flag_url=None,
         hub_url="/",
         hub_is_current=False,
-        entries=switcher_entries,
+        entries=active_cities,
         current_slug=None,
         flag_urls=root_flag_urls,
     )
@@ -357,13 +338,6 @@ def generate_hub(
     active_cards_html = "\n".join(
         _render_active_card(item, flag_urls[item.city.slug])
         for item in active_summaries
-    )
-    planned_cards_html = (
-        "\n".join(
-            _render_planned_card(city, flag_urls[city.slug]) for city in planned_cities
-        )
-        if planned_cities
-        else '<p class="section-note">Nenhum município planejado no momento.</p>'
     )
 
     feedback_mailto = feedback_mailto_url("Hub")
@@ -377,11 +351,9 @@ def generate_hub(
         repo_url=html_escape(DEFAULT_REPO_URL, quote=True),
         pipeline_diagram_html=render_pipeline_diagram(HUB_PIPELINE_CAPTION_HTML),
         active_count=html_escape(_fmt_int(len(active_summaries)), quote=True),
-        planned_count=html_escape(_fmt_int(len(planned_cities)), quote=True),
         total_norms=html_escape(_fmt_int(total_norms), quote=True),
         total_findings=html_escape(_fmt_int(total_findings), quote=True),
         active_cards_html=active_cards_html,
-        planned_cards_html=planned_cards_html,
     )
     social_meta = PageSocialMeta(
         description=HUB_DESCRIPTION,
@@ -429,7 +401,6 @@ def generate_hub(
     return HubBuildSummary(
         out_dir=out_dir,
         active_count=len(active_summaries),
-        planned_count=len(planned_cities),
         total_norms=total_norms,
         total_findings=total_findings,
     )
@@ -458,8 +429,7 @@ def main(
     )
     summary = generate_hub(out_dir, repo_root=repo_root, registry_path=registry_path)
     print(
-        f"Generated {out_dir / 'index.html'} with "
-        f"{summary.active_count} active and {summary.planned_count} planned cities."
+        f"Generated {out_dir / 'index.html'} with {summary.active_count} active cities."
     )
 
 

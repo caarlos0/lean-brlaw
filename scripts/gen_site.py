@@ -1607,7 +1607,7 @@ SITE_PIPELINE_CAPTION_HTML = (
     "categorias: decodifica o trecho citado quando aplicável e checa a regra "
     "sobre valores extraídos pelo analisador nos demais casos."
 )
-HUB_SWITCHER_LABEL = "Portal / Todas as cidades"
+HUB_SWITCHER_LABEL = "Portal"
 SOCIAL_CARDS_DIR = Path(__file__).resolve().parent / "assets" / "social-cards"
 CITY_FLAGS_DIR = SITE_ASSETS_DIR / "hub" / "flags"
 CITY_FLAG_EXTENSIONS = (".svg", ".png")
