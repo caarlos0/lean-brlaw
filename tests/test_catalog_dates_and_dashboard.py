@@ -425,6 +425,33 @@ function runApp(opts = {{}}) {{
   }};
 }}
 
+function parseGroupedSelect(html) {{
+  const placeholder = '<option value="">Todas as categorias</option>';
+  assert.ok(html.startsWith(placeholder), `Expected placeholder first: ${{html}}`);
+  const rest = html.slice(placeholder.length);
+  const groups = [];
+  let cursor = 0;
+  const grpRe = /<optgroup label="([^"]+)">([\\s\\S]*?)<\\/optgroup>/g;
+  let m;
+  while ((m = grpRe.exec(rest)) !== null) {{
+    assert.equal(m.index, cursor, `Unexpected markup between optgroups: ${{rest.slice(cursor, m.index)}}`);
+    cursor = grpRe.lastIndex;
+    const options = [];
+    let optCursor = 0;
+    const optRe = /<option value="([^"]*)">([^<]*)<\\/option>/g;
+    let om;
+    while ((om = optRe.exec(m[2])) !== null) {{
+      assert.equal(om.index, optCursor, `Unexpected markup between options: ${{m[2].slice(optCursor, om.index)}}`);
+      optCursor = optRe.lastIndex;
+      options.push({{ value: om[1], text: om[2] }});
+    }}
+    assert.equal(optCursor, m[2].length);
+    groups.push({{ label: m[1], options }});
+  }}
+  assert.equal(cursor, rest.length, `Unexpected trailing markup: ${{rest.slice(cursor)}}`);
+  return groups;
+}}
+
 // 1. Root landing renders Audit (#view-audit) directly without retired #home-stats tiles
 {{
   const app = runApp({{ url: "/" }});
@@ -441,6 +468,26 @@ function runApp(opts = {{}}) {{
   const catSel = app.getEl("audit-cat");
   const tipoSel = app.getEl("audit-tipo");
   const anoSel = app.getEl("audit-ano");
+
+  // Grouped #audit-cat options appear in canonical group order, omitting empty groups and zero-count categories
+  assert.deepEqual(parseGroupedSelect(catSel.innerHTML), [
+    {{
+      label: "Datas e cronologia",
+      options: [{{ value: "data_impossivel", text: "Data impossível (18)" }}],
+    }},
+    {{
+      label: "Remissões e anexos",
+      options: [{{ value: "remissao_norma_revogada", text: "Remissão e revogação (34)" }}],
+    }},
+    {{
+      label: "Conflitos entre normas e revogações",
+      options: [{{ value: "hierarquia_normativa", text: "Hierarquia normativa (18)" }}],
+    }},
+    {{
+      label: "Redação e digitação",
+      options: [{{ value: "palavra_repetida", text: "Palavra repetida (35)" }}],
+    }},
+  ]);
 
   // Ordered severity options: Crítico, Médio, Baixo
   const idxHigh = sevSel.innerHTML.indexOf('value="high"');
@@ -588,6 +635,133 @@ function runApp(opts = {{}}) {{
   assert.equal(app.getEl("law-modal").open, false);
   assert.equal(app.evalExpr("state.sev"), "high");
   assert.equal(curUrl(), "/achados?sev=high");
+}}
+
+// 5. Category optgroup sorting (descending count, pt-BR tie-break), unknown/legacy fallback, and grouped filter lifecycle
+{{
+  const base = JSON.parse(PAYLOAD);
+  const templateRow = base.rows[0];
+  let seq = 1;
+  const makeRow = (categoria, tipo = "LO") => ({{
+    ...templateRow,
+    id: `SYN-${{String(seq++).padStart(5, "0")}}`,
+    categoria,
+    tipo,
+  }});
+
+  const syntheticRows = [
+    makeRow("anterioridade_e_irretroatividade_tributaria", "LO"),
+    makeRow("anterioridade_e_irretroatividade_tributaria", "LC"),
+    makeRow("vinculacao_salario_minimo", "LO"),
+    makeRow("salto_numeracao_artigo", "LO"),
+    makeRow("salto_numeracao_artigo", "LC"),
+    makeRow("alinea_duplicada", "LO"),
+    makeRow("alinea_duplicada", "LO"),
+    makeRow("inciso_duplicado", "LO"),
+    makeRow("inciso_duplicado", "LC"),
+    makeRow("categoria_desconhecida_x", "LO"),
+    makeRow("categoria_desconhecida_x", "LC"),
+    makeRow("toString", "LO"),
+  ];
+  const syntheticPayload = JSON.stringify({{
+    ...base,
+    rows: syntheticRows,
+    resumo: {{ ...base.resumo, total_achados: syntheticRows.length }},
+  }});
+
+  const app = runApp({{ url: "/achados", payload: syntheticPayload }});
+  const curUrl = () => app.sandbox.location.pathname + app.sandbox.location.search + app.sandbox.location.hash;
+  const catSel = app.getEl("audit-cat");
+  const tipoSel = app.getEl("audit-tipo");
+
+  assert.deepEqual(parseGroupedSelect(catSel.innerHTML), [
+    {{
+      label: "Direito constitucional (CF/88)",
+      options: [
+        {{
+          value: "anterioridade_e_irretroatividade_tributaria",
+          text: "Violação da anterioridade tributária anual, nonagesimal ou irretroatividade (2)",
+        }},
+        {{
+          value: "vinculacao_salario_minimo",
+          text: "Vinculação ao salário mínimo (1)",
+        }},
+      ],
+    }},
+    {{
+      label: "Estrutura e numeração",
+      options: [
+        {{ value: "alinea_duplicada", text: "Alínea duplicada (2)" }},
+        {{ value: "inciso_duplicado", text: "Inciso duplicado (2)" }},
+        {{ value: "salto_numeracao_artigo", text: "Salto de artigo (2)" }},
+      ],
+    }},
+    {{
+      label: "Outras categorias",
+      options: [
+        {{ value: "categoria_desconhecida_x", text: "categoria_desconhecida_x (2)" }},
+        {{ value: "toString", text: "toString (1)" }},
+      ],
+    }},
+  ]);
+
+  // Select grouped option + compose with tipo -> updates state, rows, URL, and chip
+  catSel.value = "salto_numeracao_artigo";
+  catSel.dispatchEvent("change", {{ target: catSel }});
+  tipoSel.value = "LO";
+  tipoSel.dispatchEvent("change", {{ target: tipoSel }});
+  assert.equal(app.evalExpr("state.cat"), "salto_numeracao_artigo");
+  assert.equal(app.evalExpr("filteredRows().length"), 1);
+  assert.equal(curUrl(), "/achados?cat=salto_numeracao_artigo&tipo=LO");
+  assert.match(app.getEl("active-filters").innerHTML, /Categoria: Salto de artigo/);
+
+  // Reload from ?cat= preserves grouped value and facets
+  const reloaded = runApp({{ url: curUrl(), payload: syntheticPayload }});
+  const reloadedUrl = () => reloaded.sandbox.location.pathname + reloaded.sandbox.location.search + reloaded.sandbox.location.hash;
+  assert.equal(reloaded.evalExpr("state.cat"), "salto_numeracao_artigo");
+  assert.equal(reloaded.getEl("audit-cat").value, "salto_numeracao_artigo");
+  assert.equal(reloaded.evalExpr("state.tipo"), "LO");
+  assert.equal(reloaded.evalExpr("filteredRows().length"), 1);
+
+  // Removing Categoria chip clears only cat while preserving tipo
+  const catChipBtn = reloaded.getEl("active-filters").querySelectorAll("button[data-clear]").find(
+    b => b.dataset.clear === "cat"
+  );
+  assert.ok(catChipBtn);
+  catChipBtn.dispatchEvent("click");
+  assert.equal(reloaded.evalExpr("state.cat"), "");
+  assert.equal(reloaded.getEl("audit-cat").value, "");
+  assert.equal(reloaded.evalExpr("state.tipo"), "LO");
+  assert.equal(reloadedUrl(), "/achados?tipo=LO");
+
+  // Legacy ?categoria= and ?cat= precedence work on grouped and fallback options
+  reloaded.sandbox.location.hash = "#auditoria?categoria=categoria_desconhecida_x&tipo=LO";
+  reloaded.sandbox.window.dispatchEvent("hashchange");
+  assert.equal(reloaded.evalExpr("state.cat"), "categoria_desconhecida_x");
+  assert.equal(reloaded.getEl("audit-cat").value, "categoria_desconhecida_x");
+  assert.equal(reloaded.evalExpr("filteredRows().length"), 1);
+  assert.equal(reloadedUrl(), "/achados?cat=categoria_desconhecida_x&tipo=LO");
+
+  reloaded.sandbox.location.hash = "#auditoria?cat=inciso_duplicado&categoria=salto_numeracao_artigo";
+  reloaded.sandbox.window.dispatchEvent("hashchange");
+  assert.equal(reloaded.evalExpr("state.cat"), "inciso_duplicado");
+  assert.equal(reloaded.getEl("audit-cat").value, "inciso_duplicado");
+  assert.equal(reloadedUrl(), "/achados?cat=inciso_duplicado");
+
+  // Limpar resets grouped selection and URL
+  reloaded.getEl("clear-all").dispatchEvent("click");
+  assert.equal(reloaded.evalExpr("state.cat"), "");
+  assert.equal(reloaded.getEl("audit-cat").value, "");
+  assert.equal(reloadedUrl(), "/achados");
+
+  // Legacy/minimal payload without category_groups falls back to Outras categorias
+  const legacyPayloadObj = JSON.parse(syntheticPayload);
+  delete legacyPayloadObj.category_groups;
+  const legacyApp = runApp({{ url: "/achados", payload: JSON.stringify(legacyPayloadObj) }});
+  const legacyGroups = parseGroupedSelect(legacyApp.getEl("audit-cat").innerHTML);
+  assert.equal(legacyGroups.length, 1);
+  assert.equal(legacyGroups[0].label, "Outras categorias");
+  assert.equal(legacyGroups[0].options.length, 7);
 }}
 """,
                 encoding="utf-8",

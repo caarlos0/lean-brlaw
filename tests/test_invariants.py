@@ -19,7 +19,12 @@ from scripts.city_config import (
 )
 from scripts.gen_hub import generate_hub
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
-from scripts.gen_site import CATEGORY_META, generate_site, write_site_static_assets
+from scripts.gen_site import (
+    CATEGORY_GROUPS,
+    CATEGORY_META,
+    generate_site,
+    write_site_static_assets,
+)
 from scripts.lean_handlers import CATEGORY_HANDLERS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -1043,6 +1048,27 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
         self.assertEqual(violations, [], "\n".join(violations))
         self.assertTrue(emitted, "Expected emitted categoria literals in analyzers")
 
+        grouped_ids: list[str] = []
+        seen_labels: set[str] = set()
+        for label, group_ids in CATEGORY_GROUPS:
+            self.assertIsInstance(label, str)
+            self.assertTrue(label.strip(), "CATEGORY_GROUPS label must be non-empty")
+            self.assertNotIn(
+                label, seen_labels, f"Duplicate CATEGORY_GROUPS label: {label!r}"
+            )
+            seen_labels.add(label)
+            self.assertTrue(
+                group_ids, f"CATEGORY_GROUPS[{label!r}] must contain at least one key"
+            )
+            grouped_ids.extend(group_ids)
+
+        duplicates = sorted({cat for cat in grouped_ids if grouped_ids.count(cat) > 1})
+        self.assertEqual(
+            duplicates,
+            [],
+            f"CATEGORY_GROUPS assigns categories more than once: {duplicates}",
+        )
+
         registries = (
             ("CATEGORY_HANDLERS", set(CATEGORY_HANDLERS)),
             (
@@ -1052,6 +1078,7 @@ class TestLeanStdlibAndUmbrellaInvariants(unittest.TestCase):
                 | {"quorum_insuficiente"},
             ),
             ("CATEGORY_META", set(CATEGORY_META)),
+            ("CATEGORY_GROUPS", set(grouped_ids)),
         )
         for name, registry in registries:
             with self.subTest(registry=name):
