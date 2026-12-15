@@ -248,12 +248,19 @@ private def pularConectoresSM (rev : List String) : List String × Bool :=
     | t :: more =>
       if t == "do" || t == "ao" || t == "no" || t == "o" then
         go more true
-      else if t == "da" || t == "de" || t == "a" || t == "sobre" || t == "vezes" then
+      else if t == "da" || t == "de" || t == "a" || t == "sobre" || t == "vezes" || t == "valor" then
         go more viuDireto
       else
         (xs, viuDireto)
     | [] => ([], viuDireto)
   go rev false
+
+private def contemPercentualNaoDecodificadoSM : List String → Bool
+  | [] => false
+  | "cento" :: "por" :: _ => true
+  | t :: rest =>
+    if t.endsWith "%" || t == "percentual" || t == "porcentagem" then true
+    else contemPercentualNaoDecodificadoSM rest
 
 private def decodificarMultiplicadorToksSM (toks : List String) : Option Nat :=
   let rec buscarPrefixo (xs : List String) (prefRev : List String) : Option (List String) :=
@@ -277,7 +284,11 @@ private def decodificarMultiplicadorToksSM (toks : List String) : Option Nat :=
     | t :: _ =>
       match decodificarTokenMultiplicadorSM t with
       | some v => if v > 0 then some v else none
-      | none => if viuDireto then some 10000 else none
+      | none =>
+        if viuDireto && !contemPercentualNaoDecodificadoSM semCon2 then
+          some 10000
+        else
+          none
     | [] => if viuDireto then some 10000 else none
 
 /-- Decodifica o multiplicador em basis points (10000 = 1 salário mínimo, 1000 = 10%)

@@ -1,0 +1,3425 @@
+{
+  "schema_version": 1,
+  "city": "pbg",
+  "sources": {
+    "explicit_text": {
+      "status": "evaluated",
+      "norms_with_usable_text": 772,
+      "relations": 0,
+      "generic_revocations": 211
+    },
+    "sapl_normarelacionada": {
+      "status": "not_supported",
+      "base_url": null,
+      "fetched_at": null,
+      "completo": null,
+      "tipos_vinculo_count": 0,
+      "raw_rows": 0,
+      "relations": 0,
+      "skipped_rows": 0
+    }
+  },
+  "summary": {
+    "total_relationships": 0,
+    "by_source": {
+      "explicit_text": 0,
+      "sapl_normarelacionada": 0
+    },
+    "by_kind": {
+      "revoga_integral": 0,
+      "revoga_parcial": 0,
+      "altera": 0,
+      "acrescenta": 0,
+      "regulamenta": 0,
+      "outro": 0
+    },
+    "by_scope": {
+      "norma": 0,
+      "dispositivo": 0
+    },
+    "resolved_targets": 0,
+    "unresolved_targets": 0,
+    "generic_revocations": 211,
+    "generic_revocations_with_candidates": 0,
+    "candidate_conflicts": 0
+  },
+  "relationships": [],
+  "generic_revocations": [
+    {
+      "id": "gen_62aa44910409",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1994-10-13;6",
+      "source_label": "DL 6/1994",
+      "source_id": 1568056738,
+      "clause": "o Bragado, destinada à implantação do Parque Municipal de Exposições e Eventos. Art. 2º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 13 de outubro de 1994, Mo [A OA Antônio Franceschetto",
+      "span": {
+        "inicio": 584,
+        "fim": 701,
+        "linha_inicio": 21,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8d71ece12615",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1995;7",
+      "source_label": "DL 7/1995",
+      "source_id": 1949979015,
+      "clause": "te ano, sempre pelo prazo máximo de 03 (três) dias em cada mês, em dias úteis. Art. 3º - A ausência deverá ser comunicada previamente a este Poder Legislativo, ânformando os motivos da viagem em dias Um teiso Arte 4º - Este Decreto Legislativo entrará em vigor na date de sua publicação, revogadas as disposições em contrário. -. Gabinete do Presidente, 7 de março de 19954 Pá tldy “Claudio Schaefer Pre",
+      "span": {
+        "inicio": 739,
+        "fim": 990,
+        "linha_inicio": 27,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3c7945cad69c",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1997-02-26;11",
+      "source_label": "DL 11/1997",
+      "source_id": 1433230283,
+      "clause": "mente a este Poder Legislativo, informando os motivos da viagem em dias úteis. Art. 4º — Este DECRETO LEGISLATIVO entra em vigor na data de sua publica- ção, revogadas as disposiçoes em contrario. Gabinete do Presidente, 26 de fevereiro de 1997. as",
+      "span": {
+        "inicio": 940,
+        "fim": 1059,
+        "linha_inicio": 41,
+        "linha_fim": 44
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0ccd2a705816",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1997-11-18;13",
+      "source_label": "DL 13/1997",
+      "source_id": 269269315,
+      "clause": "do País durante o período de 25 de novembro à 04 de dezembro do corrente ano. Art. 2º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 18 de de Novembro de 1997. É « Elio Séibert 1º Secre",
+      "span": {
+        "inicio": 577,
+        "fim": 693,
+        "linha_inicio": 20,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_14abac2cf2af",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1998-01-15;14",
+      "source_label": "DL 14/1998",
+      "source_id": 213709918,
+      "clause": "amente a este Poder Legislativo, informando os motivos da viagem em dias úteis. Art. 4º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. A É: (A | Gabinete do Presidente, 15 de janeiro de 1998. : 1º Secretário Av",
+      "span": {
+        "inicio": 873,
+        "fim": 989,
+        "linha_inicio": 28,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8b79686072b1",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1998-06-30;16",
+      "source_label": "DL 16/1998",
+      "source_id": 970147870,
+      "clause": "o Poder Público a confeccionar Diploma Alusivo a ser entregue em data oportuna. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 30 de Junho de 1998. SA sirene ds Z Seibert= — 1º S",
+      "span": {
+        "inicio": 644,
+        "fim": 760,
+        "linha_inicio": 22,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2d56837fc9dd",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1998-06-30;17",
+      "source_label": "DL 17/1998",
+      "source_id": 877297923,
+      "clause": "do Paraná, a ausentar-se do País durante o período de 12 à 27 de julho de 1998. Art. 2º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 30 de junho de 1998. > pie 1º- Secretário PUBLICADO",
+      "span": {
+        "inicio": 545,
+        "fim": 661,
+        "linha_inicio": 18,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_46dcd1e63459",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1998-07-01;18",
+      "source_label": "DL 18/1998",
+      "source_id": 1055701973,
+      "clause": "lico Bragadense a confeccionar Diploma Alusivo a ser entregue em data oportuna. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 01 de Julho de 1998. ” L ; » Ko a lió Seibert = “4º",
+      "span": {
+        "inicio": 677,
+        "fim": 794,
+        "linha_inicio": 26,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e914d7e918b4",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1999-03-30;19",
+      "source_label": "DL 19/1999",
+      "source_id": 875388265,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 30 de março de 1999. 4 à Tam CR TEN Aire rda 1º Secr",
+      "span": {
+        "inicio": 585,
+        "fim": 701,
+        "linha_inicio": 25,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2d7beb4cccb6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1999-09-09;20",
+      "source_label": "DL 20/1999",
+      "source_id": 823375313,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 9 de Setembro de 1999. . Es en mongárda 1º Secretária",
+      "span": {
+        "inicio": 589,
+        "fim": 706,
+        "linha_inicio": 27,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_19c52f06c937",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:1999-10-14;21",
+      "source_label": "DL 21/1999",
+      "source_id": 1294629885,
+      "clause": "amente a este Poder Legislativo, informando os motivos da viagem em dias úteis. Art. 4º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 14 de outubro de 1998. Secretária Presidente PUBLICA",
+      "span": {
+        "inicio": 872,
+        "fim": 988,
+        "linha_inicio": 27,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_533fb30c8a87",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2000-03-21;22",
+      "source_label": "DL 22/2000",
+      "source_id": 220385231,
+      "clause": "amente a este Poder Legislativo, informando os motivos da viagem em dias úteis. Art. 4º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 21 de março de 2000. PUBLICADO NO DIÁRIO OFICIA! po Q",
+      "span": {
+        "inicio": 866,
+        "fim": 982,
+        "linha_inicio": 26,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a5f7cfa92b52",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2000-05-23;23",
+      "source_label": "DL 23/2000",
+      "source_id": 1120246871,
+      "clause": "ontar de 1º de maio de 2000, conforme Anexo I do presente Decreto Legislativo. “Art. 2º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 23 de maio de 2000. lid Seibert Presidente ADO NO DI",
+      "span": {
+        "inicio": 686,
+        "fim": 802,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_58c1846462a2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2001-03-02;25",
+      "source_label": "DL 25/2001",
+      "source_id": 612189890,
+      "clause": "ente a este Poder p Legislativo, informando os motivos da viagem em dias úteis. Art. 4º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 02 de março de 2001. Es erto!Máfeco “Ç Holdi 1º Secr",
+      "span": {
+        "inicio": 869,
+        "fim": 985,
+        "linha_inicio": 27,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e2d4a666c587",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2001-08-07;26",
+      "source_label": "DL 26/2001",
+      "source_id": 635137245,
+      "clause": "no País da Alemanha, Holanda e Itália, em representação Oficial do Município. Art. 4º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 07 de Agosto de 2001. | ZA ZA j reco Holdi Rôme i e",
+      "span": {
+        "inicio": 629,
+        "fim": 746,
+        "linha_inicio": 22,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_00b36eb0c33c",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2001-08-07;27",
+      "source_label": "DL 27/2001",
+      "source_id": 1078655246,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 07 de Agosto de 2001. eco Bolái Rômer si ecretário",
+      "span": {
+        "inicio": 576,
+        "fim": 692,
+        "linha_inicio": 23,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3005956d3bf7",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2001-12-12;29",
+      "source_label": "DL 29/2001",
+      "source_id": 759005045,
+      "clause": "aso do presente artigo, o Legislativo sempre deverá ser comunicado previamente. Art. 3º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, 12 de dezembro de 2001. PUBLICADO NO DIÁRIO OFICIAL",
+      "span": {
+        "inicio": 844,
+        "fim": 960,
+        "linha_inicio": 24,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_484b6abc822b",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2005-02-16;30",
+      "source_label": "DL 30/2005",
+      "source_id": 1507128797,
+      "clause": "aso do presente artigo, o Legislativo sempre deverá ser comunicado previamente. Art. 3º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, em 16 de Fevereiro de 2005. Dorsa 207 À LUIZ ALBERTO",
+      "span": {
+        "inicio": 878,
+        "fim": 994,
+        "linha_inicio": 24,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6de5592a1fac",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2006-02-10;35",
+      "source_label": "DL 35/2006",
+      "source_id": 1524547962,
+      "clause": "gos 100 e 101 da Lei Complementar Municipal nº 018, de 09 de fevereiro de 2005. Art. 2º - Este DECRETO LEGISLATIVO entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal, em 10 de fevereiro de 2006. “Áá",
+      "span": {
+        "inicio": 813,
+        "fim": 929,
+        "linha_inicio": 24,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_eab4101a2119",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2006-10-10;36",
+      "source_label": "DL 36/2006",
+      "source_id": 426867984,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara, 10 de Outubro de 2006. UM GYUsãa RS “Luiz",
+      "span": {
+        "inicio": 583,
+        "fim": 700,
+        "linha_inicio": 20,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_68c4fbf1805b",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2006-12-12;37",
+      "source_label": "DL 37/2006",
+      "source_id": 607544688,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 583,
+        "fim": 699,
+        "linha_inicio": 23,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d6c248d97916",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2007-03-27;38",
+      "source_label": "DL 38/2007",
+      "source_id": 1152957793,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 590,
+        "fim": 706,
+        "linha_inicio": 21,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4d956fccc68f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2007-06-20;39",
+      "source_label": "DL 39/2007",
+      "source_id": 488018030,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 590,
+        "fim": 706,
+        "linha_inicio": 21,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_10774627fe55",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2007-08-28;41",
+      "source_label": "DL 41/2007",
+      "source_id": 521701782,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente, em 28 de Agosto de 2007. VP Pr ra y qe ão Valério Spe",
+      "span": {
+        "inicio": 590,
+        "fim": 707,
+        "linha_inicio": 20,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_aedff5070ecb",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2007-12-04;42",
+      "source_label": "DL 42/2007",
+      "source_id": 1834989687,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Muni do Paraná, em 04 de dezembro de 2007. c",
+      "span": {
+        "inicio": 595,
+        "fim": 711,
+        "linha_inicio": 23,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f9cd72e61d5e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2007-12-11;43",
+      "source_label": "DL 43/2007",
+      "source_id": 1368364711,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 594,
+        "fim": 710,
+        "linha_inicio": 21,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_07241345cd64",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2008-11-18;49",
+      "source_label": "DL 49/2008",
+      "source_id": 320703385,
+      "clause": "Prévio do Tribunal de Contas do Estado do Paraná, aprovando as aludidas contas. Art. 3º - Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 594,
+        "fim": 710,
+        "linha_inicio": 21,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_47cde717ab72",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2009-02-27;51",
+      "source_label": "DL 51/2009",
+      "source_id": 905101439,
+      "clause": "ste Poder Legislativo, informando os motivos da viagem em dias úteis. Art. 4º. Este Decreto Legislativo entra em vigor na data de sua publicação, revogadas as disposições em contrario. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 857,
+        "fim": 962,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_aa445d839984",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:decreto.legislativo:2017;60",
+      "source_label": "DL 60/2017",
+      "source_id": 1848271764,
+      "clause": "es aos Projetos de Lei n.ºs 011 e 012/2017, de autoria do Executivo Municipal. Art.2º - Este Decreto Legislativo entra em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 619,
+        "fim": 742,
+        "linha_inicio": 18,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_add0910479f5",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:1993;4",
+      "source_label": "PRT 4/1993",
+      "source_id": 493886705,
+      "clause": "serão gratuitos e considerados relevantes serviços prestados à Municipalidade. art. 3º - Este Decreto entrará em vigor na data de sua publica- ção, revogadas as disposições em contrário. REGISTRE-SE PUBLIQUE-SE. Gabinete do Presidente * da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 694,
+        "fim": 803,
+        "linha_inicio": 25,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cba12b78102d",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2004-06-23;7",
+      "source_label": "PRT 7/2004",
+      "source_id": 1098794803,
+      "clause": "Portaria. Art. 2º - Este enquadramento retroagira ao dia 1º de junho de 2004. Art. 3º - Revogam-se as disposições em contrario. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do / Paran",
+      "span": {
+        "inicio": 470,
+        "fim": 520,
+        "linha_inicio": 17,
+        "linha_fim": 18
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_185986f9d875",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2004-12-13;12",
+      "source_label": "PRT 12/2004",
+      "source_id": 1337424285,
+      "clause": "tada na Secretaria da Câmara Municipal, à contar do dia 1º de dezembro de 2004. Art. 2º - Revogam-se as disposições em contrário. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 670,
+        "fim": 720,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_dc9d23dacb4f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2004;5",
+      "source_label": "PRT 5/2004",
+      "source_id": 204005758,
+      "clause": "-04, lotada na Secretaria da Câmara Municipal, a contar de 1º de maio de 2004. Art. 2º - Revogam-se as disposições em contrario. REGISTRE-SE E ú PUBLIQUE-SE o Gabinete do Presidente da Câmara Municipal de P",
+      "span": {
+        "inicio": 786,
+        "fim": 836,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_38554073c302",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2006-12-18;17",
+      "source_label": "PRT 17/2006",
+      "source_id": 1517726760,
+      "clause": "t. 2º. Esta Progressão tem efeito, apartir de 1º de dezembro de 2007. Art. 3º. Revogam-se as disposições em contrário. REGISTRE - SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 665,
+        "fim": 704,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6fa0abae97ac",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2007-06-26;4",
+      "source_label": "PRT 4/2007",
+      "source_id": 1168323747,
+      "clause": "Art. 2º. Esta Progressão tem efeito, apartir de 1º de junho de 2007. Art. 3º. Revogam-se as disposições em contrário. REGISTRE -S o » NO DIÁRIO OFICIAL / / perde es NS: DADY E : OR IQA ot ENFIA P",
+      "span": {
+        "inicio": 661,
+        "fim": 700,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9c8ee88998c8",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2008-12-15;14",
+      "source_label": "PRT 14/2008",
+      "source_id": 521677176,
+      "clause": "t. 2º. Esta Progressão tem efeito, apartir de 1º de dezembro de 2008. Art. 3º. Revogam-se as disposições em contrário. REGISTRE -SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 666,
+        "fim": 705,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f93148ec0520",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2010-08-17;5",
+      "source_label": "PRT 5/2010",
+      "source_id": 1754080585,
+      "clause": "ense — UNIPAR, Campus de Toledo-Pr, à contar de 1º de agosto de 2010. Art. 2º. Revogam-se as disposições em contrário. REGISTRE - SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 803,
+        "fim": 842,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_66bad22889ff",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2010-12-13;6",
+      "source_label": "PRT 6/2010",
+      "source_id": 318189980,
+      "clause": "t. 2º. Esta Progressão tem efeito, apartir de 1º de dezembro de 2010. Art. 3º. Revogam-se as disposições em contrário. PUBLICADO NO DIÁRIO OFIC REGISTRE - SE O Lindo ne Sag7 DE EG EO do FLS..03 CAD",
+      "span": {
+        "inicio": 746,
+        "fim": 785,
+        "linha_inicio": 23,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_11ff268fca9a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2012-12-10;10",
+      "source_label": "PRT 10/2012",
+      "source_id": 352017930,
+      "clause": "t. 2º. Esta Progressão tem efeito, apartir de 1º de dezembro de 2012. Art. 3º. Revogam-se as disposições em contrário. REGISTRE - SE (HEIJCADO NO DIÁRIO OFICIAL &) PN'A Nº. BU TA E DEADAQLAO FLS. B",
+      "span": {
+        "inicio": 635,
+        "fim": 674,
+        "linha_inicio": 19,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e93052da38e8",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2013-06-19;9",
+      "source_label": "PRT 9/2013",
+      "source_id": 1009447399,
+      "clause": "echal Cândido Rondon (ISEPE-RONDON), à contar de 1º de junho de 2013. Art. 2º. Revogam-se as disposições em contrário. é icipal de Pato Bragado - PR REGISTRE-SE cémara Municipal de Pai g PROTOCOLO",
+      "span": {
+        "inicio": 781,
+        "fim": 820,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4536bc05d832",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2013-10-10;10",
+      "source_label": "PRT 10/2013",
+      "source_id": 560319761,
+      "clause": "ilidades estabelecidas no artigo 67 e seus 88 da Lei Federal 8.666/93 Art. 2º. Revogam-se as disposições em contrario. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 898,
+        "fim": 937,
+        "linha_inicio": 23,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9ec0acfb7e10",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2013;11",
+      "source_label": "PRT 11/2013",
+      "source_id": 788799511,
+      "clause": "ssionado; e, ALBERTO MARECO, Servidor Efetivo, na condição de membro. Art. 3º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrario. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 934,
+        "fim": 1028,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_81cda94b8c74",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2014-08-08;26",
+      "source_label": "PRT 26/2014",
+      "source_id": 500616131,
+      "clause": "são Permanente de Licitações desta Casa de Leis, à contar desta data. Art. 2º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 430,
+        "fim": 469,
+        "linha_inicio": 17,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a5e8513bb891",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2014-12-10;427",
+      "source_label": "PRT 427/2014",
+      "source_id": 1001010419,
+      "clause": ". 2º. Esta Progressão tem efeito, a partir de 1º de dezembro de 2014. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 636,
+        "fim": 675,
+        "linha_inicio": 19,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6840425f3cbc",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2015-02-16;4",
+      "source_label": "PRT 4/2015",
+      "source_id": 942149827,
+      "clause": "r, os membros da Comissão Permanente de Licitações, acima mencionados Art. 5º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrario. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1994,
+        "fim": 2088,
+        "linha_inicio": 45,
+        "linha_fim": 46
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_63759c05a8fd",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2015-07-06;27",
+      "source_label": "PRT 27/2015",
+      "source_id": 724929618,
+      "clause": "unicipal, a contar Do final do expediente do dia 07 de julho de 2015. Art. 2º. Revogam-se as disposições em contrário. w Registre-se e Publique-se Gabinete do Presidente da Câmara Municipal de Pat",
+      "span": {
+        "inicio": 618,
+        "fim": 657,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9f565223e1fe",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2015-07-14;31",
+      "source_label": "PRT 31/2015",
+      "source_id": 674697868,
+      "clause": "ilidades estabelecidas no artigo 67 e seus $8 da Lei Federal 8.666/93 Art. 2º. Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 900,
+        "fim": 939,
+        "linha_inicio": 22,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_00a383afe23c",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2015-10-20;41",
+      "source_label": "PRT 41/2015",
+      "source_id": 621526258,
+      "clause": "Gabinete do Presidente do Presidente Pedro Luiz Hinkel Vereador Agente Politico Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1080,
+        "fim": 1128,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2907fec9efec",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2015-10-20;42",
+      "source_label": "PRT 42/2015",
+      "source_id": 954456296,
+      "clause": "lson Manhabosco Vereador Agente Politico Delmar Fincke Vereador Agente Politico Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 956,
+        "fim": 1004,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a2fcf7f7a46d",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2015;39",
+      "source_label": "PRT 39/2015",
+      "source_id": 772204557,
+      "clause": "5 e no diário eletrônico do Município no dia 12 de fevereiro de 2015. Art. 6º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrario. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 2220,
+        "fim": 2314,
+        "linha_inicio": 54,
+        "linha_fim": 55
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_dd59ca279ca0",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-02-16;7",
+      "source_label": "PRT 7/2016",
+      "source_id": 1422775302,
+      "clause": "rto Maehler Vereador Agente Político Loici Rodrigues Vereadora Agente Politico Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1317,
+        "fim": 1365,
+        "linha_inicio": 35,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7fa51ff0cc9a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-02-23;8",
+      "source_label": "PRT 8/2016",
+      "source_id": 1033483586,
+      "clause": "Back Contador Servidor | Pollyanna Cristina Tavares Fornari Advogada Servidor | Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 942,
+        "fim": 990,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_180dedf9e5bb",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-02-29;9",
+      "source_label": "PRT 9/2016",
+      "source_id": 1529947985,
+      "clause": ", os membros da Comissão Permanente de Licitações, acima mencionados. Art. 5º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrario. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 2007,
+        "fim": 2101,
+        "linha_inicio": 48,
+        "linha_fim": 49
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1c858eb845b8",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-03-08;10",
+      "source_label": "PRT 10/2016",
+      "source_id": 533645629,
+      "clause": "lmar Fincke Vereador Agente Politico Pedro Luiz Hinkel Vereador Agente Politico Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1137,
+        "fim": 1185,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_df39213b464b",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-03-15;11",
+      "source_label": "PRT 11/2016",
+      "source_id": 1332940371,
+      "clause": "Administrativo | Servidor Ajudante Geral Servidora Odete Cristina Perez Mareco Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 985,
+        "fim": 1033,
+        "linha_inicio": 39,
+        "linha_fim": 40
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_10f67c36b263",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-04-05;14",
+      "source_label": "PRT 14/2016",
+      "source_id": 761881355,
+      "clause": "ntelini Auxiliar de Gabinete Servidor Loici Rodrigues Vereadora Agente Politico Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1007,
+        "fim": 1055,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_83e07de59f53",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-04-12;16",
+      "source_label": "PRT 16/2016",
+      "source_id": 1277886116,
+      "clause": "mente assinado pelo Presidente da Câmara Municipal e pelo servidor beneficiado. Art. 7º Revogam-se as disposições em contrário, em especial a Portaria nº 007, de 26 de março de 2012. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 2119,
+        "fim": 2222,
+        "linha_inicio": 55,
+        "linha_fim": 57
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e766a1fbc017",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-04-12;17",
+      "source_label": "PRT 17/2016",
+      "source_id": 1969425655,
+      "clause": "gente Politico = Adilson Manhabosco Vereador Agente Politico | Dirceu Anderle Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1070,
+        "fim": 1118,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8a28903b660e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-04-13;18",
+      "source_label": "PRT 18/2016",
+      "source_id": 1409622568,
+      "clause": "ecursos Humanos da Câmara Municipal, a contar de 1º de abril de 2016. Art. 2º. Revogam-se as disposições em contrário, em especial a Portaria nº 031, de 14 de julho de 2015. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 764,
+        "fim": 858,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c4bf9dc98d2e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-04-26;19",
+      "source_label": "PRT 19/2016",
+      "source_id": 1822718177,
+      "clause": "gado/Pr, sendo: Nome Cargo | Lotação Delmar Fincke Vereador | Câmara Municipal Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 968,
+        "fim": 1016,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_db7c2443db37",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-05-03;20",
+      "source_label": "PRT 20/2016",
+      "source_id": 1052346436,
+      "clause": "E, sendo: [Ademir Marcelo Kochenborger | Vereador/Presidente Agente Politico E Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1001,
+        "fim": 1049,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_42601ef6191b",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-05-17;22",
+      "source_label": "PRT 22/2016",
+      "source_id": 897917466,
+      "clause": "ler Vereador João Valério Specht Vereador Odete Cristina Perez Mareco Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1108,
+        "fim": 1156,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8fcbe3bf7cb6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-05-24;23",
+      "source_label": "PRT 23/2016",
+      "source_id": 1914497724,
+      "clause": "Pública - Ltda., sendo: Claudecir Pilatti Vereador Pedro Luiz Hinkel Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 875,
+        "fim": 923,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_65a083fd3717",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-05-31;25",
+      "source_label": "PRT 25/2016",
+      "source_id": 1714956171,
+      "clause": "os, Contabilidade, Atos de Pessoal, Transferências Voluntárias e Obras, sendo: Art. 2º Revogam-se as disposições em contrário. relacionado, Registre-se e publique-se Gabinete do Presidente da câmara Muni",
+      "span": {
+        "inicio": 805,
+        "fim": 853,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0bac826c42d2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-06-06;27",
+      "source_label": "PRT 27/2016",
+      "source_id": 314473667,
+      "clause": "Vereador Agente Politico Cleiton Gentelini Aux. Gabinete do Presidente Servidor Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1114,
+        "fim": 1162,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4bb01aa1fc28",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-06-21;28",
+      "source_label": "PRT 28/2016",
+      "source_id": 1730758375,
+      "clause": "ério Specht Vereador Agente Politico Pedro Luiz Hinkel Vereador Agente Político Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1309,
+        "fim": 1357,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_fa97ead140e5",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-07-11;32",
+      "source_label": "PRT 32/2016",
+      "source_id": 347452772,
+      "clause": "— ME, sendo: Loici Rodrigues Vereadora Odete Cristina Perez Mareco Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 976,
+        "fim": 1024,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d8211255b330",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-07-11;33",
+      "source_label": "PRT 33/2016",
+      "source_id": 1122672956,
+      "clause": "e Pesquisa EIRELI — ME, sendo: Ademir Marcelo Kochenborger Vereador Presidente Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 956,
+        "fim": 1004,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_301812260571",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-08-03;35",
+      "source_label": "PRT 35/2016",
+      "source_id": 1650209221,
+      "clause": "agosto de 2016, a qual concedeu diárias a Vereadora Loici Rodrigues. Art. 2º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 372,
+        "fim": 411,
+        "linha_inicio": 17,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d036a716fdcd",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-08-23;37",
+      "source_label": "PRT 37/2016",
+      "source_id": 1194162949,
+      "clause": "o Presidente Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da",
+      "span": {
+        "inicio": 1270,
+        "fim": 1334,
+        "linha_inicio": 31,
+        "linha_fim": 34
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3bfcf64a2d77",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-09-20;38",
+      "source_label": "PRT 38/2016",
+      "source_id": 1744019115,
+      "clause": "quisa EIRELI — ME, sendo: met are pe DS dr aa coma PEDRO LUIZ HINKEL VEREADOR Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 912,
+        "fim": 960,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ea7309f6e646",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-10-10;39",
+      "source_label": "PRT 39/2016",
+      "source_id": 1953944879,
+      "clause": "o Kochenborger Vereador Adilson Manhabosco Vereador Claudecir Pilatti Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1202,
+        "fim": 1250,
+        "linha_inicio": 34,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f9c957b80b89",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2016-10-18;40",
+      "source_label": "PRT 40/2016",
+      "source_id": 1211942059,
+      "clause": "Executivo e Legislativo, sendo: | Anderson Luiz Bach | Servidor relacionado, Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 729,
+        "fim": 777,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_268ab91188ad",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-01-30;2",
+      "source_label": "PRT 2/2017",
+      "source_id": 952203525,
+      "clause": "neider Vereadora Airton Valdecir Schmitt Vereador Flavio Miguel Prigol Vereador Art. 2º, Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 803,
+        "fim": 852,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1c618c35bfe6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-02-20;7",
+      "source_label": "PRT 7/2017",
+      "source_id": 835878939,
+      "clause": "ndo: ALBERTO MARECO DRê POLLYANNA CRISTINA TAVARES FORNARI Servidor Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Munici pal de Pato",
+      "span": {
+        "inicio": 808,
+        "fim": 856,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_41e4e04bd4cb",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-03-14;8",
+      "source_label": "PRT 8/2017",
+      "source_id": 375089729,
+      "clause": "ticipar de curso sobre “PROCESSO LEGISLATIVO”, sendo: ALBERTO MARECO | Servidor Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 664,
+        "fim": 712,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b07d95390ee1",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-04-04;12",
+      "source_label": "PRT 12/2017",
+      "source_id": 1126514079,
+      "clause": "ON MANHABOSCO | ODETE CRISTINA PEREZ MARECO | , Sendo: VEREADOR ] SERVIDORA | Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Munici Paraná, em 0",
+      "span": {
+        "inicio": 827,
+        "fim": 875,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_428ddc4b18a0",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-04-10;13",
+      "source_label": "PRT 13/2017",
+      "source_id": 978307469,
+      "clause": "ME, sendo: AIRTON SCHMITT Vereador JAIR DE SOUSA Vereador LUCAS BLATT Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1070,
+        "fim": 1118,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3ff70334c3f7",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-05-09;15",
+      "source_label": "PRT 15/2017",
+      "source_id": 1083666380,
+      "clause": "SCO 2.5 Vereador GILBERTO MAEHLER 2.5 Vereador MAURO ANDRÉ WEIGMER 2,5 Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do presiiiena da Câmara Dl Pato Bragado, Es",
+      "span": {
+        "inicio": 975,
+        "fim": 1023,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1bf9a075f52e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-05-16;16",
+      "source_label": "PRT 16/2017",
+      "source_id": 1787056860,
+      "clause": "CRC/PR, sendo: E NOME QTIDA DIARIAS CARGO 1 | ANDERSON LUIZ BACK 2.5 CONTADOR Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 807,
+        "fim": 855,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8a9b5073eeed",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-06-02;19",
+      "source_label": "PRT 19/2017",
+      "source_id": 1977021242,
+      "clause": "CARGO DATA DE NOMEAÇAO POLLYANNA CRISTINA TAVARES FORNARI ADVOGADA 02.06.2014 | Art. 2.º Revogam-se as disposições em contrário. | Registre-se e Publique-se: , E Gabinete do Presidente da Câmara Municipal",
+      "span": {
+        "inicio": 859,
+        "fim": 910,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_10551166c461",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-06-06;20",
+      "source_label": "PRT 20/2017",
+      "source_id": 1053355027,
+      "clause": "CHNEIDER Vereadora JAIR DE SOUSA Vereador ODETE CRISTINA PEREZ MARECO Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 918,
+        "fim": 966,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e4bfc7a1f635",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-06-26;21",
+      "source_label": "PRT 21/2017",
+      "source_id": 1669033340,
+      "clause": "tado do Paraná, sendo: NOME QTIDA DIARIAS CARGO ANDERSON LUIZ BACK 2.5 CONTADOR Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidentg'da Câmara Munici al de/Pato",
+      "span": {
+        "inicio": 789,
+        "fim": 837,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9688290fa9a6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-07-17;25",
+      "source_label": "PRT 25/2017",
+      "source_id": 1059545340,
+      "clause": "a sendo: FLAVIO MIGUEL PRIGOL Vereador VALDOIR MAGNABOSCO Servidor Comissionado Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Munic in de Pato Br",
+      "span": {
+        "inicio": 832,
+        "fim": 880,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2a1301fd8ef5",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-07-31;26",
+      "source_label": "PRT 26/2017",
+      "source_id": 1672680055,
+      "clause": "DI ROMER 1,0 Vereador MAURO ANDRÉ WEIGMER 2,5 Vereador LUCAS BLATT 2,5 Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara ar de Pato Bragado,",
+      "span": {
+        "inicio": 1062,
+        "fim": 1110,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3a80907de8b4",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-08-16;27",
+      "source_label": "PRT 27/2017",
+      "source_id": 1507554708,
+      "clause": "HNEIDER Vereadora JAIR DE SOUSA Vereador Servidora ODETE CRISTINA PEREZ MARECO Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pafo",
+      "span": {
+        "inicio": 1210,
+        "fim": 1258,
+        "linha_inicio": 45,
+        "linha_fim": 46
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8e338b4b37e1",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-09-25;30",
+      "source_label": "PRT 30/2017",
+      "source_id": 1941563081,
+      "clause": "a mesma do atual Nível/referência PE-10 A/1, para o Nível/Referência PE-10 B/1. Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 792,
+        "fim": 841,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_50ef2bc80a0f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-09-25;31",
+      "source_label": "PRT 31/2017",
+      "source_id": 831065661,
+      "clause": "o Efetivo de ADVOGADA, lotada na Secretaria Administrativa do Poder Legislativo Art. 2.º Revogam-se as disposições em Contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 632,
+        "fim": 681,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b4f568d7b6ca",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-10-16;32",
+      "source_label": "PRT 32/2017",
+      "source_id": 1535656750,
+      "clause": "RESOLVE: Art. 1º. Tornar Público a falta de emissão da PORTARIA Nº 017/2017. Art. 2º Revogam-se as disposições em contrário, Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal ale Pato Bragado, Estado do Paraná",
+      "span": {
+        "inicio": 338,
+        "fim": 413,
+        "linha_inicio": 13,
+        "linha_fim": 15
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_558a4fa425d6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-10-17;33",
+      "source_label": "PRT 33/2017",
+      "source_id": 1976498520,
+      "clause": "RGER Vereador ADILSON MANHABOSCO Vereador ODETE CRISTINA PEREZ MARECO Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara ao Pato Bragado, Est",
+      "span": {
+        "inicio": 897,
+        "fim": 945,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_20c4b8621f59",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-10-27;34",
+      "source_label": "PRT 34/2017",
+      "source_id": 1458784662,
+      "clause": "sas EIRELI - ME, sendo: Flavio Miguel Prigol Vereador Gilberto Maehler Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato/",
+      "span": {
+        "inicio": 928,
+        "fim": 976,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_965596a555d6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-11-06;36",
+      "source_label": "PRT 36/2017",
+      "source_id": 1974935095,
+      "clause": "Certidão de Casamento — matrícula n.º 085894 01 55 2017 2 00080 010 0023009 15. Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 761,
+        "fim": 810,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_16d83ea508c0",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-11-21;37",
+      "source_label": "PRT 37/2017",
+      "source_id": 455572673,
+      "clause": "HENBORGER [E EX ereador GILBERTO MAEHLER Vereador JAIR DE SOUSA | ; Vereador À Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 653,
+        "fim": 701,
+        "linha_inicio": 21,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_66fe5fe31dea",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-11-29;38",
+      "source_label": "PRT 38/2017",
+      "source_id": 1920019917,
+      "clause": "reador | Alberto Mareco Ea Servidor | Valdoir Magnabosco Servidor — E — — et e Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Munici pal de Pato",
+      "span": {
+        "inicio": 764,
+        "fim": 812,
+        "linha_inicio": 38,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_aaa194603f93",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-12-12;41",
+      "source_label": "PRT 41/2017",
+      "source_id": 1212547432,
+      "clause": "os e Pesquisa EIRELE - ME, sendo: AIRTON SCHMITT Vereador LUCAS BLATT Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 893,
+        "fim": 941,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a92ee58565cf",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017-12-19;43",
+      "source_label": "PRT 43/2017",
+      "source_id": 1340892768,
+      "clause": "ERTO MARECO Servidor HOLDI ROMER Vereador ODETE CRISTINA PEREZ MARECO Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal um ragad",
+      "span": {
+        "inicio": 1006,
+        "fim": 1054,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c0dddc71a319",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017;3",
+      "source_label": "PRT 3/2017",
+      "source_id": 1866232288,
+      "clause": "e Contas do Estado do Paraná. E Jair Sauressig de Souza | Vereador | Art. 2º. Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 748,
+        "fim": 787,
+        "linha_inicio": 24,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_504e53d1facd",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017;5",
+      "source_label": "PRT 5/2017",
+      "source_id": 1941626706,
+      "clause": "Treinamentos e Consultoria. Lucas Blatt Vereador Ademir Jose Hanauer Vereador Art. 2º, Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 837,
+        "fim": 886,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b08ab06d0a52",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2017;9",
+      "source_label": "PRT 9/2017",
+      "source_id": 730473399,
+      "clause": "ragado/Pr, os membros da Comissão Permanente de Licitações, acima mencionados. | ADA esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrario. | REGISTRE-SE E PUBLIQUE-SE ] , Gabinete do Presidente da Câmara ER de Pato Br",
+      "span": {
+        "inicio": 2041,
+        "fim": 2141,
+        "linha_inicio": 47,
+        "linha_fim": 48
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_fa82d239f44a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-01-12;2",
+      "source_label": "PRT 2/2018",
+      "source_id": 892929495,
+      "clause": "al, sendo: NOME CARGO DATA DE NOMEAÇAO ANDERSON LUIZ BACK CONTADOR 1201,2015, Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se: Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 857,
+        "fim": 906,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_64b372e9de2d",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-01-17;3",
+      "source_label": "PRT 3/2018",
+      "source_id": 1831553184,
+      "clause": "o Efetivo de CONTADOR, lotado na Secretaria Administrativa do Poder Legislativo Art. 2.º Revogam-se as disposições em Contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 618,
+        "fim": 667,
+        "linha_inicio": 19,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_49d5b0c89c8a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-01-17;4",
+      "source_label": "PRT 4/2018",
+      "source_id": 1102792927,
+      "clause": "o mesmo do atual Nível/referência PE-09 A/1, para o Nível/Referência PE-09 B/1. Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 765,
+        "fim": 814,
+        "linha_inicio": 20,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2c9d24fc70ac",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-01-22;5",
+      "source_label": "PRT 5/2018",
+      "source_id": 1830846623,
+      "clause": "ADEMIR KOCHENBORGER Vereador JAIR DE SOUSA Vereador | MAURO WEIGMER Vereador | Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 967,
+        "fim": 1015,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c78ff7df5287",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-01-22;6",
+      "source_label": "PRT 6/2018",
+      "source_id": 414322915,
+      "clause": "ON VALDECIR SCHMITT Vereador FLAVIO MIGUEL PRIGOL Vereador LUCAS BLATT Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 857,
+        "fim": 905,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_65693569321e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-04-24;16",
+      "source_label": "PRT 16/2018",
+      "source_id": 1354792336,
+      "clause": "5 Vereador MAURO ANDRÉ WEIGMER 2,5 Vereador RAFAEL JOSÉ TRACZYNSKI 2,5 Servidor Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1066,
+        "fim": 1114,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_570dd8b7c74f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-05-09;18",
+      "source_label": "PRT 18/2018",
+      "source_id": 827019131,
+      "clause": "RIAS CARGO Ademir Marcelo Kochenborger 2.5 Vereador Lucas Blatt 2,5 Vereador 3] Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1054,
+        "fim": 1102,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_97b5f2901645",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-05-22;19",
+      "source_label": "PRT 19/2018",
+      "source_id": 1822909513,
+      "clause": "5 Vereador Jair de Sousa 2,5 Vereador Odete Cristina Perez Mareco 2,5 Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1167,
+        "fim": 1215,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2639e95509a4",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-06-04;20",
+      "source_label": "PRT 20/2018",
+      "source_id": 1435268684,
+      "clause": "do Estado do Paraná, sendo: DRº POLLYANNA CRISTINA TAVARES | Servidora FORNARI Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 772,
+        "fim": 820,
+        "linha_inicio": 21,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9603be94a619",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-06-26;23",
+      "source_label": "PRT 23/2018",
+      "source_id": 328967117,
+      "clause": "os Gerais 24 Mareco Pollyanna Cristina Tavares | 02.06.2014 Advogada 4 Fornari Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 880,
+        "fim": 929,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6e94dc5c0e78",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-06-26;24",
+      "source_label": "PRT 24/2018",
+      "source_id": 409747508,
+      "clause": "ndo: ADILSON MANHABOSCO RAFAEL JOSÉ TRACZYNSK| Vereador Servidor Comissionado Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Mu nicipal de Pato",
+      "span": {
+        "inicio": 977,
+        "fim": 1025,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a840c4f64d11",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-07-10;25",
+      "source_label": "PRT 25/2018",
+      "source_id": 1950380240,
+      "clause": "namentos e Pesquisa EIRELI- ME, sendo: | ADEMIR MARCELO KOCHENBORGER Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 933,
+        "fim": 981,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_81bc8272b4ad",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-07-17;26",
+      "source_label": "PRT 26/2018",
+      "source_id": 1989272419,
+      "clause": "blica Ltda., sendo: FLAVIO MIGUEL PRIGOL Vereador MAURO ANDRÉ WEIGMER Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 968,
+        "fim": 1016,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a6487f8f88f7",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-08-21;28",
+      "source_label": "PRT 28/2018",
+      "source_id": 1378145444,
+      "clause": "CO Vereador JAIR DE SOUSA Vereador RAFAEL JOSÉ TRACZYNSKI Servidor Comissionado Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 981,
+        "fim": 1029,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b0fa7369590f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-09-06;29",
+      "source_label": "PRT 29/2018",
+      "source_id": 1281942939,
+      "clause": "e, Alimentação da Pollyanna Cristina Tavares | Fornari Atoteca. 3] Art. 2º. Revogam-se as disposições em contrário Gabinete do Presidente, em 06 de setembro de 2018. Adilson Manhabosco Presiden",
+      "span": {
+        "inicio": 1315,
+        "fim": 1355,
+        "linha_inicio": 43,
+        "linha_fim": 44
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0ca3f05425ca",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-09-06;30",
+      "source_label": "PRT 30/2018",
+      "source_id": 1146189634,
+      "clause": "o dos Agentes Politicos (requerimento e indicação), além das funções do cargo, Art. 2.º Revogam-se as disposições em contrário Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 632,
+        "fim": 707,
+        "linha_inicio": 19,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_806d7273e42d",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-09-11;31",
+      "source_label": "PRT 31/2018",
+      "source_id": 860945219,
+      "clause": "ca Ltda. - ME, sendo: NOME QTIDA DIARIAS CARGO ANDERSON LUIZ BACK 2.5 CONTADOR Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 932,
+        "fim": 979,
+        "linha_inicio": 23,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7ed1a47e227f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-10-23;35",
+      "source_label": "PRT 35/2018",
+      "source_id": 1117900947,
+      "clause": "co Vereador Lucas Blatt Vereador Rafael José Traczynski Servidor Comissionado Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se o Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1083,
+        "fim": 1131,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_41161144d428",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-11-09;36",
+      "source_label": "PRT 36/2018",
+      "source_id": 1833407961,
+      "clause": "Portaria, sendo: [o NOME QTIDA DIÁRIAS CARGO MAURO ANDRÉ WEIGMER 2.0 Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 762,
+        "fim": 810,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_31e24049b723",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-12-04;37",
+      "source_label": "PRT 37/2018",
+      "source_id": 662296636,
+      "clause": "sendo: Adilson Manhabosco Vereador Rafael José Traczynski Servidor Comissionado Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 952,
+        "fim": 1000,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b9a17c2a467f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-12-10;38",
+      "source_label": "PRT 38/2018",
+      "source_id": 1726628334,
+      "clause": "ação de diárias anexa à esta Portaria, sendo: NOME CARGO HOLDI ROMER Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 705,
+        "fim": 753,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_847f2f56ecf2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-12-11;39",
+      "source_label": "PRT 39/2018",
+      "source_id": 1838724704,
+      "clause": "ir de Sousa Vereador Lucas Blatt Vereador Odete Cristina Perez Mareco Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1002,
+        "fim": 1050,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4ece0ce93f30",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018-12-11;40",
+      "source_label": "PRT 40/2018",
+      "source_id": 942674793,
+      "clause": "ireli - interativa, conforme folder em anexo. sendo: AIRTON SCHMITT Vereador | Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 965,
+        "fim": 1013,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b31c66aa6620",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018;21",
+      "source_label": "PRT 21/2018",
+      "source_id": 853075575,
+      "clause": "17, e no termo da solicitação de diárias nº ] 026/2018. RESOLVE die Art. 1º. Autorizar a concessão de 2.5 (duas e meia) diárias, para a 4 servidora abaixo relacionada, visando deslocamento destes até a Cidade de Foz do ) iguaçu - PR, no período compreendido entre os dias 12 e 15 de junho de 2018, para ) participar do curso de “de “GESTÃO DA COMUNICAÇÃO NAS ) ADMINISTRAÇÕES PÚBLICAS: EXECUTIVO E LEGISLATIVO” “A GESTÃO DOS TRABALHOS NOS LEGISLATIVOS E EXECUTIVO: À PRINCIPIOS E CONDUTAS DOS AGENTES E SERVIDORES PUBLICOS”, R promovido pela Empresa LG Assessoria, Treinamentos e Pesquisa EIRELI -— ) ME, sendo: Holdi Romer Vereador 4 Art. 2º Revogam-se as disposições em contrário. E Registre-se e publique-se S Gabinete do Presidente da Câmara Municipal de Pa",
+      "span": {
+        "inicio": 368,
+        "fim": 976,
+        "linha_inicio": 18,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f78d31bba3c6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2018;33",
+      "source_label": "PRT 33/2018",
+      "source_id": 809985367,
+      "clause": "Mareco Servidor Gilberto Maehler Vereador Odete Cristina Perez Mareco Servidora Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1177,
+        "fim": 1225,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f04da9a18955",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-01-04;2",
+      "source_label": "PRT 2/2019",
+      "source_id": 953351059,
+      "clause": "E ADMISSAO CARGO PERCENTUAL ACUMULADO Anderson Luiz Back 12.01.2015 Contador 04 Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 730,
+        "fim": 779,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_ddea30c2cb92",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-02-13;5",
+      "source_label": "PRT 5/2019",
+      "source_id": 1733236379,
+      "clause": ", os membros da Comissão Permanente de Licitações, acima mencionados. Art. 5º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrário. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 2697,
+        "fim": 2791,
+        "linha_inicio": 78,
+        "linha_fim": 79
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8ede7fbae74a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-03-19;7",
+      "source_label": "PRT 7/2019",
+      "source_id": 1736336660,
+      "clause": "sendo: Adilson Manhabosco Vereador Jair de Sousa Vereador Lucas Blatt Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 842,
+        "fim": 890,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2b5c21381010",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-04-09;10",
+      "source_label": "PRT 10/2019",
+      "source_id": 598212060,
+      "clause": "001-02, sendo: Vereador Servidor Comissionado Mauro Weigmer Rafael Traczynski Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 974,
+        "fim": 1022,
+        "linha_inicio": 38,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_96f750101e8e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-04-18;11",
+      "source_label": "PRT 11/2019",
+      "source_id": 1806101717,
+      "clause": "justificado na solicitação de diárias, sendo: NOME CARGO LUCAS BLATT Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 708,
+        "fim": 756,
+        "linha_inicio": 21,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cda4b2556c70",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-05-07;12",
+      "source_label": "PRT 12/2019",
+      "source_id": 1711882067,
+      "clause": "r Alberto Mareco Servidor Efetivo Odete Cristina Perez Mareco Servidora Efetiva Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1004,
+        "fim": 1052,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e12a86cf2aff",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-05-13;13",
+      "source_label": "PRT 13/2019",
+      "source_id": 1846131747,
+      "clause": "justificado na solicitação de diárias, sendo: NOME CARGO HOLDI ROMER Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 760,
+        "fim": 808,
+        "linha_inicio": 21,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e6791377d2d2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-05-22;14",
+      "source_label": "PRT 14/2019",
+      "source_id": 686221792,
+      "clause": "rton Valdecir Schmitt Vereador 1.486,35 Flávio Miguel Prigol Vereador 1.486,35 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1173,
+        "fim": 1221,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f550ab1ea110",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-06-06;15",
+      "source_label": "PRT 15/2019",
+      "source_id": 728749127,
+      "clause": "ços Gerais 25 Mareco Poliyanna Cristina Tavares | 02.06.2014 Advogada 5 Fornari Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 872,
+        "fim": 920,
+        "linha_inicio": 26,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_35a48f6d5504",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-06-10;16",
+      "source_label": "PRT 16/2019",
+      "source_id": 592186074,
+      "clause": "Art. 2º. Esta Progressão tem efeito, a partir de 1º de junho de 2019. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE e PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 608,
+        "fim": 647,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5a5de489adbb",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-06-11;17",
+      "source_label": "PRT 17/2019",
+      "source_id": 1636784874,
+      "clause": "reador 1.486,35 Lucas Blatt Vereador 1.486,35 Marli Wollmann Vereadora 1.486,35 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1120,
+        "fim": 1168,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7004df103ed6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-08-26;20",
+      "source_label": "PRT 20/2019",
+      "source_id": 1310700349,
+      "clause": "solicitação de diárias, sendo: Nome Cargo Valor Lucas Blatt Vereador 1.486,35 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 857,
+        "fim": 904,
+        "linha_inicio": 23,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_804a4020b9c0",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-10-29;23",
+      "source_label": "PRT 23/2019",
+      "source_id": 1282752842,
+      "clause": "tt Vereador 891,81 2 Flávio Prigol Vereador 891,81 Lucas Blatt Vereador 891,81 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1156,
+        "fim": 1204,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_de2bc4ec64f2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-11-22;24",
+      "source_label": "PRT 24/2019",
+      "source_id": 1819578624,
+      "clause": "usa Vereador 1.486,35 , Odete Cristina Perez Mareco Servidora Efetiva 1.486,35 Art. 2º Revogam-se as disposições em contrário. ] =, Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de",
+      "span": {
+        "inicio": 1172,
+        "fim": 1220,
+        "linha_inicio": 40,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a998ae20c41c",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019-11-23;16",
+      "source_label": "PRT 16/2019",
+      "source_id": 737074127,
+      "clause": "LICA LTDA - ME, sendo: [ Ademir Kochenborger Vereador | Mauro Weigmer Vereador Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da. “Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1051,
+        "fim": 1099,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3c90c93a777f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2019;19",
+      "source_label": "PRT 19/2019",
+      "source_id": 603983000,
+      "clause": "ermos do Processo de Inexigibilidade de Licitação nº 006/2019. a 2) RESOLVE D.. dá Art. 1º, Autorizar a concessão de 2.5 (duas diárias e meia), para Os » Vereadores e Servidor Comissionado, abaixo relacionados, visando deslocamento destes a até a Foz do Iguaçu-Pr, no período compreendido entre os dias 28 a 30 de agosto de ê 2019, para participarem no Curso de Qualificação com os seguintes temário: ) ADMINISTRAÇÃO PÚBLICA E OS PODERES MUNICIPAIS — A ATUAÇÃO DO VEREADOR NA 5 FISCALIZAÇÃO DAS OBRAS E SERVIÇOS PÚBLICOS, a ser ministrado pela Empresa ' LAVAGNOL! CAPACITAÇÃO PÚBLICA - EIRELI, sendo: R Nomes Cargo Valor ) Ademir Kochenborger Vereador 1.486,35 ) Adilson Manhabosco Vereador 1.486,35 Jair de Sousa Vereador 1.486,35 Rafael Traczynski - Servidor Comissionado 1.486,35 n Art. 2º Revogam-se as disposições em contrário. à Registre-se e publique-se | | ; Gabinete do Presidente da Câmara Municipal de",
+      "span": {
+        "inicio": 528,
+        "fim": 1280,
+        "linha_inicio": 17,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_76750d9a9764",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020-01-31;3",
+      "source_label": "PRT 3/2020",
+      "source_id": 708254760,
+      "clause": "O | CARGO PERCENTUAL ” o ACUMULADO Anderson Luiz Back | 12.01.2015 | Contador 5 Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da )Câmara Municipal de Pat",
+      "span": {
+        "inicio": 739,
+        "fim": 788,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f61180d2afdb",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020-03-17;7",
+      "source_label": "PRT 7/2020",
+      "source_id": 1491661228,
+      "clause": "la UVEPAR, sendo: Nomes Cargo . | Valor Ademir Kochenborger Vereador | 1.486,35 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara MU icipal de Pato",
+      "span": {
+        "inicio": 936,
+        "fim": 984,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1bf7b01bb58c",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020-05-04;9",
+      "source_label": "PRT 9/2020",
+      "source_id": 1402607887,
+      "clause": "parte da Câmara Municipal de Pato Bragado, e dá outras providências. Art. 2º. Revogam-se as disposições em contrário. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 502,
+        "fim": 541,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_995e43e4bce0",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020-06-23;10",
+      "source_label": "PRT 10/2020",
+      "source_id": 1830571646,
+      "clause": "s 26 | Mareco | Pollyanna Cristina Tavares | 02.06.2014 Advogada 6 | Fornari | Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. . PUBLICADO NO DIÁRIO OFICIAL e L3/06/0 ps OO! CAD",
+      "span": {
+        "inicio": 891,
+        "fim": 939,
+        "linha_inicio": 29,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_97baea56f553",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020-08-10;13",
+      "source_label": "PRT 13/2020",
+      "source_id": 1326157340,
+      "clause": "Licitações na Modalidade de Pregão, no âmbito da Câmara Municipal-Pr. Art. 2º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrario. REGISTRE-SE E PUBLIQUE-SE Gabinete do Presidente da De da Municipal de Pato B",
+      "span": {
+        "inicio": 528,
+        "fim": 622,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_332fc9d04430",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020;11",
+      "source_label": "PRT 11/2020",
+      "source_id": 1843539460,
+      "clause": "em atendimento a Lei Complementar 173/2020 e dá outras providências. Art. 2º. Revogam-se as disposições em contrário. REGISTRE-SE E PUBLIQUE-SE PUBLICADO NO DIÁRIO OFIC IO OEIGLAL DE 23/06 parne",
+      "span": {
+        "inicio": 610,
+        "fim": 649,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5ec73e7241fb",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020;2",
+      "source_label": "PRT 2/2020",
+      "source_id": 1180591368,
+      "clause": "t. 2º. Esta Progressão tem efeito, a partir de 11 de janeiro de 2020. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE e PUBLIQUE-SE : Pr sidente NICO Nº DE 06 [Ot [20 pis 00s CADERNO",
+      "span": {
+        "inicio": 612,
+        "fim": 651,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_56df12b6fd89",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2020;4",
+      "source_label": "PRT 4/2020",
+      "source_id": 1140147051,
+      "clause": ", os membros da Comissão Permanente de Licitações, acima mencionados. Art. 4º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrário. E REGISTRE-SE E 4 PUBLIC Gabinete do Presidente da Câmá fevereiro de 2020. ip",
+      "span": {
+        "inicio": 1720,
+        "fim": 1814,
+        "linha_inicio": 42,
+        "linha_fim": 43
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9e377cb29244",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-01-20;6",
+      "source_label": "PRT 6/2021",
+      "source_id": 829007011,
+      "clause": ", pela FACULDADE LEGALE, enquadrando-o da atual CLASSE B-12 para a CLASSE C-12. Art. 2.º Revogam-se as disposições em contrário. REGISTRESE e PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 697,
+        "fim": 746,
+        "linha_inicio": 18,
+        "linha_fim": 19
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b6aa1415adcc",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-04-30;13",
+      "source_label": "PRT 13/2021",
+      "source_id": 303204507,
+      "clause": "Nome Cargo Nº Valor Diária(s) ADEMIR MARCELO KOCHENBORGER Vereador ais 1.624,77 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 812,
+        "fim": 860,
+        "linha_inicio": 19,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0548288a27c0",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-06-11;14",
+      "source_label": "PRT 14/2021",
+      "source_id": 1247444572,
+      "clause": "Art. 2º, Esta Progressão tem efeito, a partir de 1º de junho de 2021. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE e PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 605,
+        "fim": 644,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_abb223b6ce6f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-09-21;18",
+      "source_label": "PRT 18/2021",
+      "source_id": 270760581,
+      "clause": "drigues Vereador 1.624,77 Rafael José Traczynski Servidor Comissionado 1.624,77 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1322,
+        "fim": 1370,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_10c192d0c9ff",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-09-30;19",
+      "source_label": "PRT 19/2021",
+      "source_id": 1526564654,
+      "clause": "Nome Cargo Nº Diária(s) Valor ADEMIR MARCELO KOCHENBORGER Vereador 2,5 1.624,77 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 872,
+        "fim": 919,
+        "linha_inicio": 22,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c80870983376",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-10-14;21",
+      "source_label": "PRT 21/2021",
+      "source_id": 904296398,
+      "clause": "ato de Trabalho assinado entre esta Câmara Municipal e a candidata ora nomeada. Art. 2º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1212,
+        "fim": 1260,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7133ada43c5f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-10-18;22",
+      "source_label": "PRT 22/2021",
+      "source_id": 463148350,
+      "clause": "37.995/0001-16, sendo: Nomes Cargo Valor Mauro André Weigmer Vereador 1.544,60 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1168,
+        "fim": 1216,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_85b670784c98",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-10-18;23",
+      "source_label": "PRT 23/2021",
+      "source_id": 1830833027,
+      "clause": "aria nº 029, datado em 06 de setembro de 2018, em razão de licença maternidade. Art. 3º, Revogam-se as disposições em contrário Gabinete do Presidente da Câmara Municipal de Pato Bragado, em 18 de outubro de",
+      "span": {
+        "inicio": 1020,
+        "fim": 1070,
+        "linha_inicio": 30,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2f7c1757f655",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-10-19;24",
+      "source_label": "PRT 24/2021",
+      "source_id": 622539224,
+      "clause": "do curso de 20 a 22 de outubro de 2021, na cidade de Foz do Iguaçu/Pr Art. 2º. Revogam-se as disposições em contrário. Registre-se e Publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 485,
+        "fim": 524,
+        "linha_inicio": 17,
+        "linha_fim": 17
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b844259cdd6e",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-10-20;25",
+      "source_label": "PRT 25/2021",
+      "source_id": 952364735,
+      "clause": "s, sendo: Nome Cargo Nº Diária(s) Valor MAURO ANDRÉ WEIGMER Vereador 15 926,84 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 855,
+        "fim": 902,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_05c3e49eab7a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-11-17;26",
+      "source_label": "PRT 26/2021",
+      "source_id": 739078873,
+      "clause": "Nome Cargo Nº Diária(s) Valor ADEMIR MARCELO KOCHENBORGER Vereador 2.5 2.007,37 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 910,
+        "fim": 957,
+        "linha_inicio": 23,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3cb1a19a9d0b",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-11-25;27",
+      "source_label": "PRT 27/2021",
+      "source_id": 908474688,
+      "clause": "z Mareco Servidora Efetiva 1.544,60 Simone Stein Tornquist Vereadora 1.544,60 | Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1325,
+        "fim": 1373,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_da9319d20750",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021-12-16;29",
+      "source_label": "PRT 29/2021",
+      "source_id": 245580914,
+      "clause": ",92 Alberto Mareco Servidor q 308,92 Rafael José Traczynski Servidor 0,5 308,82 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 989,
+        "fim": 1037,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9843c19d327c",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2021;7",
+      "source_label": "PRT 7/2021",
+      "source_id": 736476550,
+      "clause": "bd os membros da Comissão Permanente de Licitações, acima mencionados. Art. 5º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrário. Registre-se e Publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 2049,
+        "fim": 2144,
+        "linha_inicio": 51,
+        "linha_fim": 53
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1bbce961af89",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-01-05;1",
+      "source_label": "PRT 1/2022",
+      "source_id": 740329450,
+      "clause": "t. 2º. Esta Progressão tem efeito, a partir de 11 de janeiro de 2022. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE e PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 612,
+        "fim": 651,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b61708bd6ed6",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-02-09;3",
+      "source_label": "PRT 3/2022",
+      "source_id": 374642701,
+      "clause": "os Gerais 26 Mareco Pollyanna Cristina | 02.06.2014 Advogada 6 Tavares Fornari Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 885,
+        "fim": 933,
+        "linha_inicio": 25,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0cc1c7c27aac",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-02-14;4",
+      "source_label": "PRT 4/2022",
+      "source_id": 1474357181,
+      "clause": ", os membros da Comissão Permanente de Licitações, acima mencionados. Art. 5º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrário. Registre-se e Publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 2029,
+        "fim": 2123,
+        "linha_inicio": 45,
+        "linha_fim": 46
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_14da4afc5314",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-03-04;5",
+      "source_label": "PRT 5/2022",
+      "source_id": 1230602779,
+      "clause": "NTE CONRADO MUNDT Vereador Zs 1.624,77 JONATAN FERNANDES Vereador 2.5 1.624,77 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 966,
+        "fim": 1014,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_91f796dd320a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-03-14;6",
+      "source_label": "PRT 6/2022",
+      "source_id": 588859362,
+      "clause": "io Mattjes Rodrigues Vereador 1.624,77 Rafael José Traczynski Servidor 1.624,77 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1133,
+        "fim": 1181,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_526e9a7ab088",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-03-23;7",
+      "source_label": "PRT 7/2022",
+      "source_id": 1899051975,
+      "clause": "Art. 2º. Esta Progressão tem efeito, a partir de 1º de março de 2022. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato Br",
+      "span": {
+        "inicio": 564,
+        "fim": 603,
+        "linha_inicio": 22,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a096f0891fe4",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-04-08;10",
+      "source_label": "PRT 10/2022",
+      "source_id": 1631047444,
+      "clause": "ir Marcelo Kochenborger Vereador 1.800,25 Mauro André Weigmer Vereador 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1003,
+        "fim": 1051,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_346c45755eb4",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-05-16;11",
+      "source_label": "PRT 11/2022",
+      "source_id": 1138169879,
+      "clause": "Dias Advogada 1.800,25 Odete Cristina Perez Mareco Servidora Efetiva 1.800,25 | Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1102,
+        "fim": 1150,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c397e3ea5ca9",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-06-20;13",
+      "source_label": "PRT 13/2022",
+      "source_id": 417544307,
+      "clause": "5 Adilson Manhabosco Vereador 1.800,25 Rafael José Traczynski Servidor 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1202,
+        "fim": 1250,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5a667abc5527",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-06-20;14",
+      "source_label": "PRT 14/2022",
+      "source_id": 1369954885,
+      "clause": "gídio Mattjes Rodrigues Vereador 1.800,25 Mauro André Weigmer Vereador 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1207,
+        "fim": 1255,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2c6484c80852",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-06-21;16",
+      "source_label": "PRT 16/2022",
+      "source_id": 678064721,
+      "clause": "e 28 Administrativo Odete Cristina Perez | 29.06.1994 Serviços Gerais 28 Mareco Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 815,
+        "fim": 864,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a3cfb793e968",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-07-26;18",
+      "source_label": "PRT 18/2022",
+      "source_id": 1811709318,
+      "clause": "a Dias Advogada 1.800,25 Odete Cristina Perez Mareco Servidora Efetiva 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1027,
+        "fim": 1075,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_88e539584cf9",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-08-15;19",
+      "source_label": "PRT 19/2022",
+      "source_id": 911870469,
+      "clause": "Dante Conrado Mundt Vereador 1.800,25 Rafael José Traczynski Servidor 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1203,
+        "fim": 1251,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_108cab98f612",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-09-12;21",
+      "source_label": "PRT 21/2022",
+      "source_id": 1848221738,
+      "clause": "r | Jonatan Fernandes I Vereador 1.800,25 Mauro André Weigmer Vereador 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1073,
+        "fim": 1121,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4fbecd32898b",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-11-30;27",
+      "source_label": "PRT 27/2022",
+      "source_id": 1921940218,
+      "clause": "efeitos desta Portaria vigorarão a contar de 1º de novembro de 2022. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato Br",
+      "span": {
+        "inicio": 645,
+        "fim": 684,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4ba64e014a93",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-12-05;28",
+      "source_label": "PRT 28/2022",
+      "source_id": 939220107,
+      "clause": "Weigmer Vereador 1.800,25 Rafael José Traczynski Servidor Comissionado 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1121,
+        "fim": 1169,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_216dcb6933e7",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2022-12-15;29",
+      "source_label": "PRT 29/2022",
+      "source_id": 803453697,
+      "clause": "reendidos a serem direcionados à Associação Filantrópica Doutor Rodolfo Vilela. Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1421,
+        "fim": 1469,
+        "linha_inicio": 31,
+        "linha_fim": 32
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a9278bb099e9",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-02-08;5",
+      "source_label": "PRT 5/2023",
+      "source_id": 969364418,
+      "clause": "ISSAO | CARGO PERCENTUAL ACUMULADO Anderson Luiz Back | 12.01.2015 | Contador 8 Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 737,
+        "fim": 786,
+        "linha_inicio": 22,
+        "linha_fim": 23
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8105b98088a2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-03-06;8",
+      "source_label": "PRT 8/2023",
+      "source_id": 612546169,
+      "clause": "io Mattjes Rodrigues Vereador 1.800,25 Rafael José Traczynski Servidor 1.800,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1092,
+        "fim": 1140,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_42deb64636c2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-05-12;12",
+      "source_label": "PRT 12/2023",
+      "source_id": 1567492542,
+      "clause": ",25 Dante Conrado Mundt Vereador 1.926,25 Mauro André Weigmer Vereador 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1168,
+        "fim": 1216,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f9308d132965",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-05-29;13",
+      "source_label": "PRT 13/2023",
+      "source_id": 1437439111,
+      "clause": "io Mattjes Rodrigues Vereador 1.926,25 Rafael José Traczynski Servidor 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1024,
+        "fim": 1072,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_f130f0dc7444",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-06-19;15",
+      "source_label": "PRT 15/2023",
+      "source_id": 1351322309,
+      "clause": "e 29 Administrativo Odete Cristina Perez | 29.06.1994 Serviços Gerais 29 Mareco Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 812,
+        "fim": 861,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5ca3cafbc69f",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-08-21;18",
+      "source_label": "PRT 18/2023",
+      "source_id": 570790440,
+      "clause": "io Mattjes Rodrigues Vereador 1.926,25 Rafael José Traczynski Servidor 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1058,
+        "fim": 1106,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_65273d7f3524",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-09-11;21",
+      "source_label": "PRT 21/2023",
+      "source_id": 1475915697,
+      "clause": "25,25 Jonatan Fernandes Vereador 1.926,25 Mauro André Weigmer Vereador 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1169,
+        "fim": 1217,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_187830e3c0fc",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-10-09;26",
+      "source_label": "PRT 26/2023",
+      "source_id": 762493618,
+      "clause": "ato de Trabalho assinado entre esta Câmara Municipal e a candidata ora nomeada. Art. 2º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1256,
+        "fim": 1304,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_a159bd3b6549",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-10-11;28",
+      "source_label": "PRT 28/2023",
+      "source_id": 1210987846,
+      "clause": "rescisão do Contrato de Trabalho por expedição do prazo de vigência. Art. 3º. Revogam-se as disposições em contrário Gabinete do Presidente da Câmara Municipal de Pato Br lo, em 11 de outubro de 0a —Lhanot dead [4 Mauro André Weigm Presidente PUBLICADO NO DIÁRIO OFICIAL clettónic nº SIN DE Mo /S As 03 CADERNO 14 O Rem ASSINATURA RESPONSÁVEL Av. Willy Barth, 2389 entr Fone: (45) 3282-1374 - email: camarapbQbol.com.br www.ca",
+      "span": {
+        "inicio": 1068,
+        "fim": 1342,
+        "linha_inicio": 28,
+        "linha_fim": 46
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4ef134f403fe",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-11-17;30",
+      "source_label": "PRT 30/2023",
+      "source_id": 1926503304,
+      "clause": "ael José Traczynski Servidor 1.926,25 Simoni Stein Tornquist Vereadora 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1231,
+        "fim": 1279,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4d423463a1b9",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-11-24;31",
+      "source_label": "PRT 31/2023",
+      "source_id": 1046199439,
+      "clause": "efeitos desta Portaria vigorarão a contar de 1º de novembro de 2023. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato Bra",
+      "span": {
+        "inicio": 644,
+        "fim": 683,
+        "linha_inicio": 21,
+        "linha_fim": 21
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_eebb8e85b328",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-11-30;32",
+      "source_label": "PRT 32/2023",
+      "source_id": 898142382,
+      "clause": "-o da atual CLASSE B-05 para a CLASSE C-05, a contar de 1º de novembro de 2023. Art. 2.º Revogam-se as disposições em contrário. REGISTRE-SE e PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 795,
+        "fim": 844,
+        "linha_inicio": 19,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8e9fd2b7b922",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023-12-20;36",
+      "source_label": "PRT 36/2023",
+      "source_id": 1718728154,
+      "clause": "reendidos a serem direcionados à Associação Filantrópica Doutor Rodolfo Vilela. Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1500,
+        "fim": 1548,
+        "linha_inicio": 33,
+        "linha_fim": 34
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8bf12b3ff11a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2023;6",
+      "source_label": "PRT 6/2023",
+      "source_id": 722163209,
+      "clause": ", os membros da Comissão Permanente de Licitações, acima mencionados. Art. 5º. Esta PORTARIA entra em vigor na data de sua publicação, revogadas as disposições em contrário. Registre-se e Publique-se Gabinete do Loo da A > o de Pato Bragado, em 14 de",
+      "span": {
+        "inicio": 2202,
+        "fim": 2296,
+        "linha_inicio": 49,
+        "linha_fim": 50
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0e5e7cb5e011",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-01-02;3",
+      "source_label": "PRT 3/2024",
+      "source_id": 613382735,
+      "clause": "t. 2º. Esta Progressão tem efeito, a partir de 11 de janeiro de 2024. Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE e PUBLIQUE-SE Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 648,
+        "fim": 687,
+        "linha_inicio": 22,
+        "linha_fim": 22
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2725ccdbc046",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-03-14;11",
+      "source_label": "PRT 11/2024",
+      "source_id": 457975024,
+      "clause": "Jonatan Fernandes Vereador 1.926,25 Egidio Mattjes Rodrigues Vereador 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presig Paraná, em 14 de março de 2074.",
+      "span": {
+        "inicio": 1096,
+        "fim": 1144,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6045de33de1d",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-04-15;14",
+      "source_label": "PRT 14/2024",
+      "source_id": 837290053,
+      "clause": "Marcelo Kochenborger Vereador 1.926,25 Rafael José Traczynski Servidor 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1095,
+        "fim": 1143,
+        "linha_inicio": 26,
+        "linha_fim": 27
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_42ab0b815547",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-05-06;16",
+      "source_label": "PRT 16/2024",
+      "source_id": 1581857987,
+      "clause": ".926,25 Mauro André Weigmer Vereador 1.926,25 Volmir Wollmann Vereador 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do President Paraná, em 06 de maio de 2024.",
+      "span": {
+        "inicio": 1099,
+        "fim": 1147,
+        "linha_inicio": 28,
+        "linha_fim": 29
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e398d04db6b1",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-05-14;17",
+      "source_label": "PRT 17/2024",
+      "source_id": 1589067408,
+      "clause": "celo Kochenborger Vereador 1.926,25 | Simoni Stein Tornquist Vereadora 1.926,25 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente âmara Municipal de Pato Bragad",
+      "span": {
+        "inicio": 1171,
+        "fim": 1219,
+        "linha_inicio": 27,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9036aa81b800",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-05-15;18",
+      "source_label": "PRT 18/2024",
+      "source_id": 1968344049,
+      "clause": "os particulares do Vereador com a Empresa Lavanderia Costa Oeste Ltda. Art. 2º. Revogam-se as disposições em contrário. Registre-se e Publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 621,
+        "fim": 660,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_b13a7f8b4f61",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-06-13;20",
+      "source_label": "PRT 20/2024",
+      "source_id": 638543913,
+      "clause": "e 30 Administrativo Odete Cristina Perez | 29.06.1994 Serviços Gerais 30 Mareco Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente 7 Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 781,
+        "fim": 830,
+        "linha_inicio": 24,
+        "linha_fim": 25
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_9ad3defdae03",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-10-21;35",
+      "source_label": "PRT 35/2024",
+      "source_id": 1615140915,
+      "clause": "Mariana Krause 15% Gestora de Contratos; e, Alimentação da Atoteca. Art. 2º. Revogam-se as disposições em contrário Gabinete do Presidente da Câmara Municipal de Pato Bragado, em 21 de outubro de",
+      "span": {
+        "inicio": 838,
+        "fim": 878,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7ccaf1c56db2",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024-12-16;43",
+      "source_label": "PRT 43/2024",
+      "source_id": 414891842,
+      "clause": "nica junto ao Escritório Regional do Esportes — Região 11, Foz do Iguaçu/Pr; e, Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 1638,
+        "fim": 1686,
+        "linha_inicio": 34,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cbfe6e6d310a",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2024;42",
+      "source_label": "PRT 42/2024",
+      "source_id": 653674548,
+      "clause": "ento Efetivo, Alberto Mareco, a contar do dia 31 de dezembro de 2024. Art. 2º. Revogam-se as disposições em contrário. REGISTRE-SE E PUBLIQUE-SE Fernandes residente PUBLICADO NO DIÁRIO DAMA. PUBL",
+      "span": {
+        "inicio": 442,
+        "fim": 481,
+        "linha_inicio": 16,
+        "linha_fim": 16
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_55ebd50b8cb4",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-01-23;3",
+      "source_label": "PRT 3/2025",
+      "source_id": 412021687,
+      "clause": "SSAO | CARGO PERCENTUAL ACUMULADO Anderson Luiz Back | 12.01.2015 | Contador 10 Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 737,
+        "fim": 786,
+        "linha_inicio": 23,
+        "linha_fim": 24
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_0b18ac5f6c46",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-06-12;19",
+      "source_label": "PRT 19/2025",
+      "source_id": 387315987,
+      "clause": "nte 31 Administrativo Odete Cristina Perez Mareco 29.06.1994 Serviços Gerais 31 Art. 2.º Revogam-se as disposições em contrário. Registre-se e Publique-se. Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 811,
+        "fim": 860,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6ffa9c0efeba",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-09-19;27",
+      "source_label": "PRT 27/2025",
+      "source_id": 902328673,
+      "clause": "de 2025, por motivo de assuntos particulares do Vereador/Presidente. Art. 2º. Revogam-se as disposições em contrário. Registre-se e Publique-se Gabinete do Presidente da Câmara Municipal de Pato",
+      "span": {
+        "inicio": 541,
+        "fim": 580,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_09c859033f03",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-10-01;30",
+      "source_label": "PRT 30/2025",
+      "source_id": 1925109830,
+      "clause": "Mariana Krause 35% Gestora de Contratos; e, Alimentação da Atoteca. Art. 2º. Revogam-se as disposições em contrário e em especial a Portaria nº 035, de 21 de outubro de 2025. Gabinete do Presidente da Câmara. Municipal de Pato Bragado, em. 08. de outubr",
+      "span": {
+        "inicio": 885,
+        "fim": 982,
+        "linha_inicio": 25,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_2c1206dd5852",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-10-13;31",
+      "source_label": "PRT 31/2025",
+      "source_id": 1268313483,
+      "clause": "nrado Mundt Vereador 2.828,07 Gian Marco Bottoni Servidor Comissionado 2.828,07 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1183,
+        "fim": 1231,
+        "linha_inicio": 30,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_43e5b9ad2163",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-11-27;36",
+      "source_label": "PRT 36/2025",
+      "source_id": 571172977,
+      "clause": "O efeito desta Portaria vigorará a contar de 1º de novembro de 2025, Art. 3º. Revogam-se as disposições em contrário. REGISTRE-SE PUBLIQUE-SE Primer caia qm rresigeini PUBLICADO NO DIÁRIO OFICIA",
+      "span": {
+        "inicio": 637,
+        "fim": 676,
+        "linha_inicio": 20,
+        "linha_fim": 20
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_50da25c2b8b5",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2025-12-01;37",
+      "source_label": "PRT 37/2025",
+      "source_id": 1340385332,
+      "clause": "Dante Conrado Mundt Vereador 2.828,07 Marcia Jaqueline Petry Vereadora 2.828,07 Art. 2º Revogam-se as disposições em contrário. Registre-se e publique-se Gabinete do Presidente da Câmara Municipal de Pato B",
+      "span": {
+        "inicio": 1141,
+        "fim": 1189,
+        "linha_inicio": 29,
+        "linha_fim": 30
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_1c62d7009efd",
+      "source_urn": "urn:lex:br;parana;pato.bragado:municipal:prt:2026;23",
+      "source_label": "PRT 23/2026",
+      "source_id": 1686110899,
+      "clause": "a regulamentação interna da Câmara Municipal, à contar de 1º de agosto de 2026. Art. 2º Revogam-se as disposições em contrário, em especial a Portaria nº 030, de 08 de outubro de 2025. Gabinete do Presidefite da Câmãxa Municipal de Pato Bragado, Estado do Paraná,",
+      "span": {
+        "inicio": 1368,
+        "fim": 1473,
+        "linha_inicio": 26,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    }
+  ]
+}

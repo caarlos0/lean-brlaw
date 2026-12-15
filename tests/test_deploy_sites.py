@@ -60,6 +60,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "foz" / "laws.json")
+            _touch(sites_dir / "pbg" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
             # Planned city and stale directory with complete files must be ignored.
@@ -171,6 +172,14 @@ class TestDeploySites(unittest.TestCase):
                         "wrangler",
                         "pages",
                         "deploy",
+                        str(sites_dir / "pbg"),
+                        "--project-name=pbg-law-lean",
+                    ],
+                    [
+                        "npx",
+                        "wrangler",
+                        "pages",
+                        "deploy",
                         str(sites_dir / "alt"),
                         "--project-name=alt-law-lean",
                     ],
@@ -247,6 +256,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "foz" / "laws.json")
+            _touch(sites_dir / "pbg" / "laws.json")
             # alt has index.html but is missing laws.json.
             _touch(sites_dir / "alt" / "index.html", "<html></html>")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
@@ -279,6 +289,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "foz" / "laws.json")
+            _touch(sites_dir / "pbg" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
 
             stderr = io.StringIO()
@@ -381,6 +392,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "foz" / "laws.json")
+            _touch(sites_dir / "pbg" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 
@@ -426,6 +438,7 @@ class TestDeploySites(unittest.TestCase):
             _touch(sites_dir / "cac" / "laws.json")
             _touch(sites_dir / "mis" / "laws.json")
             _touch(sites_dir / "foz" / "laws.json")
+            _touch(sites_dir / "pbg" / "laws.json")
             _touch(sites_dir / "alt" / "laws.json")
             _touch(sites_dir / "hub" / "index.html", "<html></html>")
 

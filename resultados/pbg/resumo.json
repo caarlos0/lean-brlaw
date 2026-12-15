@@ -1,0 +1,319 @@
+{
+  "normas_no_catalogo": 790,
+  "normas_com_texto": 776,
+  "normas_analisadas_texto": 772,
+  "normas_revogadas_detectadas": 0,
+  "total_achados": 277,
+  "por_categoria": {
+    "clausula_revogacao_generica": 176,
+    "numeracao_duplicada": 2,
+    "formatacao_artigo_lc95": 88,
+    "inciso_duplicado": 5,
+    "salto_numeracao_inciso": 3,
+    "salto_numeracao_artigo": 2,
+    "data_impossivel": 1
+  },
+  "por_extracao": {
+    "verificada_no_kernel": 277
+  },
+  "data_corte": 20261210,
+  "revogadas": {},
+  "faixas_multa": {
+    "total_ranges": 0,
+    "ordered_ranges": 0,
+    "inverted_ranges": 0,
+    "checked_pairs": 0,
+    "compatible_pairs": 0,
+    "incompatible_pairs": 0
+  },
+  "achados_por_legislatura": {
+    "versao": 1,
+    "fonte": {
+      "nome": "SAPL Câmara Municipal de Pato Bragado",
+      "url": "https://sapl.patobragado.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100",
+      "capturado_em": "2026-12-15"
+    },
+    "fonte_prefeitos": {
+      "nome": "Prefeitura de Pato Bragado (História do Município) / TSE (Arquivo do Voto)",
+      "url": "https://patobragado.atende.net/cidadao/pagina/historia-de-pato-bragado",
+      "capturado_em": "2026-12-15"
+    },
+    "dados_ate": "2026-12-10",
+    "overrides_aplicados": [],
+    "legislaturas": [
+      {
+        "numero": 9,
+        "rotulo": "9ª Legislatura",
+        "data_inicio": "2025-01-01",
+        "data_fim": "2028-12-31",
+        "prefeitos": [
+          "John Nodari"
+        ],
+        "em_andamento": true,
+        "normas_catalogo": 60,
+        "normas_com_texto": 60,
+        "normas_afetadas": 12,
+        "achados": 15,
+        "achados_por_100_normas": 25.0,
+        "por_categoria": {
+          "clausula_revogacao_generica": 6,
+          "data_impossivel": 1,
+          "formatacao_artigo_lc95": 7,
+          "salto_numeracao_artigo": 1
+        },
+        "por_grau": {
+          "certo": 7,
+          "provavel": 8
+        }
+      },
+      {
+        "numero": 8,
+        "rotulo": "8ª Legislatura",
+        "data_inicio": "2021-01-01",
+        "data_fim": "2024-12-31",
+        "prefeitos": [
+          "Leomar Rohden"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 134,
+        "normas_com_texto": 134,
+        "normas_afetadas": 67,
+        "achados": 92,
+        "achados_por_100_normas": 68.7,
+        "por_categoria": {
+          "clausula_revogacao_generica": 52,
+          "formatacao_artigo_lc95": 40
+        },
+        "por_grau": {
+          "certo": 52,
+          "provavel": 40
+        }
+      },
+      {
+        "numero": 7,
+        "rotulo": "7ª Legislatura",
+        "data_inicio": "2017-01-01",
+        "data_fim": "2020-12-31",
+        "prefeitos": [
+          "Leomar Rohden"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 107,
+        "normas_com_texto": 107,
+        "normas_afetadas": 74,
+        "achados": 98,
+        "achados_por_100_normas": 91.6,
+        "por_categoria": {
+          "clausula_revogacao_generica": 66,
+          "formatacao_artigo_lc95": 30,
+          "numeracao_duplicada": 1,
+          "salto_numeracao_artigo": 1
+        },
+        "por_grau": {
+          "certo": 66,
+          "provavel": 32
+        }
+      },
+      {
+        "numero": 6,
+        "rotulo": "6ª Legislatura",
+        "data_inicio": "2013-01-01",
+        "data_fim": "2016-12-31",
+        "prefeitos": [
+          "Arnildo Rieger"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 126,
+        "normas_com_texto": 126,
+        "normas_afetadas": 42,
+        "achados": 47,
+        "achados_por_100_normas": 37.3,
+        "por_categoria": {
+          "clausula_revogacao_generica": 30,
+          "formatacao_artigo_lc95": 9,
+          "inciso_duplicado": 5,
+          "salto_numeracao_inciso": 3
+        },
+        "por_grau": {
+          "certo": 30,
+          "provavel": 17
+        }
+      },
+      {
+        "numero": 5,
+        "rotulo": "5ª Legislatura",
+        "data_inicio": "2009-01-01",
+        "data_fim": "2012-12-31",
+        "prefeitos": [
+          "Normilda Koehler"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 44,
+        "normas_com_texto": 44,
+        "normas_afetadas": 4,
+        "achados": 4,
+        "achados_por_100_normas": 9.1,
+        "por_categoria": {
+          "clausula_revogacao_generica": 4
+        },
+        "por_grau": {
+          "certo": 4
+        }
+      },
+      {
+        "numero": 4,
+        "rotulo": "4ª Legislatura",
+        "data_inicio": "2005-01-01",
+        "data_fim": "2008-12-31",
+        "prefeitos": [
+          "Normilda Koehler"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 73,
+        "normas_com_texto": 73,
+        "normas_afetadas": 15,
+        "achados": 15,
+        "achados_por_100_normas": 20.5,
+        "por_categoria": {
+          "clausula_revogacao_generica": 13,
+          "formatacao_artigo_lc95": 2
+        },
+        "por_grau": {
+          "certo": 13,
+          "provavel": 2
+        }
+      },
+      {
+        "numero": 3,
+        "rotulo": "3ª Legislatura",
+        "data_inicio": "2001-01-01",
+        "data_fim": "2004-12-31",
+        "prefeitos": [
+          "Luiz Grando"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 44,
+        "normas_com_texto": 44,
+        "normas_afetadas": 5,
+        "achados": 5,
+        "achados_por_100_normas": 11.4,
+        "por_categoria": {
+          "clausula_revogacao_generica": 5
+        },
+        "por_grau": {
+          "certo": 5
+        }
+      },
+      {
+        "numero": 2,
+        "rotulo": "2ª Legislatura",
+        "data_inicio": "1997-01-01",
+        "data_fim": "2000-12-31",
+        "prefeitos": [
+          "Verno Scherer"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 34,
+        "normas_com_texto": 34,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": 0.0,
+        "por_categoria": {},
+        "por_grau": {}
+      },
+      {
+        "numero": 1,
+        "rotulo": "1ª Legislatura",
+        "data_inicio": "1993-01-01",
+        "data_fim": "1996-12-31",
+        "prefeitos": [
+          "Luiz Grando"
+        ],
+        "em_andamento": false,
+        "normas_catalogo": 24,
+        "normas_com_texto": 24,
+        "normas_afetadas": 0,
+        "achados": 0,
+        "achados_por_100_normas": 0.0,
+        "por_categoria": {},
+        "por_grau": {}
+      }
+    ],
+    "periodo_nao_identificado": {
+      "rotulo": "Período não identificado",
+      "normas_catalogo": 144,
+      "normas_com_texto": 130,
+      "normas_afetadas": 1,
+      "achados": 1,
+      "achados_por_100_normas": 0.7,
+      "por_categoria": {
+        "numeracao_duplicada": 1
+      },
+      "por_grau": {
+        "provavel": 1
+      }
+    },
+    "reconciliacao": {
+      "normas_catalogo_total": 790,
+      "normas_com_texto_total": 776,
+      "normas_afetadas_total": 220,
+      "achados_total": 277,
+      "achados_nao_vinculados": 0
+    }
+  },
+  "extracao": {
+    "cached": 776,
+    "pdftotext": 0,
+    "pypdf": 0,
+    "sapl_ta": 0,
+    "ocr": 0,
+    "reocr": 0,
+    "reocr_rejected": 0,
+    "ocr_error": 0,
+    "dry_run_accept": 0,
+    "dry_run_reject": 0,
+    "placeholder": 0,
+    "none": 0,
+    "no_pdf": 0,
+    "no_pdf_sem_url": 0,
+    "cached_none": 14,
+    "skip_download": true,
+    "sem_url_pdf": 0
+  },
+  "normas_por_ano": {
+    "1993": 8,
+    "1994": 15,
+    "1995": 12,
+    "1996": 14,
+    "1997": 22,
+    "1998": 9,
+    "1999": 11,
+    "2000": 19,
+    "2001": 20,
+    "2002": 23,
+    "2003": 10,
+    "2004": 12,
+    "2005": 21,
+    "2006": 19,
+    "2007": 14,
+    "2008": 24,
+    "2009": 22,
+    "2010": 8,
+    "2011": 8,
+    "2012": 12,
+    "2013": 14,
+    "2014": 42,
+    "2015": 43,
+    "2016": 38,
+    "2017": 43,
+    "2018": 42,
+    "2019": 28,
+    "2020": 16,
+    "2021": 31,
+    "2022": 30,
+    "2023": 39,
+    "2024": 47,
+    "2025": 40,
+    "2026": 34
+  }
+}

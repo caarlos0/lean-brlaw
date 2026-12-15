@@ -56,6 +56,12 @@ from scripts.quorum import (
     select_materia_ids_for_quorum,
 )
 from scripts.relationships import build_relationships, write_relationships
+from scripts.sources.google_drive import (
+    fetch_google_drive_catalog,
+    finalize_google_drive_catalog,
+    save_google_drive_provenance,
+    strip_appended_publication_pages,
+)
 from scripts.sources.mercedes_prefeitura import (
     fetch_mercedes_catalog,
     finalize_mercedes_catalog,
@@ -97,6 +103,11 @@ def fetch_city_catalog(
         assert city.prefeitura_html is not None
         return iter_prefeitura_normas(
             city.prefeitura_html, tipo_ids=tipo_ids, limit=limit
+        )
+    if city.adapter == "google_drive":
+        assert city.google_drive is not None
+        return fetch_google_drive_catalog(
+            city.google_drive, tipo_ids=tipo_ids, limit=limit
         )
     raise ValueError(f"Unsupported source adapter: {city.adapter!r}")
 
@@ -366,6 +377,7 @@ def extract_corpus_texts(
     report_out: list[dict[str, object]] | None = None,
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
     finalize_catalog_fn: Callable[[list], list] | None = None,
+    clean_text_fn: Callable[[str], str] | None = None,
     user_agent: str = SAPL_USER_AGENT,
 ) -> tuple[dict[str, ParsedNorma], set[int], dict[str, int | bool]]:
     parsed_by_urn: dict[str, ParsedNorma] = {}
@@ -453,6 +465,8 @@ def extract_corpus_texts(
                 continue
             if urn_counts[meta.urn] > 1:
                 continue
+            if clean_text_fn is not None:
+                text = clean_text_fn(text)
             parsed_by_urn[meta.urn] = parse_norma_text(
                 text,
                 norma_data=meta.data,
@@ -844,6 +858,21 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
             return updated
 
         finalize_fn = _finalize_mer
+    elif city.adapter == "google_drive":
+        assert city.google_drive is not None
+        gdrive_cfg = city.google_drive
+
+        def _finalize_gdrive(items: list[NormaMeta]) -> list[NormaMeta]:
+            updated, provenance = finalize_google_drive_catalog(
+                items,
+                txt_dir,
+                gdrive_cfg,
+            )
+            save_catalog(updated, catalog_path)
+            save_google_drive_provenance(provenance, data_dir / "date_provenance.json")
+            return updated
+
+        finalize_fn = _finalize_gdrive
 
     print(
         f"[2/4] Downloading PDFs and extracting text (workers={args.workers}, ocr={use_ocr})...",
@@ -896,6 +925,9 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         report_out=report_entries,
         ta_fetcher=ta_fetcher,
         finalize_catalog_fn=finalize_fn,
+        clean_text_fn=strip_appended_publication_pages
+        if city.adapter == "google_drive"
+        else None,
         user_agent=city.http_user_agent,
     )
 

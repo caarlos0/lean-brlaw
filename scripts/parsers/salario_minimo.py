@@ -441,11 +441,19 @@ def decode_sm_multiplier_bps_strict(quote: str) -> int | None:
             if t in ("do", "ao", "no", "o"):
                 saw_direct = True
                 idx += 1
-            elif t in ("da", "de", "a", "sobre", "vezes"):
+            elif t in ("da", "de", "a", "sobre", "vezes", "valor"):
                 idx += 1
             else:
                 break
         return xs[idx:], saw_direct
+
+    def _has_unparsed_percent(xs: list[str]) -> bool:
+        for i, t in enumerate(xs):
+            if t.endswith("%") or t in ("percentual", "porcentagem"):
+                return True
+            if t == "cento" and i + 1 < len(xs) and xs[i + 1] == "por":
+                return True
+        return False
 
     def _skip_paren_rev(xs: list[str]) -> list[str]:
         if not xs or xs[0] != ")":
@@ -471,5 +479,7 @@ def decode_sm_multiplier_bps_strict(quote: str) -> int | None:
         v = _decode_sm_multiplier_token(sem_con2[0])
         if v is not None:
             return v if v > 0 else None
-        return 10000 if viu_direto else None
+        if viu_direto and not _has_unparsed_percent(sem_con2):
+            return 10000
+        return None
     return 10000 if viu_direto else None
