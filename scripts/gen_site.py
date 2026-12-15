@@ -345,6 +345,98 @@ CATEGORY_META = {
     ),
 }
 
+CATEGORY_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "Direito constitucional (CF/88)",
+        (
+            "anterioridade_e_irretroatividade_tributaria",
+            "vinculacao_salario_minimo",
+            "delegacao_decreto_reserva_legal",
+        ),
+    ),
+    (
+        "Finanças públicas (LRF e Lei 4.320/1964)",
+        (
+            "despesa_pessoal_periodo_eleitoral_lrf",
+            "receita_alienacao_despesa_corrente_lrf",
+            "beneficio_fiscal_lrf_art14",
+            "beneficio_pj_longo_prazo_lrf_art14a",
+            "subvencao_lrf_art26",
+            "credito_adicional_soma_incorreta",
+            "credito_adicional_sem_fonte_ou_ilimitado",
+        ),
+    ),
+    (
+        "Técnica legislativa (LC 95/1998 e LC 107/2001)",
+        (
+            "clausula_revogacao_generica",
+            "comando_alterador_divergente",
+            "formatacao_artigo_lc95",
+            "paragrafo_unico_com_numerado",
+            "paragrafo_unico_numerado",
+        ),
+    ),
+    (
+        "Estrutura e numeração",
+        (
+            "numeracao_duplicada",
+            "salto_numeracao_artigo",
+            "paragrafo_duplicado",
+            "salto_numeracao_paragrafo",
+            "inciso_duplicado",
+            "salto_numeracao_inciso",
+            "alinea_duplicada",
+            "salto_numeracao_alinea",
+        ),
+    ),
+    (
+        "Datas e cronologia",
+        (
+            "data_impossivel",
+            "publicacao_anterior_sancao",
+            "vigencia_anterior_sancao",
+            "prazo_vencido_na_publicacao",
+        ),
+    ),
+    (
+        "Remissões e anexos",
+        (
+            "remissao_artigo_inexistente",
+            "remissao_artigo_revogado",
+            "remissao_dispositivo_duplicado",
+            "remissao_futura",
+            "remissao_norma_revogada",
+            "anexo_normativo_ausente",
+        ),
+    ),
+    (
+        "Conflitos entre normas e revogações",
+        (
+            "hierarquia_normativa",
+            "colisao_normativa_simultanea",
+            "revogacao_duplicada",
+        ),
+    ),
+    (
+        "Votação e quórum",
+        ("quorum_insuficiente",),
+    ),
+    (
+        "Faixas de multa",
+        (
+            "multa_faixa_invertida",
+            "multa_faixas_incompativeis",
+        ),
+    ),
+    (
+        "Redação e digitação",
+        (
+            "numeral_extenso_divergente",
+            "palavra_repetida",
+        ),
+    ),
+)
+
 RE_NORMA_LABEL = re.compile(r"^([A-Z]+)\s+.+?/(\d{4})$")
 RE_TOKEN = re.compile(r"[a-z0-9]{3,}")
 SEARCH_SHARDS = 64
@@ -2518,6 +2610,10 @@ def generate_site(
             "rows": rows,
             "severities": SEVERITY_META,
             "categories": CATEGORY_META,
+            "category_groups": [
+                {"label": label, "categories": list(ids)}
+                for label, ids in CATEGORY_GROUPS
+            ],
             "stopwords": sorted(STOPWORDS),
             "evidence": EVIDENCE_META,
             "evidence_unknown": EVIDENCE_UNKNOWN,

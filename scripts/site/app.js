@@ -1376,17 +1376,22 @@ function fmt(n) {
   return Number(n || 0).toLocaleString("pt-BR");
 }
 
+function catMeta(c) {
+  return Object.prototype.hasOwnProperty.call(categories, c)
+    ? categories[c]
+    : null;
+}
 function catLabel(c) {
-  return (categories[c] && categories[c][0]) || c;
+  return catMeta(c)?.[0] || c;
 }
 function catSev(c) {
-  return (categories[c] && categories[c][1]) || "low";
+  return catMeta(c)?.[1] || "low";
 }
 function sevLabel(s) {
   return SEVERITIES[s] || s;
 }
 function catDesc(c) {
-  return (categories[c] && categories[c][2]) || "";
+  return catMeta(c)?.[2] || "";
 }
 const TOPICS = DATA.topics || {};
 function topicLabel(k) {
@@ -1477,13 +1482,15 @@ function formatEvidenceLoc(ev) {
 
 function initAuditFilters() {
   const sevCounts = {};
-  const catCounts = {};
+  const catCounts = new Map();
   const tipoCounts = {};
   const yearSet = new Set();
   for (const r of rows) {
     const s = catSev(r.categoria);
     sevCounts[s] = (sevCounts[s] || 0) + 1;
-    if (r.categoria) catCounts[r.categoria] = (catCounts[r.categoria] || 0) + 1;
+    if (r.categoria) {
+      catCounts.set(r.categoria, (catCounts.get(r.categoria) || 0) + 1);
+    }
     if (r.tipo) tipoCounts[r.tipo] = (tipoCounts[r.tipo] || 0) + 1;
     const y = Number(r.ano);
     if (Number.isInteger(y) && y > 0) yearSet.add(y);
@@ -1501,16 +1508,47 @@ function initAuditFilters() {
 
   const catSel = document.getElementById("audit-cat");
   if (catSel) {
-    const catEntries = Object.entries(catCounts).sort(
+    const catEntries = [...catCounts.entries()].sort(
       (a, b) =>
         b[1] - a[1] || catLabel(a[0]).localeCompare(catLabel(b[0]), "pt-BR"),
     );
+    const entriesByCat = new Map();
+    const groups = [];
+    if (Array.isArray(DATA.category_groups)) {
+      for (const grp of DATA.category_groups) {
+        if (
+          !isPlainObject(grp) ||
+          typeof grp.label !== "string" ||
+          !grp.label ||
+          !Array.isArray(grp.categories)
+        ) {
+          continue;
+        }
+        const entries = [];
+        groups.push({ label: grp.label, entries });
+        for (const cat of grp.categories) {
+          if (typeof cat === "string" && cat && !entriesByCat.has(cat)) {
+            entriesByCat.set(cat, entries);
+          }
+        }
+      }
+    }
+    const otherEntries = [];
+    for (const entry of catEntries) {
+      (entriesByCat.get(entry[0]) || otherEntries).push(entry);
+    }
+    if (otherEntries.length > 0) {
+      groups.push({ label: "Outras categorias", entries: otherEntries });
+    }
+    const renderOption = ([c, n]) =>
+      `<option value="${esc(c)}">${esc(catLabel(c))} (${fmt(n)})</option>`;
     catSel.innerHTML =
       `<option value="">Todas as categorias</option>` +
-      catEntries
+      groups
+        .filter((g) => g.entries.length > 0)
         .map(
-          ([c, n]) =>
-            `<option value="${esc(c)}">${esc(catLabel(c))} (${fmt(n)})</option>`,
+          (g) =>
+            `<optgroup label="${esc(g.label)}">${g.entries.map(renderOption).join("")}</optgroup>`,
         )
         .join("");
   }
