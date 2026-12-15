@@ -668,6 +668,150 @@ _AI_DRAFTING_PROMPT_VERSION = "v3"
 _AI_DRAFTING_TARGET = "norma_text"
 _AI_DRAFTING_EVIDENCIA = "heuristic_unverified"
 _AI_DRAFTING_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_RELATIONSHIPS_SCHEMA_VERSION = 1
+
+
+def _load_relationships_asset(resultados_dir: Path) -> bytes | None:
+    """Optionally load and compact ``relationships.json`` for lazy modal lookup.
+
+    Missing or malformed files fall back cleanly to ``None`` so callers omit
+    ``SITE_ASSETS.relationships`` and preserve the absent-catalog manifest.
+    """
+    path = resultados_dir / "relationships.json"
+    if not path.is_file():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    if raw.get("schema_version") != _RELATIONSHIPS_SCHEMA_VERSION:
+        return None
+    rels = raw.get("relationships")
+    gens = raw.get("generic_revocations")
+    if not isinstance(rels, list) or not isinstance(gens, list):
+        return None
+
+    by_id: dict[str, dict[str, list[dict]]] = {}
+
+    def _bucket(sid: int) -> dict[str, list[dict]]:
+        key = str(sid)
+        entry = by_id.get(key)
+        if entry is None:
+            entry = {"out": [], "in": [], "gen": []}
+            by_id[key] = entry
+        return entry
+
+    for rel in rels:
+        if not isinstance(rel, dict):
+            continue
+        src_id = rel.get("source_id")
+        tgt_id = rel.get("target_id")
+        tgt_resolved = bool(rel.get("target_resolved"))
+        kind = str(rel.get("kind") or "outro")
+        scope = str(rel.get("scope") or "norma")
+        disp = str(rel.get("dispositivo") or "")
+        prov = str(rel.get("provenance") or "")
+        ev = rel.get("evidence") if isinstance(rel.get("evidence"), dict) else {}
+        trecho = str(ev.get("trecho") or "")[:240]
+        from_mixed = bool(ev.get("from_mixed_generic_clause"))
+
+        if isinstance(src_id, int) and src_id > 0 and rel.get("source_urn"):
+            out_item: dict[str, object] = {
+                "tid": tgt_id if (tgt_resolved and isinstance(tgt_id, int)) else None,
+                "tl": str(rel.get("target_label") or ""),
+                "k": kind,
+                "s": scope,
+                "d": disp,
+                "p": prov,
+            }
+            if from_mixed:
+                out_item["m"] = True
+            if trecho:
+                out_item["t"] = trecho
+            if prov == "sapl_normarelacionada":
+                sa = str(ev.get("sapl_descricao_ativa") or "")
+                if sa:
+                    out_item["sa"] = sa
+            _bucket(src_id)["out"].append(out_item)
+
+        if (
+            tgt_resolved
+            and isinstance(tgt_id, int)
+            and tgt_id > 0
+            and rel.get("target_urn")
+        ):
+            src_resolved = bool(rel.get("source_urn"))
+            in_item: dict[str, object] = {
+                "sid": src_id if (src_resolved and isinstance(src_id, int)) else None,
+                "sl": str(rel.get("source_label") or ""),
+                "k": kind,
+                "s": scope,
+                "d": disp,
+                "p": prov,
+            }
+            if from_mixed:
+                in_item["m"] = True
+            if trecho:
+                in_item["t"] = trecho
+            if prov == "sapl_normarelacionada":
+                sp = str(ev.get("sapl_descricao_passiva") or "")
+                if sp:
+                    in_item["sp"] = sp
+            _bucket(tgt_id)["in"].append(in_item)
+
+    for gen in gens:
+        if not isinstance(gen, dict):
+            continue
+        src_id = gen.get("source_id")
+        if not (isinstance(src_id, int) and src_id > 0):
+            continue
+        raw_cands = gen.get("candidates")
+        compact_cands: list[dict[str, object]] = []
+        if isinstance(raw_cands, list):
+            for c in raw_cands:
+                if not isinstance(c, dict):
+                    continue
+                c_tid = c.get("target_id")
+                compact_cands.append(
+                    {
+                        "tid": c_tid if isinstance(c_tid, int) and c_tid > 0 else None,
+                        "tl": str(c.get("target_label") or ""),
+                        "r": str(c.get("reason") or "")[:200],
+                    }
+                )
+        gen_item: dict[str, object] = {
+            "c": str(gen.get("clause") or "")[:240],
+            "m": bool(gen.get("has_explicit_named_targets")),
+            "cand": compact_cands,
+        }
+        _bucket(src_id)["gen"].append(gen_item)
+
+    sources_raw = raw.get("sources") if isinstance(raw.get("sources"), dict) else {}
+    explicit_src = (
+        sources_raw.get("explicit_text")
+        if isinstance(sources_raw.get("explicit_text"), dict)
+        else {}
+    )
+    sapl_src = (
+        sources_raw.get("sapl_normarelacionada")
+        if isinstance(sources_raw.get("sapl_normarelacionada"), dict)
+        else {}
+    )
+    compact_payload = {
+        "v": _RELATIONSHIPS_SCHEMA_VERSION,
+        "sources": {
+            "explicit_text": str(explicit_src.get("status") or "evaluated"),
+            "sapl_normarelacionada": str(sapl_src.get("status") or "not_fetched"),
+        },
+        "by_id": {k: by_id[k] for k in sorted(by_id, key=int)},
+    }
+    return json.dumps(
+        compact_payload,
+        ensure_ascii=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
 
 
 def _load_ai_drafting(
@@ -2425,6 +2569,14 @@ def generate_site(
     data_hash = _write_versioned_bytes(assets_dir / "data.js", data_js_bytes)
     app_hash = _write_versioned_bytes(assets_dir / "app.js", app_js_bytes)
     published_flags = _sync_city_flag_assets(assets_dir, flag_sources)
+
+    relationships_bytes = _load_relationships_asset(resultados_dir)
+    relationships_asset_path = assets_dir / "relationships.json"
+    if relationships_bytes is not None:
+        rel_hash = _write_versioned_bytes(relationships_asset_path, relationships_bytes)
+        asset_urls["relationships"] = f"assets/relationships.json?v={rel_hash}"
+    elif relationships_asset_path.exists():
+        relationships_asset_path.unlink()
 
     asset_urls_json = json.dumps(
         asset_urls,

@@ -1,0 +1,1594 @@
+{
+  "schema_version": 1,
+  "city": "ero",
+  "sources": {
+    "explicit_text": {
+      "status": "evaluated",
+      "norms_with_usable_text": 285,
+      "relations": 46,
+      "generic_revocations": 26
+    },
+    "sapl_normarelacionada": {
+      "status": "not_fetched",
+      "base_url": "https://sapl.entreriosdooeste.pr.leg.br",
+      "fetched_at": null,
+      "completo": null,
+      "tipos_vinculo_count": 0,
+      "raw_rows": 0,
+      "relations": 0,
+      "skipped_rows": 0
+    }
+  },
+  "summary": {
+    "total_relationships": 46,
+    "by_source": {
+      "explicit_text": 46,
+      "sapl_normarelacionada": 0
+    },
+    "by_kind": {
+      "revoga_integral": 8,
+      "revoga_parcial": 3,
+      "altera": 30,
+      "acrescenta": 5,
+      "regulamenta": 0,
+      "outro": 0
+    },
+    "by_scope": {
+      "norma": 9,
+      "dispositivo": 37
+    },
+    "resolved_targets": 16,
+    "unresolved_targets": 30,
+    "generic_revocations": 26,
+    "generic_revocations_with_candidates": 0,
+    "candidate_conflicts": 0
+  },
+  "relationships": [
+    {
+      "id": "rel_2603d2231462",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2025-08-26;83",
+      "source_label": "LC 83/2025",
+      "source_id": 844,
+      "target_urn": null,
+      "target_label": "LC 81/2024",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "e Desenvolvimento Municipal. Art. 124. Revogam-se as disposições contrárias. Art. 125. Esta Lei Complementar entra em vigor a partir da data de sua publicação, revoga as a Leis Complementares:  Lei Complementar nº 066/2020  Lei Complementar n° 081/2024 Entre Rios do Oeste, 26 de Agosto de 2025.",
+        "span": {
+          "inicio": 72505,
+          "fim": 72774,
+          "linha_inicio": 1386,
+          "linha_fim": 1394
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_fedc56efe516",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2025-09-24;85",
+      "source_label": "LC 85/2025",
+      "source_id": 846,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
+      "target_label": "LC 43/2013",
+      "target_id": 1012,
+      "target_resolved": true,
+      "kind": "revoga_parcial",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios Do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. l*7. Altera o Art. 118, caput e revoga o § Io, § 2 e § 3o, da Lei Complementar n° 043, de 18 de dezembro de 2013 que passa a vigorar com a seguinte redação: Art. 118. A Taxa de Licença para Localização e Funcionamento",
+        "span": {
+          "inicio": 639,
+          "fim": 814,
+          "linha_inicio": 16,
+          "linha_fim": 20
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2013-12-18"
+      }
+    },
+    {
+      "id": "rel_af114df8ccd7",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+      "source_label": "LC 86/2026",
+      "source_id": 941,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
+      "target_label": "LC 43/2013",
+      "target_id": 1012,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.194:caput",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "de Monitoramento para Segurança e Preservação de Logradouros Públicos (COSIP). Art. 2º .Altera o Art. 194, caput, da Lei Complementar nº 043, de 18 de dezembro de 2013 que passa a vigorar com a seguinte redação: Art. 194. Fica instituída no Município de Entre Rios do Oeste a Contribuição pa",
+        "span": {
+          "inicio": 918,
+          "fim": 1052,
+          "linha_inicio": 19,
+          "linha_fim": 21
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2013-12-18"
+      }
+    },
+    {
+      "id": "rel_6c2fcd41a119",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+      "source_label": "LC 86/2026",
+      "source_id": 941,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
+      "target_label": "LC 43/2013",
+      "target_id": 1012,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.195:caput",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "nária ou permissionária do serviço público de distribuição de energia elétrica. Art. 3º .Altera o Art. 195, caput, da Lei Complementar nº 043, de 18 de dezembro de 2013 que passa a vigorar com a seguinte redação: Art. 195. A Contribuição para o Custeio, a Expansão e a Melhoria do Serviço de",
+        "span": {
+          "inicio": 2784,
+          "fim": 2918,
+          "linha_inicio": 48,
+          "linha_fim": 50
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2013-12-18"
+      }
+    },
+    {
+      "id": "rel_7a5fd0c706d9",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+      "source_label": "LC 86/2026",
+      "source_id": 941,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
+      "target_label": "LC 43/2013",
+      "target_id": 1012,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.202:caput",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "qualquer título, de imóveis edificados ou não situados no Município. Art. 4º . Altera o Art. 202, caput, da Lei Complementar nº 043, de 18 de dezembro de 2013 que passa a vigorar com a seguinte redação: Art. 202. A Contribuição para o Custeio, a Expansão e a Melhoria do Serviço de",
+        "span": {
+          "inicio": 3572,
+          "fim": 3696,
+          "linha_inicio": 60,
+          "linha_fim": 61
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2013-12-18"
+      }
+    },
+    {
+      "id": "rel_1222f1b7966e",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2026-08-19;86",
+      "source_label": "LC 86/2026",
+      "source_id": 941,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei.complementar:2013-12-18;43",
+      "target_label": "LC 43/2013",
+      "target_id": 1012,
+      "target_resolved": true,
+      "kind": "revoga_parcial",
+      "scope": "dispositivo",
+      "dispositivo": "art.204",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "serviço público de distribuição de energia elétrica no território do Município. Art. 5º Fica revogado o art. 204 da Lei Complementar nº 043, de 18 de dezembro de 2013, ficando acrescido o art. 204-A, com a seguinte redação: Art. 204-A. A receita arrecadada com a Contribuição para o Custeio, a Expansão",
+        "span": {
+          "inicio": 4238,
+          "fim": 4383,
+          "linha_inicio": 69,
+          "linha_fim": 71
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2013-12-18"
+      }
+    },
+    {
+      "id": "rel_f85f89f61d39",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3438",
+      "source_label": "LO 3438/2025",
+      "source_id": 702,
+      "target_urn": null,
+      "target_label": "LO 2063/2014",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Parana aprovou e eu, Prefeito, sanciono a seguinte Lei : Art. 1°. Ficam alterados em 4,77 % (Quatro virgula setenta e sete por cento) os vencimentos basicos dos Sen/idores e Empregados Publicos Municipals, do Quadro Geral, bem como a Tabela dos Cargos em Comissao e Conselho Tutelar, constantes da Lei 2.063/14, dos Anexos I e III, da Lei n° 2.170/15 e Anexo I da Lei 3.327/24. Art. 2°. Ficam alterados em 7,51 % (Sete, virgula cinquenta e um por cen",
+        "span": {
+          "inicio": 600,
+          "fim": 912,
+          "linha_inicio": 16,
+          "linha_fim": 20
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_ea6aef1c4f6a",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3438",
+      "source_label": "LO 3438/2025",
+      "source_id": 702,
+      "target_urn": null,
+      "target_label": "LO 2170/2015",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Parana aprovou e eu, Prefeito, sanciono a seguinte Lei : Art. 1°. Ficam alterados em 4,77 % (Quatro virgula setenta e sete por cento) os vencimentos basicos dos Sen/idores e Empregados Publicos Municipals, do Quadro Geral, bem como a Tabela dos Cargos em Comissao e Conselho Tutelar, constantes da Lei 2.063/14, dos Anexos I e III, da Lei n° 2.170/15 e Anexo I da Lei 3.327/24. Art. 2°. Ficam alterados em 7,51 % (Sete, virgula cinquenta e um por cen",
+        "span": {
+          "inicio": 600,
+          "fim": 912,
+          "linha_inicio": 16,
+          "linha_fim": 20
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_247a16206b4b",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3438",
+      "source_label": "LO 3438/2025",
+      "source_id": 702,
+      "target_urn": null,
+      "target_label": "LO 3327/2024",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Parana aprovou e eu, Prefeito, sanciono a seguinte Lei : Art. 1°. Ficam alterados em 4,77 % (Quatro virgula setenta e sete por cento) os vencimentos basicos dos Sen/idores e Empregados Publicos Municipals, do Quadro Geral, bem como a Tabela dos Cargos em Comissao e Conselho Tutelar, constantes da Lei 2.063/14, dos Anexos I e III, da Lei n° 2.170/15 e Anexo I da Lei 3.327/24. Art. 2°. Ficam alterados em 7,51 % (Sete, virgula cinquenta e um por cen",
+        "span": {
+          "inicio": 600,
+          "fim": 912,
+          "linha_inicio": 16,
+          "linha_fim": 20
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_558fa4413cb2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3440",
+      "source_label": "LO 3440/2025",
+      "source_id": 704,
+      "target_urn": null,
+      "target_label": "LO 3329/2024",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "este, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io- Fica alterada a Tabela I, do Anexo Único, da Lei n° 3.329, de 16 de janeiro de 2024, relativo ao valor da bolsa estagio para estudantes de estabelecimentos de ensino superior e de ensino profissionalizante, do 2o grau e supletivo, integrantes do Programa de Incentivo ao Estágio Remunerado no âmbito da administração municipal. Art. 2o - As despesas decorrentes desta Lei, serão atendidas a co",
+        "span": {
+          "inicio": 558,
+          "fim": 939,
+          "linha_inicio": 16,
+          "linha_fim": 23
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2024-01-16"
+      }
+    },
+    {
+      "id": "rel_adefa507cd78",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444",
+      "source_label": "LO 3444/2025",
+      "source_id": 698,
+      "target_urn": null,
+      "target_label": "LO 2835/2020",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "este, reorganizada pela presente Lei, será implantada a partir da sua vigência. Art. 35. Ficam revogadas a Lei nº 2.835/2020 e demais disposições em contrário. Art. 36. Esta Lei entra em vigor no dia primeiro do mês subseqüente ao d",
+        "span": {
+          "inicio": 79167,
+          "fim": 79254,
+          "linha_inicio": 1295,
+          "linha_fim": 1297
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_51f81315b176",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-03-25;3458",
+      "source_label": "LO 3458/2025",
+      "source_id": 717,
+      "target_urn": null,
+      "target_label": "LO 3181/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": ", obedecerão as regras estabelecidas na referida Lei, até a sua quitação final. Art. 25. Fica revogada a Lei n° 3.181/2022, permanecendo válidas suas regras para os benefícios concedidos com base nela, enquanto as respectivas operações financeiras estiverem vigentes. Art. 26. Esta Lei entra em vigor na data da sua publicação, revogadas a",
+        "span": {
+          "inicio": 14259,
+          "fim": 14454,
+          "linha_inicio": 234,
+          "linha_fim": 237
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_04a3e00bda17",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-04-16;3476",
+      "source_label": "LO 3476/2025",
+      "source_id": 736,
+      "target_urn": null,
+      "target_label": "LO 2170/2015",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io. - Altera o quadro \"GRUPO SEMI PROFISSIONAL\", previsto no Anexo I da Lei n° 2.170/2015, com a criação de mais dez vagas para o cargo de \"Auxiliar de Secretarid', que passa a ter a seguinte redação: (...) GRUPO SEMI-PROFISSIONAL DENOMINAÇÃO DO CARGO REQUISITOS VAGAS CARGA SALARIO HOR.SEM. BASE (R$) «###« Auxiliar de Sec",
+        "span": {
+          "inicio": 595,
+          "fim": 992,
+          "linha_inicio": 10,
+          "linha_fim": 15
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_ae56f5398d47",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-13;3480",
+      "source_label": "LO 3480/2025",
+      "source_id": 739,
+      "target_urn": null,
+      "target_label": "LO 1518/2010",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.2",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "tado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io. Altera ao Artigo 2o, da Lei n° 1.518, de 15 de setembro de 2010, que dispõe sobre o prazo da Concessão de Uso que passa a vigorar da seguinte forma: Art. 2o. A concessão será destinada à pessoa física ou j",
+        "span": {
+          "inicio": 504,
+          "fim": 653,
+          "linha_inicio": 19,
+          "linha_fim": 21
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2010-09-15"
+      }
+    },
+    {
+      "id": "rel_55c4fb1424a3",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-27;3488",
+      "source_label": "LO 3488/2025",
+      "source_id": 748,
+      "target_urn": null,
+      "target_label": "LO 2314/2016",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io Altera o Item V, do § Io, Art. Io, da Lei Municipal n° 2.314/2016 que autoriza o Município a o Executivo Municipal a dar em concessão de uso a estrutura física do Ginásio de Esportes Laudir Luiz Anderle, mediante os procedimentos legais, precedidos de licitação, que passa a ter a seguinte redação: Art. Io-... §10-.... II- .. •r III-..",
+        "span": {
+          "inicio": 620,
+          "fim": 960,
+          "linha_inicio": 16,
+          "linha_fim": 22
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_9be7f9c86555",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-17;3495",
+      "source_label": "LO 3495/2025",
+      "source_id": 755,
+      "target_urn": null,
+      "target_label": "LO 2723/2019",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.7",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. 1º Altera o Art. 7º da Lei Municipal nº 2.723/2019 que autoriza o Município a fazer concessão de uso de bem público, que passa a ter a seguinte redação: Art. 7º A concessão será efetivada por Concorrência Pública",
+        "span": {
+          "inicio": 391,
+          "fim": 564,
+          "linha_inicio": 8,
+          "linha_fim": 13
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_0b038bd34159",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-24;3501",
+      "source_label": "LO 3501/2025",
+      "source_id": 761,
+      "target_urn": null,
+      "target_label": "LO 2170/2015",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io. - Altera o quadro \"GRUPO SEMI-PROFISSIONAL\", previsto no Anexo I da Lei n° 2.170/2015, com a criação de vagas do cargo abaixo relacionado, que passa a ter a seguinte redação: (...) GRUPO SEMI-PROFISSIONAL CARGA SALÁRIO DENOMINAÇÃO DO REQUISITOS VAGAS HORÁRIA CARGO SEMANAL BASE (R$) Atendente de Centro de Ensino Médio 03 40 horas 2.664,53 Saúde Completo Art. 2o. Esta Lei entra em na data de sua publicação, revogadas as",
+        "span": {
+          "inicio": 660,
+          "fim": 1370,
+          "linha_inicio": 16,
+          "linha_fim": 31
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_670e149038a4",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-25;3503",
+      "source_label": "LO 3503/2025",
+      "source_id": 763,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io - Ficam incluídos os incisos I e II, e revogados os §§ Io e 2o do artigo 3o da Lei n° 3.268, de 12 de setembro de 2023, que passam a vigorar com a seguinte redação: Art. 3°.....................................L.....",
+        "span": {
+          "inicio": 590,
+          "fim": 778,
+          "linha_inicio": 13,
+          "linha_fim": 16
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2023-09-12"
+      }
+    },
+    {
+      "id": "rel_1bc4ce08dd8a",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-25;3503",
+      "source_label": "LO 3503/2025",
+      "source_id": 763,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.4:par.2",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "indústrias. § Io (revogado); § 2 o (revogado); Art. 2o O Art. 4o, §2° da Lei Municipal n° 3.268/2023, passa a vigorar com a seguinte redação: § 2o - Os valores de contrapartida em investimentos da cessionária serão de, no mínimo, 30% (trinta por cento) do valor total da avaliação do bem imóvei objeto da concessão, conforme os critérios definidos em iei e no editai. Art. 3o 0 Art. 5o, §3° da Lei Municipal n° 3.268/2023, passa a vigorar c",
+        "span": {
+          "inicio": 1099,
+          "fim": 1497,
+          "linha_inicio": 23,
+          "linha_fim": 29
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_da16516f2668",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-25;3503",
+      "source_label": "LO 3503/2025",
+      "source_id": 763,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.5:par.3",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "da concessão, conforme os critérios definidos em iei e no editai. Art. 3o 0 Art. 5o, §3° da Lei Municipal n° 3.268/2023, passa a vigorar com a seguinte redação: § 3o - Para fíns de fomento industrial, fica fixado o pagamento de 30% (trinta por cento) do valor de mercado do bem, conforme avaliação realizada por profissional habilitado contratado peio Município, desde que autorizado por legislação específica e edita! prévio. Art. 4o O Art. 7o, §1° da Lei Municipal n° 3.268/2023, passa a vigorar c",
+        "span": {
+          "inicio": 1498,
+          "fim": 1926,
+          "linha_inicio": 30,
+          "linha_fim": 36
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_2180d5e66eb2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-25;3503",
+      "source_label": "LO 3503/2025",
+      "source_id": 763,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.7:par.1",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "Município, desde que autorizado por legislação específica e edita! prévio. Art. 4o O Art. 7o, §1° da Lei Municipal n° 3.268/2023, passa a vigorar com a seguinte redação: § Io - Findo o período de concessão de direito real de uso, a concessionária poderá apresentar requerimento à Administração Pública manifestando interesse na aquisição, mediante alienação onerosa, do bem imóvel objeto da concessão, hipótese em que, a critério da Administração Pública, poderá ser autorizada a alienação pelo valor correspondente a 1/3 (um terço) do valor de avaliação de mercado do referido bem. PREFEITURA MUNICIPAL DE ENTRE RIOS DO OESTE",
+        "span": {
+          "inicio": 1927,
+          "fim": 2545,
+          "linha_inicio": 37,
+          "linha_fim": 46
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_21d1a6e71022",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-24;3530",
+      "source_label": "LO 3530/2025",
+      "source_id": 790,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io - Ficam incluídos os incisos I e II, e revogados os §§ Io e 2o do artigo 3o da Lei n° 3.268, de 12 de setembro de 2023, que passam a vigorar com a seguinte redação: Art. 3o...................................................",
+        "span": {
+          "inicio": 584,
+          "fim": 772,
+          "linha_inicio": 13,
+          "linha_fim": 16
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2023-09-12"
+      }
+    },
+    {
+      "id": "rel_37027867ef7c",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-24;3530",
+      "source_label": "LO 3530/2025",
+      "source_id": 790,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.4:par.2",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "indústrias. § Io (revogado); § 2o (revogado); Art. 2o O Art. 4o, §2° da Lei Municipal n° 3.268/2023, passa a vigorar com a seguinte redação: § 2o - Os valores de contrapartida em investimentos da cessionária serão de, no mínimo, 30% (trinta por cento) do valor total da avaliação do bem imóvel objeto da concessão, conforme os critérios definidos em lei e no edital. Art. 3o O Art. 5o, §3° da Lei Municipal n° 3.268/2023, passa a vigorar c",
+        "span": {
+          "inicio": 1091,
+          "fim": 1472,
+          "linha_inicio": 23,
+          "linha_fim": 29
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_2737009bf88c",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-24;3530",
+      "source_label": "LO 3530/2025",
+      "source_id": 790,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.5:par.3",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "o da concessão, conforme os critérios definidos em lei e no edital. Art. 3o O Art. 5o, §3° da Lei Municipal n° 3.268/2023, passa a vigorar com a seguinte redação: § 3o - Para fins de fomento industrial, fica fixado o pagamento de 50% (Cinquenta por cento) do valor de mercado do bem, conforme avaliação realizada por profissional habilitado contratado pelo Município, desde que autorizado por legislação específica e edita! prévio. Art. 4o O Art. 7o, §1° da Lei Municipal n° 3.268/2023, passa a vigorar c",
+        "span": {
+          "inicio": 1473,
+          "fim": 1895,
+          "linha_inicio": 30,
+          "linha_fim": 36
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_8c2218898cc2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-24;3530",
+      "source_label": "LO 3530/2025",
+      "source_id": 790,
+      "target_urn": null,
+      "target_label": "LO 3268/2023",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.7:par.1",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "o, desde que autorizado por legislação específica e edita! prévio. Art. 4o O Art. 7o, §1° da Lei Municipal n° 3.268/2023, passa a vigorar com a seguinte redação: § Io - Findo o período de concessão de direito real de uso, a concessionária poderá apresentar requerimento à Administração Pública manifestando interesse na aquisição, mediante alienação onerosa, do bem imóvel objeto da concessão, hipótese em que, a critério da Administração Pública, poderá ser autorizada a alienação pelo valor correspondente a 50% (Cinquenta por cento) do valor de avaliação de mercado do referido bem. PREFEITURA MUNICIPAL DE ENTRE RIOS DO OESTE",
+        "span": {
+          "inicio": 1896,
+          "fim": 2512,
+          "linha_inicio": 37,
+          "linha_fim": 46
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_2dc53d5fd791",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-24;3530",
+      "source_label": "LO 3530/2025",
+      "source_id": 790,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-25;3503",
+      "target_label": "LO 3503/2025",
+      "target_id": 763,
+      "target_resolved": true,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": ", bem como os procedimentos administrativos necessários para sua implementação. Art. 6o Fica revogada a Lei Municipal n° 3.503, de 25 de Junho de 2025. Art. 7o Esta Lei entra em vigor na data de sua publicação, revoga",
+        "span": {
+          "inicio": 2930,
+          "fim": 3015,
+          "linha_inicio": 55,
+          "linha_fim": 56
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-06-25"
+      }
+    },
+    {
+      "id": "rel_5a595da6af3b",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-10-14;3545",
+      "source_label": "LO 3545/2025",
+      "source_id": 805,
+      "target_urn": null,
+      "target_label": "LO 3335/2024",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "sário. Art. 16- Esta Lei entra em vigor na data de sua publicação oficial. Art. 17- Fica revogada a Lei 3.335, de 12 de março de 2024. Entre Rios do Oeste, Estado do Paraná, em 14 de Outubro d",
+        "span": {
+          "inicio": 11786,
+          "fim": 11850,
+          "linha_inicio": 215,
+          "linha_fim": 215
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2024-03-12"
+      }
+    },
+    {
+      "id": "rel_303cea2c828c",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-10-21;3550",
+      "source_label": "LO 3550/2025",
+      "source_id": 810,
+      "target_urn": null,
+      "target_label": "LO 2722/2019",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ados no mês subseqüente ao enquadramento de todos os professores no Novo Plano. Art. 56 - Esta Lei entra em vigor no dia primeiro do mês subseqüente ao de sua publicação, revogadas as disposições em contrário, especialmente a Lei n° 2.722 de 30 de abril de 2019 e alterações. Entre Rios do Oeste, Estado do Paraná, em 21 de outubro",
+        "span": {
+          "inicio": 42992,
+          "fim": 43194,
+          "linha_inicio": 715,
+          "linha_fim": 717
+        },
+        "from_mixed_generic_clause": true,
+        "cited_date": "2019-04-30"
+      }
+    },
+    {
+      "id": "rel_2659c07793d1",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-11-25;3569",
+      "source_label": "LO 3569/2025",
+      "source_id": 829,
+      "target_urn": null,
+      "target_label": "LO 1494/2008",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "rão à conta das dotações orçamentárias próprias, suplementadas se necessário. Art. 7o - Fica revogada a Lei Municipal n° 1.494/08/2010 e demais disposições em contrário. Art. 8° - Esta Lei entra em vigor na data de sua publicação.",
+        "span": {
+          "inicio": 3121,
+          "fim": 3224,
+          "linha_inicio": 55,
+          "linha_fim": 57
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_edc40da2f515",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-12-09;3577",
+      "source_label": "LO 3577/2025",
+      "source_id": 837,
+      "target_urn": null,
+      "target_label": "LO 2170/2015",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io. Altera o quadro de pessoal \"GRUPO TÉCNICO DE APOIO\", previsto no Anexo I da Lei n° 2.170/2015, com a extinção do cargo de \" Técnico em Segurança do Trabalhd', que passa a ter a seguinte redação: \"ANEXO I QUADRO DE REQUISITOS, VAGAS CARGA HORÁRIA E SALÁRIO BASE DOS CARGOS EFETIVOS (...) GRUPO TÉCNICO DE APOIO CARGA SALARIO DENOMINAÇÃO DO CARGO REQUISITOS VAGA HOR. SEM. BASE(R$) Assistente Administrativo Ensino Médio Compl. 09",
+        "span": {
+          "inicio": 634,
+          "fim": 1223,
+          "linha_inicio": 12,
+          "linha_fim": 23
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_446e4e55b6d9",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-12-09;3578",
+      "source_label": "LO 3578/2025",
+      "source_id": 838,
+      "target_urn": null,
+      "target_label": "LO 3099/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io - Altera os artigos 6o, 9o e 13 da Lei n° 3.099 de 04 de maio de 2022, que passam a vigorar com a seguinte redação: Art. 6o. O valor da bolsa auxílio a ser concedido por criança ou adolesc",
+        "span": {
+          "inicio": 763,
+          "fim": 895,
+          "linha_inicio": 12,
+          "linha_fim": 14
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-05-04"
+      }
+    },
+    {
+      "id": "rel_bd42bb609eb9",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-01-23;3588",
+      "source_label": "LO 3588/2026",
+      "source_id": 855,
+      "target_urn": null,
+      "target_label": "LO 2170/2015",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Paraná, aprovou e eu Prefeito, sanciono a seguinte Lei : Art. Io. Ficam alterados em 3,90 % (Três virgu/a noventa por cento) os vencimentos básicos dos Servidores e Empregados Públicos Municipais, do Quadro Geral, bem como a Tabela dos Cargos em Comissão e Conselho Tutelar, constantes da Lei 3.444/25, dos Anexos I e III, da Lei n° 2.170/15 e Anexo I da Lei 3.438/25. Art. 2o. Ficam alterados em 6,79 % (Seis, vírgula setenta e nove por ce",
+        "span": {
+          "inicio": 576,
+          "fim": 879,
+          "linha_inicio": 15,
+          "linha_fim": 19
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_e9561ea9c706",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-01-23;3588",
+      "source_label": "LO 3588/2026",
+      "source_id": 855,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3438",
+      "target_label": "LO 3438/2025",
+      "target_id": 702,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Paraná, aprovou e eu Prefeito, sanciono a seguinte Lei : Art. Io. Ficam alterados em 3,90 % (Três virgu/a noventa por cento) os vencimentos básicos dos Servidores e Empregados Públicos Municipais, do Quadro Geral, bem como a Tabela dos Cargos em Comissão e Conselho Tutelar, constantes da Lei 3.444/25, dos Anexos I e III, da Lei n° 2.170/15 e Anexo I da Lei 3.438/25. Art. 2o. Ficam alterados em 6,79 % (Seis, vírgula setenta e nove por ce",
+        "span": {
+          "inicio": 576,
+          "fim": 879,
+          "linha_inicio": 15,
+          "linha_fim": 19
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_7f4830c9967c",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-01-23;3588",
+      "source_label": "LO 3588/2026",
+      "source_id": 855,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3444",
+      "target_label": "LO 3444/2025",
+      "target_id": 698,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Paraná, aprovou e eu Prefeito, sanciono a seguinte Lei : Art. Io. Ficam alterados em 3,90 % (Três virgu/a noventa por cento) os vencimentos básicos dos Servidores e Empregados Públicos Municipais, do Quadro Geral, bem como a Tabela dos Cargos em Comissão e Conselho Tutelar, constantes da Lei 3.444/25, dos Anexos I e III, da Lei n° 2.170/15 e Anexo I da Lei 3.438/25. Art. 2o. Ficam alterados em 6,79 % (Seis, vírgula setenta e nove por ce",
+        "span": {
+          "inicio": 576,
+          "fim": 879,
+          "linha_inicio": 15,
+          "linha_fim": 19
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_7b0e4371d917",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-01-23;3590",
+      "source_label": "LO 3590/2026",
+      "source_id": 857,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-01-16;3440",
+      "target_label": "LO 3440/2025",
+      "target_id": 704,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "este, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io- Fica alterada a Tabela I, do Anexo Único, da Lei n° 3.440, de 16 de janeiro de 2025, relativo ao valor da bolsa estagio para estudantes de estabelecimentos de ensino superior e de ensino profissionalizante, do 2o grau e supletivo, integrantes do Programa de Incentivo ao Estágio Remunerado no âmbito da administração municipal. Art. 2o - As despesas decorrentes desta Lei, serão atendidas a c",
+        "span": {
+          "inicio": 538,
+          "fim": 919,
+          "linha_inicio": 15,
+          "linha_fim": 22
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-01-16"
+      }
+    },
+    {
+      "id": "rel_9fc5980f6b97",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-01-23;3591",
+      "source_label": "LO 3591/2026",
+      "source_id": 858,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-30;3543",
+      "target_label": "LO 3543/2025",
+      "target_id": 803,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.5",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io. Altera ao Artigo 5o, da Lei n° 3.543, de 30 de setembro de 2025, que dispõe sobre o Programa Municipal de Auxílio Alimentação, que passa a vigorar da seguinte forma: Art. 5o - O valor do Auxílio Alimentação será de R$ 400,00",
+        "span": {
+          "inicio": 509,
+          "fim": 675,
+          "linha_inicio": 18,
+          "linha_fim": 20
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-09-30"
+      }
+    },
+    {
+      "id": "rel_2a7a579bfdc0",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-03;3600",
+      "source_label": "LO 3600/2026",
+      "source_id": 868,
+      "target_urn": null,
+      "target_label": "LO 3185/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "art.2:par.2",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Art. 2o, §2°, da Lei 3.185, de 12 de dezembro de 2022, passa a vigorar acrescido do inciso XVIII, com a seguinte redação: Art. 2o, §2° (...) XIX - Verão Itaipu Mais",
+        "span": {
+          "inicio": 611,
+          "fim": 762,
+          "linha_inicio": 15,
+          "linha_fim": 18
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-12-12"
+      }
+    },
+    {
+      "id": "rel_a70151e7a1dc",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-03;3600",
+      "source_label": "LO 3600/2026",
+      "source_id": 868,
+      "target_urn": null,
+      "target_label": "LO 3185/2022",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.4",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "rão Itaipu Mais que Energia; XX - Campeonato de Beach Tênis. Art. 2o - Altera-se o texto do art. 4o da Lei 3.185, de 12 de dezembro de 2022, passa a vigorar com a seguinte redação: Art. 4o - Não se aplica o artigo 3o para os eventos de",
+        "span": {
+          "inicio": 907,
+          "fim": 1040,
+          "linha_inicio": 22,
+          "linha_fim": 25
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2022-12-12"
+      }
+    },
+    {
+      "id": "rel_3c0b0e05c9c2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-10;3637",
+      "source_label": "LO 3637/2026",
+      "source_id": 914,
+      "target_urn": null,
+      "target_label": "LO 2315/2016",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "art.14:caput",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "do do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io. Altera o Artigo 14, caput, da Lei n° 2.315, de 15 de maio de 2016, que institui o SISTEMA MUNICIPAL DE CULTURA DE ENTRE RIOS DO OESTE, que passa a vigorar da seguinte forma: Art. 14 - Art. 14. O Conselho Municipal de Política C",
+        "span": {
+          "inicio": 644,
+          "fim": 820,
+          "linha_inicio": 16,
+          "linha_fim": 18
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2016-05-15"
+      }
+    },
+    {
+      "id": "rel_a0651eceb4ac",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+      "source_label": "LO 3640/2026",
+      "source_id": 917,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-04-16;3477",
+      "target_label": "LO 3477/2025",
+      "target_id": 732,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "de Entre Rios do Oeste, Estado do Paraná, aprovou e eu sanciono a seguinte Lei: Art. 1º - Altera os artigos 15, 19, 22, 88, 95, 96, 97 e 98, da Lei nº 3.477, de 16 de abril de 2025, que passam a vigorar com a seguinte redação: Art. 15 - Os representantes não governamentais serão eleitos em fórum próprio,",
+        "span": {
+          "inicio": 721,
+          "fim": 870,
+          "linha_inicio": 19,
+          "linha_fim": 22
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-04-16"
+      }
+    },
+    {
+      "id": "rel_d7092f5e45f2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+      "source_label": "LO 3640/2026",
+      "source_id": 917,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-04-16;3477",
+      "target_label": "LO 3477/2025",
+      "target_id": 732,
+      "target_resolved": true,
+      "kind": "revoga_parcial",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "antis, 600 - Fone/Fax: (45) 3257-1268 - CEP 85988-000 - Entre Rio do Oeste - PR Art. 2º - Revoga os artigos 99, 100, 101 e 102 da Lei nº 3.477, de 16 de abril de 2025: Adolescente CMDCA. (re cet ) Art.3º - Esta Lei entra em vigor na data de sua publicação, revogada",
+        "span": {
+          "inicio": 4880,
+          "fim": 4988,
+          "linha_inicio": 111,
+          "linha_fim": 115
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2025-04-16"
+      }
+    },
+    {
+      "id": "rel_82f9163019d2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-09-11;3674",
+      "source_label": "LO 3674/2026",
+      "source_id": 960,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-12-16;3584",
+      "target_label": "LO 3584/2025",
+      "target_id": 850,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "em decorrência da abertura do crédito adicional especial de que trata esta Lei. Art. 5o Fica alterada a Lei Municipal n° 3.584/2025 - Lei Orçamentária Anual - LOA, para incorporar ao orçamento vigente o crédito adicional especial autorizado pelo art. Io desta Lei. Art. 6o Esta Lei entra em vigor na data de sua publicação.",
+        "span": {
+          "inicio": 2405,
+          "fim": 2597,
+          "linha_inicio": 36,
+          "linha_fim": 39
+        },
+        "from_mixed_generic_clause": false
+      }
+    },
+    {
+      "id": "rel_223791719812",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-10-27;3702",
+      "source_label": "LO 3702/2026",
+      "source_id": 991,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-10;3636",
+      "target_label": "LO 3636/2026",
+      "target_id": 913,
+      "target_resolved": true,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "Municipais. VII - durante o período de atestados e licenças médicas. Art. 2o-Ficam acrescidos os Incisos VI e VII, ao Art. 8o, da Lei 3.636, de 10 de junho de 2026, passando a vigorar com a seguinte redação: Art. 8o - O pagamento do auxílio alimentação será proporcional apenas",
+        "span": {
+          "inicio": 1557,
+          "fim": 1700,
+          "linha_inicio": 28,
+          "linha_fim": 29
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2026-06-10"
+      }
+    },
+    {
+      "id": "rel_a5267dc268a4",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-10-27;3702",
+      "source_label": "LO 3702/2026",
+      "source_id": 991,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-10;3636",
+      "target_label": "LO 3636/2026",
+      "target_id": 913,
+      "target_resolved": true,
+      "kind": "acrescenta",
+      "scope": "dispositivo",
+      "dispositivo": "art.7:inc.VII",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. i^-Fica acrescido o Inciso VII, ao Art. 7o, da Lei 3.636, de 10 de junho de 2026, que dispõe sobre a instituição do Programa Municipal de Auxílio Alimentação, passando a vigorar com a seguinte redação: Art. 7o - O AuxíHo-AHmentação não será concedido ao servidor nos",
+        "span": {
+          "inicio": 614,
+          "fim": 826,
+          "linha_inicio": 12,
+          "linha_fim": 15
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2026-06-10"
+      }
+    },
+    {
+      "id": "rel_6d9b65fd60a2",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-11-10;3711",
+      "source_label": "LO 3711/2026",
+      "source_id": 1000,
+      "target_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-09-16;3681",
+      "target_label": "LO 3681/2026",
+      "target_id": 967,
+      "target_resolved": true,
+      "kind": "altera",
+      "scope": "dispositivo",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "ios do Oeste, Estado do Paraná, aprovou e eu, Prefeito, sanciono a seguinte Lei: Art. Io - Altera o artigos 17, da Lei n° 3.681, de 16 de setembro de 2026, que passam a vigorar com a seguinte redação: Art. 17. A dotação orçamentária inicia! do FUMDEC será estabelecida",
+        "span": {
+          "inicio": 523,
+          "fim": 651,
+          "linha_inicio": 15,
+          "linha_fim": 18
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2026-09-16"
+      }
+    },
+    {
+      "id": "rel_86293fccb746",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-12-08;3721",
+      "source_label": "LO 3721/2026",
+      "source_id": 1018,
+      "target_urn": null,
+      "target_label": "LO 2957/2021",
+      "target_id": null,
+      "target_resolved": false,
+      "kind": "revoga_integral",
+      "scope": "norma",
+      "dispositivo": "",
+      "provenance": "explicit_text",
+      "evidence": {
+        "trecho": "rão por conta das dotações orçamentárias próprias, suplementadas se necessário. Art. 27. Fica revogada a Lei Municipal n° 2.957, de 18 de março de 2021, e as disposições em contrário. Art. 28. Esta Lei entra em vigor na data de sua publicação.",
+        "span": {
+          "inicio": 19313,
+          "fim": 19424,
+          "linha_inicio": 411,
+          "linha_fim": 413
+        },
+        "from_mixed_generic_clause": false,
+        "cited_date": "2021-03-18"
+      }
+    }
+  ],
+  "generic_revocations": [
+    {
+      "id": "gen_eb466d149976",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-03-25;3458",
+      "source_label": "LO 3458/2025",
+      "source_id": 717,
+      "clause": "om base nela, enquanto as respectivas operações financeiras estiverem vigentes. Art. 26. Esta Lei entra em vigor na data da sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do R#faná, 25 de março de 2025.",
+      "span": {
+        "inicio": 14455,
+        "fim": 14561,
+        "linha_inicio": 238,
+        "linha_fim": 240
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c21fcf1360c4",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-04-08;3465",
+      "source_label": "LO 3465/2025",
+      "source_id": 724,
+      "clause": "scrição no CREF. Alt. 2o. Esta Lei entra em na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 08 de Abril de",
+      "span": {
+        "inicio": 1587,
+        "fim": 1673,
+        "linha_inicio": 34,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c34cf8af86eb",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-04-16;3476",
+      "source_label": "LO 3476/2025",
+      "source_id": 736,
+      "clause": "istrativo Ensino Médio Completo 9 40 horas 4.095,32 Art. 4o. Esta Lei entra na data de sua publicação, revogam-se as disposições em contrário. Entre Rios m :e, Estado do Paraná, em 16 de Abril d",
+      "span": {
+        "inicio": 2256,
+        "fim": 2346,
+        "linha_inicio": 47,
+        "linha_fim": 48
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d7bbe2aa6bc7",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-04-29;3479",
+      "source_label": "LO 3479/2025",
+      "source_id": 738,
+      "clause": "Art. 40. O Ministério Público zelará pelo cumprimento do disposto nesta lei. Art. 41. Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário, especificamente as Leis municipais n° 2.510/2017, n° 2.667/2018 e n° 3.232/2023. Entre Rios do Oeste, 29 de Ab",
+      "span": {
+        "inicio": 27857,
+        "fim": 28044,
+        "linha_inicio": 436,
+        "linha_fim": 439
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_4669d9278289",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3485",
+      "source_label": "LO 3485/2025",
+      "source_id": 744,
+      "clause": "Ministério Público Estadual. Art. 3°. Esta Lei entra em na data de sua publicação, revogam-se as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 20 de Maio",
+      "span": {
+        "inicio": 7872,
+        "fim": 7960,
+        "linha_inicio": 101,
+        "linha_fim": 102
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_3e512becefef",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-05-20;3486",
+      "source_label": "LO 3486/2025",
+      "source_id": 745,
+      "clause": "ei n° 3.444, de 16 da janeiro de 2.025, conforme anexo: Art. 4o. Esta Lei entra em na data de sua publicação, revogam-se as disposições em contrário. Entre Rios do Oeste/Estado do Paraná, em 20 de Maio de",
+      "span": {
+        "inicio": 6735,
+        "fim": 6820,
+        "linha_inicio": 92,
+        "linha_fim": 93
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8462a1a2b5af",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-24;3499",
+      "source_label": "LO 3499/2025",
+      "source_id": 759,
+      "clause": "Inciso III - alínea \"B\". Ensino. Art. 2o. Esta Lei entra em na data de sua publicação, revogam-se as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 24 de Junho de",
+      "span": {
+        "inicio": 1484,
+        "fim": 1571,
+        "linha_inicio": 35,
+        "linha_fim": 36
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e2b933b25acb",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-24;3501",
+      "source_label": "LO 3501/2025",
+      "source_id": 761,
+      "clause": "2.664,53 Saúde Completo Art. 2o. Esta Lei entra em na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 24 de Junho de",
+      "span": {
+        "inicio": 1390,
+        "fim": 1475,
+        "linha_inicio": 34,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c21f4b7a76bf",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-06-25;3503",
+      "source_label": "LO 3503/2025",
+      "source_id": 763,
+      "clause": "bem como os procedimentos administrativos necessários para sua implementação. Art. 6o Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 25 de Junho de",
+      "span": {
+        "inicio": 2972,
+        "fim": 3085,
+        "linha_inicio": 54,
+        "linha_fim": 56
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8ffef6646770",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-08-20;3518",
+      "source_label": "LO 3518/2025",
+      "source_id": 778,
+      "clause": "Nível Médio Magistério Art. 2o. Esta Lei entra em na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 20 de Agosto de 20",
+      "span": {
+        "inicio": 1431,
+        "fim": 1516,
+        "linha_inicio": 34,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_59e1a43b4b06",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-08-20;3519",
+      "source_label": "LO 3519/2025",
+      "source_id": 779,
+      "clause": ", civil e penal dos envolvidos, conforme apurado em procedimento próprio. Art. 10. Esta Lei entrará em vigor na data de sua publicação, revogadas as disposições em contrário. /i Entre Rios dopestá, Estado do Par",
+      "span": {
+        "inicio": 5733,
+        "fim": 5852,
+        "linha_inicio": 92,
+        "linha_fim": 93
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_e37a107ef09f",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-09-24;3530",
+      "source_label": "LO 3530/2025",
+      "source_id": 790,
+      "clause": "Art. 6o Fica revogada a Lei Municipal n° 3.503, de 25 de Junho de 2025. Art. 7o Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 24 de Setembro de",
+      "span": {
+        "inicio": 3016,
+        "fim": 3127,
+        "linha_inicio": 57,
+        "linha_fim": 59
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_6b71ef2e03c0",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-10-14;3544",
+      "source_label": "LO 3544/2025",
+      "source_id": 804,
+      "clause": "ção gratuita 3339048000000000000 outros auxílios financeiros a pessoas físicas. ART. 8o - Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Esi Io do Paraná, em 14 de Outubro",
+      "span": {
+        "inicio": 3325,
+        "fim": 3431,
+        "linha_inicio": 57,
+        "linha_fim": 58
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c27c4239fd12",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-10-21;3550",
+      "source_label": "LO 3550/2025",
+      "source_id": 810,
+      "clause": "ados no mês subseqüente ao enquadramento de todos os professores no Novo Plano. Art. 56 - Esta Lei entra em vigor no dia primeiro do mês subseqüente ao de sua publicação, revogadas as disposições em contrário, especialmente a Lei n° 2.722 de 30 de abril de 2019 e alterações. Entre Rios do Oeste, Estado do Paraná, em 21 de outubro",
+      "span": {
+        "inicio": 42992,
+        "fim": 43194,
+        "linha_inicio": 715,
+        "linha_fim": 717
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": true,
+      "candidates": []
+    },
+    {
+      "id": "gen_dfe68dc90bb8",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-11-04;3555",
+      "source_label": "LO 3555/2025",
+      "source_id": 815,
+      "clause": "Fica extinto a Função Gratificada de Secretário Adjunto De Finanças. Art. 6º. Esta Lei entra em vigor no dia primeiro do mês subsequente ao de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 04 de Novembro de 2025. JAI R Assin",
+      "span": {
+        "inicio": 4828,
+        "fim": 4947,
+        "linha_inicio": 113,
+        "linha_fim": 114
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8de2b2567f01",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-11-13;3564",
+      "source_label": "LO 3564/2025",
+      "source_id": 824,
+      "clause": "tares conforme percentuais autorizados para o Exercício de 2025 e subsequentes. Art. 3o - Esta Lei entrará em vigor na data de sua publicação, retroagindo seus efeitos financeiros a 01 de março de 2025 revogadas as disposições em contrário. Entre Rios do Oeste, Estadó do Paraná, em 13 de Novembro de",
+      "span": {
+        "inicio": 1608,
+        "fim": 1776,
+        "linha_inicio": 33,
+        "linha_fim": 35
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5f68b5b8a03e",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-12-09;3577",
+      "source_label": "LO 3577/2025",
+      "source_id": 837,
+      "clause": "MTF I I I L. Art. 2o. Esta Lei entra em na data de sua publicação, revogam-se as disposições em contrário. Entre Rios do Oeste* Esládo do Paraná, em 09 de Dezembro de 2025",
+      "span": {
+        "inicio": 2899,
+        "fim": 2983,
+        "linha_inicio": 52,
+        "linha_fim": 53
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7d32bed30f71",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2025-12-09;3580",
+      "source_label": "LO 3580/2025",
+      "source_id": 840,
+      "clause": "disposições orçamentárias da Secretaria de Assistência Social. Art. 5o. Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário, especificamente a Lei municipal n° 2.550 de 21 de fevereiro de 2018. Eptre /",
+      "span": {
+        "inicio": 2077,
+        "fim": 2235,
+        "linha_inicio": 37,
+        "linha_fim": 39
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_cca8dcd5b463",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-01-23;3592",
+      "source_label": "LO 3592/2026",
+      "source_id": 859,
+      "clause": "Inciso III - alínea “B\". Ensino. Art. 2o. Esta Lei entra em na data de sua publicação, revogam-se as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 23 de Janeiro d",
+      "span": {
+        "inicio": 1503,
+        "fim": 1590,
+        "linha_inicio": 36,
+        "linha_fim": 37
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_8a57d4d44d0f",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-04;3603",
+      "source_label": "LO 3603/2026",
+      "source_id": 871,
+      "clause": "o Departamento de Saneamento Básico e Iluminação Pública. Art. 5o. Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste/Estado do Paraná, em 04 de Março de",
+      "span": {
+        "inicio": 4886,
+        "fim": 4975,
+        "linha_inicio": 79,
+        "linha_fim": 80
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_eea413de127f",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-03-24;3610",
+      "source_label": "LO 3610/2026",
+      "source_id": 881,
+      "clause": "perior 18 30 horas 4.306,32 Completo Com Licenciatura E Nível Médio Magistério. Art. 2º, Esta Lei entra em na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 24 de Março de 2026. JAIR Assinado",
+      "span": {
+        "inicio": 936,
+        "fim": 1029,
+        "linha_inicio": 29,
+        "linha_fim": 31
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_5aacf235db62",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-16;3640",
+      "source_label": "LO 3640/2026",
+      "source_id": 917,
+      "clause": "01 e 102 da Lei nº 3.477, de 16 de abril de 2025: Adolescente CMDCA. (re cet ) Art.3º - Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oestg, Estado do Paraná, em 16 de Junho de 2026. (4 A R BOKORNI",
+      "span": {
+        "inicio": 4999,
+        "fim": 5098,
+        "linha_inicio": 116,
+        "linha_fim": 118
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_d5ddde315e0f",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-06-17;3643",
+      "source_label": "LO 3643/2026",
+      "source_id": 921,
+      "clause": "da inovação no âmbito do poder executivo municipal de Entre Rios do Oeste. Art. 34- Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste/Estado do Paraná, em 17 de Jun",
+      "span": {
+        "inicio": 50904,
+        "fim": 51030,
+        "linha_inicio": 817,
+        "linha_fim": 819
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_c228236ecfd8",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-07-01;3650",
+      "source_label": "LO 3650/2026",
+      "source_id": 931,
+      "clause": "de pagamento de empréstimo em caso de inadimplemento do servidor beneficiário. Art. 3o - Esta Lei entra em vigor na data de sua publicação, ficando revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 01 de Julho",
+      "span": {
+        "inicio": 1017,
+        "fim": 1151,
+        "linha_inicio": 24,
+        "linha_fim": 26
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7e017530acc9",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-10-09;3694",
+      "source_label": "LO 3694/2026",
+      "source_id": 983,
+      "clause": "houver estado de calamidade pública e/ou situação de emergência no município. Art.2° - Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 09 de Outubro",
+      "span": {
+        "inicio": 2041,
+        "fim": 2147,
+        "linha_inicio": 39,
+        "linha_fim": 41
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    },
+    {
+      "id": "gen_7a0196b365ac",
+      "source_urn": "urn:lex:br;parana;entre.rios.do.oeste:municipal:lei:2026-11-10;3711",
+      "source_label": "LO 3711/2026",
+      "source_id": 1000,
+      "clause": "máximo 0,5% (meio por cento) da receita corrente líquida do Município. Art.2° - Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário. Entre Rios do Oeste, Estado do Paraná, em 10 de Novembro de",
+      "span": {
+        "inicio": 918,
+        "fim": 1026,
+        "linha_inicio": 24,
+        "linha_fim": 28
+      },
+      "provenance": "explicit_text",
+      "has_explicit_named_targets": false,
+      "candidates": []
+    }
+  ]
+}

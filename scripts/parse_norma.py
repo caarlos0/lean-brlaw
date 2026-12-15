@@ -1050,6 +1050,27 @@ class ParsedAcaoDispositivo:
 
 
 @dataclass
+class ParsedRelacaoTexto:
+    acao: str  # "revoga_integral" | "revoga_parcial" | "altera" | "acrescenta" | "regulamenta"
+    escopo: str  # "norma" | "dispositivo"
+    target_tipo: str
+    target_numero: str
+    target_ano: int
+    target_data: str = ""
+    dispositivo: str = ""
+    trecho: str = ""
+    span: TextSpan | None = None
+    from_mixed_generic_clause: bool = False
+
+
+@dataclass
+class ParsedClausulaGenericaRelacao:
+    trecho: str
+    span: TextSpan | None = None
+    has_explicit_named_targets: bool = False
+
+
+@dataclass
 class ParsedFineRange:
     artigo: int
     paragrafo: int
@@ -1150,6 +1171,10 @@ class ParsedNorma:
     delegacoes_decreto: list[ParsedDelegacaoDecreto] = field(default_factory=list)
     clausula_revogacao_generica: str | None = None
     clausula_revogacao_generica_span: TextSpan | None = None
+    relacoes_texto: list[ParsedRelacaoTexto] = field(default_factory=list)
+    clausulas_genericas_relacao: list[ParsedClausulaGenericaRelacao] = field(
+        default_factory=list
+    )
     vigencia_fixa: ParsedVigenciaFixa | None = None
     datas: list[ParsedData] = field(default_factory=list)
     repeticoes: list[ParsedRepeticao] = field(default_factory=list)
@@ -1454,6 +1479,7 @@ from scripts.parsers.creditos import (  # noqa: E402, F401
 from scripts.parsers.remissoes import (  # noqa: E402, F401
     _clause_bounds,
     _extract_acoes_dispositivo,
+    _extract_relacoes_texto,
     _extract_vigencia_clause,
     _harvest_remissoes_dispositivo,
     _norm_roman_ocr,
@@ -2228,6 +2254,13 @@ def parse_norma_text(text: str, *, norma_data: str | None = None) -> ParsedNorma
     ]
     host_sig_match = (
         min(closing_candidates, key=lambda m: m.start()) if closing_candidates else None
+    )
+    parsed.relacoes_texto, parsed.clausulas_genericas_relacao = _extract_relacoes_texto(
+        body_text,
+        text,
+        line_starts,
+        fallback_enacting_start=enacting_start,
+        closing_end=host_sig_match.start() if host_sig_match else None,
     )
     vig_scope = body_text[: host_sig_match.start()] if host_sig_match else articles_text
     vig_base = max(0, len(vig_scope) - 2500)
