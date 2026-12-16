@@ -867,3 +867,129 @@ prefeitura_galeria = "https://www.foz.pr.gov.br/galeria-prefeitos/"
 tse = "https://www.tse.jus.br/eleicoes/eleicoes-anteriores"
 transicao_2016 = "https://foz.portaldacidade.com/noticias/cidade/contas-do-ex-prefeito-reni-pereira-sao-reprovadas-pela-camara-municipal-5725"
 transicao_2017 = "https://g1.globo.com/pr/oeste-sudoeste/noticia/chico-brasileiro-e-empossado-prefeito-de-foz-do-iguacu-nesta-segunda-feira.ghtml"
+
+[cities.pbg]
+status = "active"
+name = "Pato Bragado"
+uf = "PR"
+ibge = 4118451
+source_label = "Câmara de Pato Bragado (cobertura parcial)"
+source_url = "https://camarapatobragado.atende.net/"
+adapter = "google_drive"
+act_type_ids = [1, 2]
+default_act_type_id = 1
+organic_law_amendment_ids = []
+hostname = "pbg.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Pato Bragado"
+site_description = "Pesquise os Decretos Legislativos e Portarias públicos da Câmara Municipal de Pato Bragado (PR), em cobertura parcial sem leis ordinárias nem complementares, e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["parana", "pato", "bragado"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "Cobertura parcial da Câmara Municipal de Pato Bragado: o acervo reúne 790 atos catalogados (77 Decretos Legislativos e 713 Portarias, 1993–2026, após exclusão auditada de 10 duplicatas, cópias arquivadas em ano errado, originais substituídos por republicação e errata avulsa, além de 20 correções revisadas de número/ano para nomes de arquivo truncados ou trocados no Drive confirmados pelo PDF assinado) dos repositórios oficiais do Google Drive vinculados às páginas institucionais da Câmara (https://camarapatobragado.atende.net/cidadao/pagina/decretos-legislativos e https://camarapatobragado.atende.net/cidadao/pagina/portarias). Leis Ordinárias, Leis Complementares, Lei Orgânica Municipal e Emendas à Lei Orgânica não constam no SAPL (0 normas cadastradas) e dependem de portal protegido por CAPTCHA na Prefeitura, ficando fora desta coleta.",
+    "Qualidade da extração e anexos de publicação: 776 dos 790 atos possuem texto extraído (14 PDFs permanecem sem texto por varreduras ilegíveis ou estrutura PDF corrompida na fonte). Páginas finais de comprovação de publicação (Diário Oficial Eletrônico, extratos, erratas avulsas e recibos do eContas) anexadas aos PDFs da Câmara são descartadas antes da análise e da publicação dos trechos; 2 pares de Portarias de 1997 (PRT 1/1997 e PRT 3/1997) compartilham URN por numeração duplicada no próprio acervo da Câmara, restando 772 textos analisados de forma inequívoca.",
+    "Pato Bragado foi emancipado pela Lei Estadual nº 9.299/1990 (1990-06-18, DO 1990-06-19) e instalado administrativamente em 1º de janeiro de 1993, iniciando a 1ª Legislatura (1993–1996) conforme registrado na API de legislaturas do SAPL da Câmara Municipal.",
+    "Substituições breves em licenças (ex.: vice-prefeito em exercício temporário) não alteram os rótulos canônicos da legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 2, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 3, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 4, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 5, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 6, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 7, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 8, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 9, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Luiz Grando", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["prefeitura_historia"] },
+    { nome = "Verno Scherer", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "tse_arquivo_do_voto"] },
+    { nome = "Luiz Grando", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "tse_arquivo_do_voto"] },
+    { nome = "Normilda Koehler", data_inicio = "2005-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "tse_arquivo_do_voto"] },
+    { nome = "Arnildo Rieger", data_inicio = "2013-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "tse_arquivo_do_voto"] },
+    { nome = "Leomar Rohden", data_inicio = "2017-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["prefeitura_historia", "tse_arquivo_do_voto"] },
+    { nome = "John Nodari", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["prefeitura_historia", "tse_arquivo_do_voto"] },
+]
+
+[cities.pbg.google_drive]
+estado = "Paraná"
+municipio = "Pato Bragado"
+esfera = "M"
+delay_seconds = 0.2
+user_agent = "lean-brlaw/0.1"
+
+[[cities.pbg.google_drive.sections]]
+folder_id = "1zoR7bqVvXuUDAQkdX71wrPxqxeF411ah"
+portal_url = "https://camarapatobragado.atende.net/cidadao/pagina/decretos-legislativos"
+tipo_id = 1
+tipo_sigla = "DL"
+tipo_descricao = "Decreto Legislativo"
+filename_prefix = "Decreto Legislativo"
+descend_year_folders = false
+
+[cities.pbg.google_drive.sections.file_overrides]
+# Signed PDF header + DOE Ed. 3487 (2025-12-22, p. 14) confirm DL 073/2025; Drive filename misstated 2023:
+"1milJuet6C3WR5MHoqtc5-oUKaGpBGBa5" = { numero = "73", ano = 2025 }
+
+[[cities.pbg.google_drive.sections]]
+folder_id = "1yOZtb2dcwXqOA0oCX-G_xLFRtBzHE2UX"
+portal_url = "https://camarapatobragado.atende.net/cidadao/pagina/portarias"
+tipo_id = 2
+tipo_sigla = "PRT"
+tipo_descricao = "Portaria"
+filename_prefix = "Portaria"
+descend_year_folders = true
+# Reviewed duplicates, misfiled cross-year copies, superseded pre-republication originals,
+# and standalone errata slips in the Câmara's Google Drive Portarias archive:
+exclude_file_ids = [
+  "10NGl8NMVp0reJ4sCGCNxav8TUrDtdycX", # PRT 23/2014 original, superseded by Republicação 1vsmu-tTSVNg88-HL-jAU3MC6JaHhSnq-
+  "1eJ2rFSO4FDQyAfbFdm8RwEI1QUoufGTJ", # PRT 36/2017 duplicate scan misfiled in 2016 folder
+  "12A0rzddm0XfRTLp03LtxCl9N5pmzV9fS", # PRT 37/2017 duplicate scan misfiled in 2016 folder
+  "1FDOa88qSsVtaWN5OnB_gAl0evpshuPMR", # PRT 28/2018 byte-identical duplicate misfiled in 2017 folder
+  "1MixPnOOAeaFaQy6cmTo68-76ZvBGI4l9", # PRT 24/2019 degraded duplicate scan (canonical in 2019 folder)
+  "1T3-v8Szcmth3XDALes2eroNMuuz6O7SC", # PRT 1/2022 1-page incomplete duplicate scan (canonical includes Anexo I)
+  "1Ldbj43URP32GQj99a8m4JLaYVCaD3uZi", # PRT 26/2023 standalone 1-paragraph Errata slip, not a Portaria
+  "1VzWUnTbzqtdoJmyNIhMFjpJFpeaZcBf5", # PRT 6/2024 original with typo 006/2022, superseded by Republicação 1xdbuS31WyjSdg66iUre-uQTMKzAXlfX5
+  "1q_h9UQGyxlkjdL_iUM78nBOuesoEag8X", # PRT 25/2024 identical-text duplicate upload
+  "1JrYwL0PuPw7VRK6nk5eHcr989ZYfjVo-", # PRT 12/2025 original, superseded by Republicação 1aXV7pkCt0SwLnCPRON5Zb1BLa7vZj5T_
+]
+
+[cities.pbg.google_drive.sections.file_overrides]
+# Signed-PDF-verified corrections for mislabeled or truncated Drive filenames:
+"10-3BXROO1NfvFS-KgcuJ7x7mBDfFx7BC" = { numero = "10" }  # Signed PDF: PORTARIA Nº 010/94 (Drive filename said 007)
+"1W_4BkTGaKj9MW1H6a9QP1nfOk_qI2t_h" = { numero = "352" } # Signed PDF: PORTARIA Nº 352/2014 (truncated to 35)
+"1w8KA3qq401i-B7xM9WnfqE4MH-mn0LyG" = { numero = "354" } # Signed PDF: PORTARIA Nº 354/2014 (truncated to 35)
+"1BSKfVZ9iyYoA3wRSbU6MTzSOA3fpqPtq" = { numero = "362" } # Signed PDF: PORTARIA Nº 362/2014 (truncated to 36)
+"1GZBuxgjVjv-zWDrRS4LgG9o7vDOGUaFq" = { numero = "370" } # Signed PDF: PORTARIA Nº 370/2014 (truncated to 37)
+"1QgCTY0lJABNQaZxLdKYzv0xwv0EFOiO_" = { numero = "372" } # Signed PDF: PORTARIA Nº 372/2014 (truncated to 37)
+"18NTIJyyW98HNfkoQEm9RMHuq-77aJoZc" = { numero = "382" } # Signed PDF: PORTARIA Nº 382/2014 (truncated to 38)
+"1b3sC9TsQd8ccloB0AC9Jc6DDND3JNF3M" = { numero = "385" } # Signed PDF: PORTARIA Nº 385/2014 (truncated to 38)
+"1jWANgUytCcnTrEITUJqaQM58zv3n_Sea" = { numero = "398" } # Signed PDF: PORTARIA Nº 398/2014 (truncated to 39)
+"17Vrgt8iNy3K-mE2seWaXKEtAteznqBeO" = { numero = "417" } # Signed PDF: PORTARIA Nº 417/2014 (truncated to 41)
+"18gnvcc1jKgvKLQUyru34QA6iP7IFFCM2" = { numero = "418" } # Signed PDF: PORTARIA Nº 418/2014 (truncated to 41)
+"1P2AN8jNWEd4u662kDCPA8d3uS0Kx6l-5" = { numero = "426" } # Signed PDF: PORTARIA Nº 426/2014 (truncated to 42)
+"1e6iD8Ulr29zOJea_WfUDFEWyZ-yYPqey" = { numero = "427" } # Signed PDF: PORTARIA Nº 427/2014 (truncated to 42)
+"141xaJH0Or5a0yDE1XLCV-Ocuo2zgJBgj" = { numero = "432" } # Signed PDF: PORTARIA Nº 432/2014 (truncated to 43)
+"1B3HLO0RNKf0ha4m0bHqwAgxrtq3_KPQS" = { numero = "5" }   # Signed PDF: PORTARIA Nº 005/2016 (Drive filename said 001)
+"1E-fSQFFxFfCQi8rzHdGqNCAFShzMpqLP" = { numero = "6" }   # Signed PDF: PORTARIA Nº 006/2016 (Drive filename said 002)
+"18wVR4Ep1it51m-UGu5SAaGIyVfSMK4bs" = { numero = "7" }   # Signed PDF: PORTARIA Nº 007/2016 (Drive filename said 003)
+"1-RiEem3XRCbPQy5WMI1XR99OjoCuzfEM" = { numero = "37" }  # Signed PDF: PORTARIA Nº 037/2016 (Drive filename said 036)
+"1AIf5tFdpKMbR07KHh3Q5QwmB_uiw1dPV" = { numero = "5" }   # Signed Errata: renumbered to PORTARIA Nº 005/2019
+"1fIBTbJbx982_v2BjxGtX0uHCVIc2ZZZN" = { numero = "46" }  # Signed PDF: PORTARIA Nº 046/2025 (Drive filename said 040)
+
+[cities.pbg.legislature_source]
+name = "SAPL Câmara Municipal de Pato Bragado"
+url = "https://sapl.patobragado.pr.leg.br/api/parlamentares/legislatura/?format=json&page_size=100"
+captured_at = "2026-12-15"
+
+[cities.pbg.mayor_source]
+name = "Prefeitura de Pato Bragado (História do Município) / TSE (Arquivo do Voto)"
+url = "https://patobragado.atende.net/cidadao/pagina/historia-de-pato-bragado"
+captured_at = "2026-12-15"
+
+[cities.pbg.prefeito_sources]
+prefeitura_historia = "https://patobragado.atende.net/cidadao/pagina/historia-de-pato-bragado"
+tse_arquivo_do_voto = "https://arquivodovoto.com.br/municipios/pr/pato-bragado/"

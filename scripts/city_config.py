@@ -21,6 +21,16 @@ from scripts.legislaturas import (
     validate_legislaturas,
     validate_prefeitos,
 )
+from scripts.sources.google_drive import (
+    DEFAULT_USER_AGENT as GOOGLE_DRIVE_USER_AGENT,
+)
+from scripts.sources.google_drive import (
+    DRIVE_VIEW_ORIGIN,
+    GoogleDriveConfig,
+    GoogleDriveFileOverride,
+    GoogleDriveSection,
+    is_valid_drive_id,
+)
 from scripts.sources.mercedes_prefeitura import PrefeituraConfig
 from scripts.sources.prefeitura_html import (
     DEFAULT_USER_AGENT as PREFEITURA_HTML_USER_AGENT,
@@ -133,6 +143,7 @@ class CityConfig:
     adapter: str = "sapl"
     prefeitura: PrefeituraConfig | None = None
     prefeitura_html: PrefeituraHtmlConfig | None = None
+    google_drive: GoogleDriveConfig | None = None
 
     def __post_init__(self) -> None:
         _validate_slug(self.slug)
@@ -151,19 +162,27 @@ class CityConfig:
             urls.append(self.prefeitura.base_url)
         if self.prefeitura_html is not None:
             urls.append(self.prefeitura_html.base_url)
+        if self.google_drive is not None:
+            urls.append(DRIVE_VIEW_ORIGIN)
+            for section in self.google_drive.sections:
+                if section.portal_url not in urls:
+                    urls.append(section.portal_url)
         return tuple(urls)
 
     @property
     def portal_base_url(self) -> str:
         if self.sapl is not None:
             return self.sapl.base_url
-        assert self.prefeitura_html is not None
-        return self.prefeitura_html.base_url
+        if self.prefeitura_html is not None:
+            return self.prefeitura_html.base_url
+        return self.source_url
 
     @property
     def http_user_agent(self) -> str:
         if self.prefeitura_html is not None:
             return self.prefeitura_html.user_agent
+        if self.google_drive is not None:
+            return self.google_drive.user_agent
         return SAPL_USER_AGENT
 
     @property
@@ -399,6 +418,106 @@ def _prefeitura_html_config(
     )
 
 
+def _google_drive_config(raw: object, act_types: tuple[int, ...]) -> GoogleDriveConfig:
+    cfg = _fields(
+        raw,
+        {
+            "estado": str,
+            "municipio": str,
+            "esfera": str,
+            "delay_seconds": float,
+            "sections": list,
+        },
+        {"user_agent": str},
+    )
+    if (
+        cfg["esfera"] != "M"
+        or not math.isfinite(cfg["delay_seconds"])
+        or cfg["delay_seconds"] < 0
+    ):
+        raise ValueError("Invalid google_drive esfera or delay_seconds")
+    if not cfg["sections"]:
+        raise ValueError("google_drive.sections must be non-empty")
+    sections: list[GoogleDriveSection] = []
+    for item in cfg["sections"]:
+        sec = _fields(
+            item,
+            {
+                "folder_id": str,
+                "portal_url": str,
+                "tipo_id": int,
+                "tipo_sigla": str,
+                "tipo_descricao": str,
+                "filename_prefix": str,
+            },
+            {
+                "descend_year_folders": bool,
+                "exclude_file_ids": list,
+                "file_overrides": dict,
+            },
+        )
+        if not is_valid_drive_id(sec["folder_id"]):
+            raise ValueError(
+                f"Invalid google_drive section folder_id: {sec['folder_id']!r}"
+            )
+        _url(sec["portal_url"], "google_drive section portal_url")
+        if sec["tipo_id"] not in act_types:
+            raise ValueError(
+                f"google_drive section tipo_id {sec['tipo_id']} not in act_type_ids"
+            )
+        excluded_ids = _unique_values(
+            sec.get("exclude_file_ids", []), str, "exclude_file_ids"
+        )
+        for fid in excluded_ids:
+            if not is_valid_drive_id(fid):
+                raise ValueError(f"Invalid google_drive exclude_file_id: {fid!r}")
+        excluded_set = set(excluded_ids)
+        raw_overrides = sec.get("file_overrides", {})
+        parsed_overrides: list[tuple[str, GoogleDriveFileOverride]] = []
+        for fid, ov_raw in raw_overrides.items():
+            if not isinstance(fid, str) or not is_valid_drive_id(fid):
+                raise ValueError(f"Invalid google_drive file_overrides id: {fid!r}")
+            if fid in excluded_set:
+                raise ValueError(
+                    f"google_drive file_id {fid!r} cannot be both excluded and overridden"
+                )
+            ov = _fields(ov_raw, {}, {"numero": str, "ano": int})
+            numero = normalize_norm_number(ov["numero"]) if "numero" in ov else None
+            ano = ov.get("ano")
+            if numero is None and ano is None:
+                raise ValueError(
+                    f"google_drive file_overrides[{fid!r}] must specify numero and/or ano"
+                )
+            if ano is not None and not (1900 <= ano <= 2100):
+                raise ValueError(
+                    f"Invalid google_drive file_overrides[{fid!r}].ano: {ano!r}"
+                )
+            parsed_overrides.append(
+                (fid, GoogleDriveFileOverride(numero=numero, ano=ano))
+            )
+        sections.append(
+            GoogleDriveSection(
+                folder_id=sec["folder_id"],
+                portal_url=sec["portal_url"],
+                tipo_id=sec["tipo_id"],
+                tipo_sigla=sec["tipo_sigla"],
+                tipo_descricao=sec["tipo_descricao"],
+                filename_prefix=sec["filename_prefix"],
+                descend_year_folders=sec.get("descend_year_folders", False),
+                exclude_file_ids=excluded_ids,
+                file_overrides=tuple(parsed_overrides),
+            )
+        )
+    return GoogleDriveConfig(
+        estado=cfg["estado"],
+        municipio=cfg["municipio"],
+        sections=tuple(sections),
+        esfera=cfg["esfera"],
+        delay_seconds=cfg["delay_seconds"],
+        user_agent=cfg.get("user_agent", GOOGLE_DRIVE_USER_AGENT),
+    )
+
+
 def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     row = _fields(
         raw,
@@ -408,6 +527,7 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
             "sapl": dict,
             "prefeitura": dict,
             "prefeitura_html": dict,
+            "google_drive": dict,
             "quorum_config": str,
             "repo_url": str,
         },
@@ -418,9 +538,9 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     if "repo_url" in row:
         row["repo_url"] = _url(row["repo_url"], "repo_url").rstrip("/")
     adapter = row["adapter"]
-    if adapter not in {"sapl", "prefeitura_sapl", "prefeitura_html"}:
+    if adapter not in {"sapl", "prefeitura_sapl", "prefeitura_html", "google_drive"}:
         raise ValueError(
-            "Unsupported source adapter; expected sapl, prefeitura_sapl, or prefeitura_html"
+            "Unsupported source adapter; expected sapl, prefeitura_sapl, prefeitura_html, or google_drive"
         )
     if row["hostname"] != f"{slug}.lean.caarlos0.dev":
         raise ValueError(f"Invalid public hostname for {slug}")
@@ -429,9 +549,9 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         raise ValueError("default_act_type_id must be in act_type_ids")
     row["act_type_ids"] = act_types
     if adapter in {"sapl", "prefeitura_sapl"}:
-        if "sapl" not in row or "prefeitura_html" in row:
+        if "sapl" not in row or "prefeitura_html" in row or "google_drive" in row:
             raise ValueError(
-                f"{adapter} adapter requires [sapl] and forbids [prefeitura_html]"
+                f"{adapter} adapter requires [sapl] and forbids [prefeitura_html] and [google_drive]"
             )
         sapl = _fields(
             row["sapl"],
@@ -484,6 +604,7 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         sapl["tipo_id_sigla_aliases"] = MappingProxyType(id_aliases)
         row["sapl"] = SaplConfig(**sapl)
         row["prefeitura_html"] = None
+        row["google_drive"] = None
         if adapter == "prefeitura_sapl":
             if "prefeitura" not in row:
                 raise ValueError(
@@ -516,16 +637,36 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
                     "prefeitura config is only valid for adapter='prefeitura_sapl'"
                 )
             row["prefeitura"] = None
-    else:
-        if "prefeitura_html" not in row or "sapl" in row or "prefeitura" in row:
+    elif adapter == "prefeitura_html":
+        if (
+            "prefeitura_html" not in row
+            or "sapl" in row
+            or "prefeitura" in row
+            or "google_drive" in row
+        ):
             raise ValueError(
-                "prefeitura_html adapter requires [prefeitura_html] and forbids [sapl] and [prefeitura]"
+                "prefeitura_html adapter requires [prefeitura_html] and forbids [sapl], [prefeitura], and [google_drive]"
             )
         row["prefeitura_html"] = _prefeitura_html_config(
             row["prefeitura_html"], act_types
         )
         row["sapl"] = None
         row["prefeitura"] = None
+        row["google_drive"] = None
+    else:
+        if (
+            "google_drive" not in row
+            or "sapl" in row
+            or "prefeitura" in row
+            or "prefeitura_html" in row
+        ):
+            raise ValueError(
+                "google_drive adapter requires [google_drive] and forbids [sapl], [prefeitura], and [prefeitura_html]"
+            )
+        row["google_drive"] = _google_drive_config(row["google_drive"], act_types)
+        row["sapl"] = None
+        row["prefeitura"] = None
+        row["prefeitura_html"] = None
     amendments = _unique_values(
         row["organic_law_amendment_ids"], int, "organic_law_amendment_ids"
     )

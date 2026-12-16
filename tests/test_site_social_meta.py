@@ -202,6 +202,24 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             )
             self.assertEqual(foz_raw, foz_asset.read_bytes())
 
+            pbg_dir = Path(tmp) / "pbg"
+            write_site_static_assets(
+                pbg_dir,
+                aria_label="Legislação Municipal de Pato Bragado",
+                slug="pbg",
+            )
+            pbg_raw = (pbg_dir / "social-card.png").read_bytes()
+            self.assertEqual(pbg_raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", pbg_raw[16:24]), (1200, 630))
+            pbg_asset = (
+                Path(__file__).resolve().parent.parent
+                / "scripts"
+                / "assets"
+                / "social-cards"
+                / "pbg.png"
+            )
+            self.assertEqual(pbg_raw, pbg_asset.read_bytes())
+
     def test_hub_head_social_icons_and_manifest_assets(self) -> None:
         from scripts import city_config, gen_hub
 

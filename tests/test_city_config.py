@@ -50,7 +50,19 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(lean_module_prefix_for_slug("foz-do-iguacu"), "FozDoIguacu")
         self.assertEqual(
             [c.slug for c in load_active_cities()],
-            ["mcr", "gua", "sth", "mer", "ero", "nsr", "tol", "cac", "mis", "foz"],
+            [
+                "mcr",
+                "gua",
+                "sth",
+                "mer",
+                "ero",
+                "nsr",
+                "tol",
+                "cac",
+                "mis",
+                "foz",
+                "pbg",
+            ],
         )
         gua = load_city("gua")
         self.assertEqual(gua.slug, "gua")
@@ -205,6 +217,27 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(len(foz.organic_law_amendment_ids), 63)
         self.assertEqual(len(foz.legislaturas), 19)
         self.assertEqual(len(foz.prefeitos), 24)
+
+        pbg = load_city("pbg")
+        self.assertEqual(pbg.slug, "pbg")
+        self.assertEqual(pbg.lean_module_prefix, "Pbg")
+        self.assertEqual(pbg.ibge, 4118451)
+        self.assertEqual(pbg.adapter, "google_drive")
+        self.assertFalse(pbg.is_sapl_only)
+        self.assertIsNone(pbg.sapl)
+        self.assertIsNotNone(pbg.google_drive)
+        assert pbg.google_drive is not None
+        self.assertEqual(pbg.google_drive.municipio, "Pato Bragado")
+        self.assertEqual(len(pbg.google_drive.sections), 2)
+        self.assertEqual(pbg.source_label, "Câmara de Pato Bragado (cobertura parcial)")
+        self.assertEqual(pbg.source_url, "https://camarapatobragado.atende.net/")
+        self.assertEqual(pbg.hostname, "pbg.lean.caarlos0.dev")
+        self.assertEqual(pbg.act_type_ids, (1, 2))
+        self.assertEqual(pbg.default_act_type_id, 1)
+        self.assertIsNone(pbg.organic_law_source_id)
+        self.assertEqual(pbg.organic_law_amendment_ids, ())
+        self.assertEqual(len(pbg.legislaturas), 9)
+        self.assertEqual(len(pbg.prefeitos), 7)
 
         self.assertEqual(dict(registry.planned), {})
         with tempfile.TemporaryDirectory() as tmp:

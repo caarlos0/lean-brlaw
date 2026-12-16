@@ -6231,7 +6231,8 @@ def analyze_corpus(
 
     summary = {
         "normas_no_catalogo": len(catalog),
-        "normas_com_texto": len(parsed_by_urn),
+        "normas_com_texto": len(effective_usable_sids),
+        "normas_analisadas_texto": len(parsed_by_urn),
         "normas_revogadas_detectadas": len(revogada_norma),
         "total_achados": len(achados),
         "por_categoria": by_cat,

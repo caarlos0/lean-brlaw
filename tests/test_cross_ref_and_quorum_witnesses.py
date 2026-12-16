@@ -1634,6 +1634,10 @@ for (const [hostname, pathname, expectedTarget] of [
                 2000,
             ),
             (
+                "adicional de insalubridade na ordem de 20% (vinte por cento) sobre o valor do salário mínimo",
+                2000,
+            ),
+            (
                 "adicional de insalubridade será calculado com base no salário mínimo",
                 10000,
             ),
@@ -1652,6 +1656,15 @@ for (const [hostname, pathname, expectedTarget] of [
             with self.subTest(valid_sm=phrase):
                 self.assertTrue(is_sm_indexation_clause_strict(phrase))
                 self.assertEqual(decode_sm_multiplier_bps_strict(phrase), expected_bps)
+
+        # OCR corruption ("sobre 0 valor do") or unparsed token before a percentage
+        # must never silently fall back to 10000 bps (100% of minimum wage).
+        for unparsed_pct_phrase in (
+            "adicional de insalubridade na ordem de 20% (vinte por cento) sobre 0 valor do salário mínimo",
+            "adicional de insalubridade na ordem de 20% sobre x valor do salário mínimo",
+        ):
+            with self.subTest(unparsed_pct_sm=unparsed_pct_phrase):
+                self.assertIsNone(decode_sm_multiplier_bps_strict(unparsed_pct_phrase))
 
         rejected_cases = (
             "",

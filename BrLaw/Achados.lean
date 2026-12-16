@@ -903,6 +903,17 @@ import BrLaw.Achados.Nsr_salto_numeracao_inciso111110
 import BrLaw.Achados.Nsr_salto_numeracao_inciso111111
 import BrLaw.Achados.Nsr_salto_numeracao_paragrafo
 import BrLaw.Achados.Nsr_vinculacao_salario_minimo
+import BrLaw.Achados.PbgRoot
+import BrLaw.Achados.Pbg_clausula_revogacao_generica0
+import BrLaw.Achados.Pbg_clausula_revogacao_generica10
+import BrLaw.Achados.Pbg_clausula_revogacao_generica11
+import BrLaw.Achados.Pbg_data_impossivel
+import BrLaw.Achados.Pbg_formatacao_artigo_lc950
+import BrLaw.Achados.Pbg_formatacao_artigo_lc951
+import BrLaw.Achados.Pbg_inciso_duplicado
+import BrLaw.Achados.Pbg_numeracao_duplicada
+import BrLaw.Achados.Pbg_salto_numeracao_artigo
+import BrLaw.Achados.Pbg_salto_numeracao_inciso
 import BrLaw.Achados.SthRoot
 import BrLaw.Achados.Sth_alinea_duplicada
 import BrLaw.Achados.Sth_anexo_normativo_ausente

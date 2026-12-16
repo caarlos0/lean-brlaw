@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import date
 from functools import lru_cache, partial
 
@@ -63,6 +63,7 @@ from scripts.site_shell import (
     render_not_found_content,
     render_site_shell,
 )
+from scripts.sources.google_drive import strip_appended_publication_pages
 from scripts.text_quality import (
     QUALITY_REASON_META,
     compact_quality,
@@ -545,7 +546,7 @@ def _resolve_norm_link_ids(
 
 
 CACHE_FILENAME = ".gen_site_cache.sqlite3"
-CACHE_SCHEMA_VERSION = 2
+CACHE_SCHEMA_VERSION = 3
 _RACY_CLEAN_NS = 1_000_000_000
 _CACHE_CONNECT_TIMEOUT = 5.0
 _SEARCH_MANIFEST_REL_PATH = "search/.manifest"
@@ -554,6 +555,7 @@ _CACHE_CODE_FILES = (
     Path(__file__).resolve().parent / "text_quality.py",
     Path(__file__).resolve().parent / "categorize.py",
     Path(__file__).resolve().parent / "extract_text.py",
+    Path(__file__).resolve().parent / "sources" / "google_drive.py",
 )
 
 _CACHE_SCHEMA_SQL = """
@@ -589,11 +591,17 @@ CREATE TABLE IF NOT EXISTS outputs (
 
 
 def _compute_cache_code_sig(
-    exempt_mixed_case: frozenset[str], place_anchors: frozenset[str]
+    exempt_mixed_case: frozenset[str],
+    place_anchors: frozenset[str],
+    clean_text_name: str = "",
 ) -> str:
     h = hashlib.sha256()
     h.update(f"schema={CACHE_SCHEMA_VERSION}\0".encode())
-    h.update(json.dumps([sorted(exempt_mixed_case), sorted(place_anchors)]).encode())
+    h.update(
+        json.dumps(
+            [sorted(exempt_mixed_case), sorted(place_anchors), clean_text_name]
+        ).encode()
+    )
     for path in _CACHE_CODE_FILES:
         h.update(path.name.encode("utf-8"))
         h.update(b"\0")
@@ -1008,6 +1016,7 @@ def generate_catalog_assets(
     *,
     exempt_mixed_case: frozenset[str] = frozenset(),
     place_anchors: frozenset[str] = frozenset(),
+    clean_text_fn: Callable[[str], str] | None = None,
 ) -> int:
     """Write docs/laws.json, docs/txt/<year>.json, and 64 inverted-index shards."""
     catalog_path = data_dir / "catalog.json"
@@ -1055,12 +1064,21 @@ def generate_catalog_assets(
         if sid is not None:
             findings_by_sid[sid] = findings_by_sid.get(sid, 0) + 1
 
+    def _decode_norma_bytes(raw_bytes: bytes) -> str:
+        text = decode_published_norma_text(raw_bytes)
+        if clean_text_fn is not None:
+            return clean_text_fn(text)
+        return text
+
     cache_path = data_dir / CACHE_FILENAME
+    code_sig = _compute_cache_code_sig(
+        exempt_mixed_case,
+        place_anchors,
+        clean_text_fn.__name__ if clean_text_fn is not None else "",
+    )
     conn: sqlite3.Connection | None = None
     if use_cache:
-        conn = _open_site_cache(
-            cache_path, _compute_cache_code_sig(exempt_mixed_case, place_anchors)
-        )
+        conn = _open_site_cache(cache_path, code_sig)
     score_quality = partial(
         score_text_quality,
         exempt_mixed_case=exempt_mixed_case,
@@ -1090,7 +1108,7 @@ def generate_catalog_assets(
                 if _is_sqlite_corrupt_error(exc) and _try_unlink_corrupt_cache(
                     cache_path
                 ):
-                    conn = _open_site_cache(cache_path, _compute_cache_code_sig())
+                    conn = _open_site_cache(cache_path, code_sig)
                 cached_laws.clear()
                 cached_outputs.clear()
 
@@ -1127,7 +1145,7 @@ def generate_catalog_assets(
                 txt_sha256 = ""
                 usable = 0
                 if txt_path.is_file():
-                    raw = decode_published_norma_text(txt_path.read_bytes())
+                    raw = _decode_norma_bytes(txt_path.read_bytes())
                     txt_sha256 = published_norma_text_sha256(raw)
                     if classify_published_norma_text(raw) is None:
                         text = raw.strip()
@@ -1169,7 +1187,7 @@ def generate_catalog_assets(
                         txt_changed = False
                         txt_sha256 = cached[7]
                     else:
-                        raw_decoded = decode_published_norma_text(txt_path.read_bytes())
+                        raw_decoded = _decode_norma_bytes(txt_path.read_bytes())
                         txt_sha256 = published_norma_text_sha256(raw_decoded)
                         if (
                             cached is not None
@@ -1192,7 +1210,7 @@ def generate_catalog_assets(
 
                 if cached is None or txt_changed or meta_changed:
                     if txt_exists == 1 and raw is None:
-                        raw = decode_published_norma_text(stat_info[4].read_bytes())
+                        raw = _decode_norma_bytes(stat_info[4].read_bytes())
                     text = ""
                     usable = 0
                     if raw is not None and classify_published_norma_text(raw) is None:
@@ -1369,7 +1387,7 @@ def generate_catalog_assets(
             for ysid in year_sids:
                 raw_text = raw_by_sid.get(ysid)
                 if raw_text is None:
-                    raw_text = decode_published_norma_text(
+                    raw_text = _decode_norma_bytes(
                         (txt_dir / f"{ysid}.txt").read_bytes()
                     )
                 year_map[str(ysid)] = raw_text
@@ -1468,9 +1486,7 @@ def generate_catalog_assets(
                         if raw_text is None:
                             txt_path = txt_dir / f"{sid_int}.txt"
                             if txt_path.exists():
-                                raw_text = decode_published_norma_text(
-                                    txt_path.read_bytes()
-                                )
+                                raw_text = _decode_norma_bytes(txt_path.read_bytes())
                         if raw_text and classify_published_norma_text(raw_text) is None:
                             tokens.update(_tokenize(raw_text.strip()))
                         for tok in tokens:
@@ -2528,6 +2544,9 @@ def generate_site(
         ai_attached_sids_out=ai_attached_sids,
         exempt_mixed_case=city.quality_exempt_mixed_case,
         place_anchors=city.quality_place_anchors,
+        clean_text_fn=(
+            strip_appended_publication_pages if city.adapter == "google_drive" else None
+        ),
     )
     if not ai_attached_sids:
         ai_drafting_meta = None
@@ -2632,7 +2651,9 @@ def generate_site(
                     else (
                         "Prefeitura + SAPL"
                         if city.adapter == "prefeitura_sapl"
-                        else "Prefeitura"
+                        else (
+                            "Câmara" if city.adapter == "google_drive" else "Prefeitura"
+                        )
                     )
                 ),
                 "sapl_base_url": city.sapl.base_url if city.sapl is not None else "",
@@ -2711,8 +2732,14 @@ def generate_site(
             is_sapl_only=city.is_sapl_only,
         ),
     )
+    metadata_source_html = (
+        '<abbr title="Sistema de Apoio ao Processo Legislativo">SAPL</abbr>'
+        if city.is_sapl_only
+        else "catálogo oficial"
+    )
     main_html = content_template.substitute(
         city_name=html_escape(city.name, quote=True),
+        metadata_source_html=metadata_source_html,
     )
 
     def _render_shell(root_prefix: str) -> str:
