@@ -33,6 +33,8 @@ brew install elan-init poppler
 elan-init -y
 ```
 
+See [Contributing](CONTRIBUTING.md) for full setup instructions, OCR dependencies, and development tasks.
+
 ## Quick start
 
 1. Build the Lean 4 core and proofs:
