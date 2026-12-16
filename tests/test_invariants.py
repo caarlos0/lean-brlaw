@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+import struct
 import subprocess
 import tempfile
 import tomllib
@@ -16,13 +17,20 @@ from scripts.city_config import (
     is_city_faixas_module,
     is_city_lean_module,
     load_active_cities,
+    load_registry,
 )
 from scripts.gen_hub import generate_hub
 from scripts.gen_lean import _EVIDENCE_FAMILY, _RULE_ONLY_FAMILY, VERIFIED_CATEGORIES
 from scripts.gen_site import (
     CATEGORY_GROUPS,
     CATEGORY_META,
+    CITY_FLAG_EXTENSIONS,
+    CITY_FLAGS_DIR,
+    SITE_SOCIAL_IMAGE_HEIGHT,
+    SITE_SOCIAL_IMAGE_WIDTH,
+    SOCIAL_CARDS_DIR,
     generate_site,
+    resolve_flag_asset,
     write_site_static_assets,
 )
 from scripts.lean_handlers import CATEGORY_HANDLERS
@@ -1208,9 +1216,20 @@ class TestDocsAndUiInvariants(unittest.TestCase):
             for lineno, token in _source_arrow_hits(text, is_css=is_css):
                 rel = path.relative_to(REPO_ROOT)
                 violations.append(f"{rel}:{lineno}: banned arrow token {token!r}")
-        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        for link in _markdown_link_arrow_hits(readme):
-            violations.append(f"README.md: banned arrow glyph in link {link}")
+        res = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "--", "*.md"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        tracked_md = sorted(entry for entry in res.stdout.split("\0") if entry)
+        self.assertIn("README.md", tracked_md)
+        for rel_md in tracked_md:
+            md_path = REPO_ROOT / rel_md
+            if not md_path.is_file():
+                continue
+            for link in _markdown_link_arrow_hits(md_path.read_text(encoding="utf-8")):
+                violations.append(f"{rel_md}: banned arrow glyph in link {link}")
         self.assertEqual(violations, [], "\n".join(violations))
 
     def test_rendered_hub_and_city_site_links_have_no_arrows(self) -> None:
@@ -1417,6 +1436,69 @@ class TestDocsAndUiInvariants(unittest.TestCase):
             f"{ci_path.relative_to(REPO_ROOT)} Frontend lint step must match "
             f"Taskfile.yaml lint command ({task_frontend_cmds[0]!r}), got {ci_cmd!r}",
         )
+
+    def test_city_flags_and_sources_provenance(self) -> None:
+        registry = load_registry()
+        known_slugs = {*registry.active, *registry.planned}
+        sources_path = CITY_FLAGS_DIR / "SOURCES.md"
+        self.assertTrue(sources_path.is_file(), f"Missing {sources_path}")
+        sources_text = sources_path.read_text(encoding="utf-8")
+
+        for city in registry.active_cities():
+            resolve_flag_asset(city.slug, CITY_FLAGS_DIR, required=True)
+
+        violations: list[str] = []
+        for entry in sorted(CITY_FLAGS_DIR.iterdir()):
+            if not entry.is_file() or entry.name == "SOURCES.md":
+                continue
+            if entry.suffix.lower() not in CITY_FLAG_EXTENSIONS:
+                violations.append(f"Unexpected file in flags dir: {entry.name}")
+                continue
+            if entry.stem not in known_slugs:
+                violations.append(f"Unregistered city flag asset: {entry.name}")
+            if not re.search(
+                rf"^- `{re.escape(entry.name)}`(?:\s|$)", sources_text, re.M
+            ):
+                violations.append(f"Missing SOURCES.md entry for flag: {entry.name}")
+
+        self.assertEqual(violations, [], "\n".join(violations))
+
+    def test_social_cards_are_valid_1200x630_pngs_for_known_slugs(self) -> None:
+        registry = load_registry()
+        allowed_stems = {"hub", *registry.active, *registry.planned}
+        expected_size = (SITE_SOCIAL_IMAGE_WIDTH, SITE_SOCIAL_IMAGE_HEIGHT)
+
+        for required in ("hub", registry.default_city):
+            self.assertTrue(
+                (SOCIAL_CARDS_DIR / f"{required}.png").is_file(),
+                f"Missing required social card {required}.png",
+            )
+
+        violations: list[str] = []
+        for entry in sorted(SOCIAL_CARDS_DIR.iterdir()):
+            if not entry.is_file():
+                continue
+            if entry.suffix.lower() != ".png":
+                violations.append(f"Non-PNG asset in social-cards/: {entry.name}")
+                continue
+            if entry.stem not in allowed_stems:
+                violations.append(f"Unregistered social card slug: {entry.name}")
+            raw = entry.read_bytes()
+            if (
+                len(raw) < 24
+                or raw[:8] != b"\x89PNG\r\n\x1a\n"
+                or raw[12:16] != b"IHDR"
+            ):
+                violations.append(f"Invalid PNG header: {entry.name}")
+                continue
+            size = struct.unpack(">II", raw[16:24])
+            if size != expected_size:
+                violations.append(
+                    f"{entry.name}: dimensions {size[0]}x{size[1]} != "
+                    f"{expected_size[0]}x{expected_size[1]}"
+                )
+
+        self.assertEqual(violations, [], "\n".join(violations))
 
 
 if __name__ == "__main__":
