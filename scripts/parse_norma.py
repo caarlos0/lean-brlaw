@@ -55,7 +55,7 @@ RE_PLURAL_REDACAO = re.compile(
 )
 # Signature block marking the end of the law's enacting articles (before attached Estatutos/Protocolos)
 RE_SIGNATURE_END = re.compile(
-    r"(?im)^\s*['\".,;:|\-`]*\s*(?:Gabinete\s+do\s+Prefeito|Pa[çc]o\s+Municipal|Sala\s+das\s+Sess[õo]es)\b"
+    r"(?im)^[ \t\u00a0]*(?:['\".,;:|\-`]+[ \t\u00a0]*)?(?:Gabinete\s+do\s+Prefeito|Pa[çc]o\s+Municipal|Sala\s+das\s+Sess[õo]es)\b"
 )
 
 # Header marker in consolidated PDFs (e.g. Leis.org exports stored in SAPL)
@@ -1263,7 +1263,7 @@ _RE_CLAUSE_BOUNDARY_LINE = re.compile(
     r"par[áa]grafo\s+[úu]nico\b|"
     r"[IVXLCDM]{1,10}(?:-[A-Z])?[ \t]*(?:[-–—]|\.|(?:\)))(?=\s|$)|"
     r"[a-z](?:-[A-Z])?\)(?=\s|$)|"
-    r"['\".,;:|\-`]*\s*(?:gabinete\s+do\s+prefeito|pa[çc]o\s+municipal|sala\s+das\s+sess[õo]es)\b"
+    r"(?:['\".,;:|\-`]+\s*)?(?:gabinete\s+do\s+prefeito|pa[çc]o\s+municipal|sala\s+das\s+sess[õo]es)\b"
     r")",
     re.IGNORECASE,
 )

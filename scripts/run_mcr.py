@@ -56,6 +56,13 @@ from scripts.quorum import (
     select_materia_ids_for_quorum,
 )
 from scripts.relationships import build_relationships, write_relationships
+from scripts.sources.dom_sc import (
+    allowed_dom_sc_hosts,
+    fetch_dom_sc_catalog,
+    finalize_dom_sc_catalog,
+    process_dom_sc_document,
+    save_dom_sc_provenance,
+)
 from scripts.sources.google_drive import (
     fetch_google_drive_catalog,
     finalize_google_drive_catalog,
@@ -94,6 +101,8 @@ def fetch_city_catalog(
     *,
     tipo_ids: list[int],
     limit: int | None = None,
+    cache_dir: Path | None = None,
+    workers: int = 8,
 ) -> list[NormaMeta]:
     """Fetch municipal legislation catalog using the configured source adapter."""
     if city.adapter == "sapl":
@@ -108,6 +117,15 @@ def fetch_city_catalog(
         assert city.google_drive is not None
         return fetch_google_drive_catalog(
             city.google_drive, tipo_ids=tipo_ids, limit=limit
+        )
+    if city.adapter == "dom_sc":
+        assert city.dom_sc is not None
+        return fetch_dom_sc_catalog(
+            city.dom_sc,
+            tipo_ids=tipo_ids,
+            limit=limit,
+            cache_dir=cache_dir,
+            workers=workers,
         )
     raise ValueError(f"Unsupported source adapter: {city.adapter!r}")
 
@@ -144,6 +162,8 @@ def _process_one(
     report_out: list[dict[str, object]] | None = None,
     report_lock: threading.Lock | None = None,
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
+    custom_doc_processor: Callable[[NormaMeta], tuple[str, str | None, str]]
+    | None = None,
     user_agent: str = SAPL_USER_AGENT,
 ) -> tuple[str, str | None, str]:
     pdf_path = pdf_dir / f"{meta.source_id}.pdf"
@@ -273,6 +293,9 @@ def _process_one(
             mark_ocr_retry_completed(txt_path, reason=reason)
         return meta.urn, cached_text, "reocr_rejected"
 
+    if custom_doc_processor is not None:
+        return custom_doc_processor(meta)
+
     if not pdf_path.exists() and not skip_download and meta.url_pdf and not dry_run:
         download_pdf(
             meta.url_pdf,
@@ -376,6 +399,8 @@ def extract_corpus_texts(
     verified_legal_values: list[str] | None = None,
     report_out: list[dict[str, object]] | None = None,
     ta_fetcher: Callable[[NormaMeta], str | None] | None = None,
+    custom_doc_processor: Callable[[NormaMeta], tuple[str, str | None, str]]
+    | None = None,
     finalize_catalog_fn: Callable[[list], list] | None = None,
     clean_text_fn: Callable[[str], str] | None = None,
     user_agent: str = SAPL_USER_AGENT,
@@ -434,6 +459,7 @@ def extract_corpus_texts(
                 else None,
                 report_lock=report_lock,
                 ta_fetcher=ta_fetcher,
+                custom_doc_processor=custom_doc_processor,
                 user_agent=user_agent,
             )
             future_to_meta[fut] = meta
@@ -830,7 +856,13 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
             f"[1/4] Fetching {city.source_label} catalog ({city.adapter}) for tipos={tipo_ids}...",
             flush=True,
         )
-        catalog = fetch_city_catalog(city, tipo_ids=tipo_ids, limit=args.limit)
+        catalog = fetch_city_catalog(
+            city,
+            tipo_ids=tipo_ids,
+            limit=args.limit,
+            cache_dir=data_dir,
+            workers=args.workers,
+        )
         save_catalog(catalog, catalog_path)
     print(f"      Catalog entries: {len(catalog)}", flush=True)
 
@@ -873,6 +905,28 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
             return updated
 
         finalize_fn = _finalize_gdrive
+    elif city.adapter == "dom_sc":
+        assert city.dom_sc is not None
+        dom_sc_cfg = city.dom_sc
+
+        def _finalize_dom_sc(items: list[NormaMeta]) -> list[NormaMeta]:
+            dom_details_path = data_dir / "dom_sc_details.json"
+            dom_details = (
+                json.loads(dom_details_path.read_text(encoding="utf-8"))
+                if dom_details_path.is_file()
+                else {}
+            )
+            updated, provenance = finalize_dom_sc_catalog(
+                items,
+                txt_dir,
+                dom_sc_cfg,
+                dom_details=dom_details,
+            )
+            save_catalog(updated, catalog_path)
+            save_dom_sc_provenance(provenance, data_dir / "date_provenance.json")
+            return updated
+
+        finalize_fn = _finalize_dom_sc
 
     print(
         f"[2/4] Downloading PDFs and extracting text (workers={args.workers}, ocr={use_ocr})...",
@@ -903,6 +957,54 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
 
                 ta_fetcher = _fetch_ta
 
+    custom_doc_processor: Callable[[NormaMeta], tuple[str, str | None, str]] | None = (
+        None
+    )
+    quarantine_entries: list[dict[str, object]] = []
+    if city.adapter == "dom_sc":
+        assert city.dom_sc is not None
+        dom_sc_cfg = city.dom_sc
+        cam_details_path = data_dir / "camara_details.json"
+        cam_details = (
+            json.loads(cam_details_path.read_text(encoding="utf-8"))
+            if cam_details_path.is_file()
+            else {}
+        )
+        camara_offset = (
+            dom_sc_cfg.camara_resolucoes.source_id_offset
+            if dom_sc_cfg.camara_resolucoes is not None
+            else 1_000_000_000
+        )
+        originals_dir = data_dir / "originals"
+        allowed_hosts = allowed_dom_sc_hosts(dom_sc_cfg)
+        quarantine_lock = threading.Lock()
+
+        def _process_dom_sc(meta: NormaMeta) -> tuple[str, str | None, str]:
+            is_targeted = not target_source_ids or meta.source_id in target_source_ids
+            return process_dom_sc_document(
+                meta,
+                pdf_dir=pdf_dir,
+                originals_dir=originals_dir,
+                txt_dir=txt_dir,
+                camara_details=cam_details,
+                camara_offset=camara_offset,
+                skip_download=args.skip_download,
+                ocr=use_ocr if is_targeted else False,
+                ocr_max_pages=args.ocr_max_pages,
+                ocr_dpi=args.ocr_dpi,
+                ocr_psm=args.ocr_psm,
+                ocr_engine=args.ocr_engine,
+                ocr_grayscale=args.ocr_grayscale,
+                allow_eng_fallback=args.allow_eng_fallback,
+                user_agent=city.http_user_agent,
+                allowed_hosts=allowed_hosts,
+                dry_run=args.dry_run,
+                quarantine_out=quarantine_entries,
+                quarantine_lock=quarantine_lock,
+            )
+
+        custom_doc_processor = _process_dom_sc
+
     report_entries: list[dict[str, object]] = []
     parsed_by_urn, usable_text_source_ids, counts = extract_corpus_texts(
         work_catalog,
@@ -924,12 +1026,29 @@ def main(argv: list[str] | None = None, *, repo_root: Path | None = None) -> Non
         verified_legal_values=args.verified_field,
         report_out=report_entries,
         ta_fetcher=ta_fetcher,
+        custom_doc_processor=custom_doc_processor,
         finalize_catalog_fn=finalize_fn,
         clean_text_fn=strip_appended_publication_pages
         if city.adapter == "google_drive"
         else None,
         user_agent=city.http_user_agent,
     )
+    if city.adapter == "dom_sc" and not args.dry_run:
+        quarantine_path = data_dir / "quarantine.json"
+        quarantine_path.parent.mkdir(parents=True, exist_ok=True)
+        quarantine_path.write_text(
+            json.dumps(
+                sorted(quarantine_entries, key=lambda e: int(e.get("source_id", 0))),
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        if quarantine_entries:
+            print(
+                f"      Quarantined {len(quarantine_entries)} documents -> {quarantine_path}",
+                flush=True,
+            )
 
     if args.dry_run:
         print(

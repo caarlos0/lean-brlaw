@@ -2485,6 +2485,20 @@ def _compact_rows(
     return rows
 
 
+def _source_tile_label(city: CityConfig) -> str:
+    if city.is_sapl_only:
+        return "SAPL"
+    if city.adapter == "prefeitura_sapl":
+        return "Prefeitura + SAPL"
+    if city.adapter == "google_drive":
+        return "Câmara"
+    if city.adapter == "dom_sc":
+        if city.dom_sc is not None and city.dom_sc.camara_resolucoes is not None:
+            return "DOM/SC + Câmara"
+        return "DOM/SC"
+    return "Prefeitura"
+
+
 def generate_site(
     resultados_dir: Path,
     out_path: Path,
@@ -2645,17 +2659,7 @@ def generate_site(
             "source_meta": {
                 "adapter": city.adapter,
                 "label": city.source_label,
-                "tile_label": (
-                    "SAPL"
-                    if city.is_sapl_only
-                    else (
-                        "Prefeitura + SAPL"
-                        if city.adapter == "prefeitura_sapl"
-                        else (
-                            "Câmara" if city.adapter == "google_drive" else "Prefeitura"
-                        )
-                    )
-                ),
+                "tile_label": _source_tile_label(city),
                 "sapl_base_url": city.sapl.base_url if city.sapl is not None else "",
                 "is_sapl_only": city.is_sapl_only,
             },

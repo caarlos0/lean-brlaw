@@ -993,3 +993,89 @@ captured_at = "2026-12-15"
 [cities.pbg.prefeito_sources]
 prefeitura_historia = "https://patobragado.atende.net/cidadao/pagina/historia-de-pato-bragado"
 tse_arquivo_do_voto = "https://arquivodovoto.com.br/municipios/pr/pato-bragado/"
+
+[cities.ido]
+status = "active"
+name = "Iporã do Oeste"
+uf = "SC"
+ibge = 4207650
+source_label = "DOM/SC e Câmara de Iporã do Oeste (cobertura parcial)"
+source_url = "https://edicao.dom.sc.gov.br/?r=site/munView&id=102"
+adapter = "dom_sc"
+act_type_ids = [1, 2, 3, 4, 5, 6, 7]
+default_act_type_id = 2
+organic_law_source_id = 1986905
+organic_law_amendment_ids = [2670825, 8706960]
+hostname = "ido.lean.caarlos0.dev"
+site_title = "Auditoria da legislação de Iporã do Oeste"
+site_description = "Pesquise a legislação pública de Iporã do Oeste (SC) publicada no DOM/SC (2017–2026) e as Resoluções Legislativas da Câmara Municipal (2005–2026), em cobertura parcial, e consulte inconsistências objetivas verificadas automaticamente nos textos oficiais."
+unidentified_period_label = "Período não identificado"
+quality_exempt_mixed_case = []
+quality_place_anchors = ["santa", "catarina", "ipora", "oeste"]
+date_overrides = []
+historical_notes = [
+    "Intervalos de prefeitos são metadados históricos de contexto por legislatura; não atribuem autoria nem responsabilidade por normas ou achados.",
+    "Cobertura parcial pública de Iporã do Oeste (SC): o acervo cataloga 2.739 normas, das quais 2.738 têm texto integral extraído (1 quarentenada sem anexo nem texto substantivo no portal da Câmara: Resolução nº 004/2012, id 1000003201) e 2.690 entram na análise textual após deduplicação de URNs. São 2.591 atos publicados no Diário Oficial dos Municípios de Santa Catarina (DOM/SC, município id=102, 2017–2026: 381 Leis Ordinárias, 66 Leis Complementares, 2.140 Decretos, 1 Decreto Legislativo, a Lei Orgânica Municipal promulgada em 21/12/2009 e republicada em 2019 e as Emendas à Lei Orgânica nº 001/2020 e nº 1/2026) somados às 148 Resoluções Legislativas arquivadas no portal oficial da Câmara Municipal (2005–2026). Não há arquivo público automatizável verificado para leis municipais anteriores a 2017 nem inventário exaustivo de todas as emendas à Lei Orgânica (o portal LeisMunicipais retorna desafio Cloudflare e não é utilizado).",
+    "Iporã do Oeste foi criado pela Lei Estadual nº 1.098/1988 (1988-01-04) e instalado administrativamente em 1º de junho de 1989, iniciando a 1ª Legislatura (1989–1992) conforme os registros do IBGE e da Câmara Municipal.",
+    "Substituições breves em licenças ou vacâncias não documentadas na tabela de legislaturas da Câmara não alteram os rótulos canônicos por legislatura.",
+]
+legislaturas = [
+    { numero = 1, data_inicio = "1989-06-01", data_fim = "1992-12-31" },
+    { numero = 2, data_inicio = "1993-01-01", data_fim = "1996-12-31" },
+    { numero = 3, data_inicio = "1997-01-01", data_fim = "2000-12-31" },
+    { numero = 4, data_inicio = "2001-01-01", data_fim = "2004-12-31" },
+    { numero = 5, data_inicio = "2005-01-01", data_fim = "2008-12-31" },
+    { numero = 6, data_inicio = "2009-01-01", data_fim = "2012-12-31" },
+    { numero = 7, data_inicio = "2013-01-01", data_fim = "2016-12-31" },
+    { numero = 8, data_inicio = "2017-01-01", data_fim = "2020-12-31" },
+    { numero = 9, data_inicio = "2021-01-01", data_fim = "2024-12-31" },
+    { numero = 10, data_inicio = "2025-01-01", data_fim = "2028-12-31" },
+]
+prefeitos = [
+    { nome = "Severino Seger", data_inicio = "1989-06-01", data_fim = "1992-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Gilberto Antônio Niederle", data_inicio = "1993-01-01", data_fim = "1996-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Hugo Lotário Friedrich", data_inicio = "1997-01-01", data_fim = "2000-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Gilberto Antônio Niederle", data_inicio = "2001-01-01", data_fim = "2004-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Ilton Pedro Vogt", data_inicio = "2005-01-01", data_fim = "2008-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Adélio Marx", data_inicio = "2009-01-01", data_fim = "2012-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Ilton Pedro Vogt", data_inicio = "2013-01-01", data_fim = "2016-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Lúcio Mallmann", data_inicio = "2017-01-01", data_fim = "2020-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Adélio Marx", data_inicio = "2021-01-01", data_fim = "2024-12-31", tipo = "eleito", fontes = ["camara_legislaturas"] },
+    { nome = "Michel Nedel Barth", data_inicio = "2025-01-01", data_fim = "2028-12-31", tipo = "eleito_em_exercicio_fim_previsto", fontes = ["camara_legislaturas"] },
+]
+
+[cities.ido.dom_sc]
+base_url = "https://edicao.dom.sc.gov.br"
+detail_base_url = "https://diariomunicipal.sc.gov.br"
+municipality_id = 102
+estado = "Santa Catarina"
+municipio = "Iporã do Oeste"
+esfera = "M"
+years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+extra_act_ids = [1986905, 2670825, 8706960]
+delay_seconds = 0.15
+user_agent = "lean-brlaw/0.1"
+
+[cities.ido.dom_sc.camara_resolucoes]
+base_url = "https://www.camaraipora.sc.gov.br"
+section_path = "/proposicoes/Resolucoes-Legislativas"
+years = [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+tipo_id = 6
+tipo_sigla = "RES"
+tipo_descricao = "Resolução"
+source_id_offset = 1000000000
+attachment_origins = ["https://www.cloudsoftcam.com.br"]
+
+[cities.ido.legislature_source]
+name = "Câmara Municipal de Iporã do Oeste (Legislaturas)"
+url = "https://www.camaraipora.sc.gov.br/camara/membros/legislaturas"
+captured_at = "2026-12-16"
+
+[cities.ido.mayor_source]
+name = "Câmara Municipal de Iporã do Oeste (Legislaturas)"
+url = "https://www.camaraipora.sc.gov.br/camara/membros/legislaturas"
+captured_at = "2026-12-16"
+
+[cities.ido.prefeito_sources]
+camara_legislaturas = "https://www.camaraipora.sc.gov.br/camara/membros/legislaturas"
+ibge_historico = "https://www.ibge.gov.br/biblioteca/visualizacao/dtb/santacatarina/iporadooeste.pdf"
