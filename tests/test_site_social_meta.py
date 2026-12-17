@@ -220,6 +220,24 @@ class TestSiteSocialMetaTags(unittest.TestCase):
             )
             self.assertEqual(pbg_raw, pbg_asset.read_bytes())
 
+            ido_dir = Path(tmp) / "ido"
+            write_site_static_assets(
+                ido_dir,
+                aria_label="Legislação Municipal de Iporã do Oeste",
+                slug="ido",
+            )
+            ido_raw = (ido_dir / "social-card.png").read_bytes()
+            self.assertEqual(ido_raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", ido_raw[16:24]), (1200, 630))
+            ido_asset = (
+                Path(__file__).resolve().parent.parent
+                / "scripts"
+                / "assets"
+                / "social-cards"
+                / "ido.png"
+            )
+            self.assertEqual(ido_raw, ido_asset.read_bytes())
+
     def test_hub_head_social_icons_and_manifest_assets(self) -> None:
         from scripts import city_config, gen_hub
 

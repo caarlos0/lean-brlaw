@@ -21,6 +21,13 @@ from scripts.legislaturas import (
     validate_legislaturas,
     validate_prefeitos,
 )
+from scripts.sources.dom_sc import (
+    DEFAULT_USER_AGENT as DOM_SC_USER_AGENT,
+)
+from scripts.sources.dom_sc import (
+    CamaraResolucoesConfig,
+    DomScConfig,
+)
 from scripts.sources.google_drive import (
     DEFAULT_USER_AGENT as GOOGLE_DRIVE_USER_AGENT,
 )
@@ -144,6 +151,7 @@ class CityConfig:
     prefeitura: PrefeituraConfig | None = None
     prefeitura_html: PrefeituraHtmlConfig | None = None
     google_drive: GoogleDriveConfig | None = None
+    dom_sc: DomScConfig | None = None
 
     def __post_init__(self) -> None:
         _validate_slug(self.slug)
@@ -167,6 +175,17 @@ class CityConfig:
             for section in self.google_drive.sections:
                 if section.portal_url not in urls:
                     urls.append(section.portal_url)
+        if self.dom_sc is not None:
+            for candidate in (self.dom_sc.base_url, self.dom_sc.detail_base_url):
+                if candidate not in urls:
+                    urls.append(candidate)
+            if self.dom_sc.camara_resolucoes is not None:
+                for candidate in (
+                    self.dom_sc.camara_resolucoes.base_url,
+                    *self.dom_sc.camara_resolucoes.attachment_origins,
+                ):
+                    if candidate not in urls:
+                        urls.append(candidate)
         return tuple(urls)
 
     @property
@@ -175,6 +194,8 @@ class CityConfig:
             return self.sapl.base_url
         if self.prefeitura_html is not None:
             return self.prefeitura_html.base_url
+        if self.dom_sc is not None:
+            return self.dom_sc.detail_base_url
         return self.source_url
 
     @property
@@ -183,6 +204,8 @@ class CityConfig:
             return self.prefeitura_html.user_agent
         if self.google_drive is not None:
             return self.google_drive.user_agent
+        if self.dom_sc is not None:
+            return self.dom_sc.user_agent
         return SAPL_USER_AGENT
 
     @property
@@ -518,6 +541,116 @@ def _google_drive_config(raw: object, act_types: tuple[int, ...]) -> GoogleDrive
     )
 
 
+def _dom_sc_config(raw: object, act_types: tuple[int, ...]) -> DomScConfig:
+    cfg = _fields(
+        raw,
+        {
+            "base_url": str,
+            "detail_base_url": str,
+            "municipality_id": int,
+            "estado": str,
+            "municipio": str,
+            "esfera": str,
+            "years": list,
+            "delay_seconds": float,
+        },
+        {
+            "user_agent": str,
+            "extra_act_ids": list,
+            "exclude_act_ids": list,
+            "camara_resolucoes": dict,
+        },
+    )
+    _url(cfg["base_url"], "dom_sc base_url", base=True)
+    _url(cfg["detail_base_url"], "dom_sc detail_base_url", base=True)
+    if (
+        cfg["municipality_id"] <= 0
+        or cfg["esfera"] != "M"
+        or not math.isfinite(cfg["delay_seconds"])
+        or cfg["delay_seconds"] < 0
+    ):
+        raise ValueError("Invalid dom_sc municipality_id, esfera, or delay_seconds")
+    years = _unique_values(cfg["years"], int, "dom_sc.years")
+    if not years or any(not (1900 <= y <= 2100) for y in years):
+        raise ValueError("dom_sc.years must contain valid 4-digit years")
+    extra_ids = _unique_values(
+        cfg.get("extra_act_ids", []), int, "dom_sc.extra_act_ids"
+    )
+    exclude_ids = _unique_values(
+        cfg.get("exclude_act_ids", []), int, "dom_sc.exclude_act_ids"
+    )
+    if set(extra_ids) & set(exclude_ids):
+        raise ValueError("dom_sc.extra_act_ids and exclude_act_ids must be disjoint")
+
+    camara_cfg: CamaraResolucoesConfig | None = None
+    if "camara_resolucoes" in cfg:
+        cam = _fields(
+            cfg["camara_resolucoes"],
+            {
+                "base_url": str,
+                "section_path": str,
+                "years": list,
+                "tipo_id": int,
+                "tipo_sigla": str,
+                "tipo_descricao": str,
+            },
+            {
+                "source_id_offset": int,
+                "attachment_origins": list,
+            },
+        )
+        _url(cam["base_url"], "dom_sc.camara_resolucoes base_url", base=True)
+        if not cam["section_path"].startswith("/"):
+            raise ValueError(
+                "dom_sc.camara_resolucoes.section_path must start with '/'"
+            )
+        cam_years = _unique_values(cam["years"], int, "dom_sc.camara_resolucoes.years")
+        if not cam_years or any(not (1900 <= y <= 2100) for y in cam_years):
+            raise ValueError(
+                "dom_sc.camara_resolucoes.years must contain valid 4-digit years"
+            )
+        if cam["tipo_id"] not in act_types:
+            raise ValueError(
+                f"dom_sc.camara_resolucoes tipo_id {cam['tipo_id']} not in act_type_ids"
+            )
+        offset = cam.get("source_id_offset", 1_000_000_000)
+        if offset <= 0:
+            raise ValueError(
+                "dom_sc.camara_resolucoes.source_id_offset must be positive"
+            )
+        origins = tuple(
+            _url(origin, "dom_sc.camara_resolucoes attachment_origin", base=True)
+            for origin in cam.get(
+                "attachment_origins", ["https://www.cloudsoftcam.com.br"]
+            )
+        )
+        camara_cfg = CamaraResolucoesConfig(
+            base_url=cam["base_url"],
+            section_path=cam["section_path"],
+            years=cam_years,
+            tipo_id=cam["tipo_id"],
+            tipo_sigla=cam["tipo_sigla"],
+            tipo_descricao=cam["tipo_descricao"],
+            source_id_offset=offset,
+            attachment_origins=origins,
+        )
+
+    return DomScConfig(
+        base_url=cfg["base_url"],
+        detail_base_url=cfg["detail_base_url"],
+        municipality_id=cfg["municipality_id"],
+        estado=cfg["estado"],
+        municipio=cfg["municipio"],
+        years=years,
+        esfera=cfg["esfera"],
+        delay_seconds=cfg["delay_seconds"],
+        user_agent=cfg.get("user_agent", DOM_SC_USER_AGENT),
+        extra_act_ids=extra_ids,
+        exclude_act_ids=exclude_ids,
+        camara_resolucoes=camara_cfg,
+    )
+
+
 def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     row = _fields(
         raw,
@@ -528,6 +661,7 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
             "prefeitura": dict,
             "prefeitura_html": dict,
             "google_drive": dict,
+            "dom_sc": dict,
             "quorum_config": str,
             "repo_url": str,
         },
@@ -538,9 +672,15 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
     if "repo_url" in row:
         row["repo_url"] = _url(row["repo_url"], "repo_url").rstrip("/")
     adapter = row["adapter"]
-    if adapter not in {"sapl", "prefeitura_sapl", "prefeitura_html", "google_drive"}:
+    if adapter not in {
+        "sapl",
+        "prefeitura_sapl",
+        "prefeitura_html",
+        "google_drive",
+        "dom_sc",
+    }:
         raise ValueError(
-            "Unsupported source adapter; expected sapl, prefeitura_sapl, prefeitura_html, or google_drive"
+            "Unsupported source adapter; expected sapl, prefeitura_sapl, prefeitura_html, google_drive, or dom_sc"
         )
     if row["hostname"] != f"{slug}.lean.caarlos0.dev":
         raise ValueError(f"Invalid public hostname for {slug}")
@@ -549,9 +689,14 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         raise ValueError("default_act_type_id must be in act_type_ids")
     row["act_type_ids"] = act_types
     if adapter in {"sapl", "prefeitura_sapl"}:
-        if "sapl" not in row or "prefeitura_html" in row or "google_drive" in row:
+        if (
+            "sapl" not in row
+            or "prefeitura_html" in row
+            or "google_drive" in row
+            or "dom_sc" in row
+        ):
             raise ValueError(
-                f"{adapter} adapter requires [sapl] and forbids [prefeitura_html] and [google_drive]"
+                f"{adapter} adapter requires [sapl] and forbids [prefeitura_html], [google_drive], and [dom_sc]"
             )
         sapl = _fields(
             row["sapl"],
@@ -605,6 +750,7 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         row["sapl"] = SaplConfig(**sapl)
         row["prefeitura_html"] = None
         row["google_drive"] = None
+        row["dom_sc"] = None
         if adapter == "prefeitura_sapl":
             if "prefeitura" not in row:
                 raise ValueError(
@@ -643,9 +789,10 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
             or "sapl" in row
             or "prefeitura" in row
             or "google_drive" in row
+            or "dom_sc" in row
         ):
             raise ValueError(
-                "prefeitura_html adapter requires [prefeitura_html] and forbids [sapl], [prefeitura], and [google_drive]"
+                "prefeitura_html adapter requires [prefeitura_html] and forbids [sapl], [prefeitura], [google_drive], and [dom_sc]"
             )
         row["prefeitura_html"] = _prefeitura_html_config(
             row["prefeitura_html"], act_types
@@ -653,20 +800,39 @@ def _active_city(slug: str, raw: dict, config_dir: Path) -> CityConfig:
         row["sapl"] = None
         row["prefeitura"] = None
         row["google_drive"] = None
-    else:
+        row["dom_sc"] = None
+    elif adapter == "google_drive":
         if (
             "google_drive" not in row
             or "sapl" in row
             or "prefeitura" in row
             or "prefeitura_html" in row
+            or "dom_sc" in row
         ):
             raise ValueError(
-                "google_drive adapter requires [google_drive] and forbids [sapl], [prefeitura], and [prefeitura_html]"
+                "google_drive adapter requires [google_drive] and forbids [sapl], [prefeitura], [prefeitura_html], and [dom_sc]"
             )
         row["google_drive"] = _google_drive_config(row["google_drive"], act_types)
         row["sapl"] = None
         row["prefeitura"] = None
         row["prefeitura_html"] = None
+        row["dom_sc"] = None
+    else:
+        if (
+            "dom_sc" not in row
+            or "sapl" in row
+            or "prefeitura" in row
+            or "prefeitura_html" in row
+            or "google_drive" in row
+        ):
+            raise ValueError(
+                "dom_sc adapter requires [dom_sc] and forbids [sapl], [prefeitura], [prefeitura_html], and [google_drive]"
+            )
+        row["dom_sc"] = _dom_sc_config(row["dom_sc"], act_types)
+        row["sapl"] = None
+        row["prefeitura"] = None
+        row["prefeitura_html"] = None
+        row["google_drive"] = None
     amendments = _unique_values(
         row["organic_law_amendment_ids"], int, "organic_law_amendment_ids"
     )

@@ -595,6 +595,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 "mis",
                 "foz",
                 "pbg",
+                "ido",
             ),
         )
         self.assertEqual(
@@ -615,6 +616,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 "mis",
                 "foz",
                 "pbg",
+                "ido",
             ),
         )
         self.assertEqual(
@@ -710,6 +712,14 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     4118451,
                     "Câmara de Pato Bragado (cobertura parcial)",
                     "https://camarapatobragado.atende.net/",
+                ),
+                (
+                    "ido",
+                    "Iporã do Oeste",
+                    "SC",
+                    4207650,
+                    "DOM/SC e Câmara de Iporã do Oeste (cobertura parcial)",
+                    "https://edicao.dom.sc.gov.br/?r=site/munView&id=102",
                 ),
             ],
         )
@@ -1079,6 +1089,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                 "ero.png",
                 "foz.svg",
                 "gua.png",
+                "ido.png",
                 "mcr.png",
                 "mer.png",
                 "mis.png",
@@ -1123,7 +1134,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                         switcher.summary_imgs[0],
                         f"{asset_prefix}assets/flags/mcr.png?v={flag_hashes['mcr.png']}",
                     )
-                    self.assertEqual(len(switcher.items), 12)
+                    self.assertEqual(len(switcher.items), 13)
 
                     # 0: hub link
                     hub_item = switcher.items[0]
@@ -1297,6 +1308,21 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     self._assert_flag_img(
                         pbg_item["imgs"][0],
                         f"{asset_prefix}assets/flags/pbg.png?v={flag_hashes['pbg.png']}",
+                    )
+
+                    # 12: other active city (ido)
+                    ido_item = switcher.items[12]
+                    self.assertEqual(ido_item["text"], "Iporã do Oeste")
+                    self.assertEqual(len(ido_item["links"]), 1)
+                    self.assertEqual(
+                        ido_item["links"][0].get("href"),
+                        "https://ido.lean.caarlos0.dev/",
+                    )
+                    self.assertNotIn("aria-current", ido_item["links"][0])
+                    self.assertEqual(len(ido_item["imgs"]), 1)
+                    self._assert_flag_img(
+                        ido_item["imgs"][0],
+                        f"{asset_prefix}assets/flags/ido.png?v={flag_hashes['ido.png']}",
                     )
             fallback_404 = (out_dir / "404.html").read_text(encoding="utf-8")
             self.assertIn('<details class="city-switcher">', fallback_404)
@@ -1521,6 +1547,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     "ero.png",
                     "foz.svg",
                     "gua.png",
+                    "ido.png",
                     "mcr.png",
                     "mer.png",
                     "mis.png",
@@ -1592,6 +1619,7 @@ class TestCityRegistryAndMultiCitySite(unittest.TestCase):
                     "ero.png",
                     "foz.svg",
                     "gua.png",
+                    "ido.png",
                     "mcr.png",
                     "mer.png",
                     "mis.png",
@@ -2095,6 +2123,16 @@ class TestHubGenerator(unittest.TestCase):
                 dados_ate="2026-12-15",
                 achados=[{"id": "1", "evidencia": "kernel_verified"}],
             )
+            # Active city ido: all kernel_verified.
+            self._write_summary(
+                root,
+                "ido",
+                normas=100,
+                com_texto=90,
+                total_achados=1,
+                dados_ate="2026-12-15",
+                achados=[{"id": "1", "evidencia": "kernel_verified"}],
+            )
             # Active city alt: 1 of 2 kernel_verified -> partial badge, not full.
             self._write_summary(
                 root,
@@ -2125,10 +2163,10 @@ class TestHubGenerator(unittest.TestCase):
                 registry_path=reg_path,
                 flags_dir=flags_dir,
             )
-            self.assertEqual(summary.active_count, 12)
+            self.assertEqual(summary.active_count, 13)
             self.assertFalse(hasattr(summary, "planned_count"))
-            self.assertEqual(summary.total_norms, 2700)
-            self.assertEqual(summary.total_findings, 14)
+            self.assertEqual(summary.total_norms, 2800)
+            self.assertEqual(summary.total_findings, 15)
 
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             head = _HeadParser()
@@ -2218,11 +2256,13 @@ class TestHubGenerator(unittest.TestCase):
             )
             self.assertIn('href="https://pbg.lean.caarlos0.dev/"', html)
             self.assertIn("Câmara de Pato Bragado (cobertura parcial)", html)
+            self.assertIn('href="https://ido.lean.caarlos0.dev/"', html)
+            self.assertIn("DOM/SC e Câmara de Iporã do Oeste (cobertura parcial)", html)
             self.assertIn("Prefeitura de Nova Santa Rosa", html)
 
             # Active city flags are self-hosted local assets under ./assets/flags/; planned cities are excluded.
             flag_srcs = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
-            self.assertEqual(len(flag_srcs), 12)
+            self.assertEqual(len(flag_srcs), 13)
             for src in flag_srcs:
                 self.assertTrue(src.startswith("./assets/flags/"), src)
                 rel_path = src.split("?", 1)[0].removeprefix("./")
@@ -2239,6 +2279,7 @@ class TestHubGenerator(unittest.TestCase):
             self.assertIn('data-city="mis"', html)
             self.assertIn('data-city="foz"', html)
             self.assertIn('data-city="pbg"', html)
+            self.assertIn('data-city="ido"', html)
             for omitted in (
                 "Municípios planejados",
                 "Planejados",
@@ -2255,7 +2296,7 @@ class TestHubGenerator(unittest.TestCase):
                 self.assertNotIn(omitted, html)
             hub_switcher = _CitySwitcherParser()
             hub_switcher.feed(html)
-            self.assertEqual(len(hub_switcher.items), 13)
+            self.assertEqual(len(hub_switcher.items), 14)
             self.assertEqual(hub_switcher.summary_text, "Portal")
             self.assertEqual(hub_switcher.items[0]["text"], "Portal")
             self.assertFalse(
@@ -2331,8 +2372,8 @@ class TestHubGenerator(unittest.TestCase):
             assert parser.list_attrs is not None
             self.assertEqual(parser.list_attrs.get("aria-label"), "Todas as cidades")
 
-            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac/mis/foz/pbg.
-            self.assertEqual(len(parser.items), 12)
+            # Default registry order: Portal (./, aria-current="page"), active mcr/gua/sth/mer/ero/nsr/tol/cac/mis/foz/pbg/ido.
+            self.assertEqual(len(parser.items), 13)
             hub_row = parser.items[0]
             self.assertEqual(hub_row["text"], "Portal")
             self.assertEqual(len(hub_row["links"]), 1)
@@ -2427,6 +2468,14 @@ class TestHubGenerator(unittest.TestCase):
                 pbg_row["links"][0].get("href"), "https://pbg.lean.caarlos0.dev/"
             )
             self.assertNotIn("aria-current", pbg_row["links"][0])
+
+            ido_row = parser.items[12]
+            self.assertEqual(ido_row["text"], "Iporã do Oeste")
+            self.assertEqual(len(ido_row["links"]), 1)
+            self.assertEqual(
+                ido_row["links"][0].get("href"), "https://ido.lean.caarlos0.dev/"
+            )
+            self.assertNotIn("aria-current", ido_row["links"][0])
             # Switcher flag URLs match the exact versioned flag URLs in the hub city cards.
             card_flags = re.findall(r'<img class="city-flag" src="([^"]+)"', html)
             switcher_flags = [item["imgs"][0].get("src") for item in parser.items[1:]]

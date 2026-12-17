@@ -62,6 +62,7 @@ class TestCityConfig(unittest.TestCase):
                 "mis",
                 "foz",
                 "pbg",
+                "ido",
             ],
         )
         gua = load_city("gua")
@@ -238,6 +239,34 @@ class TestCityConfig(unittest.TestCase):
         self.assertEqual(pbg.organic_law_amendment_ids, ())
         self.assertEqual(len(pbg.legislaturas), 9)
         self.assertEqual(len(pbg.prefeitos), 7)
+
+        ido = load_city("ido")
+        self.assertEqual(ido.slug, "ido")
+        self.assertEqual(ido.lean_module_prefix, "Ido")
+        self.assertEqual(ido.uf, "SC")
+        self.assertEqual(ido.ibge, 4207650)
+        self.assertEqual(ido.adapter, "dom_sc")
+        self.assertFalse(ido.is_sapl_only)
+        self.assertIsNone(ido.sapl)
+        self.assertIsNotNone(ido.dom_sc)
+        assert ido.dom_sc is not None
+        self.assertEqual(ido.dom_sc.municipio, "Iporã do Oeste")
+        self.assertEqual(ido.dom_sc.municipality_id, 102)
+        self.assertIsNotNone(ido.dom_sc.camara_resolucoes)
+        self.assertEqual(
+            ido.source_label, "DOM/SC e Câmara de Iporã do Oeste (cobertura parcial)"
+        )
+        self.assertEqual(
+            ido.source_url,
+            "https://edicao.dom.sc.gov.br/?r=site/munView&id=102",
+        )
+        self.assertEqual(ido.hostname, "ido.lean.caarlos0.dev")
+        self.assertEqual(ido.act_type_ids, (1, 2, 3, 4, 5, 6, 7))
+        self.assertEqual(ido.default_act_type_id, 2)
+        self.assertEqual(ido.organic_law_source_id, 1986905)
+        self.assertEqual(ido.organic_law_amendment_ids, (2670825, 8706960))
+        self.assertEqual(len(ido.legislaturas), 10)
+        self.assertEqual(len(ido.prefeitos), 10)
 
         self.assertEqual(dict(registry.planned), {})
         with tempfile.TemporaryDirectory() as tmp:

@@ -59,7 +59,7 @@ _HEADING_RE_BY_TYPE = {
     "alinea": RE_ALINEA_HEAD,
 }
 _RE_ART_LINE_CANDIDATE = re.compile(
-    r"(?m)^[ \t]*\.?[ \t]*(?:Artigo|Art|Ar)[.,]?[ \t]*(\d{1,4})"
+    r"(?m)^[ \t]*(?:\.[ \t]*)?(?:Artigo|Art|Ar)[.,]?[ \t]*(\d{1,4})"
     r"(?:\s*\.?\s*[º°o])?(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?"
     r"(?:[\s.,\-–—]|(?<=[º°])[A-ZÀ-Ú])"
 )
@@ -83,7 +83,7 @@ _RE_CLOSING_HEADING_ELIDED = re.compile(
     re.IGNORECASE,
 )
 _RE_PAR_LINE_CANDIDATE = re.compile(
-    r"(?m)^[ \t]*\.?[ \t]*§[ \t]*(\d{1,3})"
+    r"(?m)^[ \t]*(?:\.[ \t]*)?§[ \t]*(\d{1,3})"
     r"(?:\s*[º°ªo])?(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?"
     r"(?:[\s.\-–—]|(?<=[º°ª])[A-ZÀ-Ú])"
 )
@@ -96,7 +96,7 @@ _RE_INC_LINE_CANDIDATE = re.compile(
     r"(?:-[A-Z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?[ \t]*([-–—.)])(?=\s|$)"
 )
 _RE_DISPLACED_DASH_INCISO_LINE = re.compile(
-    r"^[ \t]*\f?[ \t]*(?P<roman>[IVXLCDM]{1,10})[ \t]+(?P<clause>[^\s\-–—\u2212.)][^\r\n\f]*)$"
+    r"^[ \t]*(?:\f[ \t]*)?(?P<roman>[IVXLCDM]{1,10})[ \t]+(?P<clause>[^\s\-–—\u2212.)][^\r\n\f]*)$"
 )
 _RE_STANDALONE_DASH_LINE = re.compile(r"^[ \t]*[-–—][ \t]*$")
 _RE_STRUCTURAL_DIVISION_LINE = re.compile(
@@ -299,9 +299,9 @@ _SpanItem = TypeVar("_SpanItem")
 # or bare suffixed article headings like "166-G.").
 _RE_UNPARSED_ARTICLE_BOUNDARY = re.compile(
     r"(?:"
-    r"^\s*[^\w\n]{0,3}\s*(?:Art\s*,|Ar\.|Arm\.|АП\.)\s*\d+"
-    r"|^\s*Art\.?\s*\d+\s*[º°o]?\s*[A-Z]\b"
-    r"|^\s*(?:\|\s*)?\d{1,4}-[A-Z]\.(?:\s|$)"
+    r"^[ \t\u00a0]*(?:[^\w\s][^\w\n]{0,2}[ \t\u00a0]*)?(?:Art\s*,|Ar\.|Arm\.|АП\.)\s*\d+"
+    r"|^[ \t\u00a0]*Art\.?\s*\d+\s*[º°o]?\s*[A-Z]\b"
+    r"|^[ \t\u00a0]*(?:\|\s*)?\d{1,4}-[A-Z]\.(?:\s|$)"
     r")",
     re.MULTILINE,
 )
